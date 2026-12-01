@@ -36,12 +36,25 @@
 四台设备两两全互联，共 6 条链路，全部开销 1：
 
 ```text
-   A-B: DUTA PortA <=> DUTB PortA
-   A-C: DUTA PortB <=> DUTC PortA
-   A-D: DUTA PortC <=> DUTD PortA
-   B-C: DUTB PortB <=> DUTC PortB
-   B-D: DUTB PortC <=> DUTD PortB
-   C-D: DUTC PortC <=> DUTD PortC
+                                   +--------+
+       +-------------------PortB---|  DUTB  |--PortC----------+
+       |                           +----+---+                 |
+       |                                |                     |
+       |                              PortA                   |
+       |                                |                     |
+       |                              PortA                   |
+       |                                |                     |
+       |                           +----+---+                 |
+       |     +-------------PortB---|  DUTA  |--PortC----+     |
+       |     |                     +--------+           |     |
+       |     |                                          |     |
+       |     |                                          |     |
+     PortA PortA                                      PortB PortB
+       |     |                                          |     |
+       |     |                                          |     |
+     +-+-----+-+                                      +-+-----+-+
+     |  DUTC   |-----------PortC <=> PortC------------|  DUTD   |
+     +---------+                                      +---------+
 ```
 
 拓扑名称 / 来源：`four_devices_topo_links_type_4`（内置拓扑）。

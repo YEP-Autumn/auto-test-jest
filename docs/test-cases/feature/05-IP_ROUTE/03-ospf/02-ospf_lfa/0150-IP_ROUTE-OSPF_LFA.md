@@ -36,12 +36,25 @@
 四台设备两两全互联，A-C 链路开销为 2，其余链路开销为 1。C 与 D 之间的链路网段为 `172.16.1.0/24`，由 C、D 两端同时发布，因此该网段是一个多归前缀（MHP）。
 
 ```text
-   A-B: DUTA PortA <=> DUTB PortA
-   A-C: DUTA PortB <=> DUTC PortA
-   A-D: DUTA PortC <=> DUTD PortA
-   B-C: DUTB PortB <=> DUTC PortB
-   B-D: DUTB PortC <=> DUTD PortB
-   C-D: DUTC PortC <=> DUTD PortC（172.16.1.0/24）
+                                   +--------+
+       +-------------------PortB---|  DUTB  |--PortC----------+
+       |                           +----+---+                 |
+       |                                |                     |
+       |                              PortA                   |
+       |                                |                     |
+       |                              PortA                   |
+       |                                |                     |
+       |                           +----+---+                 |
+       |     +-------------PortB---|  DUTA  |--PortC----+     |
+       |     |                     +--------+           |     |
+       |     |                                          |     |
+       |     |                                          |     |
+     PortA PortA                                      PortB PortB
+       |     |                                          |     |
+       |     |                                          |     |
+     +-+-----+-+                                      +-+-----+-+
+     |  DUTC   |-----------PortC <=> PortC------------|  DUTD   |
+     +---------+                                      +---------+
 ```
 
 拓扑名称 / 来源：`four_devices_topo_links_type_4`（内置拓扑）。

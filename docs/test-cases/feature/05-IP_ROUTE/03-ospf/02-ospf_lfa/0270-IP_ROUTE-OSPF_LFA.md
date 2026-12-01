@@ -35,22 +35,22 @@
 
 ```text
 +--------+                   +--------+
-|  DUTB  |--PortB <=> PortA--|  DUTC  |
-+---+----+                   +---+----+
-    |                            |
-  PortA                        PortB
-    |                            |
-  PortA                        PortB
-    |                            |
-+---+----+                   +---+----+
-|  DUTA  |--PortB <=> PortA--|  DUTD  |
-+---+----+                   +--------+
-    |
-  PortC
-    |                          PortC
-    |                            |
-+---+----+                       |
-|  DUTE  |--PortB <=> PortC------+
+|  DUTB  |--PortB <=> PortA--|  DUTC  |--PortC
++---+----+                   +---+----+    |
+    |                            |         |
+  PortA                        PortB       |
+    |                            |         |
+  PortA                        PortB       |
+    |                            |         |
++---+----+                   +---+----+    |
+|  DUTA  |--PortB <=> PortA--|  DUTD  |    |
++---+----+                   +--------+    |
+    |                                      |
+  PortC                                    |
+    |                                      |
+    |                                      |
++---+----+                                 |
+|  DUTE  |--PortB <=> ---------------------+
 +--------+
 ```
 

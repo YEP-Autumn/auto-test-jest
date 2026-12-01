@@ -33,12 +33,25 @@
 ## 2. 组网与拓扑
 
 ```text
-            S = DUTA
-          / | \
-         /  |  \
-   N1=DUTB N2=DUTC B=DUTD
-        \   /    \
-         E = DUTE ---- DUTF = F
++--------+                   +--------+                   +--------+
+|  DUTB  |--PortC <=> PortA--|  DUTA  |--PortA <=> PortA--|  DUTC  |
++---+----+                   +---+----+                   +------+-+
+    |                            |                               |
+  PortB                        PortB                           PortB
+    |                            |                               |
+    |                            +----------------PortA-----+    |
+    |                                                       |    |
+  PortA                                                     |  PortB
+    |                                                       |    |
++---+----+                                                +-+----+-+
+|  DUTE  |                                                |  DUTD  |
++---+----+                                                +---+----+
+    |                                                         |
+  PortB                                                     PortC
+    |                                                         |
+    |                        +--------+                       |
+    +----------PortB---------|  DUTF  |--PortA----------------+
+                             +--------+
 ```
 
 拓扑名称 / 来源：`six_devices_topo_links_type_3`（内置拓扑）。

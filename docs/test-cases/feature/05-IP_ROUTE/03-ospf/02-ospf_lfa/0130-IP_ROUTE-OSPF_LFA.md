@@ -41,11 +41,17 @@
 | DUTB | — | PortB-PortA |
 
 ```text
-       DUTA -------- DUTB
-         \          /
-          \        /
-           \      /
-            DUTC
+                        +----------+                   +----------+
+StreamPort.A <=> PortD--|   DUTA   |--PortA <=> PortA--|   DUTB   |
+                        +-+-----+--+                   +----+-----+
+                          |     |                           |
+                        PortB PortC                         |
+                          |     |                         PortB
+                        PortB PortC                         |
+                          |     |                           |
+                        +-+-----+--+                        |
+StreamPort.B <=> PortD--|   DUTC   |--PortA-----------------+
+                        +----------+
 ```
 
 每条边都是一对一的点对点链路。

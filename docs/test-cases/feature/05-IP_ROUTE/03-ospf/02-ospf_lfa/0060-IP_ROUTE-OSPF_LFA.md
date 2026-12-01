@@ -34,10 +34,11 @@
 ## 2. 组网与拓扑
 
 ```text
-   逻辑端口 A <=> DUTA PortD
-   DUTA PortA   <=> DUTB PortA
-   DUTA PortC   <=> DUTB PortC
-   DUTB PortD   <=> 逻辑端口 B
+                         +--------+                   +--------+
+                         |        |--PortA <=> PortA--|        |
+ StreamPort.A <=> PortD--|  DUTA  |                   |  DUTB  |--PortD <=> StreamPort.B
+                         |        |--PortC <=> PortC--|        |
+                         +--------+                   +--------+
 ```
 
 拓扑名称 / 来源：`two_devices_topo_links_type_1`（内置拓扑）。

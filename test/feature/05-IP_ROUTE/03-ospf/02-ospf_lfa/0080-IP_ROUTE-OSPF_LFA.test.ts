@@ -25,24 +25,11 @@ afterAll(async () => {
 });
 
 /**
- * 并行链路反复主备切换稳定性：对 A-B 主链路执行 3 次“关闭 -> 恢复”。
- * PortA 为主链路（开销 1），PortB 为备份链路（开销 10）；A 到
- * 203.0.113.0/24 的主路径经 PortA，LFA 备份下一跳经 PortB。
- *
- *   StreamPort.A <=> DUTA PortD
- *   DUTA PortA   <=> DUTB PortA
- *   DUTA PortB   <=> DUTB PortB
- *   DUTB PortD   <=> StreamPort.B
- *
- * 地址规划：
- *   A-B 主链路: 10.0.12.0/24   A=.1  B=.2（开销 1）
- *   A-B 备链路: 10.0.21.0/24   A=.1  B=.2（开销 10）
- *   A 注入: 198.51.100.1/24
- *   B 出口: 203.0.113.1/24，测试仪 B=203.0.113.2
- *   Loopback0: A=1.1.1.1/32  B=2.2.2.2/32
- *
- * 所有 OSPF 点对点接口使能 BFD（mintx 3ms、minrx 3ms、multiplier 3），
- * 每个周期发送 6000 个报文，要求单周期丢包少于 50 个。
+ *                          +--------+                   +--------+
+ *                          |        |--PortA <=> PortA--|        |
+ *  StreamPort.A <=> PortD--|  DUTA  |                   |  DUTB  |--PortD <=> StreamPort.B
+ *                          |        |--PortB <=> PortB--|        |
+ *                          +--------+                   +--------+
  */
 test("并行链路连续 3 次故障恢复后，LFA 切换与单周期丢包不超过 50 个", async () => {
   testHelper.ExecConfigDutA([

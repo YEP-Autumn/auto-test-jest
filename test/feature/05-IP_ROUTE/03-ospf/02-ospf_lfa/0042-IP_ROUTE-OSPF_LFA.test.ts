@@ -25,29 +25,21 @@ afterAll(async () => {
 });
 
 /**
- * LFA 保护切换性能：四设备环形组网 A-B-C-D-A，A-D 开销 10，
- * A 到 C 侧前缀 203.0.113.0/24 的主路径为 A-B-C，LFA 备份为 A-D-C。
- * 测试仪以 1 包/ms 从 A 侧注入 UDP 流，在 C 侧收包；
- * 断开 A-B 后要求丢包少于 50 个，即切换中断小于 50ms。
- *
- *   StreamPort.A -- DUTA PortB
- *   DUTA PortA <=> DUTB PortA
- *   DUTB PortB <=> DUTC PortB
- *   DUTC PortC <=> DUTD PortC
- *   DUTD PortD <=> DUTA PortD
- *   DUTC PortA -- StreamPort.B
- *
- * 地址规划：
- *   A-B: 10.0.12.0/24     A=.1  B=.2
- *   B-C: 10.0.23.0/24     B=.1  C=.2
- *   C-D: 10.0.34.0/24     C=.1  D=.2
- *   D-A: 10.0.41.0/24     D=.1  A=.2（开销 10）
- *   A 注入: 198.51.100.1/24
- *   C 出口: 203.0.113.1/24，测试仪 B=203.0.113.2
- *   Loopback0: A=1.1.1.1/32  B=2.2.2.2/32  C=3.3.3.3/32  D=4.4.4.4/32
- *
- * 所有 OSPF 点对点接口同时使能 BFD（mintx 3ms、minrx 3ms、multiplier 3），
- * 由 BFD 快速检测邻居故障，配合 LFA 完成保护切换。
+ *                           +--------+                   +--------+
+ *   StreamPort.A <=> PortB--|  DUTA  |--PortA <=> PortA--|  DUTB  |
+ *                           +---+----+                   +---+----+
+ *                               |                            |
+ *                             PortD                        PortB
+ *                               |                            |
+ *                             PortD                        PortB
+ *                               |                            |
+ *                           +---+----+                   +---+----+
+ *                           |  DUTD  |--PortC <=> PortC--|  DUTC  |
+ *                           +--------+                   +---+----+
+ *                                                            |
+ *                                                           PortA
+ *                                                            |
+ *                                                       StreamPort.B
  */
 test("OSPF LFA + BFD 保护切换时 1 包/ms 流量丢包少于 50 个", async () => {
   testHelper.ExecConfigDutA([

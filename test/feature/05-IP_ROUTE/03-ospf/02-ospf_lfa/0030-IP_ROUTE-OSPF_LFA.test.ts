@@ -15,9 +15,6 @@ afterAll(async () => {
 });
 
 /**
- * 节点保护：A 到 C 的主路径为 A-B-C，B 故障时 LFA 备份路径为 A-D-C。
- * 同时关闭 B 的两个接口模拟节点故障，A 应绕开 B 通过 D 到达 C。
- *
  *    +--------+                   +--------+
  *    |  DUTA  |--PortA <=> PortA--|  DUTB  |
  *    +--------+                   +--------+
@@ -29,8 +26,6 @@ afterAll(async () => {
  *    +--------+                   +--------+
  *    |  DUTD  |--PortC <=> PortC--|  DUTC  |
  *    +--------+                   +--------+
- *
- * A-D 链路开销为 10，保证主路径唯一经过 B，且备份路径不经过 B。
  */
 test("B 节点故障后，OSPF LFA 通过 A-D-C 路径绕开故障节点并恢复", async () => {
   testHelper.ExecConfigDutA([

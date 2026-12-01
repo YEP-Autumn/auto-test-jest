@@ -26,41 +26,21 @@ afterAll(async () => {
 });
 
 /**
- * BGP 路由递归到 OSPF LFA 受保护前缀的性能验证：
- * 四设备环形组网 A-B-C-D-A，A-D 开销 10。
- * C 通过 iBGP 向 A/B/D 通告 203.0.113.0/24；A 的下一跳为 10.0.23.2，
- * A 的 BGP 路由递归到 OSPF 前缀 10.0.23.0/24，该前缀主路径为 A-B-C，
- * LFA 备份为 A-D-C。B/D 也运行 iBGP，并由 C 将下一跳设置为直连地址，
- * 使中间路由器具备目的网段路由。
- *
- * 测试仪以 1 包/ms 从 A 侧注入 UDP 流，在 C 侧收包；
- * 断开 A-B 后要求丢包少于 50 个，即切换中断小于 50ms，
- * 同时 BGP 会话保持 Established、BGP 下一跳保持 10.0.23.2，
- * 以证明切换来自 OSPF LFA，而不是 BGP 重新收敛。
- *
- * 已知限制：当前软件版本中，递归 BGP 路由的 FIB 表项不会继承 OSPF LFA
- * 的预安装备份路径。实测丢包约 2100~2500 个（约 2.1~2.5s），与 OSPF/BGP
- * 重新收敛时间相当，未达到 50ms。用例以 test.failing 固化该差距；
- * 固件修复后应改回 test(...)。
- *
- *   StreamPort.A -- DUTA PortB
- *   DUTA PortA <=> DUTB PortA
- *   DUTB PortB <=> DUTC PortB
- *   DUTC PortC <=> DUTD PortC
- *   DUTD PortD <=> DUTA PortD
- *   DUTC PortA -- StreamPort.B
- *
- * 地址规划：
- *   A-B: 10.0.12.0/24     A=.1  B=.2
- *   B-C: 10.0.23.0/24     B=.1  C=.2
- *   C-D: 10.0.34.0/24     C=.1  D=.2
- *   D-A: 10.0.41.0/24     D=.1  A=.2（开销 10）
- *   A 注入: 198.51.100.1/24
- *   C 出口: 203.0.113.1/24，测试仪 B=203.0.113.2
- *   Loopback0: A=1.1.1.1/32  B=2.2.2.2/32  C=3.3.3.3/32  D=4.4.4.4/32
- *
- * 所有 OSPF 点对点接口同时使能 BFD（mintx 3ms、minrx 3ms、multiplier 3），
- * 由 BFD 快速检测邻居故障，配合 LFA 完成保护切换。
+ *                           +--------+                   +--------+
+ *   StreamPort.A <=> PortB--|  DUTA  |--PortA <=> PortA--|  DUTB  |
+ *                           +---+----+                   +---+----+
+ *                               |                            |
+ *                             PortD                        PortB
+ *                               |                            |
+ *                             PortD                        PortB
+ *                               |                            |
+ *                           +---+----+                   +---+----+
+ *                           |  DUTD  |--PortC <=> PortC--|  DUTC  |
+ *                           +--------+                   +---+----+
+ *                                                            |
+ *                                                           PortA
+ *                                                            |
+ *                                                       StreamPort.B
  */
 test.failing(
   "BGP 路由递归到 OSPF LFA 受保护前缀时 1 包/ms 流量丢包少于 50 个",

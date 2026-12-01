@@ -15,30 +15,25 @@ afterAll(async () => {
 });
 
 /**
- * RFC 6571 Figure 3「Full Mesh」的 OSPF 等价拓扑：
- *   DUTA/DUTB/DUTC/DUTD 四台设备两两全互联，共 6 条链路，全部开销 1。
- *
- *   全互联拓扑中任意单条链路故障都不会造成目的不可达：
- *   A 到 C 的主路径为直连 A-C，备份路径可以是 A-B-C 或 A-D-C；
- *   A 到 B、A 到 D 同样存在至少一条绕行路径。
- *
- *   A-B: DUTA PortA <=> DUTB PortA
- *   A-C: DUTA PortB <=> DUTC PortA
- *   A-D: DUTA PortC <=> DUTD PortA
- *   B-C: DUTB PortB <=> DUTC PortB
- *   B-D: DUTB PortC <=> DUTD PortB
- *   C-D: DUTC PortC <=> DUTD PortC
- *
- * 地址规划：
- *   A-B: 10.0.12.0/24  A=.1 B=.2
- *   A-C: 10.0.13.0/24  A=.1 C=.2
- *   A-D: 10.0.14.0/24  A=.1 D=.2
- *   B-C: 10.0.23.0/24  B=.1 C=.2
- *   B-D: 10.0.24.0/24  B=.1 D=.2
- *   C-D: 10.0.34.0/24  C=.1 D=.2
- *   Loopback0: A=1.1.1.1/32  B=2.2.2.2/32  C=3.3.3.3/32  D=4.4.4.4/32
- *
- * 说明：本用例在初始 OSPF 配置中使能 LFA。
+ *                                    +--------+
+ *        +-------------------PortB---|  DUTB  |--PortC----------+
+ *        |                           +----+---+                 |
+ *        |                                |                     |
+ *        |                              PortA                   |
+ *        |                                |                     |
+ *        |                              PortA                   |
+ *        |                                |                     |
+ *        |                           +----+---+                 |
+ *        |     +-------------PortB---|  DUTA  |--PortC----+     |
+ *        |     |                     +--------+           |     |
+ *        |     |                                          |     |
+ *        |     |                                          |     |
+ *      PortA PortA                                      PortB PortB
+ *        |     |                                          |     |
+ *        |     |                                          |     |
+ *      +-+-----+-+                                      +-+-----+-+
+ *      |  DUTC   |-----------PortC <=> PortC------------|  DUTD   |
+ *      +---------+                                      +---------+
  */
 test("RFC 6571 Full Mesh 拓扑中所有目的前缀均有 LFA，单链路故障后仍可达", async () => {
   testHelper.ExecConfigDutA([

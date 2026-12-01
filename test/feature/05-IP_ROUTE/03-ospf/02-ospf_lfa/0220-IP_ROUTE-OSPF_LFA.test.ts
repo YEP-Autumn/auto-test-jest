@@ -15,34 +15,25 @@ afterAll(async () => {
 });
 
 /**
- * RFC 8518 Figure 2「MHP with Different ECMP Next Hops」原图：
- *   S = DUTA，N1 = DUTB，N2 = DUTC，B = DUTD，E = DUTE，F = DUTF。
- *
- *   S 到 P 的两条路径：
- *     S-N1-E-P：10 + 5 + 5 = 20
- *     S-B-F-P： 3 + 1 + 16 = 20
- *   因此 P 在 S 上形成经 N1 和 B 的 ECMP。
- *
- *            S
- *          / | \
- *         /  |  \
- *       N1   N2  B
- *        \   /    \
- *         E------ F
- *
- * 地址规划：
- *   S-N2: 10.1.3.0/24  S=.1 N2=.2
- *   S-B:  10.1.4.0/24  S=.1 B=.2
- *   S-N1: 10.1.2.0/24  S=.1 N1=.2
- *   N1-E: 10.2.5.0/24  N1=.1 E=.2
- *   N2-B: 10.3.4.0/24  N2=.1 B=.2
- *   B-F:  10.4.6.0/24  B=.1 F=.2
- *   E-F:  10.5.6.0/24  E=.1 F=.2
- *   Loopback0: 10.255.0.1~6/32
- *   MHP P: 192.0.2.1/32（E、F 双端发布，E 侧 cost 5，F 侧 cost 16）
- *
- * 说明：E/F 上 192.0.2.1/32 是 anycast/MHP，必须显式配置 router-id。
- * 本用例在初始 OSPF 配置中使能 LFA。
+ * +--------+                   +--------+                   +--------+
+ * |  DUTB  |--PortC <=> PortA--|  DUTA  |--PortA <=> PortA--|  DUTC  |
+ * +---+----+                   +---+----+                   +------+-+
+ *     |                            |                               |
+ *   PortB                        PortB                           PortB
+ *     |                            |                               |
+ *     |                            +----------------PortA-----+    |
+ *     |                                                       |    |
+ *   PortA                                                     |  PortB
+ *     |                                                       |    |
+ * +---+----+                                                +-+----+-+
+ * |  DUTE  |                                                |  DUTD  |
+ * +---+----+                                                +---+----+
+ *     |                                                         |
+ *   PortB                                                     PortC
+ *     |                                                         |
+ *     |                        +--------+                       |
+ *     +----------PortB---------|  DUTF  |--PortA----------------+
+ *                              +--------+
  */
 test("RFC 8518 Figure 2 原图中 MHP 的两个 ECMP 主下一跳在单路径故障后保持可达", async () => {
   testHelper.ExecConfigDutA([

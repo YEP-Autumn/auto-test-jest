@@ -25,22 +25,21 @@ afterAll(async () => {
 });
 
 /**
- * 不依赖 IP BFD，仅靠本地接口 shutdown 触发 OSPF LFA。
- *
- *   StreamPort.A -- DUTA PortB
- *   DUTA PortA   <=> DUTB PortA
- *   DUTB PortB   <=> DUTC PortB
- *   DUTC PortC   <=> DUTD PortC
- *   DUTD PortD   <=> DUTA PortD
- *   DUTC PortA   -- StreamPort.B
- *
- * 拓扑和地址与 0042 相同，A-D 开销 10，A 到 203.0.113.0/24 的主路径为
- * A-B-C，LFA 备份为 A-D-C。区别是本用例不配置 IP BFD，只依赖 A 本地
- * PortA shutdown 事件触发 LFA/OSPF 处理。
- *
- * 测试仪以 1 包/ms 发送 5000 个报文；丢包数近似等于切换中断的毫秒数。
- * 本用例用于测量无 BFD 时的切换时间：本地接口 shutdown 后，LFA 表
- * 已有备份条目，期望数据面在 50ms 内完成切换。
+ *                           +--------+                   +--------+
+ *   StreamPort.A <=> PortB--|  DUTA  |--PortA <=> PortA--|  DUTB  |
+ *                           +---+----+                   +---+----+
+ *                               |                            |
+ *                             PortD                        PortB
+ *                               |                            |
+ *                             PortD                        PortB
+ *                               |                            |
+ *                           +---+----+                   +---+----+
+ *                           |  DUTD  |--PortC <=> PortC--|  DUTC  |
+ *                           +--------+                   +---+----+
+ *                                                            |
+ *                                                           PortA
+ *                                                            |
+ *                                                       StreamPort.B
  */
 test("不依赖 BFD 时本地接口 shutdown 的 LFA 切换时间小于 50ms", async () => {
   testHelper.ExecConfigDutA([

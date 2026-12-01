@@ -24,10 +24,6 @@ function wait(ms: number): Promise<void> {
 }
 
 /**
- * 接口 LFA 角色：候选接口禁用后，该接口不能再作为其他前缀的备份下一跳；
- * 受保护接口禁用后，该接口上的主路径前缀不再被 LFA 保护。
- * 两种操作都应使 DUTA 的 `Protected by LFA` 计数下降，恢复配置后计数回升。
- *
  *    +--------+                   +--------+
  *    |  DUTA  |--PortA <=> PortA--|  DUTB  |
  *    +--------+                   +--------+
@@ -39,9 +35,6 @@ function wait(ms: number): Promise<void> {
  *    +--------+                   +--------+
  *    |  DUTD  |--PortC <=> PortC--|  DUTC  |
  *    +--------+                   +--------+
- *
- * 公共拓扑、地址与开销与 0010 用例一致：A-D 链路开销为 10，
- * A 到 C 的主路径为 A-B-C，备份路径为 A-D-C。
  */
 test("禁用候选接口或受保护接口后，LFA 保护计数按预期下降并可恢复", async () => {
   testHelper.ExecConfigDutA([

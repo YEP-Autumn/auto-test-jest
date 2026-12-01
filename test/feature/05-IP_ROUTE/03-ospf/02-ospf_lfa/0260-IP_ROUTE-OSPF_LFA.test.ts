@@ -15,38 +15,33 @@ afterAll(async () => {
 });
 
 /**
- * RFC 5286 Appendix A / Figure 7 的 9 台等价裁剪：
- *   S = DUTA，N = DUTB，A（ABR）= DUTC，F（area 2 转接）= DUTD，
- *   B（ABR）= DUTE，ASBR = DUTH，E = DUTF，X = DUTG。
- *
- * 设备槽位按 A~H 连续使用。为避免 ASBR 落在 110 矩阵设备上导致多区域
- * 邻居停在 Init，dut.mapping 将槽位 H 绑定到 106 矩阵设备。
- *
- * Area 1：
- *   S-N 40，N-A 5，A-ASBR 35，S-E 5，E-X 5，X-ASBR 5，B-S 5
- * Area 2：
- *   A-F 5，F-B 5，B-ASBR 22
- * Backbone：
- *   A-B 100
- *
- * 关键路径：
- *   S -> ASBR          : area 1，经 E-X，开销 15
- *   N -> ASBR          : area 1，经 A，开销 5 + 35 = 40
- *   A -> ASBR          : area 2，经 F-B，开销 5 + 5 + 22 = 32 < 35
- *   B -> ASBR          : area 1，经 S-E-X，开销 20 < 22
- *   F -> ASBR          : area 2，经 B，开销 5 + 22 = 27
- *
- * 因此 A 的流量会离开 area 1 进入 area 2，再经 B 回到 area 1 的 S，
- * 形成 RFC 5286 描述的“区域穿越”路径。
- *
- * 地址规划（S=1，N=2，ABR-A=3，F=4，ABR-B=5，ASBR=6，E=7，X=8）：
- *   S-N: 10.1.2.0/24    N-A: 10.2.3.0/24    A-ASBR(area1): 10.3.6.0/24
- *   S-E: 10.1.7.0/24    E-X: 10.7.8.0/24    X-ASBR: 10.8.6.0/24
- *   B-S: 10.1.5.0/24    A-F(area2): 10.3.4.0/24
- *   F-B(area2): 10.4.5.0/24                B-ASBR(area2): 10.5.6.0/24
- *   A-B(backbone): 10.3.5.0/24
- *   Loopback0: 10.255.0.1~8/32
- *   外部前缀：198.51.100.1/32（ASBR 用 redistribute connected 发布）
+ *        +--------+                              +--------+                              +--------+
+ *        |  DUTB  +-------PortA <=> PortA--------+  DUTA  +-------PortB <=> PortA--------+  DUTF  |
+ *        +---+----+                              +-+------+                              +---+----+
+ *            |                                     |                                         |
+ *          PortB                                 PortC                                     PortB
+ *            |                                     |                                         |
+ *          PortA                                   |                                       PortA
+ *            |                                     |                                         |
+ *        +---+----+                                |                                     +---+----+
+ *  +-----+  DUTC  +-----+                          |                                     |  DUTG  |
+ *  |     +-----+--+     |                        PortA                                   +------+-+
+ *  |           |        |                          |                                            |
+ *  |           |        |                        +-+------+                                   PortB
+ *  |           |        +----PortD <=> PortD-----+  DUTE  +-----+                               |
+ *  |           |                                 +---+----+     |                             PortB
+ *  |           |                                     |          |                               |
+ *  |           |                                   PortB        |                        +------+-+
+ *  |           |                                     |          +----PortC <=> PortC-----+  DUTH  |
+ *  |           |                                   PortB                                 +--+-----+
+ *  |           |                                     |                                      |
+ *  |           |                                 +---+----+                                 |
+ *  |           +---------PortC <=> PortA---------+  DUTD  |                                 |
+ *  |                                             +--------+                                 |
+ *  |                                                                                        |
+ *  |                                                                                        |
+ *  |                                                                                        |
+ *  +--------------------------------------PortB <=> PortA-----------------------------------+
  */
 test("RFC 5286 Figure 7 等价拓扑中 LFA 候选 N 的路径经区域穿越回到 S", async () => {
   testHelper.ExecConfigDutA([

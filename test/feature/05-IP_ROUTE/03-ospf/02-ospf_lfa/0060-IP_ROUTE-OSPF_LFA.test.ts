@@ -25,26 +25,11 @@ afterAll(async () => {
 });
 
 /**
- * 并行链路 LFA 保护切换打流：DUTA 与 DUTB 之间有两条链路，
- * PortA 为主链路（开销 1），PortC 为备份链路（开销 10）。
- * A 到 203.0.113.0/24 的主路径经 PortA，LFA 备份下一跳经 PortC。
- * 测试仪以 1 包/ms 从 A 侧注入 UDP 流，在 B 侧收包；
- * 关闭 A 的 PortA 后要求丢包少于 50 个，即切换中断小于 50ms。
- *
- *   StreamPort.A <=> DUTA PortD
- *   DUTA PortA   <=> DUTB PortA
- *   DUTA PortC   <=> DUTB PortC
- *   DUTB PortD   <=> StreamPort.B
- *
- * 地址规划：
- *   A-B 主链路: 10.0.12.0/24   A=.1  B=.2（开销 1）
- *   A-B 备链路: 10.0.21.0/24   A=.1  B=.2（开销 10）
- *   A 注入: 198.51.100.1/24
- *   B 出口: 203.0.113.1/24，测试仪 B=203.0.113.2
- *   Loopback0: A=1.1.1.1/32  B=2.2.2.2/32
- *
- * 所有 OSPF 点对点接口同时使能 BFD（mintx 3ms、minrx 3ms、multiplier 3），
- * 由 BFD 快速检测邻居故障，配合 LFA 完成保护切换。
+ *                          +--------+                   +--------+
+ *                          |        |--PortA <=> PortA--|        |
+ *  StreamPort.A <=> PortD--|  DUTA  |                   |  DUTB  |--PortD <=> StreamPort.B
+ *                          |        |--PortC <=> PortC--|        |
+ *                          +--------+                   +--------+
  */
 test("并行链路主链路故障后 LFA 切换到备份链路，1 包/ms 流量丢包少于 50 个", async () => {
   testHelper.ExecConfigDutA([

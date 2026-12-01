@@ -15,22 +15,17 @@ afterAll(async () => {
 });
 
 /**
- * LFA 保护从 link 升级为 link+node：
- *
- *   主路径：  A-B-C         （B 为主下一跳节点）
- *   初始备份：A-D-B-C       （经过 B，属于 link 保护）
- *   升级备份：A-E-C         （绕开 B，属于 link+node 保护）
- *
- * 初始关闭 E-C，只有 D 可作为 LFA（Type=link，Backup nbr=10.0.14.2）。
- * 打开 E-C 后，E 的路径开销更低且绕开 B，LFA 升级为
- * Type=link+node、Backup nbr=10.0.15.2，主路径始终为 A-B-C。
- * 再次关闭 E-C 后，应退回 link 保护。
- *
- * 地址规划：
- *   A-B: 10.0.12.0/24    B-C: 10.0.23.0/24
- *   A-D: 10.0.14.0/24    D-B: 10.0.24.0/24
- *   A-E: 10.0.15.0/24    E-C: 10.0.35.0/24
- *   Loopback0: 1.1.1.1 ~ 5.5.5.5/32
+ *                              +--------+                   +--------+
+ *     +------------ <=> PortC--|  DUTB  |--PortB <=> PortA--|  DUTC  |
+ *     |                        +---+----+                   +---+----+
+ *     |                            |                            |
+ *     |                          PortA                        PortB
+ *     |                            |                            |
+ *   PortB                        PortA                        PortB
+ *     |                            |                            |
+ * +---+----+                   +---+----+                   +---+----+
+ * |  DUTD  |--PortA <=> PortB--|  DUTA  |--PortC <=> PortA--|  DUTE  |
+ * +--------+                   +---+----+                   +--------+
  */
 test("LFA 保护随绕开主下一跳节点的备份路径出现由 link 升级为 link+node", async () => {
   testHelper.ExecConfigDutA([

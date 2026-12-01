@@ -27,43 +27,35 @@ afterAll(async () => {
 });
 
 /**
- * 6 设备双 ECMP 主路径 + 两条独立 LFA 备份路径：
- *
- *   StreamPort.A -- DUTA PortE
- *   DUTA PortA   <=> DUTB PortA      A-B  ECMP 主路径 1
- *   DUTA PortB   <=> DUTC PortA      A-C  ECMP 主路径 2
- *   DUTA PortC   <=> DUTD PortA      A-D  B 成员的独立 LFA 首跳
- *   DUTA PortD   <=> DUTE PortA      A-E  C 成员的独立 LFA 首跳
- *   DUTB PortB   <=> DUTF PortA      B-F
- *   DUTC PortB   <=> DUTF PortB      C-F
- *   DUTD PortB   <=> DUTB PortC      D-B
- *   DUTE PortB   <=> DUTC PortC      E-C
- *   DUTF PortC   -- StreamPort.B
- *
- * 全部链路开销为 1，DUTA 到 203.0.113.0/24 的主路径为 A-B-F 和 A-C-F，
- * 开销均为 2，形成两个 ECMP 成员。
- *
- * 设备优先节点保护 LFA 时，预期：
- *   Primary 2.2.2.2（DUTB） -> Backup 10.0.15.2（DUTE，A-E-C-F）
- *   Primary 3.3.3.3（DUTC） -> Backup 10.0.14.2（DUTD，A-D-B-F）
- * 若实现选择链路保护候选，则 B->D、C->E 的独立配对同样满足判定。
- *
- * 为排除“另一个 ECMP 成员恰好也是 LFA”的干扰，在 DUTA 连接 DUTB/DUTC
- * 的接口上执行 candidate disable，使两个主下一跳不再作为彼此的备份。
- *
- * 地址规划：
- *   A-B: 10.0.12.0/24   A=.1  B=.2
- *   A-C: 10.0.13.0/24   A=.1  C=.2
- *   A-D: 10.0.14.0/24   A=.1  D=.2
- *   A-E: 10.0.15.0/24   A=.1  E=.2
- *   B-F: 10.0.26.0/24   B=.1  F=.2
- *   C-F: 10.0.36.0/24   C=.1  F=.2
- *   D-B: 10.0.24.0/24   D=.1  B=.2
- *   E-C: 10.0.35.0/24   E=.1  C=.2
- *   A 注入: 198.51.100.1/24
- *   F 出口: 203.0.113.1/24，测试仪 B=203.0.113.2
- *   Loopback0: A=1.1.1.1/32  B=2.2.2.2/32  C=3.3.3.3/32
- *              D=4.4.4.4/32  E=5.5.5.5/32  F=6.6.6.6/32
+ *                                  StreamPort.A
+ *                                        |
+ *                                      PortE
+ *                                        |
+ * +--------------------------------------+--------------------------------------+
+ * |                                    DUTA                                     |
+ * +-----+---------------------+------------------+-----------------------+------+
+ *       |                     |                  |                       |
+ *     PortC                 PortA              PortB                   PortD
+ *       |                     |                  |                       |
+ *     PortA                 PortA              PortA                   PortA
+ *       |                     |                  |                       |
+ * +-----+------+        +-----+------+     +-----+------+          +-----+------+
+ * |    DUTD    |        |    DUTB    |     |    DUTC    |          |    DUTE    |
+ * +-----+------+        +-+--------+-+     +--+------+--+          +-----+------+
+ *       |                 |        |          |      |                   |
+ *     PortB             PortC    PortB      PortB  PortC               PortB
+ *       |                 |        |          |      |                   |
+ *       +-----------------+        |          |      +-------------------+
+ *                                  |          |
+ *                                PortA      PortB
+ *                                  |          |
+ *                             +----+----------+----+
+ *                             |        DUTF        |
+ *                             +---------+----------+
+ *                                       |
+ *                                     PortC
+ *                                       |
+ *                                 StreamPort.B
  */
 test("6 设备双 ECMP 主路径下，每个成员分别使用独立的第三方 LFA 备份路径", async () => {
   testHelper.ExecConfigDutA([

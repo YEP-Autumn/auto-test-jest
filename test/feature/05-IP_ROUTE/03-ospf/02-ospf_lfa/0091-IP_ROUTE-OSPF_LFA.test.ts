@@ -27,33 +27,21 @@ afterAll(async () => {
 });
 
 /**
- * ECMP 每个成员分别继承自己的 LFA 备份下一跳：
- * 四设备环 A-B-C-D-A 全部链路开销为 1，DUTA 到 203.0.113.0/24
- * 形成两条等价主路径 A-B-C 和 A-D-C。
- *
- * LFA 逐前缀明细中应同时出现两行：
- *   Primary 2.2.2.2（DUTB） -> Backup 10.0.41.1（DUTD）
- *   Primary 4.4.4.4（DUTD） -> Backup 10.0.12.2（DUTB）
- * 即每个 ECMP 成员都以另一个成员作为自己的修复路径。
- *
- *   StreamPort.A -- DUTA PortB
- *   DUTA PortA   <=> DUTB PortA
- *   DUTB PortB   <=> DUTC PortB
- *   DUTC PortC   <=> DUTD PortC
- *   DUTD PortD   <=> DUTA PortD
- *   DUTC PortA   -- StreamPort.B
- *
- * 地址规划：
- *   A-B: 10.0.12.0/24   A=.1  B=.2
- *   B-C: 10.0.23.0/24   B=.1  C=.2
- *   C-D: 10.0.34.0/24   C=.1  D=.2
- *   D-A: 10.0.41.0/24   D=.1  A=.2
- *   A 注入: 198.51.100.1/24
- *   C 出口: 203.0.113.1/24，测试仪 B=203.0.113.2
- *   Loopback0: A=1.1.1.1/32  B=2.2.2.2/32  C=3.3.3.3/32  D=4.4.4.4/32
- *
- * 两个故障周期分别关闭 A-B 和 A-D，每个周期 1 包/ms 发送 6000 个报文，
- * 要求接收匹配数大于 5950，验证两个 ECMP 成员的 LFA 修复路径均可用。
+ *                           +--------+                   +--------+
+ *   StreamPort.A <=> PortB--|  DUTA  |--PortA <=> PortA--|  DUTB  |
+ *                           +---+----+                   +---+----+
+ *                               |                            |
+ *                             PortD                        PortB
+ *                               |                            |
+ *                             PortD                        PortB
+ *                               |                            |
+ *                           +---+----+                   +---+----+
+ *                           |  DUTD  |--PortC <=> PortC--|  DUTC  |
+ *                           +--------+                   +---+----+
+ *                                                            |
+ *                                                           PortA
+ *                                                            |
+ *                                                       StreamPort.B
  */
 test("ECMP 的每个成员分别使用各自的 LFA 备份路径，单成员故障时 1 包/ms 丢包少于 50 个", async () => {
   testHelper.ExecConfigDutA([

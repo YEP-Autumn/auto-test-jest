@@ -15,10 +15,6 @@ afterAll(async () => {
 });
 
 /**
- * 链路保护：A 到 C 的主路径为 A-B-C，LFA 备份路径为 A-D-C。
- * 关闭 A 的 PortA（A-B 链路）后，A 应通过 PortD 将流量切换到 D，
- * 目的前缀保持可达；恢复链路后应回到主路径。
- *
  *    +--------+                   +--------+
  *    |  DUTA  |--PortA <=> PortA--|  DUTB  |
  *    +--------+                   +--------+
@@ -30,8 +26,6 @@ afterAll(async () => {
  *    +--------+                   +--------+
  *    |  DUTD  |--PortC <=> PortC--|  DUTC  |
  *    +--------+                   +--------+
- *
- * A-D 链路开销为 10，保证 A 到 C 的主路径唯一经过 B。
  */
 test("A-B 主链路故障后，OSPF LFA 将流量切换到 A-D-C 备份路径并恢复", async () => {
   testHelper.ExecConfigDutA([

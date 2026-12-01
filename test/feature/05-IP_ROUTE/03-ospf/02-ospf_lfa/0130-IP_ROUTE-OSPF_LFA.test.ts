@@ -15,37 +15,17 @@ afterAll(async () => {
 });
 
 /**
- * RFC 6571 Figure 2「Triangle」的 OSPF 等价拓扑：
- *   C1 = DUTA，C2 = DUTB，E1 = DUTC。
- *   C1-C2、C1-E1、C2-E1 三条链路开销相同（1）。
- *
- *   A 到 C 的主路径为直连 A-C，备份路径为 A-B-C；
- *   邻居 B 满足 RFC 5286 Inequality 1：
- *   D_opt(B,C)=1 < D_opt(B,A)=1 + D_opt(A,C)=1 = 2。
- *   因此三角拓扑中 A-C 直连链路具备链路保护的 LFA。
- *
- *   链路矩阵（行 -> 列，值为本端端口-对端端口）：
- *
- *          DUTB          DUTC
- *   DUTA  PortA-PortA   PortB-PortB
- *   DUTB                PortB-PortA
- *
- *   拓扑形状（每一条边都是一对一的点对点链路）：
- *
- *        DUTA -------- DUTB
- *          \          /
- *           \        /
- *            \      /
- *             DUTC
- *
- * 地址规划：
- *   A-B: 10.0.12.0/24  A=.1 B=.2
- *   A-C: 10.0.13.0/24  A=.1 C=.2
- *   B-C: 10.0.23.0/24  B=.1 C=.2
- *   Loopback0: A=1.1.1.1/32  B=2.2.2.2/32  C=3.3.3.3/32
- *
- * 说明：拓扑中的 A PortC <=> C PortC 并行链路保持二层默认状态，不参与 OSPF。
- * 本用例在初始 OSPF 配置中使能 LFA。
+ *                         +----------+                   +----------+
+ * StreamPort.A <=> PortD--|   DUTA   |--PortA <=> PortA--|   DUTB   |
+ *                         +-+-----+--+                   +----+-----+
+ *                           |     |                           |
+ *                         PortB PortC                         |
+ *                           |     |                         PortB
+ *                         PortB PortC                         |
+ *                           |     |                           |
+ *                         +-+-----+--+                        |
+ * StreamPort.B <=> PortD--|   DUTC   |--PortA-----------------+
+ *                         +----------+
  */
 test("RFC 6571 Triangle 拓扑中直连链路故障后可通过第三条边恢复", async () => {
   testHelper.ExecConfigDutA([

@@ -27,28 +27,21 @@ afterAll(async () => {
 });
 
 /**
- * ECMP 与 LFA 共存：四设备环全部链路使用相同开销。
- * DUTA 到 203.0.113.0/24 存在两条等价路径 A-B-C 和 A-D-C，
- * OSPF 应形成 ECMP；关闭 A-B 后，A-D-C 应接管且不出现整前缀黑洞。
- *
- *   StreamPort.A -- DUTA PortB
- *   DUTA PortA   <=> DUTB PortA
- *   DUTB PortB   <=> DUTC PortB
- *   DUTC PortC   <=> DUTD PortC
- *   DUTD PortD   <=> DUTA PortD
- *   DUTC PortA   -- StreamPort.B
- *
- * 地址规划：
- *   A-B: 10.0.12.0/24   A=.1  B=.2
- *   B-C: 10.0.23.0/24   B=.1  C=.2
- *   C-D: 10.0.34.0/24   C=.1  D=.2
- *   D-A: 10.0.41.0/24   D=.1  A=.2
- *   A 注入: 198.51.100.1/24
- *   C 出口: 203.0.113.1/24，测试仪 B=203.0.113.2
- *   Loopback0: A=1.1.1.1/32  B=2.2.2.2/32  C=3.3.3.3/32  D=4.4.4.4/32
- *
- * 所有链路开销保持默认值 1，A 到目标前缀形成 ECMP。
- * 本用例不使用 BFD，故障由本地接口 shutdown 触发。
+ *                           +--------+                   +--------+
+ *   StreamPort.A <=> PortB--|  DUTA  |--PortA <=> PortA--|  DUTB  |
+ *                           +---+----+                   +---+----+
+ *                               |                            |
+ *                             PortD                        PortB
+ *                               |                            |
+ *                             PortD                        PortB
+ *                               |                            |
+ *                           +---+----+                   +---+----+
+ *                           |  DUTD  |--PortC <=> PortC--|  DUTC  |
+ *                           +--------+                   +---+----+
+ *                                                            |
+ *                                                           PortA
+ *                                                            |
+ *                                                       StreamPort.B
  */
 test("等开销 ECMP 下单路径故障时流量切到另一条等价路径，1 包/ms 丢包少于 50 个", async () => {
   testHelper.ExecConfigDutA([

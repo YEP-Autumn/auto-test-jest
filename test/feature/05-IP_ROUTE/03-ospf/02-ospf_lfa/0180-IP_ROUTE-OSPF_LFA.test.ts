@@ -24,15 +24,6 @@ function wait(ms: number): Promise<void> {
 }
 
 /**
- * 非对称开销对 LFA 计算的影响：
- *   初始环形组网全部链路开销为 1，DUTA 到 DUTC 有 A-B-C 和 A-D-C 两条等开销路径。
- *   将 DUTD 的 PortC 出方向开销改为 100 后，DUTD 到 DUTC Loopback 的最短路径会绕回
- *   DUTA，原本可作为 LFA 的 D 邻居不再满足无环条件，A 的受保护前缀数应下降。
- *   恢复开销后，受保护前缀数应回升。
- *
- *   注意：接口开销是出方向属性，DUTD PortC 开销 100 只影响 D->C 方向，
- *   因此本用例同时覆盖了非对称开销场景。
- *
  *    +--------+                   +--------+
  *    |  DUTA  |--PortA <=> PortA--|  DUTB  |
  *    +--------+                   +--------+

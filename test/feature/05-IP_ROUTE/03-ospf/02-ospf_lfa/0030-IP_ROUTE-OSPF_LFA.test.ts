@@ -143,6 +143,24 @@ test("B 节点故障后，OSPF LFA 通过 A-D-C 路径绕开故障节点并恢�
     new RegExp("Fast-reroute per-prefix\\s*:\\s*enabled"),
     new RegExp("Protected by LFA\\s*:\\s*[1-9]\\d*"),
   ]);
+  // 备份路径 A-D-C 绕开主下一跳 B，3.3.3.3/32 应为 link+node 保护。
+  testHelper.ReadyCheckDutA(
+    "show ip ospf fast-reroute per-prefix",
+    new RegExp(
+      "3\\.3\\.3\\.3/32\\s+link\\+node\\s+2\\.2\\.2\\.2\\s+10\\.0\\.41\\.1",
+    ),
+    60_000,
+  );
+  testHelper.ExecRetMatchDutA("show ip ospf fast-reroute per-prefix", [
+    new RegExp(
+      "3\\.3\\.3\\.3/32\\s+link\\+node\\s+2\\.2\\.2\\.2\\s+10\\.0\\.41\\.1",
+    ),
+  ]);
+  testHelper.ReadyCheckDutA(
+    "show ip route 3.3.3.3",
+    new RegExp("repair path: 10\\.0\\.41\\.1 via"),
+    60_000,
+  );
   testHelper.ExecRetMatchDutA("show ip ospf neighbor", "10.0.12.2");
   testHelper.ExecRetMatchDutA("show ip ospf route", [
     "3.3.3.3/32",

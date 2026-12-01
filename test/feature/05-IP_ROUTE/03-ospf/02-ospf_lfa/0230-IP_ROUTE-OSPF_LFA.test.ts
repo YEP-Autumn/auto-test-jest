@@ -35,7 +35,7 @@ afterAll(async () => {
  *     +----------PortB---------|  DUTF  |--PortA----------------+
  *                              +--------+
  */
-test("双 ASBR 发布同一外部前缀时，主路径故障后流量切换到备用 ASBR", async () => {
+test("双 ASBR 发布同一外部前缀时，连续两次主路径故障后切换到备用 ASBR", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
     `interface ${Port.A}`,

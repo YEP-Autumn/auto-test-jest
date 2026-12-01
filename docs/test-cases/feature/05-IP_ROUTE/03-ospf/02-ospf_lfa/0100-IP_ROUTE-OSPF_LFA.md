@@ -1,4 +1,4 @@
-# 多区域 ABR 汇总、外部 Type-1/Type-2 与默认路由在 LFA 使能后正确发布
+# 多区域 ABR 汇总、外部 Type-1/Type-2 与默认路由正确发布但不受 LFA 保护，单 ABR 故障后撤销
 
 > 本文依据 `docs/spec/test-case-template.md` 编写；文档中的子用例与用例编号一一对应。
 > 自动化实现：`0100-IP_ROUTE-OSPF_LFA.test.ts`（可选，手工执行时省略）
@@ -6,7 +6,7 @@
 ## 1. 基本信息
 
 - 用例编号：`0100`
-- 用例标题：多区域 ABR 汇总、外部 Type-1/Type-2 与默认路由在 LFA 使能后正确发布
+- 用例标题：多区域 ABR 汇总、外部 Type-1/Type-2 与默认路由正确发布但不受 LFA 保护，单 ABR 故障后撤销
 - 所属特性 / 分组：`05-IP_ROUTE` / `OSPF配置` / `OSPF LFA`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化工具 / 手工

@@ -27,7 +27,7 @@
 | `0040-IP_ROUTE-OSPF_LFA.test.ts` | [0040-IP_ROUTE-OSPF_LFA.md](0040-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
 | `0041-IP_ROUTE-OSPF_LFA.test.ts` | [0041-IP_ROUTE-OSPF_LFA.md](0041-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
 | `0042-IP_ROUTE-OSPF_LFA.test.ts` | [0042-IP_ROUTE-OSPF_LFA.md](0042-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
-| `0043-IP_ROUTE-OSPF_LFA.test.ts` | [0043-IP_ROUTE-OSPF_LFA.md](0043-IP_ROUTE-OSPF_LFA.md) | 已有文档 |
+| `0043-IP_ROUTE-OSPF_LFA.test.ts` | [0043-IP_ROUTE-OSPF_LFA.md](0043-IP_ROUTE-OSPF_LFA.md) | 已有文档，已知失败（test.failing） |
 | `0050-IP_ROUTE-OSPF_LFA.test.ts` | [0050-IP_ROUTE-OSPF_LFA.md](0050-IP_ROUTE-OSPF_LFA.md) | 已有文档 |
 | `0060-IP_ROUTE-OSPF_LFA.test.ts` | [0060-IP_ROUTE-OSPF_LFA.md](0060-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
 | `0062-IP_ROUTE-OSPF_LFA.test.ts` | [0062-IP_ROUTE-OSPF_LFA.md](0062-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |

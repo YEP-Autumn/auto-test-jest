@@ -1,4 +1,4 @@
-# RFC 6571 Figure 3 Full Mesh 原图中 E1 到 MHP 的 ECMP 和单链路故障恢复
+# RFC 6571 Figure 3 Full Mesh 原图中 E1 到 MHP 的路径与单链路故障恢复（允许 ECMP 或单下一跳）
 
 > 本文依据 `docs/spec/test-case-template.md` 编写；文档中的子用例与用例编号一一对应。
 > 自动化实现：`0190-IP_ROUTE-OSPF_LFA.test.ts`（可选，手工执行时省略）
@@ -6,7 +6,7 @@
 ## 1. 基本信息
 
 - 用例编号：`0190`
-- 用例标题：RFC 6571 Figure 3 Full Mesh 原图中 E1 到 MHP 的 ECMP 和单链路故障恢复
+- 用例标题：RFC 6571 Figure 3 Full Mesh 原图中 E1 到 MHP 的路径与单链路故障恢复（允许 ECMP 或单下一跳）
 - 所属特性 / 分组：`05-IP_ROUTE` / `OSPF配置` / `OSPF LFA`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化工具 / 手工

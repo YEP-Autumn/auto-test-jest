@@ -19,7 +19,7 @@ afterAll(async () => {
  * |  DUTA  |--PortA <=> PortA--|  DUTB  |--PortB <=> PortB--|  DUTC  |
  * +--------+                   +--------+                   +--------+
  */
-test("多区域 ABR 汇总、外部 Type-1/Type-2 与默认路由在 LFA 使能后正确发布", async () => {
+test("多区域 ABR 汇总、外部 Type-1/Type-2 与默认路由正确发布但不受 LFA 保护，单 ABR 故障后撤销", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
     `interface ${Port.A}`,

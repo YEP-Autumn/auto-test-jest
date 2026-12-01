@@ -35,7 +35,7 @@ afterAll(async () => {
  *      |  DUTC   |-----------PortC <=> PortC------------|  DUTD   |
  *      +---------+                                      +---------+
  */
-test("RFC 8518 多归前缀具有不同主备下一跳时，主备路径切换与故障恢复符合预期", async () => {
+test("RFC 8518 多归前缀主路径故障后经其他发布者保持可达", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
     `interface ${Port.A}`,

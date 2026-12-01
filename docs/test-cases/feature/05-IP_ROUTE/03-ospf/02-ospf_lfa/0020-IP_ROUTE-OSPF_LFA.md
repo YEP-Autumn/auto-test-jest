@@ -193,10 +193,11 @@ end
 | --- | --- | --- | --- |
 | 1 | 邻居基线检查 | `show ip ospf neighbor` | DUTA 与 DUTB、DUTD 的邻居状态均为 `Full` |
 | 2 | LFA 覆盖基线 | `show ip ospf fast-reroute per-prefix` | `Protected by LFA` 大于 0 |
-| 3 | 主路径基线 | `show ip ospf route` | `3.3.3.3/32` 的下一跳为 `10.0.12.2` |
-| 4 | 连通性基线 | `ping 3.3.3.3` | `0% packet loss` |
-| 5 | 注入 A-B 主链路故障 | 见 4.3 | 路由切换到 A-D-C 备份路径 |
-| 6 | 恢复 A-B 主链路 | 见 4.4 | 主路径回切，邻居与 LFA 覆盖恢复 |
+| 3 | LFA 类型与修复路径基线 | `show ip ospf fast-reroute per-prefix`、`show ip route 3.3.3.3` | `3.3.3.3/32` 为 `link+node 2.2.2.2 10.0.41.1`，`repair path` 为 `10.0.41.1` |
+| 4 | 主路径基线 | `show ip ospf route` | `3.3.3.3/32` 的下一跳为 `10.0.12.2` |
+| 5 | 连通性基线 | `ping 3.3.3.3` | `0% packet loss` |
+| 6 | 注入 A-B 主链路故障 | 见 4.3 | 路由切换到 A-D-C 备份路径 |
+| 7 | 恢复 A-B 主链路 | 见 4.4 | 主路径回切，邻居与 LFA 覆盖恢复 |
 
 ### 4.3 触发与流量发送
 
@@ -236,13 +237,14 @@ end
 | --- | --- | --- |
 | 协议状态面 | `show ip ospf neighbor` | 故障前邻居为 `Full`；故障后不再包含 `10.0.12.2`；恢复后重新包含 `10.0.12.2` |
 | 协议配置面 | `show ip ospf fast-reroute per-prefix` | 故障前 `Fast-reroute per-prefix : enabled` 且 `Protected by LFA` 大于 0；恢复后 `Protected by LFA` 大于 0 |
+| LFA 明细面 | `show ip ospf fast-reroute per-prefix`、`show ip route 3.3.3.3` | 故障前 `3.3.3.3/32` 为 `link+node 2.2.2.2 10.0.41.1`，`repair path` 为 `10.0.41.1` |
 | 表项面 | `show ip ospf route` | `3.3.3.3/32` 的下一跳依次为 `10.0.12.2`（故障前）、`10.0.41.1`（故障中）、`10.0.12.2`（恢复后） |
 | 路由表面 | `show ip route 3.3.3.3` | 故障中下一跳包含 `via 10.0.41.1`；恢复后下一跳包含 `via 10.0.12.2` |
 | 转发面 | `ping 3.3.3.3` | 故障前、故障中、恢复后均为 `0% packet loss` |
 
 ### 4.6 判定标准
 
-- 4.2 步骤 1 至 4 全部满足：邻居 `Full`，`Protected by LFA` 大于 0，主路径下一跳为 `10.0.12.2`，`ping 3.3.3.3` 丢包率为 0%。
+- 4.2 步骤 1 至 5 全部满足：邻居 `Full`，`Protected by LFA` 大于 0，`3.3.3.3/32` 为 `link+node 2.2.2.2 10.0.41.1`，`repair path` 为 `10.0.41.1`，主路径下一跳为 `10.0.12.2`，`ping 3.3.3.3` 丢包率为 0%。
 - 4.3 触发后：`show ip route 3.3.3.3` 下一跳包含 `via 10.0.41.1`，`show ip ospf route` 中 `3.3.3.3/32` 的下一跳为 `10.0.41.1`，`ping 3.3.3.3` 丢包率为 0%。
 - 4.4 恢复后：邻居重新包含 `10.0.12.2`，`show ip route 3.3.3.3` 下一跳包含 `via 10.0.12.2`，`Protected by LFA` 大于 0，`ping 3.3.3.3` 丢包率为 0%。
 - 上述条件全部满足且第 5 章清理成功：结论为 `Pass`。

@@ -33,7 +33,7 @@ afterAll(async () => {
  * |  DUTB   |-----------------PortB <=> PortB-----------------|  DUTC   |
  * +---------+                                                 +---------+
  */
-test("RFC 6571 Triangle 原图中 MHP 和链路保护在单链路故障后保持可达", async () => {
+test("RFC 6571 Triangle 原图中 MHP 在单链路故障后保持可达", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
     `interface ${Port.A}`,

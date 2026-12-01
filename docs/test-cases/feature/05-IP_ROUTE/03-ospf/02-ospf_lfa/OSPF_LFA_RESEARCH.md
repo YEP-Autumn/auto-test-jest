@@ -252,7 +252,7 @@ A-D 链路开销设为 10 的原因：
 | ECMP 共存 | 是 | 0090 | 等开销 ECMP，多流发送 5000 包，单路径故障后无整前缀黑洞 |
 | ECMP 每成员独立 LFA | 是 | 0091 | 两行 LFA 明细分别为 Primary B/Backup D、Primary D/Backup B；两个成员分别故障后由各自 LFA 路径转发，单周期 6000 包丢包 <50 |
 | ECMP 每成员独立第三方 LFA | 是 | 0092 | 6 设备双主路径 + 双备份路径；B 成员备份经 E，C 成员备份经 D；两个主接口同时故障后流量经 D/E 两条备份路径转发 |
-| 区域间前缀                         | 是         | 0100       | 多区域 ABR 汇总后的区域间路由；单 ABR 路径故障后区域间、外部和默认路由撤销           |
+| 区域间前缀                         | 是         | 0100       | 多区域 ABR 汇总后的区域间路由不受 LFA 保护；单 ABR 路径故障后区域间、外部和默认路由撤销 |
 | 外部路由                           | 是         | 0100、0230 | 0100 覆盖 Type-1/Type-2 与默认路由；0230 覆盖双 ASBR 多归外部前缀                    |
 | ASBR 外部路由汇总                  | 否         | 待实现     | `summary-address` 设计见 4.7.1；当前无独立脚本                                       |
 | 默认路由 | 是 | 0100 | `default-information originate always`；独立设计见 4.7.2 |
@@ -266,15 +266,15 @@ A-D 链路开销设为 10 的原因：
 | RFC 5286 Figure 1 基本拓扑 | 是 | 0110 | 四设备环按 5/8/4/3 开销构造，N1 满足 Inequality 1 |
 | RFC 5286 Figure 1 反例 | 是 | 0120 | N1-D 开销 30，Inequality 1 不成立，S 到 D 的 Loopback 不再受保护（仅剩 N1 直连网段） |
 | RFC 6571 Triangle | 是 | 0130 | 三设备三角拓扑，直连链路故障后经第三条边恢复 |
-| RFC 6571 Full Mesh | 是 | 0140 | 四设备全互联，所有目的有 LFA，单链路故障后可达 |
-| RFC 8518 MHP（不同主备下一跳） | 是 | 0150 | C/D 双端发布同一前缀，A 以 C 为主、D 为备份下一跳 |
+| RFC 6571 Full Mesh | 是 | 0140 | 四设备全互联，`Protected by LFA` 等于 `Intra-area prefixes`，单链路故障后可达 |
+| RFC 8518 MHP（多发布者） | 是 | 0150 | C/D 双端发布同一前缀，主路径故障后经其他发布者保持可达 |
 | RFC 6571 Figure 1 原图             | 是         | 0160       | 9 设备原图规模拓扑，S 到 D 主路径故障后由 A 或 F 作为 LFA 恢复                       |
-| RFC 6571 Figure 2 原图             | 是         | 0170       | 4 设备还原 Triangle 原图，MHP 和链路保护在单链路故障后保持可达                       |
+| RFC 6571 Figure 2 原图             | 是         | 0170       | 4 设备还原 Triangle 原图，MHP 在单链路故障后保持可达                                 |
 | RFC 6571 Figure 3 原图             | 是         | 0190       | 6 设备 Full Mesh，E1 到 MHP 的路径与单链路故障恢复；远端 MHP 不强制 ECMP             |
 | RFC 6571 Figure 4 原图             | 是         | 0200       | 9 设备 Square，E1 到 MHP 的 ECMP 与单链路故障恢复                                    |
 | RFC 6571 Figure 5 Extended U       | 是         | 0210       | GRE over Loopback 形成 C1/C2 逻辑邻居，保持 LFA 覆盖                                 |
 | RFC 8518 Figure 2 原图             | 是         | 0220       | MHP 的两个 ECMP 主下一跳在单路径故障后保持可达                                       |
-| RFC 8518 §4.2 双 ASBR              | 是         | 0230       | 双 ASBR 发布同一外部前缀，主路径故障后切换到备用 ASBR                                |
+| RFC 8518 §4.2 双 ASBR              | 是         | 0230       | 双 ASBR 发布同一外部前缀，连续两次主路径故障后切换到备用 ASBR                        |
 | RFC 8518 Figure 1                  | 是         | 0240       | 共享同一主下一跳的 MHP 在主链路故障后保持可达                                        |
 | RFC 8518 Figure 3 MAX_METRIC       | 是         | 0250       | 反向 MAX_METRIC 链路仍可作为 D1 的候选 LFA                                           |
 | RFC 5286 Figure 7                  | 是         | 0260       | 9 设备等价裁剪（原图约 11 台），LFA 候选 N 的路径经区域穿越回到 S                    |
@@ -401,15 +401,15 @@ default-information originate always metric-type 2
 | 0110 | RFC 5286 Figure 1 | 四设备环 S-E-D-N1 | N1 满足 Inequality 1，可作为 LFA；S-E 故障后经 N1 恢复 | 开销 5/8/4/3 |
 | 0120 | RFC 5286 Figure 1 反例 | 四设备环 S-E-D-N1 | N1-D 开销 30，`30 < 8 + 9` 不成立，S 到 D 的 Loopback 不再受保护 | 与 0110 成对，验证严格不等式；保护总数由 5 降为 1 |
 | 0130 | RFC 6571 Figure 2 Triangle | 三设备三角 C1-C2-E1 | 直连 C1-E1 故障后经 C2 恢复；Triangle 链路保护 | 受 4 DUT 限制，省略 E2 |
-| 0140 | RFC 6571 Figure 3 Full Mesh | 四设备全互联 6 链路 | 所有目的前缀有 LFA；单链路故障后仍可达 | 新增 `four_devices_topo_links_type_4` |
-| 0150 | RFC 8518 Figure 2 | 四设备全互联，C-D 网段双端发布 | MHP 的两个发布者对应不同主/备下一跳 | MHP 逐前缀 LFA 条目可能缺失，必检项为 MHP 主备路径切换和故障后可达性 |
+| 0140 | RFC 6571 Figure 3 Full Mesh | 四设备全互联 6 链路 | `Protected by LFA` 等于 `Intra-area prefixes`；单链路故障后仍可达 | 新增 `four_devices_topo_links_type_4` |
+| 0150 | RFC 8518 Figure 2 | 四设备全互联，C-D 网段双端发布 | MHP 主路径故障后经其他发布者保持可达 | MHP 逐前缀 LFA 条目可能缺失，必检项为故障后可达性 |
 | 0160 | RFC 6571 Figure 1 原图        | 9 设备 S/A/B/C/D/E/F/G/H       | S 到 D 主路径故障后由 A 或 F 作为 LFA 恢复                                 | 详见 `LARGE_TOPOLOGY_DESIGN.md` §4.1                               |
-| 0170 | RFC 6571 Figure 2 原图        | 4 设备 C1/C2/E1/E2 + MHP P     | E1 到 P 的 MHP 和 E1-E2 链路保护在单链路故障后保持可达                     | 详见 `LARGE_TOPOLOGY_DESIGN.md` §4.2                               |
+| 0170 | RFC 6571 Figure 2 原图        | 4 设备 C1/C2/E1/E2 + MHP P     | E1 到 P 的 MHP 在单链路故障后保持可达                                       | 详见 `LARGE_TOPOLOGY_DESIGN.md` §4.2                               |
 | 0190 | RFC 6571 Figure 3 原图        | 6 设备 Full Mesh               | E1 到 MHP 的路径与单链路故障恢复；远端 MHP 只安装单条最优路径，不强制 ECMP | 详见 `LARGE_TOPOLOGY_DESIGN.md` §4.3                               |
 | 0200 | RFC 6571 Figure 4 Square 原图 | 9 设备 A~I                     | E1 到 MHP 的 ECMP 观测与单链路故障恢复；C1 到 A1 的 LFA 缺失作为负向观测   | 详见 `LARGE_TOPOLOGY_DESIGN.md` §4.4                               |
 | 0210 | RFC 6571 Figure 5 Extended U  | 9 设备 + GRE 逻辑链路          | C1/C2 通过 GRE over Loopback 形成逻辑邻居并保持 LFA 覆盖                   | 详见 `LARGE_TOPOLOGY_DESIGN.md` §4.5                               |
 | 0220 | RFC 8518 Figure 2 原图        | 6 设备 S/N1/N2/B/E/F           | MHP 的两个 ECMP 主下一跳在单路径故障后保持可达                             | 详见 `LARGE_TOPOLOGY_DESIGN.md` §4.6                               |
-| 0230 | RFC 8518 §4.2                 | 6 设备双 ASBR                  | 双 ASBR 发布同一 Type-2 外部前缀，主路径故障后切换到备用 ASBR              | 详见 `LARGE_TOPOLOGY_DESIGN.md` §4.7                               |
+| 0230 | RFC 8518 §4.2                 | 6 设备双 ASBR                  | 双 ASBR 发布同一 Type-2 外部前缀，连续两次主路径故障后切换到备用 ASBR      | 详见 `LARGE_TOPOLOGY_DESIGN.md` §4.7                               |
 | 0240 | RFC 8518 Figure 1             | 7 设备 S/A/B/C/E/M/F           | 共享同一主下一跳的 MHP 在主链路故障后保持可达                              | 详见 `LARGE_TOPOLOGY_DESIGN.md` §4.8                               |
 | 0250 | RFC 8518 Figure 3             | 5 设备 S/N1/N2/D1/D2           | 反向 MAX_METRIC 链路仍可作为 D1 的候选 LFA                                 | 观测型用例，详见 `LARGE_TOPOLOGY_DESIGN.md` §4.9                   |
 | 0260 | RFC 5286 Figure 7             | 9 设备等价裁剪（原图约 11 台） | LFA 候选 N 的路径经区域穿越回到 S，记录仅基于本地区域拓扑计算的局限        | 详见 `LARGE_TOPOLOGY_DESIGN.md` §4.10                              |

@@ -14,6 +14,19 @@ afterAll(async () => {
   await testHelper.destroy();
 });
 
+function lfaCounts(output: string): { intraArea: number; protected: number } {
+  const intraArea = /Intra-area prefixes\s*:\s*(\d+)/.exec(output);
+  const protectedCount = /Protected by LFA\s*:\s*(\d+)/.exec(output);
+  return {
+    intraArea: intraArea ? Number(intraArea[1]) : -1,
+    protected: protectedCount ? Number(protectedCount[1]) : -1,
+  };
+}
+
+function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 /**
  *                                    +--------+
  *        +-------------------PortB---|  DUTB  |--PortC----------+
@@ -218,6 +231,18 @@ test("RFC 6571 Full Mesh 拓扑中所有目的前缀均有 LFA，单链路故障
     new RegExp("Intra-area prefixes\\s*:\\s*[1-9]\\d*"),
     new RegExp("Protected by LFA\\s*:\\s*[1-9]\\d*"),
   ]);
+  // Full Mesh 下应做到所有区域内前缀都有 LFA：保护数等于区域内前缀数。
+  testHelper.ExecCustomDutA(async (dut) => {
+    for (let i = 0; i < 15; i++) {
+      const output = await dut.safeExec("show ip ospf fast-reroute per-prefix");
+      const { intraArea, protected: protectedPrefixes } = lfaCounts(output);
+      if (intraArea > 0 && protectedPrefixes === intraArea) {
+        return true;
+      }
+      await wait(2000);
+    }
+    return false;
+  });
   testHelper.ReadyCheckDutA(
     "show ip route 2.2.2.2",
     new RegExp("10\\.0\\.12\\.2,\\s+via"),

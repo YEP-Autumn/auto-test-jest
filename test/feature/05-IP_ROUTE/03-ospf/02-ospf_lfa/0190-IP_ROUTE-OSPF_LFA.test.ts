@@ -44,7 +44,7 @@ afterAll(async () => {
  *     +---------------PortA-----|  DUTF  |--PortB-----------------+
  *                               +--------+
  */
-test("RFC 6571 Figure 3 Full Mesh 原图中 E1 到 MHP 的 ECMP 和单链路故障恢复", async () => {
+test("RFC 6571 Figure 3 Full Mesh 原图中 E1 到 MHP 的路径与单链路故障恢复（允许 ECMP 或单下一跳）", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
     `interface ${Port.A}`,

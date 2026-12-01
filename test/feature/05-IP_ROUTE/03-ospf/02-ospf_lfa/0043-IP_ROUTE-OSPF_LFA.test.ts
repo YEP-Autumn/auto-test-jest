@@ -42,6 +42,8 @@ afterAll(async () => {
  *                                                            |
  *                                                       StreamPort.B
  */
+// 已知失败：BGP 递归到 OSPF LFA 受保护前缀时，当前丢包未达到 50ms 目标。
+// 保留 test.failing 跟踪缺陷；修复后移除 .failing 并更新 README 状态。
 test.failing(
   "BGP 路由递归到 OSPF LFA 受保护前缀时 1 包/ms 流量丢包少于 50 个",
   async () => {

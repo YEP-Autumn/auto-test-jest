@@ -85,6 +85,7 @@ end
 | 进程 200 | `show ip ospf 200` | `Routing Process "ospf 200"`、`Process bound to VRF vpn2` |
 | 进程数 | `show ip ospf processes-count` | 大于等于 2 |
 | LFA 配置 | `show running-config \| include fast-reroute` | 至少一条 `fast-reroute per-prefix enable` |
+| vpn1 关闭 LFA | 在 `router ospf 100 vrf vpn1` 执行 `no fast-reroute per-prefix enable` 后查询 `show running-config \| include fast-reroute` | 仅保留一条 `fast-reroute per-prefix enable`，即 vpn2 的配置仍存在 |
 
 ## 5. 清理与恢复
 

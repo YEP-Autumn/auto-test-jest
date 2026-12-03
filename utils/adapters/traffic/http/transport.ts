@@ -153,6 +153,8 @@ export class HttpTrafficTransport {
         responseType: "arraybuffer",
         maxContentLength: Infinity,
         maxBodyLength: Infinity,
+        // 大流量用例（数万包）下载/解析可能超过默认 30s，单独放宽抓包下载超时。
+        timeout: 180_000,
       },
     );
     return response.data;

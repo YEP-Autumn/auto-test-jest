@@ -14,7 +14,7 @@
    - 查询命令：`show ip ospf fast-reroute per-prefix`
 4. 设备当前未暴露 LFA tie-break、prefix-priority、Remote LFA、TI-LFA 等扩展命令；`show ip ospf fast-reroute per-prefix` 在存在受保护前缀时会输出逐前缀 `Primary nbr / Backup nbr` 明细，但 MHP 条目是否出现取决于场景与收敛时序。
 5. 设备软件特性列表（HOS V2.4）未单独列出 OSPF LFA/FRR，说明该能力与具体软件版本、License 或 profile 相关。用例执行前必须以 CLI 是否接受命令、`show ip ospf fast-reroute per-prefix` 是否返回使能状态作为能力判定；不满足时结论标记为 `Blocked`。
-6. 已设计 40 个功能用例和 4 个 CLI 用例，覆盖基线、链路保护、节点保护、节点保护快速倒换、无备份路径、接口角色、并行链路、开销变化、主路径不变时备份切换、link→link+node 保护升级、连续故障恢复、ECMP、仅 link 保护下的设备下线丢包测量、主备回切不丢包、多区域/ABR、外部路由/ASBR、汇总与默认路由、多 VRF/多进程、网络类型、unnumbered 能力探测、非对称开销，以及 RFC 5286/6571/8518 的简化拓扑和原图规模拓扑。
+6. 已设计 42 个功能用例和 4 个 CLI 用例，覆盖基线、链路保护、节点保护、节点保护快速倒换、Broadcast 共享网段 node-only 能力验证、LFA 反复启停稳定性、无备份路径、接口角色、并行链路、开销变化、主路径不变时备份切换、link→link+node 保护升级、连续故障恢复、ECMP、仅 link 保护下的设备下线丢包测量、主备回切不丢包、多区域/ABR、外部路由/ASBR、汇总与默认路由、多 VRF/多进程、网络类型、unnumbered 能力探测、非对称开销，以及 RFC 5286/6571/8518 的简化拓扑和原图规模拓扑。
 
 ## 2. LFA 原理
 
@@ -266,6 +266,8 @@ A-D 链路开销设为 10 的原因：
 | 无 BFD 切换时间                    | 是         | 0062       | 同 0042 拓扑去掉 BFD，丢包 3，约 3ms                                                  |
 | 多 VRF / 多进程                    | CLI 是     | CLI 0020   | 不同 VRF 中独立进程和 LFA 配置                                                       |
 | Broadcast / NBMA / P2MP            | CLI 是     | CLI 0040   | 命令级已验证；功能设计见 4.7.3                                                       |
+| Broadcast 共享网段 node-only | 是 | 0046 | A/B/C 共享广播域，C 与主下一跳 B 同网段；备份 A-C-D 绕开 B 节点但仍使用广播网段，期望 Type=node |
+| LFA 反复使能/删除稳定性 | 是 | 0340 | 邻居/路由稳定后连续 3 轮使能/删除 LFA，校验 enabled/disabled、Protected 计数、repair path 与 ping |
 | unnumbered                         | 负向       | CLI 0030   | 当前版本不支持，标记 `Blocked / Not Supported`                                       |
 | 非对称开销 | 是 | 0180 | 出方向开销导致 LFA 无环条件变化 |
 | RFC 5286 Figure 1 基本拓扑 | 是 | 0110 | 四设备环按 5/8/4/3 开销构造，N1 满足 Inequality 1 |
@@ -354,7 +356,7 @@ default-information originate always metric-type 2
 | NBMA | `ip ospf network non-broadcast` + `neighbor <ip> priority <n>` | `Network Type NBMA`；邻居 Full；DR/BDR 选举完成；LFA 保护计数大于 0 |
 | P2MP | `ip ospf network point-to-multipoint` | `Network Type POINT_TO_MULTIPOINT`；邻居 Full；LFA 保护计数大于 0 |
 
-网络类型的命令级验证已由 `02-ospf_lfa_cli/0040` 覆盖；功能级验证需要两设备双链路拓扑，待实现脚本后补充。
+网络类型的命令级验证已由 `02-ospf_lfa_cli/0040` 覆盖；Broadcast 共享网段的 node-only 能力由 `0046` 覆盖，NBMA/P2MP 的功能级验证仍待补充。
 
 ## 5. 风险与限制
 
@@ -383,6 +385,8 @@ default-information originate always metric-type 2
 | RFC 原图规模用例 0160/0170/0190/0200/0210/0220/0230/0240/0250/0260 | 通过 | `LARGE_TOPOLOGY_DESIGN.md` §5 记录 10/10 实测通过，单用例耗时 110.6~188.8 s；0210 使用 GRE over Loopback                                                                     |
 | 0290 仅 link 保护 + 主下一跳设备整体下线（BFD） | 通过 | 所有 OSPF 接口启用 BFD，shutdown 统一在 B 上执行；周期 1 只关 B 的 PortA，接收 5991/6000，丢包约 9ms；周期 2 关 B 全部三层接口，接收 6114/12000，丢包约 5.9s（BFD 约 9ms 检测，其余为 LSA 撤销/重收敛）；恢复后主路径和 link 保护明细回到基线 |
 | 0044/0045 节点保护与 link+node 快速倒换（BFD） | 通过 | 0044 节点故障接收 4987/5000（约 13ms）；0045 周期 1 接收 4993/5000（约 7ms），周期 2 接收 4990/5000（约 10ms）；两者 LFA 均为 `link+node 2.2.2.2 10.0.15.2` |
+| 0046 Broadcast 共享网段 node-only 能力验证 | 通过 | 共享广播域 A/B/C，B=DR、C=BDR；LFA 明细为 `4.4.4.4/32 node 2.2.2.2 10.0.1.3`，`Protected by LFA : 3`；B 节点下线后 BFD 触发切换，1 包/ms 接收 4990/5000，丢包约 10ms |
+| 0340 LFA 反复使能/删除稳定性 | 通过 | 连续 3 轮使能/删除均正常：使能时 `Protected by LFA : 2`、`repair path 10.0.21.2`；删除后 `disabled`、无 `repair path`；每轮 ping 0% |
 | 命名、模块、套件与类型检查 | 通过 | `npm run check` 全部通过 |
 
 ### 6.1 复测问题分析
@@ -450,11 +454,11 @@ default-information originate always metric-type 2
 
 1. 0260 的 11 台一比一版本，验证完整多区域 ABR/ASBR 场景；
 2. RFC 8518 §4.2 中 Type-1/Type-2 外部路由备用 ASBR 选择的细分规则；
-3. 4.7.3 中 Broadcast/NBMA/P2MP 的功能级验证脚本。
+3. 4.7.3 中 NBMA/P2MP 的功能级验证脚本（Broadcast 共享网段 node-only 已由 `0046` 覆盖）。
 
 ### 7.2 配置时序说明
 
-全部 37 个功能脚本（`0010~0290`，含 `0041`、`0042`、`0044`、`0045`、`0062`、`0091`、`0092`、`0270`、`0280`、`0290`）在初始 OSPF 配置中使能 LFA。邻居 `Full` 后使用 `ReadyCheck` 等待关键路由收敛、`Calculation` 的 `runs` 增长和 `Protected by LFA` 刷新，再进行保护计数与转发面断言。
+全部 39 个功能脚本（`0010~0340`，含 `0041`、`0042`、`0044`、`0045`、`0046`、`0062`、`0091`、`0092`、`0270`、`0280`、`0290`、`0340`）在初始 OSPF 配置中使能 LFA。邻居 `Full` 后使用 `ReadyCheck` 等待关键路由收敛、`Calculation` 的 `runs` 增长和 `Protected by LFA` 刷新，再进行保护计数与转发面断言。
 
 ## 8. 参考资料
 

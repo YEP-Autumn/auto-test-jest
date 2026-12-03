@@ -604,6 +604,47 @@ export class LinkConstraint {
   }
 
   /**
+   *
+   *         +---------------------------------------------------+
+   *         |                       DUTE                        |
+   *         +-----+-------------------+-------------------+-----+
+   *               |                   |                   |
+   *             PortA               PortB               PortC
+   *               |                   |                   |
+   *             PortA               PortA               PortA
+   *               |                   |                   |
+   *           +---+----+          +---+----+          +---+----+
+   *           |  DUTA  |          |  DUTB  |          |  DUTC  |
+   *           +---+----+          +---+----+          +---+----+
+   *               |                   |                   |
+   *             PortB               PortB               PortB
+   *               |                   |                   |
+   *         StreamPort.A    +---------+-------------------+---------+
+   *                         |                 DUTD                  |
+   *                         +-------------------+-------------------+
+   *                                             |
+   *                                           PortC
+   *                                             |
+   *                                       StreamPort.B
+   *
+   * DUTE 为中心二层交换机，A/B/C 通过其 access 端口处于同一个广播域；
+   * DUTB、DUTC 再分别通过三层点对点链路连接 DUTD。
+   */
+  static get five_devices_topo_links_type_5(): TopoLinks {
+    return cached("five_devices_topo_links_type_5", () =>
+      topo(
+        link(traffic("A"), dut("A", "B")),
+        link(dut("A", "A"), dut("E", "A")),
+        link(dut("B", "A"), dut("E", "B")),
+        link(dut("C", "A"), dut("E", "C")),
+        link(dut("B", "B"), dut("D", "A")),
+        link(dut("C", "B"), dut("D", "B")),
+        link(dut("D", "C"), traffic("B")),
+      ),
+    );
+  }
+
+  /**
    *                               +--------+
    *    +-------------------PortB--|  DUTB  |--PortC---------------------+
    *    |                          +---+----+                            |

@@ -14,7 +14,7 @@
    - 查询命令：`show ip ospf fast-reroute per-prefix`
 4. 设备当前未暴露 LFA tie-break、prefix-priority、Remote LFA、TI-LFA 等扩展命令；`show ip ospf fast-reroute per-prefix` 在存在受保护前缀时会输出逐前缀 `Primary nbr / Backup nbr` 明细，但 MHP 条目是否出现取决于场景与收敛时序。
 5. 设备软件特性列表（HOS V2.4）未单独列出 OSPF LFA/FRR，说明该能力与具体软件版本、License 或 profile 相关。用例执行前必须以 CLI 是否接受命令、`show ip ospf fast-reroute per-prefix` 是否返回使能状态作为能力判定；不满足时结论标记为 `Blocked`。
-6. 已设计 33 个功能用例和 4 个 CLI 用例，覆盖基线、链路保护、节点保护、无备份路径、接口角色、并行链路、开销变化、主路径不变时备份切换、link→link+node 保护升级、连续故障恢复、ECMP、多区域/ABR、外部路由/ASBR、汇总与默认路由、多 VRF/多进程、网络类型、unnumbered 能力探测、非对称开销，以及 RFC 5286/6571/8518 的简化拓扑和原图规模拓扑。
+6. 已设计 37 个功能用例和 4 个 CLI 用例，覆盖基线、链路保护、节点保护、节点保护快速倒换、无备份路径、接口角色、并行链路、开销变化、主路径不变时备份切换、link→link+node 保护升级、连续故障恢复、ECMP、仅 link 保护下的设备下线丢包测量、多区域/ABR、外部路由/ASBR、汇总与默认路由、多 VRF/多进程、网络类型、unnumbered 能力探测、非对称开销，以及 RFC 5286/6571/8518 的简化拓扑和原图规模拓扑。
 
 ## 2. LFA 原理
 
@@ -258,6 +258,8 @@ A-D 链路开销设为 10 的原因：
 | 默认路由 | 是 | 0100 | `default-information originate always`；独立设计见 4.7.2 |
 | BFD 联动                           | 是         | 0042、0060、0080 | BFD（3ms × 3）检测主路径故障，结合 LFA 和流量发送验证切换丢包                            |
 | LFA 切换丢包                       | 是         | 0042、0060、0080、0090、0091、0092 | 1 包/ms 流量发送；0042/0060 丢包 9/10，0090 已验证 ECMP，0080 已调整流量待复测，0091/0092 待执行 |
+| 仅 link 保护时节点下线丢包测量 | 是 | 0290 | 主下一跳设备全部接口 `shutdown`，link 保护路径同时失效；重收敛到 A-E-C，记录 1 包/ms 丢包时间，要求 3s 内恢复 |
+| 节点保护 / link+node 快速倒换 | 是 | 0044、0045 | 0044 只注入节点故障，验证唯一节点保护 LFA；0045 分别注入链路故障和节点故障，验证 link+node LFA 双场景切换丢包 <50 |
 | 无 BFD 切换时间                    | 是         | 0062       | 同 0042 拓扑去掉 BFD，丢包 3，约 3ms                                                  |
 | 多 VRF / 多进程                    | CLI 是     | CLI 0020   | 不同 VRF 中独立进程和 LFA 配置                                                       |
 | Broadcast / NBMA / P2MP            | CLI 是     | CLI 0040   | 命令级已验证；功能设计见 4.7.3                                                       |
@@ -376,6 +378,8 @@ default-information originate always metric-type 2
 | 早期功能用例批次（基线、链路/节点保护、并行链路、开销与恢复）      | 通过 | 四设备环、三设备链形和双设备并行链路拓扑复测，15/15 通过；邻居 Full、LFA 受保护前缀按预期变化，链路/节点故障切换与恢复均符合预期                                             |
 | RFC 简化拓扑用例 0110~0150                                         | 通过 | 覆盖 RFC 5286 Figure 1（正例/反例）、RFC 6571 Triangle/Full Mesh、RFC 8518 多归前缀；0110、0120、0130、0140、0150 连续执行 5/5 通过，日志：`/tmp/opencode/ospf-new5-all.log` |
 | RFC 原图规模用例 0160/0170/0190/0200/0210/0220/0230/0240/0250/0260 | 通过 | `LARGE_TOPOLOGY_DESIGN.md` §5 记录 10/10 实测通过，单用例耗时 110.6~188.8 s；0210 使用 GRE over Loopback                                                                     |
+| 0290 仅 link 保护 + 主下一跳设备整体下线（BFD） | 通过 | 所有 OSPF 接口启用 BFD，shutdown 统一在 B 上执行；周期 1 只关 B 的 PortA，接收 5991/6000，丢包约 9ms；周期 2 关 B 全部三层接口，接收 6114/12000，丢包约 5.9s（BFD 约 9ms 检测，其余为 LSA 撤销/重收敛）；恢复后主路径和 link 保护明细回到基线 |
+| 0044/0045 节点保护与 link+node 快速倒换（BFD） | 通过 | 0044 节点故障接收 4987/5000（约 13ms）；0045 周期 1 接收 4993/5000（约 7ms），周期 2 接收 4990/5000（约 10ms）；两者 LFA 均为 `link+node 2.2.2.2 10.0.15.2` |
 | 命名、模块、套件与类型检查 | 通过 | `npm run check` 全部通过 |
 
 ### 6.1 复测问题分析
@@ -447,7 +451,7 @@ default-information originate always metric-type 2
 
 ### 7.2 配置时序说明
 
-全部 33 个功能脚本（`0010~0280`，含 `0041`、`0042`、`0062`、`0091`、`0092`、`0270`、`0280`）在初始 OSPF 配置中使能 LFA。邻居 `Full` 后使用 `ReadyCheck` 等待关键路由收敛、`Calculation` 的 `runs` 增长和 `Protected by LFA` 刷新，再进行保护计数与转发面断言。
+全部 37 个功能脚本（`0010~0290`，含 `0041`、`0042`、`0044`、`0045`、`0062`、`0091`、`0092`、`0270`、`0280`、`0290`）在初始 OSPF 配置中使能 LFA。邻居 `Full` 后使用 `ReadyCheck` 等待关键路由收敛、`Calculation` 的 `runs` 增长和 `Protected by LFA` 刷新，再进行保护计数与转发面断言。
 
 ## 8. 参考资料
 

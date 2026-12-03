@@ -545,7 +545,7 @@ export class LinkConstraint {
   /**
 
    *
-   *                                 +--------+                   +--------+
+   *                              +--------+                   +--------+
    *     +------------ <=> PortC--|  DUTB  |--PortB <=> PortA--|  DUTC  |
    *     |                        +---+----+                   +---+----+
    *     |                            |                            |
@@ -567,6 +567,38 @@ export class LinkConstraint {
         link(dut("D", "B"), dut("B", "C")),
         link(dut("A", "C"), dut("E", "A")),
         link(dut("E", "B"), dut("C", "B")),
+      ),
+    );
+  }
+
+  /**
+   *
+   *                              +--------+                   +--------+
+   *     +------------ <=> PortC--|  DUTB  |--PortB <=> PortA--|  DUTC  |--PortC <=> StreamPort.B
+   *     |                        +---+----+                   +---+----+
+   *     |                            |                            |
+   *     |                          PortA                        PortB
+   *     |                            |                            |
+   *   PortB                        PortA                        PortB
+   *     |                            |                            |
+   * +---+----+                   +---+----+                   +---+----+
+   * |  DUTD  |--PortA <=> PortB--|  DUTA  |--PortC <=> PortA--|  DUTE  |
+   * +--------+                   +---+----+                   +--------+
+   *                                  |
+   *                                PortD <=> StreamPort.A
+   *
+   */
+  static get five_devices_topo_links_type_4(): TopoLinks {
+    return cached("five_devices_topo_links_type_4", () =>
+      topo(
+        link(traffic("A"), dut("A", "D")),
+        link(dut("A", "A"), dut("B", "A")),
+        link(dut("B", "B"), dut("C", "A")),
+        link(dut("A", "B"), dut("D", "A")),
+        link(dut("D", "B"), dut("B", "C")),
+        link(dut("A", "C"), dut("E", "A")),
+        link(dut("E", "B"), dut("C", "B")),
+        link(dut("C", "C"), traffic("B")),
       ),
     );
   }

@@ -22,6 +22,13 @@ export interface Link {
 /** 一组链路，即一个拓扑 */
 export interface TopoLinks {
   links: Link[];
+  /**
+   * 拓扑声明中涉及到的逻辑 DUT 名（如 `["A", "B"]`）。
+   *
+   * `topo()` 会自动填充，用于 `TestHelper.init()` 只连接真正参与拓扑的设备；
+   * 手工构造 `TopoLinks` 时可以不填，此时连接时机退化为「首次使用时按需连接」。
+   */
+  dutNames?: string[];
 }
 
 /**

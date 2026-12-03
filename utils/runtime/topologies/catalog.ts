@@ -40,7 +40,15 @@ export function link(
 
 /** 把若干链路组装成一个拓扑，stream_id 由下标自动生成（1 起） */
 export function topo(...specs: LinkSpec[]): TopoLinks {
+  // 记录声明中出现的逻辑 DUT，供 TestHelper 只连接实际参与拓扑的设备。
+  const dutNames = new Set<string>();
+  for (const spec of specs) {
+    if (spec.from.kind === "dut") dutNames.add(spec.from.dut);
+    if (spec.to.kind === "dut") dutNames.add(spec.to.dut);
+  }
+
   return {
+    dutNames: [...dutNames],
     links: specs.map((spec, index): Link => {
       const item: Link = {
         stream_id: index + 1,

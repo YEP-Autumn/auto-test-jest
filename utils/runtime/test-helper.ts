@@ -46,6 +46,17 @@ export enum DutIdx {
   L = 11,
 }
 
+/** `TestHelper.init()` 的可选参数 */
+export interface TestHelperInitOptions {
+  /**
+   * 显式指定 init 阶段需要连接的 DUT。
+   *
+   * 省略时会根据传入拓扑的 `dutNames` 自动推导；没有拓扑或手工构造的
+   * `TopoLinks`（无 `dutNames`）则不在 init 阶段连接，等用例真正用到时再连。
+   */
+  duts?: DutIdx[];
+}
+
 export class TestHelper {
   private dut_list: Dut[] = [];
   private actuator: Actuator[] = [];
@@ -58,6 +69,13 @@ export class TestHelper {
 
   private streamPorts: Map<TrafficPortId, StreamPort> = new Map();
 
+  /** 用例注册动作时实际引用到的 DUT 下标 */
+  private usedDutIndexes: Set<number> = new Set();
+  /** 已成功建立连接的 DUT 下标 */
+  private connectedDutIndexes: Set<number> = new Set();
+  /** 正在连接中的 DUT，避免同一设备重复建连 */
+  private pendingConnects: Map<number, Promise<Dut>> = new Map();
+
   constructor(topo?: TopoLinks) {
     this.topoApi = new TopoApi();
     this.topo = topo;
@@ -67,40 +85,134 @@ export class TestHelper {
   }
 
   /**
-   * 按索引获取已连接的 DUT，并做存在性校验。
-   * 避免在 Config.dut_list 未配置对应设备时，后续 replaceCmdTemplate 访问
-   * undefined.getPortList() 抛出难以定位的异常。
+   * 按索引获取 DUT；首次引用时按配置惰性创建（此时尚未建连）。
+   *
+   * 这样用例只需要声明「用到哪些设备」，真正的 Telnet/SSH 连接可以延后到
+   * `startTest()`，从而避免连接 `Config.dut_list` 中未被本用例使用的设备。
    */
   private getDut(idx: DutIdx): Dut {
-    const dut = this.dut_list[idx];
-    if (!dut) {
+    this.usedDutIndexes.add(idx);
+
+    const existing = this.dut_list[idx];
+    if (existing) return existing;
+
+    const cfg = Config.dut_list[idx];
+    if (!cfg) {
       throw new Error(
-        `DUT ${DutIdx[idx]} 未配置或未初始化（dut_list 长度=${this.dut_list.length}，` +
-          `Config.dut_list 长度=${Config.dut_list.length}）。请检查 Config.dut_list 配置。`,
+        `DUT ${DutIdx[idx]} 未配置（当前 Config.dut_list 长度=${Config.dut_list.length}）。` +
+          `请检查 config/env/*.json 的 dut.mapping / dut.list 配置。`,
       );
     }
+
+    const dut = new Dut(cfg);
+    this.dut_list[idx] = dut;
     return dut;
   }
 
-  async init() {
+  /**
+   * 确保指定 DUT 已连接，并缓存 A~D 的 route-mac。
+   *
+   * 并发调用同一设备时复用同一个连接 Promise，避免重复建连。
+   */
+  private async connectDut(idx: number): Promise<Dut> {
+    const dut = this.getDut(idx as DutIdx);
+    if (this.connectedDutIndexes.has(idx)) return dut;
+
+    let pending = this.pendingConnects.get(idx);
+    if (!pending) {
+      pending = (async () => {
+        try {
+          await dut.connect();
+          this.connectedDutIndexes.add(idx);
+          await this.cacheRouteMac(idx, dut);
+          return dut;
+        } finally {
+          this.pendingConnects.delete(idx);
+        }
+      })();
+      this.pendingConnects.set(idx, pending);
+    }
+
+    return await pending;
+  }
+
+  /** 记录 A~D 的 route-mac（原有行为：仅给对应 DeviceXRouteMac 赋值）。 */
+  private async cacheRouteMac(idx: number, dut: Dut) {
+    if (idx > DutIdx.D) return;
+
+    const route_mac = await dut.exec("show route-mac", true);
+    const match = /\s+([0-9a-fA-F:.]+)/.exec(route_mac);
+    const mac = match?.[1] || "";
+
+    switch (idx) {
+      case DutIdx.A:
+        DeviceARouteMac = mac;
+        break;
+      case DutIdx.B:
+        DeviceBRouteMac = mac;
+        break;
+      case DutIdx.C:
+        DeviceCRouteMac = mac;
+        break;
+      case DutIdx.D:
+        DeviceDRouteMac = mac;
+        break;
+    }
+  }
+
+  /** init 阶段需要预先连接的 DUT 下标：显式参数优先，否则按拓扑声明推导。 */
+  private resolveInitDutIndexes(options: TestHelperInitOptions): number[] {
+    if (options.duts) return [...new Set(options.duts)];
+
+    const names = this.topo?.dutNames;
+    if (!names) return [];
+
+    return [
+      ...new Set(
+        names.map((name) => {
+          const idx = DutIdx[name as keyof typeof DutIdx];
+          if (typeof idx !== "number") {
+            throw new Error(`拓扑声明了未知的 DUT 名称：${name}`);
+          }
+          return idx;
+        }),
+      ),
+    ];
+  }
+
+  /** 连接用例注册动作时引用到的、但尚未连接的 DUT。 */
+  private async connectUsedDuts() {
+    for (const idx of this.usedDutIndexes) {
+      if (this.connectedDutIndexes.has(idx)) continue;
+
+      try {
+        await this.connectDut(idx);
+      } catch (err) {
+        const host = Config.dut_list[idx]?.host ?? "unknown";
+        const reason = err instanceof Error ? err.message : String(err);
+        throw new Error(`DUT ${DutIdx[idx]}（${host}）连接失败：${reason}`);
+      }
+    }
+  }
+
+  /**
+   * 登录拓扑后端、连接本用例需要的 DUT、按需重建拓扑。
+   *
+   * 默认只连接拓扑声明中涉及到的设备（`TopoLinks.dutNames`）；其余设备
+   * 在 `startTest()` 执行前按实际引用惰性连接。因此 `Config.dut_list`
+   * 里多配的、当前脚本用不到的设备不会影响执行，即使它们不在线。
+   */
+  async init(options: TestHelperInitOptions = {}) {
     try {
       await this.topoApi.login();
-      for (let i = 0; i < Config.dut_list.length; i++) {
-        const dut = new Dut(Config.dut_list[i]);
-        // 先登记再连接：connect 中途失败时，destroy() 仍能统一回收。
-        this.dut_list[i] = dut;
-        await dut.connect();
 
-        let route_mac = await dut.exec("show route-mac", true);
-        let match = /\s+([0-9a-fA-F:.]+)/.exec(route_mac);
-        if (0 == i) {
-          DeviceARouteMac = match?.[1] || "";
-        } else if (1 == i) {
-          DeviceBRouteMac = match?.[1] || "";
-        } else if (2 == i) {
-          DeviceCRouteMac = match?.[1] || "";
-        } else if (3 == i) {
-          DeviceDRouteMac = match?.[1] || "";
+      for (const idx of this.resolveInitDutIndexes(options)) {
+        try {
+          await this.connectDut(idx);
+        } catch (err) {
+          const host = Config.dut_list[idx]?.host ?? "unknown";
+          const reason = err instanceof Error ? err.message : String(err);
+          throw new Error(`DUT ${DutIdx[idx]}（${host}）连接失败：${reason}`);
         }
       }
 
@@ -149,6 +261,9 @@ export class TestHelper {
     const topoId = this.topoId;
     this.trafficSession = undefined;
     this.topoId = undefined;
+    this.usedDutIndexes.clear();
+    this.connectedDutIndexes.clear();
+    this.pendingConnects.clear();
 
     const tasks: Promise<unknown>[] = duts.map((dut) => dut.disconnect());
     if (trafficSession) tasks.push(trafficSession.close());
@@ -167,6 +282,9 @@ export class TestHelper {
 
   async startTest() {
     this.testResult = true;
+
+    // 只连接本用例真正引用到的设备；失败时直接抛出带设备信息的错误。
+    await this.connectUsedDuts();
 
     for (const act of this.actuator) {
       if (

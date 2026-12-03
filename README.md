@@ -310,7 +310,7 @@ test("DUTA 配置 VLAN 100 后，DUTB 能收到带 VLAN 100 的报文", async ()
 
 | 分类 | 方法 | 说明 |
 |---|---|---|
-| 生命周期 | `init()` | 登录拓扑后端、连接全部 DUT、按需重建拓扑 |
+| 生命周期 | `init(options?)` | 登录拓扑后端、连接拓扑涉及的 DUT（可显式指定）、按需重建拓扑 |
 | | `destroy()` | 断开 DUT、释放流量收发端口、删除拓扑 |
 | | `startTest()` / `result()` | 执行全部动作 / 取值 |
 | 配置 | `ExecConfigDut(idx, cmds)`、`ExecConfigDutA..L` | 下发配置命令 |
@@ -360,6 +360,28 @@ new TestHelper(
 `link()` 描述一条连线，`topo()` 组装并自动分配 `stream_id`（从 1 起）。`resolveEndpoint`
 在设备/端口未配置时会抛出可读错误（fail-fast）。内置拓扑定义在
 `LinkConstraint` 的静态 getter 上，每个 getter 上方附有 ASCII 拓扑图。
+
+### 设备按需连接
+
+`Config.dut_list`（`dut.mapping`）可以配置多台设备，但**不必每台都参与每个脚本**：
+
+- `init()` 默认只连接拓扑声明中实际出现的 DUT（`topo()` 会自动记录到 `dutNames`）。
+  例如 `one_device_topo_links_type_1` 只会连接 DUTA，`Config.dut_list` 里其余设备
+  即使不在线也不会影响该脚本。
+- 没有传拓扑，或在用例中引用了拓扑之外的 DUT 时，会在 `startTest()` 执行前按需连接
+  真正被引用的设备。未被引用的设备始终不会建连。
+- 需要显式收窄/指定连接范围时，可传入 `duts`：
+
+```ts
+import { DutIdx, TestHelper } from "@/utils";
+
+// 只连接 A、B 两台；拓扑中的其他设备仍会参与后端拓扑，但不会建立 CLI 会话
+t = await new TestHelper(topo).init({ duts: [DutIdx.A, DutIdx.B] });
+```
+
+> 若显式指定 `duts`，请把需要读取 `DeviceARouteMac` / `DeviceBRouteMac` /
+> `DeviceCRouteMac` / `DeviceDRouteMac` 的 DUT 一并包含在内，否则对应 route-mac
+> 不会在 `init()` 阶段缓存。
 
 ## 测试报告
 

@@ -11,6 +11,7 @@ import { SshConnection, TelnetConnection } from "./transport";
 export class Dut {
   private conn_param: ITransportOptions;
   private transport: ITransport;
+  private connected = false;
 
   private lastCmdMode = "Switch# ";
 
@@ -26,8 +27,19 @@ export class Dut {
 
   public async connect() {
     await this.transport.connect(this.conn_param);
+    this.connected = true;
 
     return this;
+  }
+
+  /** 是否已经成功建立连接；未连接时 disconnect() 会直接跳过。 */
+  public isConnected(): boolean {
+    return this.connected;
+  }
+
+  /** 设备连接参数（用于日志/错误信息，不暴露 transport）。 */
+  public getHost(): string {
+    return this.conn_param.host;
   }
 
   public async exec(command: string, silence: boolean = false) {
@@ -63,6 +75,9 @@ export class Dut {
   }
 
   public async disconnect() {
+    // 按需连接后，部分设备可能从未建立连接，避免对空 transport 调用 end()。
+    if (!this.connected) return this;
+    this.connected = false;
     await this.transport.end();
     return this;
   }

@@ -1,4 +1,4 @@
-# RFC 6571 Figure 5 Extended U 中 C1/C2 通过隧道形成逻辑邻居并保持 LFA 覆盖
+# ECMP 的每个成员分别使用各自的 LFA 备份路径，单成员故障时 1 包/ms 丢包少于 50 个
 
 > 本文依据 `docs/spec/test-case-template.md` 编写；文档中的子用例与用例编号一一对应。
 > 自动化实现：`0210-IP_ROUTE-OSPF_LFA.test.ts`（可选，手工执行时省略）
@@ -6,281 +6,264 @@
 ## 1. 基本信息
 
 - 用例编号：`0210`
-- 用例标题：RFC 6571 Figure 5 Extended U 中 C1/C2 通过隧道形成逻辑邻居并保持 LFA 覆盖
+- 用例标题：ECMP 的每个成员分别使用各自的 LFA 备份路径，单成员故障时 1 包/ms 丢包少于 50 个
 - 所属特性 / 分组：`05-IP_ROUTE` / `OSPF配置` / `OSPF LFA`
-- 级别 / 类型：P2 / 功能
-- 执行方式：自动化工具 / 手工
-- 预估耗时：约 3 分钟
-- 关联：`test/feature/05-IP_ROUTE/03-ospf/02-ospf_lfa/`
+- 级别 / 类型：P1 / 功能 + 性能
+- 执行方式：自动化工具 + 测试仪
+- 预估耗时：约 4 分钟
+- 关联：`test/feature/05-IP_ROUTE/03-ospf/02-ospf_lfa/`；设计模板见 [test-case-template.md](../../../../../spec/test-case-template.md)
 
 ### 1.1 标准依据
 
-| 标准 / RFC | 条款 | 本用例验证的要求 |
-| --- | --- | --- |
-| RFC 2328 | Hello、邻居状态机、LSA、SPF | 隧道接口上的 OSPF 邻居与最短路径计算 |
-| RFC 2784 / 2890 | GRE | 隧道封装与解封装 |
-| RFC 5286 | 3.1、3.2、6.1 | 链路保护、MHP |
-| RFC 6571 | 3.4、Figure 5 | Extended U 原图的 LFA 适用性 |
+| 标准 / RFC | 条款                        | 本用例验证的要求                                       |
+| ---------- | --------------------------- | ------------------------------------------------------ |
+| RFC 2328   | Hello、邻居状态机、LSA、SPF | OSPF 邻居与等开销多路径计算                            |
+| RFC 5286   | 3.1、3.4                    | 逐前缀 LFA 的无环条件，以及 ECMP 与 LFA 共存的转发行为 |
+| RFC 6571   | LFA 适用性                  | 等价路径场景下每个 ECMP 主下一跳应分别继承自己的 LFA   |
 
 ### 1.2 能力前提
 
-| 项 | 要求 | 说明 |
-| --- | --- | --- |
-| 设备能力 / 版本 | 按实际执行环境填写 | 以 CLI 是否接受 LFA 命令为准 |
-| 端口形态 | C2、A1、A2 各 5 个三层接口，其余 2～3 个 | DUTB/DUTC/DUTD 为 6 口 e530 |
-| DUT 数量 | 9 台 | 设备不足时标记 `Blocked` |
-| 隧道能力 | 支持 `interface tunnel`、`tunnel mode gre`、`tunnel source/destination` | 不支持时标记 `Blocked` |
-| 软件版本 | 支持 `fast-reroute per-prefix enable` | 不支持时标记 `Blocked` |
+| 项           | 要求                                      | 说明                                             |
+| ------------ | ----------------------------------------- | ------------------------------------------------ |
+| 设备能力 / 版本 | 按实际执行环境填写 | 以 CLI 是否接受 LFA 命令为准                     |
+| 端口形态     | 每台 DUT 至少 2 个三层接口                | 接口需支持 `no switchport`                       |
+| 拓扑后端     | 能建立四设备环及两个测试仪接入链路        | 邻居无法 Full 时标记 `Blocked`                   |
+| 测试仪       | 支持 burst 发送、UDP 源端口修改与抓包计数 | 用不同五元组让流量覆盖两个 ECMP 成员             |
+| 软件版本     | 支持 `fast-reroute per-prefix enable`     | 且逐前缀明细能按 ECMP 主下一跳分别输出备份下一跳 |
 
 ## 2. 组网与拓扑
 
 ```text
-+----------+                                      +----------+
-|   DUTE   |-----------PortB <=> PortB------------|   DUTF   |
-+--+-----+-+                                      +--+-----+-+
-   |     |                                           |     |
- PortA PortC                                       PortC PortA
-   |     |                                           |     |
-   |     |                                           |     |
-   |     |          +----------+                     |     |
-   |     +---PortA--|   DUTI   |--PortB--------------+     |
-   |                +----------+                           |
-   |                                                       |
-   +-------------------------------------------------+     |
-                                                     |     |
-   +----------------------------------+              |     |
-   |                                  |              |     |
- PortC                                |            PortD  PortE
-   |                                  |              |     |
-+--+-------+                          |           +--+-----+-+
-|   DUTA   |             +------------X----PortB--|   DUTB   |
-+--+-------+             |            |           +--------+-+
-   |                     |            |                    |
- PortB                   |            |                  PortC
-   |     +---------------+            +--------------+     |
-   |     |                                           |     |
- PortA PortB                                       PortA PortB
-   |     |                                           |     |
-+--+-----+--+                                     +--+-----+---+
-|           |-------------PortC <=> PortC---------|            |
-|    DUTC   |                                     |    DUTD    |
-|           |--PortE-----+                        |            |
-+--+--------+            |                        +--+-------+-+
-   |                     |                           |      |
- PortD                   |                         PortD  PortE
-   |       +-------------X---------------------------+       |
-   |       |             |                                   |
- PortA   PortB           |                                 PortB
-   |       |             |                                   |
-+--+-------+-+           |                        +----------+-+
-|    DUTG    |           +-----------------PortA--|    DUTH    |
-+------------+                                    +------------+
+                          +--------+                   +--------+
+  StreamPort.A <=> PortB--|  DUTA  |--PortA <=> PortA--|  DUTB  |
+                          +---+----+                   +---+----+
+                              |                            |
+                            PortD                        PortB
+                              |                            |
+                            PortD                        PortB
+                              |                            |
+                          +---+----+                   +---+----+
+                          |  DUTD  |--PortC <=> PortC--|  DUTC  |
+                          +--------+                   +---+----+
+                                                           |
+                                                          PortA
+                                                           |
+                                                      StreamPort.B
 ```
 
-拓扑名称 / 来源：`nine_devices_topo_links_type_3`（Square 去掉 C1-C2 直连）。
+拓扑名称 / 来源：`four_devices_topo_links_type_6`（内置拓扑）。
 
-| 链路 | 网段 | 端点地址 | 开销 |
-| --- | --- | --- | --- |
-| C1-A1 | 10.1.3.0/24 | C1=10.1.3.1，A1=10.1.3.2 | 1 |
-| C1-A2 | 10.1.4.0/24 | C1=10.1.4.1，A2=10.1.4.2 | 1 |
-| C2-A1 | 10.2.3.0/24 | C2=10.2.3.1，A1=10.2.3.2 | 1 |
-| C2-A2 | 10.2.4.0/24 | C2=10.2.4.1，A2=10.2.4.2 | 1 |
-| C2-A3 | 10.2.5.0/24 | C2=10.2.5.1，A3=10.2.5.2 | 1 |
-| C2-A4 | 10.2.6.0/24 | C2=10.2.6.1，A4=10.2.6.2 | 1 |
-| A1-A2 | 10.3.4.0/24 | A1=10.3.4.1，A2=10.3.4.2 | 1 |
-| A1-E1 | 10.3.7.0/24 | A1=10.3.7.1，E1=10.3.7.2 | 1 |
-| A1-E2 | 10.3.8.0/24 | A1=10.3.8.1，E2=10.3.8.2 | 1 |
-| A2-E1 | 10.4.7.0/24 | A2=10.4.7.1，E1=10.4.7.2 | 1 |
-| A2-E2 | 10.4.8.0/24 | A2=10.4.8.1，E2=10.4.8.2 | 1 |
-| A3-A4 | 10.5.6.0/24 | A3=10.5.6.1，A4=10.5.6.2 | 1 |
-| A3-E3 | 10.5.9.0/24 | A3=10.5.9.1，E3=10.5.9.2 | 1 |
-| A4-E3 | 10.6.9.0/24 | A4=10.6.9.1，E3=10.6.9.2 | 1 |
-| Tunnel1 | 10.100.0.0/24 | C1=10.100.0.1，C2=10.100.0.2 | 1 |
-| Loopback0 | 主机路由 | 10.255.0.1/32 ～ 10.255.0.9/32 | 1 |
-| MHP P | 主机路由 | 192.0.2.1/32，C1/C2 双端发布 | 1 |
+| 链路                      | 网段            | 端点地址                                               | 开销  |
+| ------------------------- | --------------- | ------------------------------------------------------ | ----- |
+| 逻辑端口 A ↔ DUTA PortB | 198.51.100.0/24 | A 侧 198.51.100.1，测试仪 198.51.100.2                 | 1     |
+| A-B                       | 10.0.12.0/24    | A=10.0.12.1，B=10.0.12.2                               | 1 / 1 |
+| B-C                       | 10.0.23.0/24    | B=10.0.23.1，C=10.0.23.2                               | 1 / 1 |
+| C-D                       | 10.0.34.0/24    | C=10.0.34.1，D=10.0.34.2                               | 1 / 1 |
+| D-A                       | 10.0.41.0/24    | D=10.0.41.1，A=10.0.41.2                               | 1 / 1 |
+| DUTC PortA ↔ 逻辑端口 B | 203.0.113.0/24  | C 侧 203.0.113.1，测试仪 203.0.113.2                   | 1     |
+| Loopback0                 | 主机路由        | A=1.1.1.1/32，B=2.2.2.2/32，C=3.3.3.3/32，D=4.4.4.4/32 | 1     |
 
-C1、C2 之间没有 L1 直连链路，使用 GRE 隧道模拟 L2 逻辑路径：
+全部链路开销相同，DUTA 到 `203.0.113.0/24` 形成两条等价主路径：
 
 ```text
-interface tunnel 1
-tunnel mode gre
-tunnel source loopback0
-tunnel destination <对端 Loopback0>
-ip address 10.100.0.1/24
-ip ospf network point-to-point
-ip ospf cost 1
+经 DUTB：A-B-C
+经 DUTD：A-D-C
 ```
+
+因此该前缀在 DUTA 上形成一个包含两个主下一跳的 ECMP 组。对 DUTA 来说：
+
+- 主下一跳 DUTB（Router ID `2.2.2.2`）的 LFA 备份是 DUTD，备份下一跳为 `10.0.41.1`；
+- 主下一跳 DUTD（Router ID `4.4.4.4`）的 LFA 备份是 DUTB，备份下一跳为 `10.0.12.2`。
+
+两个备份下一跳互不相同，分别对应修复路径 `A-D-C` 和 `A-B-C`。以 DUTB 为主下一跳时，DUTD 到目的的开销为 1，DUTD 到 DUTA 的开销为 1，DUTA 到目的的开销为 2，满足 `1 < 1 + 2`，且 DUTD 到目的的最短路径不经过 DUTB，因此同时满足链路保护和节点保护条件。
 
 ## 3. 预置条件
 
 ### 3.1 协议基线参数
 
-| 参数 | 取值 | 说明 |
-| --- | --- | --- |
-| OSPF 进程 | 0（`router ospf`） | 同一 VRF 仅支持一个进程 |
-| Router ID | 10.255.0.1 ～ 10.255.0.9 | 显式配置 |
-| Area | 0 | 单区域 |
-| Network Type | point-to-point | 物理接口和隧道接口均配置 |
-| Hello / Dead | 10s / 40s | 设备默认值 |
-| 隧道 | GRE，源/目的为 Loopback0 | 隧道接口参与 OSPF |
-| LFA | `fast-reroute per-prefix enable` | 在初始 OSPF 配置中使能 |
+| 参数         | 取值                             | 说明                                                   |
+| ------------ | -------------------------------- | ------------------------------------------------------ |
+| OSPF 进程    | 0（`router ospf`）               | 同一 VRF 仅支持一个进程                                |
+| Area         | 0                                | 单区域                                                 |
+| Network Type | point-to-point                   | 避免广播网络 DR/BDR 影响切换时间                       |
+| Hello / Dead | 10s / 40s                        | 设备默认值                                             |
+| LFA          | `fast-reroute per-prefix enable` | 在初始 OSPF 配置中使能                                 |
+| BFD          | 不使能                           | 故障由 DUTA 本地接口 `shutdown` 触发，无需额外检测协议 |
 
 ### 3.2 初始状态
 
-- 接口处于默认二层状态；OSPF 进程、Loopback、L3 地址、隧道和 LFA 配置为空。
-- 拓扑后端已建立并启用对应链路。
+- 接口处于默认二层状态；OSPF 进程、Loopback、L3 地址、静态 ARP 和 LFA 配置为空。
+- 拓扑后端已建立四设备环及两个测试仪接入链路。
 - 现场保留：默认清理。
+
+### 3.3 流量参数
+
+| 参数     | 取值                                 | 说明                                      |
+| -------- | ------------------------------------ | ----------------------------------------- |
+| 发送端口 | 逻辑端口 A                       | 接入 DUTA PortB                           |
+| 接收端口 | 逻辑端口 B                       | 从 DUTC PortA 收包                        |
+| 报文     | IPv4/UDP，198.51.100.2 → 203.0.113.2 | 目的地址属于 ECMP 前缀                    |
+| 流数量   | 每个周期 6000 条不同 UDP 源端口      | 避免单条五元组只哈希到一个 ECMP 成员      |
+| 包间隔   | 1ms                                  | 每个 burst 1 帧，burst 间隔 1ms           |
+| 发送数量 | 每个故障周期 6000 个                 | 发送时长约 6~8s                           |
+| 丢包判据 | 每个周期接收匹配数 > 5950            | 即单周期丢包少于 50 个，切换中断小于 50ms |
 
 ## 4. 测试步骤与预期结果
 
 ### 4.1 配置
 
-DUTA（C1）：
-
-```text
-configure terminal
-interface <PortB>
-no switchport
-ip address 10.1.3.1/24
-ip ospf network point-to-point
-ip ospf cost 1
-exit
-interface <PortC>
-no switchport
-ip address 10.1.4.1/24
-ip ospf network point-to-point
-ip ospf cost 1
-exit
-interface loopback0
-ip address 10.255.0.1/32
-exit
-interface loopback1
-ip address 192.0.2.1/32
-exit
-interface tunnel 1
-tunnel mode gre
-tunnel source loopback0
-tunnel destination 10.255.0.2
-ip address 10.100.0.1/24
-ip ospf network point-to-point
-ip ospf cost 1
-exit
-router ospf
-router-id 10.255.0.1
-network 10.1.3.0/24 area 0
-network 10.1.4.0/24 area 0
-network 10.100.0.0/24 area 0
-network 10.255.0.1/32 area 0
-network 192.0.2.1/32 area 0
-exit
-end
-```
-
-DUTB（C2）按第 2 节地址配置，并配置目的地址为 `10.255.0.1` 的隧道。DUTC～DUTI 按第 2 节地址配置。各设备在 `router ospf` 视图使能 `fast-reroute per-prefix enable`；全部邻居 `Full` 后，等待保护表刷新，再执行 4.2 基线检查。
+DUTA/DUTB/DUTC/DUTD 按拓扑配置 OSPF 点对点接口、Loopback 和 `fast-reroute per-prefix enable`；DUTA 增加测试仪接入口 `198.51.100.1/24`，DUTC 增加测试仪出口 `203.0.113.1/24` 和静态 ARP `203.0.113.2 0002.0002.0002`。
 
 ### 4.2 基线检查与执行顺序
 
-执行顺序：4.2 基线检查 → 4.3 触发与流量发送 → 4.4 恢复。
-
-| 顺序 | 动作 | 命令 / 触发方式 | 预期 |
+| 顺序 | 观测项 | 命令 | 预期 |
 | --- | --- | --- | --- |
-| 1 | 检查物理邻居 | `show ip ospf neighbor` | 所有物理直连邻居均为 `Full` |
-| 2 | 检查隧道邻居 | `show ip ospf neighbor`（DUTA、DUTB） | DUTA 出现 `10.255.0.2` 的 `Full`，DUTB 出现 `10.255.0.1` 的 `Full` |
-| 3 | 检查隧道连通性 | `ping 10.100.0.2`（DUTA） | `0% packet loss` |
-| 4 | 检查 E1 到 P 的 ECMP | `show ip route 192.0.2.1`（DUTG） | 同时出现 `10.3.7.1, via` 和 `10.4.7.1, via` |
-| 5 | 检查 LFA 状态 | `show ip ospf fast-reroute per-prefix`（DUTG） | `Calculation` 的 `runs` 大于 0，`Protected by LFA` 大于 0 |
-| 6 | 检查基线连通性 | `ping 192.0.2.1` | `0% packet loss` |
+| 1 | 邻居状态 | `show ip ospf neighbor` | 四台设备邻居均为 `Full` |
+| 2 | ECMP 下一跳 | `show ip route 203.0.113.2` | 同时出现 `10.0.12.2, via` 和 `10.0.41.1, via` |
+| 3 | OSPF 路由 | `show ip ospf route` | `203.0.113.0/24` 同时有 `via 10.0.12.2` 和 `via 10.0.41.1` |
+| 4 | LFA 明细行 1 | `show ip ospf fast-reroute per-prefix` | `203.0.113.0/24`，Primary `2.2.2.2`，Backup `10.0.41.1` |
+| 5 | LFA 明细行 2 | `show ip ospf fast-reroute per-prefix` | `203.0.113.0/24`，Primary `4.4.4.4`，Backup `10.0.12.2` |
+| 6 | 连通性 | `ping 3.3.3.3` | `0% packet loss` |
+
+LFA 明细的回显形态如下（`Type` 可能为 `link` 或 `link+node`，以实际协商结果为准）：
+
+```text
+  Prefix               Type      Primary nbr      Backup nbr       Cost
+  203.0.113.0/24       link+node 2.2.2.2          10.0.41.1        3
+  203.0.113.0/24       link+node 4.4.4.4          10.0.12.2        3
+```
+
+两行必须同时出现，且每行的 `Primary nbr` 与 `Backup nbr` 不同，才能证明“每个 ECMP 成员都有各自的 LFA 修复路径”。
+
+执行顺序如下：
+
+| 顺序 | 动作 | 说明 |
+| --- | --- | --- |
+| 1 | 基线检查 | 按上表逐项确认 |
+| 2 | 故障周期 1 触发 | 按 4.3.1 执行 |
+| 3 | 故障周期 1 恢复 | 按 4.4.1 执行 |
+| 4 | 故障周期 2 触发 | 按 4.3.2 执行 |
+| 5 | 故障周期 2 恢复 | 按 4.4.2 执行 |
+| 6 | 清理 | 按第 5 章执行 |
 
 ### 4.3 触发与流量发送
 
-关闭 DUTG 的 `<PortA>`，模拟 E1-A1 链路故障：
+两个周期的实际执行顺序为 4.3.1 → 4.4.1 → 4.3.2 → 4.4.2。本节按触发动作归类，恢复动作见 4.4。
 
-```text
-configure terminal
-interface <PortA>
-shutdown
-end
-```
+#### 4.3.1 故障周期 1：DUTB 成员故障
 
-| 触发 | 操作 | 预期 |
-| --- | --- | --- |
-| 故障 1 | DUTG 的 `<PortA>` 执行 `shutdown` | E1-A1 邻居断开，E1 到 P 的流量切换到 A2 |
-| 路由切换 | 等待 `show ip route 192.0.2.1` 刷新 | 下一跳为 `10.4.7.1, via` |
-| 故障期间连通性 | `ping 192.0.2.1` | `0% packet loss` |
+1. 在逻辑端口 B 启动抓包。
+2. 逻辑端口 A 以 1ms 间隔发送 6000 个 IPv4 报文，UDP 源端口逐包递增。
+3. 流量发送开始约 4s 后，关闭 DUTA 的 `<PortA>`，模拟 A-B 主路径故障。
+4. 等待 `show ip route 203.0.113.2` 只保留 `10.0.41.1, via`，且不再出现 `10.0.12.2, via`。
+5. 确认 `ping 3.3.3.3` 为 `0% packet loss`。
+6. 停止发送和抓包，统计接收匹配数。
+
+| 观测项 | 预期 |
+| --- | --- |
+| 切换后路由 | 只剩 `10.0.41.1`（A-D-C） |
+| 切换后连通性 | `ping 3.3.3.3` 为 `0% packet loss` |
+| 接收匹配报文数 | 大于 5950 |
+
+#### 4.3.2 故障周期 2：DUTD 成员故障
+
+本周期在 4.4.1 恢复完成后执行。
+
+1. 在逻辑端口 B 启动抓包。
+2. 逻辑端口 A 再次以 1ms 间隔发送 6000 个 IPv4 报文，UDP 源端口逐包递增。
+3. 流量发送开始约 4s 后，关闭 DUTA 的 `<PortD>`，模拟 A-D 主路径故障。
+4. 等待 `show ip route 203.0.113.2` 只保留 `10.0.12.2, via`，且不再出现 `10.0.41.1, via`。
+5. 确认 `ping 3.3.3.3` 为 `0% packet loss`。
+6. 停止发送和抓包，统计接收匹配数。
+
+| 观测项 | 预期 |
+| --- | --- |
+| 切换后路由 | 只剩 `10.0.12.2`（A-B-C） |
+| 切换后连通性 | `ping 3.3.3.3` 为 `0% packet loss` |
+| 接收匹配报文数 | 大于 5950 |
 
 ### 4.4 恢复
 
-| 恢复动作 | 命令 | 预期 |
-| --- | --- | --- |
-| 链路恢复 | DUTG 的 `<PortA>` 执行 `no shutdown` | E1-A1 邻居重新为 `Full` |
-| ECMP 恢复 | `show ip route 192.0.2.1` | 同时出现 `10.3.7.1, via` 和 `10.4.7.1, via` |
-| 保护恢复 | `show ip ospf fast-reroute per-prefix`（DUTG） | `Protected by LFA` 大于 0 |
+#### 4.4.1 故障周期 1 恢复
+
+恢复 DUTA `<PortA>`，执行 `no shutdown`，等待 `10.0.12.2` 和 `10.0.41.1` 两条下一跳重新出现，同时等待 LFA 明细中两行 Primary/Backup 组合恢复。确认 `ping 3.3.3.3` 为 `0% packet loss`。
+
+本恢复完成后执行 4.3.2 故障周期 2。
+
+#### 4.4.2 故障周期 2 最终恢复
+
+恢复 DUTA `<PortD>`，执行 `no shutdown`，等待 ECMP 两条下一跳和 LFA 明细两行全部恢复，确认 `ping 3.3.3.3` 为 `0% packet loss`。
 
 ### 4.5 观测面
 
 | 观测面 | 命令 / 方法 | 判定 |
 | --- | --- | --- |
-| 协议状态面 | `show ip ospf neighbor` | 物理邻居均为 `Full`；DUTA 与 DUTB 通过 Tunnel1 互为 `Full` 邻居 |
-| 表项面 | `show ip route 192.0.2.1`、`show ip ospf route` | 基线时 E1 形成 `10.3.7.1` 与 `10.4.7.1` 的 ECMP；故障后仅保留 `10.4.7.1` |
-| 保护表面 | `show ip ospf fast-reroute per-prefix`（DUTG） | `Calculation` 的 `runs` 大于 0；`Protected by LFA` 基线和恢复后均大于 0 |
-| 转发面 | `ping 10.100.0.2`、`ping 192.0.2.1` | 隧道连通性和 MHP 连通性均为 `0% packet loss` |
-| 恢复 / 资源面 | `show ip route 192.0.2.1`、`show ip ospf neighbor` | 恢复后 ECMP、保护计数和 E1-A1 邻居回到基线 |
+| 协议状态面 | `show ip ospf neighbor` | 四台设备邻居均为 `Full` |
+| 表项面 | `show ip route 203.0.113.2`、`show ip ospf route` | 基线两条等价下一跳；单成员故障后只保留另一条 |
+| 计数 / 告警面 | `show ip ospf fast-reroute per-prefix` | 两行 LFA 明细共存，Primary/Backup 组合符合基线 |
+| 转发面 | 逻辑端口 B 抓包匹配数、`ping 3.3.3.3` | 每周期接收匹配数大于 5950，ping 丢包率 = 0% |
+| 恢复 / 资源面 | 恢复后的路由与 LFA 明细 | ECMP 与两条独立 LFA 明细回到基线 |
 
 ### 4.6 判定标准
 
-- 4.2 步骤 1 至 6：物理邻居均为 `Full`；DUTA 与 DUTB 的隧道邻居互为 `Full`；`ping 10.100.0.2` 为 `0% packet loss`；E1 到 `192.0.2.1` 形成 `10.3.7.1` 与 `10.4.7.1` 的 ECMP；`Fast-reroute per-prefix : enabled`，`Calculation` 的 `runs` 大于 0 且 `Protected by LFA` 大于 0；`ping 192.0.2.1` 为 `0% packet loss`。
-- 4.3 步骤 1 至 3：E1 到 `192.0.2.1` 的下一跳切换为 `10.4.7.1`；`ping 192.0.2.1` 为 `0% packet loss`。
-- 4.4 步骤 1 至 3：E1-A1 邻居重新 `Full`；E1 恢复 `10.3.7.1` 与 `10.4.7.1` 的 ECMP；DUTG 的 `Protected by LFA` 大于 0。
-- 上述必检项全部满足，且清理后无 `router ospf`、`interface tunnel`、`fast-reroute`、`loopback1` 残留 → `Pass`。
-- 上述任一必检项不满足，或清理失败 → `Fail`。
-- LFA 命令不可用、隧道接口无法承载 OSPF、9 台设备或所需端口不足、Square 去掉 C1-C2 直连的拓扑无法建立、邻居无法 `Full` → `Blocked`，记录缺失项。
-- 隧道开销对 LFA 无环条件的影响作为观测记录，不计入 `Pass` / `Fail` 判定。
+- 步骤 1：`show ip ospf neighbor` 中四台设备邻居均为 `Full`；`show ip route 203.0.113.2` 同时出现 `10.0.12.2` 和 `10.0.41.1`；`show ip ospf route` 中 `203.0.113.0/24` 同时有 `via 10.0.12.2` 和 `via 10.0.41.1`。
+- 步骤 2：`show ip ospf fast-reroute per-prefix` 同时出现 `203.0.113.0/24` 的 `2.2.2.2 -> 10.0.41.1` 和 `4.4.4.4 -> 10.0.12.2` 两行；`ping 3.3.3.3` 丢包率 = 0%。
+- 步骤 3：关闭 `<PortA>` 后，`show ip route 203.0.113.2` 只剩 `10.0.41.1, via`；`ping 3.3.3.3` 丢包率 = 0%；接收匹配报文数大于 5950。
+- 步骤 4：恢复 `<PortA>` 后，`10.0.12.2` 和 `10.0.41.1` 两条下一跳重新出现，LFA 明细两行恢复，`ping 3.3.3.3` 丢包率 = 0%。
+- 步骤 5：关闭 `<PortD>` 后，`show ip route 203.0.113.2` 只剩 `10.0.12.2, via`；`ping 3.3.3.3` 丢包率 = 0%；接收匹配报文数大于 5950。
+- 步骤 6：恢复 `<PortD>` 后，ECMP 两条下一跳和 LFA 明细两行全部恢复，`ping 3.3.3.3` 丢包率 = 0%。
+- Pass：步骤 1 至 6 全部满足，且第 5 章清理成功。
+- Fail：步骤 1 至 6 任一必检项不满足，或清理失败。
+- Blocked：邻居无法进入 `Full`、设备无法按 ECMP 主下一跳分别输出 LFA 明细，或测试仪不支持 burst 发送与抓包计数。
 
 ## 5. 清理与恢复
 
-各设备执行：
+四台设备删除 OSPF 进程、Loopback、接口地址和静态 ARP，并将测试仪接入接口恢复二层状态。
+
+关键清理命令以 DUTA 为例：
 
 ```text
 configure terminal
 no router ospf
-no interface tunnel 1
 interface <PortA>
 no shutdown
-no ip ospf cost
 no ip ospf network
 no ip address
 switchport
 exit
-interface <PortB/PortC/PortD/PortE>
+interface <PortB>
 no shutdown
-no ip ospf cost
+no ip address
+switchport
+exit
+interface <PortD>
+no shutdown
 no ip ospf network
 no ip address
 switchport
 exit
 no interface loopback0
-no interface loopback1
 end
 ```
 
-清理后检查：
+DUTB/DUTC/DUTD 按各自实际配置的接口、地址和 ARP 对称清理。清理后检查：
 
 ```text
 show running-config | include router ospf
-show running-config | include interface tunnel
 show running-config | include fast-reroute
 show ip ospf processes-count
 ```
 
 ## 6. 备注 / 标准裁剪
 
-| # | 项 | 说明 |
-| --- | --- | --- |
-| 1 | 拓扑说明 | 本用例为 RFC 6571 Figure 5 Extended U，使用 9 台设备，C1-C2 无直连 |
-| 2 | 隧道实现 | 用 GRE over Loopback 模拟 C1/C2 之间的 L2 逻辑路径，隧道开销 1 |
-| 3 | 端口要求 | C2、A1、A2 各需 5 口，分别映射到 DUTB/DUTC/DUTD（6 口 e530） |
-| 4 | 隧道命令 | `tunnel enable` 仅支持物理接口，tunnel 接口上不需要配置；GRE 隧道可直接承载 OSPF |
-| 5 | 判定原则 | 隧道无法承载 OSPF 时标记 `Blocked`，保持拓扑与配置不变并记录缺失项 |
+| #   | 项         | 说明                                                                                                 |
+| --- | ---------- | ---------------------------------------------------------------------------------------------------- |
+| 1   | 互备关系   | 本场景中两个 ECMP 成员互为对方的 LFA：B 成员故障切到 D，D 成员故障切到 B                             |
+| 2   | 判定核心   | 必检项是 LFA 明细同时存在两行不同 Primary/Backup 组合，不能只检查 `Protected by LFA` 计数大于 0      |
+| 3   | 流量设计   | 单条五元组可能只走一个 ECMP 成员，因此逐包修改 UDP 源端口，保证两个成员都被覆盖                      |
+| 4   | 不需要 BFD | 故障点是 DUTA 本地接口，接口 `shutdown` 可直接触发 LFA 切换；BFD 联动已由 0100、0140、0160 覆盖      |
+| 5   | 回显差异   | `Type` 列可能为 `link` 或 `link+node`；用例只匹配前缀、Primary nbr 和 Backup nbr，不强制匹配保护类型 |
+| 6   | 版本差异   | 若设备无法按 ECMP 主下一跳分别输出 LFA 明细，则记录为版本能力差异；当前基线设备实测可输出两行        |
 
 ## 7. 执行与结果记录
 
@@ -288,8 +271,8 @@ show ip ospf processes-count
 | --- | --- |
 | 执行时间 / 执行人 | |
 | 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | 记录隧道邻居、ECMP 下一跳、LFA 计数、故障前后路由和 ping 结果 |
-| 证据 | 回显 / 抓包文件 / 日志位置 |
+| 实际观测 | |
+| 证据 | |
 | 关联缺陷 / 需求 | |
 
 逐条结果（与用例编号一一对应）：

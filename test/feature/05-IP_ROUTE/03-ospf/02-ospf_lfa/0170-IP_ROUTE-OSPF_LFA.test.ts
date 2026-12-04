@@ -1,13 +1,23 @@
-import { LinkConstraint, Port, TestHelper } from "@/utils";
+import {
+  BurstGapUnit,
+  BurstRateUnit,
+  DeviceARouteMac,
+  GreaterThan,
+  LinkConstraint,
+  PacketBuilder,
+  Port,
+  StreamPort,
+  TestHelper,
+  TransmitMode,
+} from "@/utils";
 
 jest.setTimeout(1000 * 60 * 10);
 
 let testHelper: TestHelper;
 
 beforeAll(async () => {
-  testHelper = await new TestHelper(
-    LinkConstraint.four_devices_topo_links_type_5,
-  ).init();
+  testHelper = new TestHelper(LinkConstraint.two_devices_topo_links_type_1);
+  await testHelper.init();
 });
 
 afterAll(async () => {
@@ -15,58 +25,46 @@ afterAll(async () => {
 });
 
 /**
- *                              +--------+
- *  +-------------------PortA---|  DUTA  |--PortB-------------------+
- *  |                           +---+----+                          |
- *  |                               |                               |
- *  |                             PortC                             |
- *  |                               |                               |
- *  |                             PortA                             |
- *  |                               |                               |
- *  |                           +---+----+                          |
- *  |     +--------------PortB--|  DUTD  |                          |
- *  |     |                     +--------+                          |
- *  |     |                                                         |
- * PortA PortC                                                     PortA
- *  |     |                                                         |
- * +-+-----+-+                                                 +-----+---+
- * |  DUTB   |-----------------PortB <=> PortB-----------------|  DUTC   |
- * +---------+                                                 +---------+
+ *                          +--------+                   +--------+
+ *                          |        |--PortA <=> PortA--|        |
+ *  StreamPort.A <=> PortD--|  DUTA  |                   |  DUTB  |--PortD <=> StreamPort.B
+ *                          |        |--PortC <=> PortC--|        |
+ *                          +--------+                   +--------+
  */
-test("RFC 6571 Triangle 原图中 MHP 在单链路故障后保持可达", async () => {
+test("并行链路主链路恢复后 LFA 回切主路径，1 包/ms 流量丢包少于 50 个", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
     `interface ${Port.A}`,
     "no switchport",
-    "ip address 10.1.2.1/24",
+    "no shutdown",
+    "ip address 10.0.12.1/24",
     "ip ospf network point-to-point",
     "ip ospf cost 1",
-    "exit",
-    `interface ${Port.B}`,
-    "no switchport",
-    "ip address 10.1.3.1/24",
-    "ip ospf network point-to-point",
-    "ip ospf cost 1",
+    "bfd interval mintx 3 minrx 3 multiplier 3",
+    "ip ospf bfd",
     "exit",
     `interface ${Port.C}`,
     "no switchport",
-    "ip address 10.1.4.1/24",
+    "no shutdown",
+    "ip address 10.0.21.1/24",
     "ip ospf network point-to-point",
-    "ip ospf cost 1",
+    "ip ospf cost 10",
+    "bfd interval mintx 3 minrx 3 multiplier 3",
+    "ip ospf bfd",
+    "exit",
+    `interface ${Port.D}`,
+    "no switchport",
+    "no shutdown",
+    "ip address 198.51.100.1/24",
     "exit",
     "interface loopback0",
-    "ip address 10.255.0.1/32",
-    "exit",
-    "interface loopback1",
-    "ip address 192.0.2.1/32",
+    "ip address 1.1.1.1/32",
+    "no shutdown",
     "exit",
     "router ospf",
-    "router-id 10.255.0.1",
-    "network 10.1.2.0/24 area 0",
-    "network 10.1.3.0/24 area 0",
-    "network 10.1.4.0/24 area 0",
-    "network 10.255.0.1/32 area 0",
-    "network 192.0.2.1/32 area 0",
+    "network 10.0.12.0/24 area 0",
+    "network 10.0.21.0/24 area 0",
+    "network 1.1.1.1/32 area 0",
     "fast-reroute per-prefix enable",
     "exit",
     "end",
@@ -76,89 +74,37 @@ test("RFC 6571 Triangle 原图中 MHP 在单链路故障后保持可达", async 
     "configure terminal",
     `interface ${Port.A}`,
     "no switchport",
-    "ip address 10.1.2.2/24",
+    "no shutdown",
+    "ip address 10.0.12.2/24",
     "ip ospf network point-to-point",
     "ip ospf cost 1",
-    "exit",
-    `interface ${Port.B}`,
-    "no switchport",
-    "ip address 10.2.3.1/24",
-    "ip ospf network point-to-point",
-    "ip ospf cost 1",
+    "bfd interval mintx 3 minrx 3 multiplier 3",
+    "ip ospf bfd",
     "exit",
     `interface ${Port.C}`,
     "no switchport",
-    "ip address 10.2.4.1/24",
+    "no shutdown",
+    "ip address 10.0.21.2/24",
     "ip ospf network point-to-point",
-    "ip ospf cost 1",
+    "ip ospf cost 10",
+    "bfd interval mintx 3 minrx 3 multiplier 3",
+    "ip ospf bfd",
+    "exit",
+    `interface ${Port.D}`,
+    "no switchport",
+    "no shutdown",
+    "ip address 203.0.113.1/24",
     "exit",
     "interface loopback0",
-    "ip address 10.255.0.2/32",
+    "ip address 2.2.2.2/32",
+    "no shutdown",
     "exit",
-    "interface loopback1",
-    "ip address 192.0.2.1/32",
-    "exit",
+    "arp 203.0.113.2 0002.0002.0002",
     "router ospf",
-    "router-id 10.255.0.2",
-    "network 10.1.2.0/24 area 0",
-    "network 10.2.3.0/24 area 0",
-    "network 10.2.4.0/24 area 0",
-    "network 10.255.0.2/32 area 0",
-    "network 192.0.2.1/32 area 0",
-    "fast-reroute per-prefix enable",
-    "exit",
-    "end",
-  ]);
-
-  testHelper.ExecConfigDutC([
-    "configure terminal",
-    `interface ${Port.A}`,
-    "no switchport",
-    "ip address 10.1.3.2/24",
-    "ip ospf network point-to-point",
-    "ip ospf cost 1",
-    "exit",
-    `interface ${Port.B}`,
-    "no switchport",
-    "ip address 10.2.3.2/24",
-    "ip ospf network point-to-point",
-    "ip ospf cost 1",
-    "exit",
-    "interface loopback0",
-    "ip address 10.255.0.3/32",
-    "exit",
-    "router ospf",
-    "router-id 10.255.0.3",
-    "network 10.1.3.0/24 area 0",
-    "network 10.2.3.0/24 area 0",
-    "network 10.255.0.3/32 area 0",
-    "fast-reroute per-prefix enable",
-    "exit",
-    "end",
-  ]);
-
-  testHelper.ExecConfigDutD([
-    "configure terminal",
-    `interface ${Port.A}`,
-    "no switchport",
-    "ip address 10.1.4.2/24",
-    "ip ospf network point-to-point",
-    "ip ospf cost 1",
-    "exit",
-    `interface ${Port.B}`,
-    "no switchport",
-    "ip address 10.2.4.2/24",
-    "ip ospf network point-to-point",
-    "ip ospf cost 1",
-    "exit",
-    "interface loopback0",
-    "ip address 10.255.0.4/32",
-    "exit",
-    "router ospf",
-    "router-id 10.255.0.4",
-    "network 10.1.4.0/24 area 0",
-    "network 10.2.4.0/24 area 0",
-    "network 10.255.0.4/32 area 0",
+    "network 10.0.12.0/24 area 0",
+    "network 10.0.21.0/24 area 0",
+    "network 203.0.113.0/24 area 0",
+    "network 2.2.2.2/32 area 0",
     "fast-reroute per-prefix enable",
     "exit",
     "end",
@@ -166,113 +112,132 @@ test("RFC 6571 Triangle 原图中 MHP 在单链路故障后保持可达", async 
 
   testHelper.ReadyCheckDutA("show ip ospf neighbor", "Full", 90_000);
   testHelper.ReadyCheckDutB("show ip ospf neighbor", "Full", 90_000);
-  testHelper.ReadyCheckDutC("show ip ospf neighbor", "Full", 90_000);
-  testHelper.ReadyCheckDutD("show ip ospf neighbor", "Full", 90_000);
+  testHelper.ReadyCheckDutA("ping 10.0.12.2", " 0% packet loss", 60_000);
+  testHelper.ReadyCheckDutA("ping 10.0.21.2", " 0% packet loss", 60_000);
 
-  // E1 的两个上游邻居 Full 后等待保护表刷新。
-  testHelper.ReadyCheckDutC(
-    "show ip ospf neighbor",
-    new RegExp("10\\.255\\.0\\.1\\s+\\d+\\s+Full"),
+  const bfdSessionsUp = new RegExp(
+    "Session State : Up[\\s\\S]*Session State : Up",
+  );
+  testHelper.ReadyCheckDutA("show bfd session detail", bfdSessionsUp, 90_000);
+  testHelper.ReadyCheckDutB("show bfd session detail", bfdSessionsUp, 90_000);
+
+  // 主路径唯一经 PortA；确认目标前缀本身已安装 LFA 备份，
+  // 不能只看 Protected by LFA > 0，否则其他前缀可能先被保护。
+  testHelper.ReadyCheckDutA(
+    "show ip route 203.0.113.2",
+    new RegExp("10\\.0\\.12\\.2,\\s+via"),
     90_000,
   );
-  testHelper.ReadyCheckDutC(
-    "show ip ospf neighbor",
-    new RegExp("10\\.255\\.0\\.2\\s+\\d+\\s+Full"),
-    90_000,
-  );
-  testHelper.ReadyCheckDutD("show ip ospf route", "192.0.2.1/32", 90_000);
-
-  testHelper.ReadyCheckDutC(
+  testHelper.ReadyCheckDutA(
     "show ip ospf fast-reroute per-prefix",
-    new RegExp("Calculation\\s*:\\s*[1-9]\\d*\\s+runs"),
-    60_000,
-  );
-  testHelper.ReadyCheckDutC(
-    "show ip ospf fast-reroute per-prefix",
-    new RegExp("Protected by LFA\\s*:\\s*[1-9]"),
-    60_000,
+    new RegExp("203\\.0\\.113\\.0/24[\\s\\S]*?10\\.0\\.21\\.2"),
+    120_000,
   );
 
-  testHelper.ExecRetMatchDutC("show ip ospf fast-reroute per-prefix", [
-    "Area 0.0.0.0",
+  testHelper.ExecRetMatchDutA("show ip ospf fast-reroute per-prefix", [
     new RegExp("Fast-reroute per-prefix\\s*:\\s*enabled"),
-    new RegExp("Intra-area prefixes\\s*:\\s*[1-9]\\d*"),
     new RegExp("Protected by LFA\\s*:\\s*[1-9]\\d*"),
   ]);
-  testHelper.ExecRetMatchDutC("show ip ospf route", [
-    "192.0.2.1/32",
-    "via 10.1.3.1",
-    "via 10.2.3.1",
-  ]);
-  testHelper.ReadyCheckDutC("show ip ospf route", "10.255.0.4/32", 90_000);
-  testHelper.ExecRetMatchDutC("show ip ospf route", [
-    new RegExp(
-      "10\\.255\\.0\\.4/32" +
-        "(?=[\\s\\S]{0,200}?via 10\\.1\\.3\\.1)" +
-        "(?=[\\s\\S]{0,200}?via 10\\.2\\.3\\.1)",
-    ),
+  testHelper.ExecRetMatchDutA("show ip ospf route", [
+    "203.0.113.0/24",
+    "via 10.0.12.2",
   ]);
 
-  testHelper.ReadyCheckDutC("ping 192.0.2.1", " 0% packet loss", 60_000);
-  testHelper.ReadyCheckDutC("ping 10.255.0.4", " 0% packet loss", 60_000);
-
-  // 关闭 E1-C1，主路径切换到 E1-C2。
-  testHelper.ExecConfigDutC([
+  // 先制造 A-B 主链路故障，确认流量已稳定切换到 PortC 备链路。
+  testHelper.ExecConfigDutA([
     "configure terminal",
     `interface ${Port.A}`,
     "shutdown",
     "end",
   ]);
-  testHelper.ReadyCheckDutC(
-    "show ip route 192.0.2.1",
-    new RegExp("10\\.2\\.3\\.1,\\s+via"),
-    60_000,
+  testHelper.ReadyCheckDutA(
+    "show ip route 203.0.113.2",
+    new RegExp("10\\.0\\.21\\.2,\\s+via"),
+    90_000,
   );
-  testHelper.ReadyCheckDutC("show ip ospf route", "192.0.2.1/32", 60_000);
-  testHelper.ExecRetMatchDutC("show ip ospf route", [
-    "192.0.2.1/32",
-    "via 10.2.3.1",
-  ]);
-  testHelper.ReadyCheckDutC("ping 192.0.2.1", " 0% packet loss", 60_000);
-  testHelper.ReadyCheckDutC("ping 10.255.0.4", " 0% packet loss", 60_000);
+  testHelper.ReadyCheckDutA("ping 2.2.2.2", " 0% packet loss", 60_000);
 
-  // 恢复 E1-C1，MHP 重新形成 ECMP，LFA 保护计数恢复。
-  testHelper.ExecConfigDutC([
+  // 恢复 A-B 主链路，先让拓扑稳定，再启动流量，聚焦回切时刻。
+  testHelper.ExecConfigDutA([
     "configure terminal",
     `interface ${Port.A}`,
     "no shutdown",
     "end",
   ]);
-  testHelper.ReadyCheckDutC(
-    "show ip route 192.0.2.1",
-    new RegExp("10\\.1\\.3\\.1,\\s+via"),
-    60_000,
-  );
-  testHelper.ReadyCheckDutC(
-    "show ip ospf fast-reroute per-prefix",
-    new RegExp("Protected by LFA\\s*:\\s*[1-9]"),
-    60_000,
-  );
-  testHelper.ReadyCheckDutC("show ip ospf route", "192.0.2.1/32", 60_000);
-  testHelper.ExecRetMatchDutC("show ip ospf route", [
-    "192.0.2.1/32",
-    "via 10.1.3.1",
-    "via 10.2.3.1",
+  testHelper.sleep(10000);
+
+  // 确认回切尚未发生：开始打流时路由必须仍在备份路径。
+  testHelper.ExecRetMatchDutA("show ip route 203.0.113.2", [
+    new RegExp("10\\.0\\.21\\.2,\\s+via"),
   ]);
-  testHelper.ReadyCheckDutC("ping 192.0.2.1", " 0% packet loss", 60_000);
+
+  testHelper.startCapture(StreamPort.B);
+
+  // 每 1ms 发 1 帧，发送 40000 个报文（40s），覆盖路由重新学习和回切。
+  testHelper.addPktSender({
+    port: StreamPort.A,
+    packet: new PacketBuilder()
+      .setEthernet({
+        dst: DeviceARouteMac,
+        src: "00:00:00:44:55:66",
+        type: 0x0800,
+      })
+      .setIPv4({ src: "198.51.100.2", dst: "203.0.113.2", proto: 17 })
+      .setUDP({ sport: 1234, dport: 5678 }),
+    transmit_param: {
+      mode: TransmitMode.BURST,
+      param: {
+        burst_size: 1,
+        burst_count: 40000,
+        gap: 1,
+        gap_unit: BurstGapUnit.MS,
+        rate: 5000,
+        rate_unit: BurstRateUnit.FRAME_PER_SEC,
+      },
+    },
+    wait_time: 1000,
+    wait_for_completion: false,
+  });
+
+  // 打流同时校验邻居、主路由、LFA 和连通性，每项超时不超过 45s。
+  testHelper.ReadyCheckDutA(
+    "show ip ospf neighbor",
+    new RegExp("2\\.2\\.2\\.2\\s+\\d+\\s+Full"),
+    45_000,
+  );
+  testHelper.ReadyCheckDutA(
+    "show ip route 203.0.113.2",
+    new RegExp("10\\.0\\.12\\.2,\\s+via"),
+    45_000,
+  );
+  testHelper.ReadyCheckDutA(
+    "show ip ospf fast-reroute per-prefix",
+    new RegExp("203\\.0\\.113\\.0/24[\\s\\S]*?10\\.0\\.21\\.2"),
+    45_000,
+  );
+  testHelper.ReadyCheckDutA("ping 2.2.2.2", " 0% packet loss", 45_000);
+
+  // 等待剩余报文发送完成（30s 收尾 + 5s 余量），统计回切窗口内的接收数。
+  testHelper.sleep(35000);
+  testHelper.stopStream(StreamPort.A);
+
+  // 40000 - 50 = 39950；匹配数大于 39950 即回切丢包少于 50 个。
+  testHelper.addPktChecker({
+    port: StreamPort.B,
+    packet: new PacketBuilder().setIPv4({
+      src: "198.51.100.2",
+      dst: "203.0.113.2",
+    }),
+    expected_count: GreaterThan(40000 - 50),
+  });
 
   testHelper.CleanConfigDutA([
     "configure terminal",
     "no router ospf",
     `interface ${Port.A}`,
     "no shutdown",
-    "no ip ospf cost",
-    "no ip ospf network",
-    "no ip address",
-    "switchport",
-    "exit",
-    `interface ${Port.B}`,
-    "no shutdown",
+    "no ip ospf bfd",
+    "no bfd interval",
     "no ip ospf cost",
     "no ip ospf network",
     "no ip address",
@@ -280,13 +245,19 @@ test("RFC 6571 Triangle 原图中 MHP 在单链路故障后保持可达", async 
     "exit",
     `interface ${Port.C}`,
     "no shutdown",
+    "no ip ospf bfd",
+    "no bfd interval",
     "no ip ospf cost",
     "no ip ospf network",
     "no ip address",
     "switchport",
     "exit",
+    `interface ${Port.D}`,
+    "no shutdown",
+    "no ip address",
+    "switchport",
+    "exit",
     "no interface loopback0",
-    "no interface loopback1",
     "end",
   ]);
 
@@ -295,13 +266,8 @@ test("RFC 6571 Triangle 原图中 MHP 在单链路故障后保持可达", async 
     "no router ospf",
     `interface ${Port.A}`,
     "no shutdown",
-    "no ip ospf cost",
-    "no ip ospf network",
-    "no ip address",
-    "switchport",
-    "exit",
-    `interface ${Port.B}`,
-    "no shutdown",
+    "no ip ospf bfd",
+    "no bfd interval",
     "no ip ospf cost",
     "no ip ospf network",
     "no ip address",
@@ -309,54 +275,19 @@ test("RFC 6571 Triangle 原图中 MHP 在单链路故障后保持可达", async 
     "exit",
     `interface ${Port.C}`,
     "no shutdown",
+    "no ip ospf bfd",
+    "no bfd interval",
     "no ip ospf cost",
     "no ip ospf network",
     "no ip address",
     "switchport",
     "exit",
-    "no interface loopback0",
-    "no interface loopback1",
-    "end",
-  ]);
-
-  testHelper.CleanConfigDutC([
-    "configure terminal",
-    "no router ospf",
-    `interface ${Port.A}`,
+    `interface ${Port.D}`,
     "no shutdown",
-    "no ip ospf cost",
-    "no ip ospf network",
     "no ip address",
     "switchport",
     "exit",
-    `interface ${Port.B}`,
-    "no shutdown",
-    "no ip ospf cost",
-    "no ip ospf network",
-    "no ip address",
-    "switchport",
-    "exit",
-    "no interface loopback0",
-    "end",
-  ]);
-
-  testHelper.CleanConfigDutD([
-    "configure terminal",
-    "no router ospf",
-    `interface ${Port.A}`,
-    "no shutdown",
-    "no ip ospf cost",
-    "no ip ospf network",
-    "no ip address",
-    "switchport",
-    "exit",
-    `interface ${Port.B}`,
-    "no shutdown",
-    "no ip ospf cost",
-    "no ip ospf network",
-    "no ip address",
-    "switchport",
-    "exit",
+    "no arp 203.0.113.2",
     "no interface loopback0",
     "end",
   ]);

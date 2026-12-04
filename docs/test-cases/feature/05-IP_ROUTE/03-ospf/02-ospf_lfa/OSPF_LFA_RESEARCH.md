@@ -283,7 +283,7 @@ A-D 链路开销设为 10 的原因：
 | RFC 8518 Figure 2 原图             | 是         | 0220       | MHP 的两个 ECMP 主下一跳在单路径故障后保持可达                                       |
 | RFC 8518 §4.2 双 ASBR              | 是         | 0230       | 双 ASBR 发布同一外部前缀，连续两次主路径故障后切换到备用 ASBR                        |
 | RFC 8518 Figure 1                  | 是         | 0240       | 共享同一主下一跳的 MHP 在主链路故障后保持可达                                        |
-| RFC 8518 Figure 3 MAX_METRIC       | 是         | 0250       | 反向 MAX_METRIC 链路仍可作为 D1 的候选 LFA                                           |
+| RFC 5286 / RFC 8518 Figure 3 MAX_METRIC | 是     | 0250       | 反向 MAX_METRIC 链路的 LFA 选择（RFC 5286 §3.6 观测型，安装或排除都合规）             |
 | RFC 5286 Figure 7                  | 是         | 0260       | 9 设备等价裁剪（原图约 11 台），LFA 候选 N 的路径经区域穿越回到 S                    |
 | Remote LFA / TI-LFA                | 未支持     | —          | 当前版本未暴露相关命令                                                               |
 | 多候选 tie-break                   | 未支持     | —          | 当前版本未暴露 tie-break 命令                                                        |
@@ -422,7 +422,7 @@ default-information originate always metric-type 2
 | 0220 | RFC 8518 Figure 2 原图        | 6 设备 S/N1/N2/B/E/F           | MHP 的两个 ECMP 主下一跳在单路径故障后保持可达                             | 详见 `LARGE_TOPOLOGY_DESIGN.md` §4.6                               |
 | 0230 | RFC 8518 §4.2                 | 6 设备双 ASBR                  | 双 ASBR 发布同一 Type-2 外部前缀，连续两次主路径故障后切换到备用 ASBR      | 详见 `LARGE_TOPOLOGY_DESIGN.md` §4.7                               |
 | 0240 | RFC 8518 Figure 1             | 7 设备 S/A/B/C/E/M/F           | 共享同一主下一跳的 MHP 在主链路故障后保持可达                              | 详见 `LARGE_TOPOLOGY_DESIGN.md` §4.8                               |
-| 0250 | RFC 8518 Figure 3             | 5 设备 S/N1/N2/D1/D2           | 反向 MAX_METRIC 链路仍可作为 D1 的候选 LFA                                 | 观测型用例，详见 `LARGE_TOPOLOGY_DESIGN.md` §4.9                   |
+| 0250 | RFC 5286 / RFC 8518 Figure 3  | 5 设备 S/N1/N2/D1/D2           | 反向 MAX_METRIC 链路的 LFA 选择：安装或排除都不违反 RFC 5286               | 观测型用例，详见 `LARGE_TOPOLOGY_DESIGN.md` §4.9                   |
 | 0260 | RFC 5286 Figure 7             | 9 设备等价裁剪（原图约 11 台） | LFA 候选 N 的路径经区域穿越回到 S，记录仅基于本地区域拓扑计算的局限        | 详见 `LARGE_TOPOLOGY_DESIGN.md` §4.10                              |
 
 ### 7.1 RFC 图示覆盖矩阵
@@ -440,14 +440,14 @@ default-information originate always metric-type 2
 | 7   | RFC 8518 §4.2 OSPF 备用 ASBR 选择        | 多 ASBR、多区域             | 已覆盖（基线）         | 0230 覆盖双 ASBR 发布同一 E2 外部前缀和主备切换；Type-1/Type-2 全部规则未细分            |
 | 8   | RFC 8518 Figure 1 MHP 相同主下一跳       | 7 节点（S/A/B/C/E/M/F）     | 已覆盖                 | 0240；共享同一主下一跳的 MHP 在主链路故障后保持可达                                      |
 | 9   | RFC 8518 Figure 2 MHP 不同 ECMP 主下一跳 | 6 节点（S/N1/N2/B/E/F）     | 已覆盖（简化与原图）   | 0150 为四设备简化版；0220 还原 6 设备原图                                                |
-| 10  | RFC 8518 Figure 3 IGP MAX_METRIC         | 5 节点（S/N1/N2/D1/D2）     | 已覆盖（观测型）       | 0250；MAX_METRIC 反向链路能否作为 LFA 按设备实现记录，不强制判定                         |
+| 10  | RFC 5286 / RFC 8518 Figure 3 MAX_METRIC  | 5 节点（S/N1/N2/D1/D2）     | 已覆盖（观测型）       | 0250；RFC 5286 §3.6 允许安装或排除，按设备实现记录，不强制判定                          |
 
 因此：
 
 - 10 个分析对象均已有脚本；0110~0150 为 4 台 DUT 内的简化版，0160~0260 为原图规模版本，执行结果见 `LARGE_TOPOLOGY_DESIGN.md` §5；
 - 0130/0140/0150 与 0170/0190/0220 分别覆盖同一 RFC 图示的简化版和原图版，用于在回归成本与拓扑保真度之间取舍；
 - 0210 依赖 GRE over Loopback，隧道能力不可用时标记 `Blocked`；
-- 0250 为观测型，设备若直接排除 MAX_METRIC 反向链路，记录为实现差异；
+- 0250 为观测型：RFC 5286 §3.6 允许设备 `MAY` 不使用可用 LFA，设备安装或严格排除 MAX_METRIC 反向链路都判 `Pass`，仅记录实际行为；
 - MHP 逐前缀 LFA 条目在部分场景可能缺失，0150/0170/0220/0240 的必检项为主备路径切换和故障后可达性，逐前缀明细作为观测项。
 
 后续可补充：

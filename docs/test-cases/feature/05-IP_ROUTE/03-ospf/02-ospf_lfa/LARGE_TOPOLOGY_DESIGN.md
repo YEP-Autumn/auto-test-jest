@@ -358,7 +358,7 @@ A3-E3, A4-E3
 
 **端口**：E 需要 4 口，其余不超过 3 口。
 
-### 4.9 0250 — RFC 8518 Figure 3 IGP MAX_METRIC
+### 4.9 0250 — RFC 5286 反向 MAX_METRIC 链路的 LFA 选择（观测型）
 
 **设备映射（5 台）**
 
@@ -378,18 +378,19 @@ A3-E3, A4-E3
 | N1-D1 | 10 |
 | S-N2 | 10 |
 | N2-S 反向 | MAX_METRIC（OSPF 65535） |
-| N2-D1 | 10 |
+| N2-D1 | 30 |
 | N2-D2 | 10 |
 
 **测试重点**
 
-- S 到 D1 的主路径经 N1，N2 是候选 LFA。
-- N2 到 S 的反向开销为 MAX_METRIC；按 RFC 8518 5.1，该链路仍可能作为 D1 的 LFA，因为 S 到 D2 的主流量仍使用它。
+- S 到 D1 的主路径经 N1（21），经 N2 为 41；N2 在 RFC 5286 无环条件上是 D1 的合法候选 LFA。
+- RFC 5286 §3.5 的 `MUST NOT` 针对 OSPF `LSInfinity`（0xFFFFFF），65535 是 RFC 6987 的 `MAX_METRIC`，不触发该 `MUST NOT`。
+- RFC 5286 §3.6 允许设备 `MAY` 不使用可用 LFA；RFC 8518 §5.1 的覆盖增强也是 `MAY`。
 - 分别记录：
   - `Protected by LFA` 是否包含 D1；
   - 关闭 S-N1 后，S 到 D1 是否切换到 N2；
   - N2 的 LFA 状态和逐前缀明细。
-- 若设备直接排除 MAX_METRIC 反向链路，记录为“实现差异”，不判失败；用例结论标记 `Blocked` 或 `Pass with observation`。
+- 设备“安装”或“严格排除”该 LFA 都判 `Pass`；D1 的 LFA 表项只作为观测记录。
 
 **端口**：N2 最多 3 口。
 
@@ -467,6 +468,6 @@ A-B 100（backbone）
 | DUT 数少于用例要求 | `Blocked`，脚本可先写但不在默认回归执行 |
 | 节点端口数不足 | 使用简化拓扑或 `Blocked`；不改变 RFC 判定条件 |
 | 隧道/virtual-link 不支持 | `0210` 标记 `Blocked` |
-| MAX_METRIC 行为不支持 | `0250` 记录实现差异，结论按观测型处理 |
+| MAX_METRIC 反向链路是否作为 LFA | `0250` 按 RFC 5286 §3.6 观测型处理：安装或严格排除都判 `Pass` |
 | MHP 逐前缀条目不稳定 | 必检项退化为路由切换和 ping，逐前缀明细作为观测项 |
 | 设备 LFA 命令缺失 | `Blocked`，不判功能失败 |

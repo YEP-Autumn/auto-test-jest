@@ -261,7 +261,7 @@ test("RFC 8518 Figure 2 原图中 MHP 的两个 ECMP 主下一跳在单路径故
   testHelper.ExecRetMatchDutA("show ip ospf fast-reroute per-prefix", [
     "Area 0.0.0.0",
     new RegExp("Fast-reroute per-prefix\\s*:\\s*enabled"),
-    new RegExp("Intra-area prefixes\\s*:\\s*[1-9]\\d*"),
+    new RegExp("LFA prefixes\\s*:\\s*[1-9]\\d*"),
     new RegExp("Protected by LFA\\s*:\\s*[1-9]\\d*"),
   ]);
   testHelper.ExecRetMatchDutA("show ip ospf route", [

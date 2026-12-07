@@ -115,10 +115,11 @@ DUTA/DUTB/DUTC/DUTD 按拓扑配置 OSPF 点对点接口、Loopback 和 `fast-re
 | 1 | 邻居状态 | `show ip ospf neighbor` | 四台设备邻居均为 `Full` |
 | 2 | ECMP 下一跳 | `show ip route 203.0.113.2` | 同时出现 `10.0.12.2` 和 `10.0.41.1` |
 | 3 | OSPF 路由 | `show ip ospf route` | `203.0.113.0/24` 同时有 `via 10.0.12.2` 和 `via 10.0.41.1` |
-| 4 | LFA 状态 | `show ip ospf fast-reroute per-prefix` | `Fast-reroute per-prefix : enabled`，`Intra-area prefixes` 大于 0 |
-| 5 | 连通性 | `ping 3.3.3.3` | `0% packet loss` |
+| 4 | LFA 状态 | `show ip ospf fast-reroute per-prefix` | `Fast-reroute per-prefix : enabled`，`LFA prefixes` 大于 0 |
+| 5 | 目标前缀 LFA 明细 | `show ip ospf fast-reroute per-prefix` | `203.0.113.0/24` 的两条 ECMP 主路径分别有备份下一跳 `10.0.41.1` 和 `10.0.12.2` |
+| 6 | 连通性 | `ping 3.3.3.3` | `0% packet loss` |
 
-基线检查通过后，按 4.3 执行流量发送与单路径故障注入，按 4.4 恢复 A-B 路径。
+基线检查通过后，等待 5 秒让 LFA 安装结果稳定，再按 4.3 执行流量发送与单路径故障注入，按 4.4 恢复 A-B 路径。
 
 ### 4.3 触发与流量发送
 
@@ -145,7 +146,7 @@ DUTA/DUTB/DUTC/DUTD 按拓扑配置 OSPF 点对点接口、Loopback 和 `fast-re
 | --- | --- | --- |
 | 协议状态面 | `show ip ospf neighbor` | 四台设备邻居均为 `Full` |
 | 表项面 | `show ip route 203.0.113.2`、`show ip ospf route` | 基线同时出现两条等价下一跳，故障后只剩 `10.0.41.1` |
-| 计数 / 告警面 | `show ip ospf fast-reroute per-prefix` | `Fast-reroute per-prefix : enabled`，`Intra-area prefixes` 大于 0 |
+| 计数 / 告警面 | `show ip ospf fast-reroute per-prefix` | `Fast-reroute per-prefix : enabled`，`LFA prefixes` 大于 0，`203.0.113.0/24` 的两条主路径均有备份下一跳 |
 | 转发面 | 逻辑端口 B 抓包匹配数、`ping 3.3.3.3` | 接收匹配数大于 4950，ping 丢包率 = 0% |
 | 恢复 / 资源面 | 恢复后的路由与 ping 回显 | ECMP 重新形成，连通性恢复 |
 
@@ -153,7 +154,7 @@ DUTA/DUTB/DUTC/DUTD 按拓扑配置 OSPF 点对点接口、Loopback 和 `fast-re
 
 - 步骤 1：`show ip ospf neighbor` 中四台设备邻居均为 `Full`。
 - 步骤 2：`show ip route 203.0.113.2` 同时出现 `10.0.12.2` 和 `10.0.41.1`；`show ip ospf route` 中 `203.0.113.0/24` 同时有 `via 10.0.12.2` 和 `via 10.0.41.1`。
-- 步骤 3：`show ip ospf fast-reroute per-prefix` 显示 `Fast-reroute per-prefix : enabled`，且 `Intra-area prefixes` 大于 0；`ping 3.3.3.3` 丢包率 = 0%。
+- 步骤 3：`show ip ospf fast-reroute per-prefix` 显示 `Fast-reroute per-prefix : enabled`，且 `LFA prefixes` 大于 0；`203.0.113.0/24` 的两条 ECMP 主路径分别有备份下一跳 `10.0.41.1` 和 `10.0.12.2`；`ping 3.3.3.3` 丢包率 = 0%。
 - 步骤 4：关闭 `<PortA>` 后，`show ip route 203.0.113.2` 只剩 `10.0.41.1, via`，`ping 3.3.3.3` 丢包率 = 0%。
 - 步骤 5：逻辑端口 B 接收匹配报文数大于 4950，即 5000 个报文的丢包数小于 50。
 - 步骤 6：恢复 `<PortA>` 后，`10.0.12.2` 和 `10.0.41.1` 两条下一跳重新出现，`ping 3.3.3.3` 丢包率 = 0%。

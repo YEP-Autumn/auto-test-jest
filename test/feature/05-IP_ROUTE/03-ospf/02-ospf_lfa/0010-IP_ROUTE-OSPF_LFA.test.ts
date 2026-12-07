@@ -142,7 +142,7 @@ test("环形组网启用 OSPF LFA 后邻居 Full 且存在受保护前缀", asyn
   testHelper.ExecRetMatchDutA("show ip ospf fast-reroute per-prefix", [
     "Area 0.0.0.0",
     new RegExp("Fast-reroute per-prefix\\s*:\\s*enabled"),
-    new RegExp("Intra-area prefixes\\s*:\\s*[1-9]\\d*"),
+    new RegExp("LFA prefixes\\s*:\\s*[1-9]\\d*"),
     new RegExp("Protected by LFA\\s*:\\s*[1-9]\\d*"),
   ]);
 

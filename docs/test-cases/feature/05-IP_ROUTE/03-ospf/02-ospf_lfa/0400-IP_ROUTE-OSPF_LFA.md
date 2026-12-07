@@ -153,7 +153,7 @@ end
 | 3 | Type-1 外部路由 | `show ip ospf route` | 存在 `E1 172.17.0.0/16` |
 | 4 | Type-2 外部路由 | `show ip ospf route` | 存在 `E2 172.16.1.1/32` |
 | 5 | 默认路由 | `show ip ospf route` | 存在 `E2 0.0.0.0/0` |
-| 6 | LFA 汇总 | `show ip ospf fast-reroute per-prefix` | `Area 0.0.0.0`；`Fast-reroute per-prefix : enabled`；`Intra-area prefixes` 大于 0 |
+| 6 | LFA 汇总 | `show ip ospf fast-reroute per-prefix` | `Area 0.0.0.0`；`Fast-reroute per-prefix : enabled`；`LFA prefixes` 大于 0 |
 | 7 | 无虚假保护 | `show ip ospf fast-reroute per-prefix` | `Protected by LFA : 0`（单 ABR/ASBR 路径没有备份） |
 | 8 | 连通性 | `ping 3.3.3.3` | `0% packet loss` |
 
@@ -184,7 +184,7 @@ end
 | --- | --- | --- |
 | 协议状态面 | `show ip ospf neighbor` | A/B、B/C 邻居 `Full` |
 | 表项面 | `show ip route`、`show ip ospf route` | 区域间、外部和默认路由存在，故障后撤销，恢复后重新出现 |
-| 计数 / 告警面 | `show ip ospf fast-reroute per-prefix` | `Protected by LFA : 0`，且 `Intra-area prefixes` 大于 0 |
+| 计数 / 告警面 | `show ip ospf fast-reroute per-prefix` | `Protected by LFA : 0`，且 `LFA prefixes` 大于 0 |
 | 转发面 | `ping 3.3.3.3` | 丢包率 = 0% |
 | 恢复 / 资源面 | 恢复后的路由回显 | 区域间、外部和默认路由恢复 |
 
@@ -192,7 +192,7 @@ end
 
 - 步骤 1：`show ip ospf neighbor` 中 A/B、B/C 邻居均为 `Full`。
 - 步骤 2：`show ip ospf route` 同时存在 `IA 3.3.0.0/16`、`E1 172.17.0.0/16`、`E2 172.16.1.1/32` 和 `E2 0.0.0.0/0`。
-- 步骤 3：`show ip ospf fast-reroute per-prefix` 显示 `Area 0.0.0.0`、`Fast-reroute per-prefix : enabled`、`Intra-area prefixes` 大于 0，且 `Protected by LFA : 0`。
+- 步骤 3：`show ip ospf fast-reroute per-prefix` 显示 `Area 0.0.0.0`、`Fast-reroute per-prefix : enabled`、`LFA prefixes` 大于 0，且 `Protected by LFA : 0`。
 - 步骤 4：`ping 3.3.3.3` 丢包率 = 0%。
 - 步骤 5：关闭 `<PortA>` 后，`show ip route 3.3.0.0/16`、`show ip route 172.17.0.0/16`、`show ip route 0.0.0.0/0` 均返回 `% Network not in table`。
 - 步骤 6：恢复 `<PortA>` 后，`show ip route 3.3.0.0/16` 的下一跳为 `10.0.12.2, via`；`show ip route 0.0.0.0/0` 中存在 `0.0.0.0/0`；区域间、外部和默认路由重新出现；`ping 3.3.3.3` 丢包率 = 0%。

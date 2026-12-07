@@ -15,7 +15,7 @@ afterAll(async () => {
 });
 
 function lfaCounts(output: string): { intraArea: number; protected: number } {
-  const intraArea = /Intra-area prefixes\s*:\s*(\d+)/.exec(output);
+  const intraArea = /LFA prefixes\s*:\s*(\d+)/.exec(output);
   const protectedCount = /Protected by LFA\s*:\s*(\d+)/.exec(output);
   return {
     intraArea: intraArea ? Number(intraArea[1]) : -1,
@@ -228,7 +228,7 @@ test("RFC 6571 Full Mesh 拓扑中所有目的前缀均有 LFA，单链路故障
   testHelper.ExecRetMatchDutA("show ip ospf fast-reroute per-prefix", [
     "Area 0.0.0.0",
     new RegExp("Fast-reroute per-prefix\\s*:\\s*enabled"),
-    new RegExp("Intra-area prefixes\\s*:\\s*[1-9]\\d*"),
+    new RegExp("LFA prefixes\\s*:\\s*[1-9]\\d*"),
     new RegExp("Protected by LFA\\s*:\\s*[1-9]\\d*"),
   ]);
   // Full Mesh 下应做到所有区域内前缀都有 LFA：保护数等于区域内前缀数。

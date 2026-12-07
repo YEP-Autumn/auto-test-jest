@@ -113,13 +113,13 @@ fast-reroute per-prefix enable
 | --- | --- | --- | --- |
 | 1 | 邻居 | `show ip ospf neighbor` | 所有邻居 `Full` |
 | 2 | LFA 使能 | `show ip ospf fast-reroute per-prefix` | `Area 0.0.0.0`；`Fast-reroute per-prefix : enabled` |
-| 3 | 区域内前缀 | `show ip ospf fast-reroute per-prefix` | `Intra-area prefixes` 大于 0 |
+| 3 | 区域内前缀 | `show ip ospf fast-reroute per-prefix` | `LFA prefixes` 大于 0 |
 | 4 | LFA 计算 | `show ip ospf fast-reroute per-prefix` | `Calculation` 的 `runs` 大于 0 |
 | 5 | 受保护前缀 | `show ip ospf fast-reroute per-prefix` | `Protected by LFA : 1`（仅剩 C-D 直连网段，S 到 D 的 Loopback 不受保护） |
 | 6 | 主路径 | `show ip ospf route` | `3.3.3.3/32` 经 `via 10.0.12.2` |
 | 7 | 连通性 | `ping 3.3.3.3` | `0% packet loss` |
 
-先等待 `Intra-area prefixes` 大于 0 且 `Calculation` 的 `runs` 大于 0，再断言 `Protected by LFA : 1`，避免把“LFA 计算尚未执行/被延迟”误判为“无 LFA”。该 1 个受保护前缀是 N1 直连的 C-D 网段；S 到 D 的 Loopback 已不再被 N1 保护。
+先等待 `LFA prefixes` 大于 0 且 `Calculation` 的 `runs` 大于 0，再断言 `Protected by LFA : 1`，避免把“LFA 计算尚未执行/被延迟”误判为“无 LFA”。该 1 个受保护前缀是 N1 直连的 C-D 网段；S 到 D 的 Loopback 已不再被 N1 保护。
 
 基线检查通过后，按 4.3 关闭 S-E 链路，按 4.4 恢复 S-E 链路。
 
@@ -159,7 +159,7 @@ fast-reroute per-prefix enable
 
 - 步骤 1：`show ip ospf neighbor` 中所有邻居均为 `Full`。
 - 步骤 2：`show ip ospf fast-reroute per-prefix` 显示 `Area 0.0.0.0` 和 `Fast-reroute per-prefix : enabled`。
-- 步骤 3：`Intra-area prefixes` 大于 0，`Calculation` 的 `runs` 大于 0，`Protected by LFA : 1`。
+- 步骤 3：`LFA prefixes` 大于 0，`Calculation` 的 `runs` 大于 0，`Protected by LFA : 1`。
 - 步骤 4：`show ip ospf route` 中 `3.3.3.3/32` 的下一跳为 `via 10.0.12.2`；`ping 3.3.3.3` 丢包率 = 0%。
 - 步骤 5：关闭 `<PortA>` 后，`show ip route 3.3.3.3` 出现 `10.0.41.1, via <接口>`，`show ip ospf route` 中 `3.3.3.3/32` 的下一跳为 `via 10.0.41.1`。
 - 步骤 6：故障收敛后 `ping 3.3.3.3` 丢包率 = 0%。
@@ -206,7 +206,7 @@ show ip ospf processes-count
 | # | 项 | 说明 |
 | --- | --- | --- |
 | 1 | 配置时序 | 本用例在初始 OSPF 配置中使能 LFA，邻居 Full 后检查保护计数与路由收敛 |
-| 2 | 判定重点 | 基线 `Protected by LFA : 1` 必须结合 `Intra-area prefixes > 0` 和 0500 的 `5` 对比判定；该 1 个前缀是 N1 直连的 C-D 网段，不代表 S 到 D 的 Loopback 仍有 LFA |
+| 2 | 判定重点 | 基线 `Protected by LFA : 1` 必须结合 `LFA prefixes > 0` 和 0500 的 `5` 对比判定；该 1 个前缀是 N1 直连的 C-D 网段，不代表 S 到 D 的 Loopback 仍有 LFA |
 | 3 | 版本差异 | LFA 命令不可用时标记 `Blocked`，不将版本差异判为功能失败 |
 
 ## 7. 执行与结果记录

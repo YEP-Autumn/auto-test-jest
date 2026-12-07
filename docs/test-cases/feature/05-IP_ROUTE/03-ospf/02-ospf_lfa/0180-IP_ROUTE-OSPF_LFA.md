@@ -116,7 +116,7 @@ DUTA/DUTB/DUTC/DUTD 按拓扑配置 OSPF 点对点接口、Loopback 和 `fast-re
 | 1 | 邻居状态 | `show ip ospf neighbor` | 四台设备邻居均为 `Full` |
 | 2 | ECMP 下一跳 | `show ip route 203.0.113.2` | 同时出现 `10.0.12.2` 和 `10.0.41.1` |
 | 3 | OSPF 路由 | `show ip ospf route` | `203.0.113.0/24` 同时有 `via 10.0.12.2` 和 `via 10.0.41.1` |
-| 4 | LFA 状态 | `show ip ospf fast-reroute per-prefix` | `Fast-reroute per-prefix : enabled`，`Intra-area prefixes` 大于 0 |
+| 4 | LFA 状态 | `show ip ospf fast-reroute per-prefix` | `Fast-reroute per-prefix : enabled`，`LFA prefixes` 大于 0 |
 | 5 | 连通性 | `ping 3.3.3.3` | `0% packet loss` |
 | 6 | 预注入故障 | DUTA `<PortA>` 执行 `shutdown` | ECMP 退化为只剩 `10.0.41.1` |
 | 7 | 恢复 A-B 路径 | DUTA `<PortA>` 执行 `no shutdown`，等待 10s | 邻接重建、ECMP 恢复 |
@@ -150,7 +150,7 @@ DUTA/DUTB/DUTC/DUTD 按拓扑配置 OSPF 点对点接口、Loopback 和 `fast-re
 | --- | --- | --- |
 | 协议状态面 | `show ip ospf neighbor` | 四台设备邻居均为 `Full` |
 | 表项面 | `show ip route 203.0.113.2`、`show ip ospf route` | 基线两条等价下一跳，故障后只剩 `10.0.41.1`，恢复后两条恢复 |
-| 计数 / 告警面 | `show ip ospf fast-reroute per-prefix` | `Fast-reroute per-prefix : enabled`，`Intra-area prefixes` 大于 0 |
+| 计数 / 告警面 | `show ip ospf fast-reroute per-prefix` | `Fast-reroute per-prefix : enabled`，`LFA prefixes` 大于 0 |
 | 转发面 | 逻辑端口 B 抓包匹配数、`ping 3.3.3.3` | 接收匹配数大于 39950，ping 丢包率为 0% |
 | 恢复 / 资源面 | 恢复后的路由与 ping 回显 | ECMP 重新形成，连通性恢复 |
 

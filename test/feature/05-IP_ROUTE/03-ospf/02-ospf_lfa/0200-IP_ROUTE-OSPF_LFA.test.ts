@@ -187,8 +187,24 @@ test("等开销 ECMP 下单路径故障时流量切到另一条等价路径，1 
   ]);
   testHelper.ExecRetMatchDutA("show ip ospf fast-reroute per-prefix", [
     new RegExp("Fast-reroute per-prefix\\s*:\\s*enabled"),
-    new RegExp("Intra-area prefixes\\s*:\\s*[1-9]\\d*"),
+    new RegExp("LFA prefixes\\s*:\\s*[1-9]\\d*"),
   ]);
+
+  // 目标前缀的两条 ECMP 主路径都必须已有 LFA 备份下一跳，
+  // 否则打流后故障注入期间会出现大范围丢包。
+  testHelper.ReadyCheckDutA(
+    "show ip ospf fast-reroute per-prefix",
+    new RegExp("203\\.0\\.113\\.0/24[\\s\\S]*?10\\.0\\.41\\.1"),
+    120_000,
+  );
+  testHelper.ReadyCheckDutA(
+    "show ip ospf fast-reroute per-prefix",
+    new RegExp("203\\.0\\.113\\.0/24[\\s\\S]*?10\\.0\\.12\\.2"),
+    120_000,
+  );
+
+  // 等待 LFA 安装结果稳定后再启动流量，避免与后台计算竞争。
+  testHelper.sleep(5000);
 
   testHelper.startCapture(StreamPort.B);
 

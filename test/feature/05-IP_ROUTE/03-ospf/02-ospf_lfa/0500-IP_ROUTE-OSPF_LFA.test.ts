@@ -152,7 +152,7 @@ test("RFC 5286 Figure 1 基本拓扑中 N1 满足无环不等式并可作为 LFA
   testHelper.ExecRetMatchDutA("show ip ospf fast-reroute per-prefix", [
     "Area 0.0.0.0",
     new RegExp("Fast-reroute per-prefix\\s*:\\s*enabled"),
-    new RegExp("Intra-area prefixes\\s*:\\s*[1-9]\\d*"),
+    new RegExp("LFA prefixes\\s*:\\s*[1-9]\\d*"),
     new RegExp("Protected by LFA\\s*:\\s*[1-9]\\d*"),
   ]);
   testHelper.ExecRetMatchDutA("show ip ospf route", [

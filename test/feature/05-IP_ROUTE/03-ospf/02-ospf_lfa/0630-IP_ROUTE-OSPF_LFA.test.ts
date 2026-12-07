@@ -196,7 +196,7 @@ test("RFC 6571 Triangle 原图中 MHP 在单链路故障后保持可达", async 
   testHelper.ExecRetMatchDutC("show ip ospf fast-reroute per-prefix", [
     "Area 0.0.0.0",
     new RegExp("Fast-reroute per-prefix\\s*:\\s*enabled"),
-    new RegExp("Intra-area prefixes\\s*:\\s*[1-9]\\d*"),
+    new RegExp("LFA prefixes\\s*:\\s*[1-9]\\d*"),
     new RegExp("Protected by LFA\\s*:\\s*[1-9]\\d*"),
   ]);
   testHelper.ExecRetMatchDutC("show ip ospf route", [

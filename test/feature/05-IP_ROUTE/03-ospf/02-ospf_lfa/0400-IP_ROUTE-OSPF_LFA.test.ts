@@ -110,7 +110,7 @@ test("多区域 ABR 汇总、外部 Type-1/Type-2 与默认路由正确发布但
   testHelper.ExecRetMatchDutA("show ip ospf fast-reroute per-prefix", [
     "Area 0.0.0.0",
     new RegExp("Fast-reroute per-prefix\\s*:\\s*enabled"),
-    new RegExp("Intra-area prefixes\\s*:\\s*[1-9]\\d*"),
+    new RegExp("LFA prefixes\\s*:\\s*[1-9]\\d*"),
     new RegExp("Protected by LFA\\s*:\\s*0\\b"),
   ]);
 

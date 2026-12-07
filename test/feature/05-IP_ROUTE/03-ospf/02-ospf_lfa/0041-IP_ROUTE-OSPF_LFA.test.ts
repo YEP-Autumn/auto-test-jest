@@ -177,7 +177,7 @@ test("存在物理备份路径但开销不满足无环不等式时，LFA 保护�
   testHelper.ExecRetMatchDutA("show ip ospf fast-reroute per-prefix", [
     "Area 0.0.0.0",
     new RegExp("Fast-reroute per-prefix\\s*:\\s*enabled"),
-    new RegExp("Intra-area prefixes\\s*:\\s*[1-9]\\d*"),
+    new RegExp("LFA prefixes\\s*:\\s*[1-9]\\d*"),
     new RegExp("Protected by LFA\\s*:\\s*0\\b"),
   ]);
   testHelper.ExecRetMatchDutA("show ip ospf route", [

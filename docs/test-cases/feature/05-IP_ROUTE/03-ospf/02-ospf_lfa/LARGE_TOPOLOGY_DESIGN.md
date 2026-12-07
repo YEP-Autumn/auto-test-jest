@@ -70,7 +70,7 @@ MHP/外部前缀：192.0.2.1/32 或 192.0.2.0/24
 | --- | --- | --- |
 | 邻居 | `show ip ospf neighbor` | 确认所有邻接 Full |
 | 路由 | `show ip ospf route`、`show ip route <prefix>` | 主备下一跳、ECMP、故障切换 |
-| LFA 汇总 | `show ip ospf fast-reroute per-prefix` | `Intra-area prefixes`、`Protected by LFA`、`Calculation runs` |
+| LFA 汇总 | `show ip ospf fast-reroute per-prefix` | `LFA prefixes`、`Protected by LFA`、`Calculation runs` |
 | LFA 明细 | `show ip ospf fast-reroute per-prefix` | 存在受保护前缀时的 `Prefix / Type / Primary nbr / Backup nbr` |
 | 连通性 | `ping` | 收敛后 0% 丢包 |
 | 恢复 | 恢复接口后重新查询 | 邻居、路由、保护计数恢复 |

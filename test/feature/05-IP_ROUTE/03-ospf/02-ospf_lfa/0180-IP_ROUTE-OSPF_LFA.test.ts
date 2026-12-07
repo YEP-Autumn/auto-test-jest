@@ -187,7 +187,7 @@ test("等开销 ECMP 下单路径恢复后流量回切等价路径，1 包/ms �
   ]);
   testHelper.ExecRetMatchDutA("show ip ospf fast-reroute per-prefix", [
     new RegExp("Fast-reroute per-prefix\\s*:\\s*enabled"),
-    new RegExp("Intra-area prefixes\\s*:\\s*[1-9]\\d*"),
+    new RegExp("LFA prefixes\\s*:\\s*[1-9]\\d*"),
   ]);
 
   // 先关闭 A-B 路径，让 ECMP 退化为 A-D-C 单路径，确认流量稳定走备份。

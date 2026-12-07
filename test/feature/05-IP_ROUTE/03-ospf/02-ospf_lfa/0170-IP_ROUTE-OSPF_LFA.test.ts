@@ -2,7 +2,7 @@ import {
   BurstGapUnit,
   BurstRateUnit,
   DeviceARouteMac,
-  GreaterThan,
+  EqualTo,
   LinkConstraint,
   PacketBuilder,
   Port,
@@ -31,7 +31,7 @@ afterAll(async () => {
  *                          |        |--PortC <=> PortC--|        |
  *                          +--------+                   +--------+
  */
-test("并行链路主链路恢复后 LFA 回切主路径，1 包/ms 流量丢包少于 50 个", async () => {
+test("并行链路主链路恢复后 LFA 回切主路径，1 包/ms 流量回切丢包为 0", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
     `interface ${Port.A}`,
@@ -221,14 +221,14 @@ test("并行链路主链路恢复后 LFA 回切主路径，1 包/ms 流量丢包
   testHelper.sleep(35000);
   testHelper.stopStream(StreamPort.A);
 
-  // 40000 - 50 = 39950；匹配数大于 39950 即回切丢包少于 50 个。
+  // 回切过程不应丢包：接收匹配数必须等于发送数 40000，即回切丢包数为 0。
   testHelper.addPktChecker({
     port: StreamPort.B,
     packet: new PacketBuilder().setIPv4({
       src: "198.51.100.2",
       dst: "203.0.113.2",
     }),
-    expected_count: GreaterThan(40000 - 50),
+    expected_count: EqualTo(40000),
   });
 
   testHelper.CleanConfigDutA([

@@ -135,7 +135,7 @@ fast-reroute per-prefix enable
 | --- | --- | --- | --- |
 | 1 | 邻居 | `show ip ospf neighbor` | A-B、A-C、B-C 邻居 `Full` |
 | 2 | LFA 使能 | `show ip ospf fast-reroute per-prefix` | `Area 0.0.0.0`；`Fast-reroute per-prefix : enabled` |
-| 3 | 区域内前缀 | `show ip ospf fast-reroute per-prefix` | `Intra-area prefixes` 大于 0 |
+| 3 | 区域内前缀 | `show ip ospf fast-reroute per-prefix` | `LFA prefixes` 大于 0 |
 | 4 | 受保护前缀 | `show ip ospf fast-reroute per-prefix` | `Protected by LFA` 大于 0 |
 | 5 | 主路径 | `show ip ospf route` | `3.3.3.3/32` 经 `via 10.0.13.2` |
 | 6 | 连通性 | `ping 3.3.3.3` | `0% packet loss` |
@@ -173,7 +173,7 @@ fast-reroute per-prefix enable
 ### 4.6 判定标准
 
 - 步骤 1：`show ip ospf neighbor` 中 A-B、A-C、B-C 邻居均为 `Full`。
-- 步骤 2：`show ip ospf fast-reroute per-prefix` 显示 `Area 0.0.0.0` 和 `Fast-reroute per-prefix : enabled`，`Intra-area prefixes` 大于 0，`Protected by LFA` 大于 0。
+- 步骤 2：`show ip ospf fast-reroute per-prefix` 显示 `Area 0.0.0.0` 和 `Fast-reroute per-prefix : enabled`，`LFA prefixes` 大于 0，`Protected by LFA` 大于 0。
 - 步骤 3：`show ip ospf route` 中 `3.3.3.3/32` 的下一跳为 `via 10.0.13.2`；`ping 3.3.3.3` 丢包率 = 0%。
 - 步骤 4：关闭 `<PortB>` 后，`show ip route 3.3.3.3` 出现 `10.0.12.2, via <接口>`，`show ip ospf route` 中 `3.3.3.3/32` 切换为 `via 10.0.12.2`。
 - 步骤 5：故障期间 `ping 3.3.3.3` 丢包率 = 0%。

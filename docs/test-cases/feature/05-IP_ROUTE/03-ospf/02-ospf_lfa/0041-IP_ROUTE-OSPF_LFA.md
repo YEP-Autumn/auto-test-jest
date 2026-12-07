@@ -213,7 +213,7 @@ end
 | 4 | D 的回绕路径检查 | DUTD `show ip route 3.3.3.3` | 下一跳为 `10.0.41.2`，D 经 A 回绕 |
 | 5 | LFA 计算基线 | `show ip ospf fast-reroute per-prefix` | `Calculation` 的 `runs` 大于 0 |
 | 6 | LFA 使能检查 | `show ip ospf fast-reroute per-prefix` | `Fast-reroute per-prefix : enabled` |
-| 7 | 区域内前缀基线 | `show ip ospf fast-reroute per-prefix` | `Intra-area prefixes` 大于 0 |
+| 7 | 区域内前缀基线 | `show ip ospf fast-reroute per-prefix` | `LFA prefixes` 大于 0 |
 | 8 | 保护计数基线 | `show ip ospf fast-reroute per-prefix` | `Protected by LFA` 等于 0 |
 | 9 | 主路径明细基线 | `show ip ospf route` | `3.3.3.3/32` 的下一跳为 `10.0.12.2` |
 | 10 | 连通性基线 | `ping 3.3.3.3` | `0% packet loss` |
@@ -257,14 +257,14 @@ end
 | 观测面 | 命令 / 方法 | 判定 |
 | --- | --- | --- |
 | 协议状态面 | `show ip ospf neighbor` | 四台设备邻居均为 `Full`；DUTA 同时看到 `2.2.2.2` 和 `4.4.4.4` |
-| LFA 汇总面 | `show ip ospf fast-reroute per-prefix` | `Fast-reroute per-prefix : enabled`；`Calculation` 的 `runs` 大于 0；`Intra-area prefixes` 大于 0；`Protected by LFA` 等于 0 |
+| LFA 汇总面 | `show ip ospf fast-reroute per-prefix` | `Fast-reroute per-prefix : enabled`；`Calculation` 的 `runs` 大于 0；`LFA prefixes` 大于 0；`Protected by LFA` 等于 0 |
 | 表项面 | `show ip ospf route`、`show ip route 3.3.3.3` | DUTA 主路径下一跳为 `10.0.12.2`；DUTD 到 `3.3.3.3` 的下一跳为 `10.0.41.2`，证明 D 的备份路径回绕到 A |
 | 路由表面 | `show ip route 3.3.3.3` | 故障前 `10.0.12.2`；故障后切换为 `10.0.41.1`（A-D-C）；恢复后回到 `10.0.12.2` |
 | 转发面 | `ping 3.3.3.3` | 基线、重收敛后、恢复后均为 `0% packet loss` |
 
 ### 4.6 判定标准
 
-- 4.2 步骤 1 至 10 全部满足：邻居均为 `Full`，DUTA 看到 `2.2.2.2` 和 `4.4.4.4`，DUTA 主路径下一跳为 `10.0.12.2`，DUTD 到 `3.3.3.3` 的下一跳为 `10.0.41.2`，LFA `Calculation` 的 `runs` 大于 0，LFA 使能，`Intra-area prefixes` 大于 0，`Protected by LFA` 等于 0，`ping 3.3.3.3` 丢包率为 0%。
+- 4.2 步骤 1 至 10 全部满足：邻居均为 `Full`，DUTA 看到 `2.2.2.2` 和 `4.4.4.4`，DUTA 主路径下一跳为 `10.0.12.2`，DUTD 到 `3.3.3.3` 的下一跳为 `10.0.41.2`，LFA `Calculation` 的 `runs` 大于 0，LFA 使能，`LFA prefixes` 大于 0，`Protected by LFA` 等于 0，`ping 3.3.3.3` 丢包率为 0%。
 - 4.3 触发后：`show ip route 3.3.3.3` 下一跳切换为 `10.0.41.1`，`Protected by LFA` 保持为 0，收敛后 `ping 3.3.3.3` 丢包率为 0%。
 - 4.4 恢复后：`show ip route 3.3.3.3` 下一跳回到 `10.0.12.2`，`ping 3.3.3.3` 丢包率为 0%。
 - 上述条件全部满足且第 5 章清理成功：结论为 `Pass`。

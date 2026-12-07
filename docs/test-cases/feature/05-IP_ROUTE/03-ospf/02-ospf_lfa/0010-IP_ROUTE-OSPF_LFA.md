@@ -193,7 +193,7 @@ end
 | --- | --- | --- | --- |
 | 1 | 邻居基线检查 | `show ip ospf neighbor` | DUTA 与 DUTB、DUTD 的邻居状态均为 `Full` |
 | 2 | LFA 使能检查 | `show ip ospf fast-reroute per-prefix` | `Fast-reroute per-prefix : enabled` |
-| 3 | 前缀覆盖检查 | `show ip ospf fast-reroute per-prefix` | `Intra-area prefixes` 大于 0 |
+| 3 | 前缀覆盖检查 | `show ip ospf fast-reroute per-prefix` | `LFA prefixes` 大于 0 |
 | 4 | 保护覆盖检查 | `show ip ospf fast-reroute per-prefix` | `Protected by LFA` 大于 0 |
 | 5 | 主路径检查 | `show ip ospf route` | `3.3.3.3/32` 的下一跳为 `10.0.12.2` |
 | 6 | 连通性基线检查 | `ping 3.3.3.3` | `0% packet loss` |
@@ -206,13 +206,13 @@ end
 | --- | --- | --- |
 | 协议状态面 | `show ip ospf neighbor` | 邻居状态包含 `Full` |
 | 协议配置面 | `show ip ospf fast-reroute per-prefix` | `Fast-reroute per-prefix : enabled` |
-| LFA 汇总面 | `show ip ospf fast-reroute per-prefix` | `Intra-area prefixes` 大于 0，`Protected by LFA` 大于 0 |
+| LFA 汇总面 | `show ip ospf fast-reroute per-prefix` | `LFA prefixes` 大于 0，`Protected by LFA` 大于 0 |
 | 表项面 | `show ip ospf route` | `3.3.3.3/32` 的下一跳为 `10.0.12.2` |
 | 转发面 | `ping 3.3.3.3` | `0% packet loss` |
 
 ### 4.6 判定标准
 
-- 步骤 1 至 6 全部满足：邻居 `Full`，LFA 使能，`Intra-area prefixes` 大于 0，`Protected by LFA` 大于 0，`3.3.3.3/32` 下一跳为 `10.0.12.2`，`ping 3.3.3.3` 丢包率为 0%。
+- 步骤 1 至 6 全部满足：邻居 `Full`，LFA 使能，`LFA prefixes` 大于 0，`Protected by LFA` 大于 0，`3.3.3.3/32` 下一跳为 `10.0.12.2`，`ping 3.3.3.3` 丢包率为 0%。
 - 上述条件全部满足且第 5 章清理成功：结论为 `Pass`。
 - 上述条件任一不满足：结论为 `Fail`。
 - 设备不接受 LFA 命令、`show ip ospf fast-reroute per-prefix` 无使能状态，或拓扑后端无法建立邻居：结论为 `Blocked`，记录缺失项与现场。

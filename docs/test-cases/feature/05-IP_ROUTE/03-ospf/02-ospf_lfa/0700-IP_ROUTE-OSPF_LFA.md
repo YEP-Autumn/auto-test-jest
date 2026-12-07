@@ -140,7 +140,7 @@ DUTD 的 `<PortC>` 配置 `172.16.1.2/24` 并发布 `172.16.1.0/24`；DUTA、DUT
 | 顺序 | 动作 | 命令 / 触发方式 | 预期 |
 | --- | --- | --- | --- |
 | 1 | 检查邻居 | `show ip ospf neighbor` | 每台设备 3 个邻居均为 `Full` |
-| 2 | 检查 LFA 状态 | `show ip ospf fast-reroute per-prefix`（DUTA） | `Fast-reroute per-prefix : enabled`，`Intra-area prefixes` 大于 0，`Protected by LFA` 大于 0 |
+| 2 | 检查 LFA 状态 | `show ip ospf fast-reroute per-prefix`（DUTA） | `Fast-reroute per-prefix : enabled`，`LFA prefixes` 大于 0，`Protected by LFA` 大于 0 |
 | 3 | 检查 MHP 主路径 | `show ip ospf route` | `172.16.1.0/24` 经 `10.0.12.2`、`10.0.13.2` 或 `10.0.14.2`，记录实际下一跳 |
 | 4 | 检查逐前缀 MHP 条目（观测项） | `show ip ospf fast-reroute per-prefix` | 若出现 `172.16.1.0/24`，记录其 `Backup nbr`；该条目不影响判定 |
 | 5 | 检查基线连通性 | `ping 172.16.1.1` | `0% packet loss` |
@@ -183,7 +183,7 @@ end
 
 ### 4.6 判定标准
 
-- 4.2 步骤 1 至 3、5：每台设备 3 个邻居均为 `Full`；`Fast-reroute per-prefix : enabled`，`Intra-area prefixes` 大于 0 且 `Protected by LFA` 大于 0；`172.16.1.0/24` 经 `10.0.12.2`、`10.0.13.2` 或 `10.0.14.2`；`ping 172.16.1.1` 为 `0% packet loss`。步骤 4 的 MHP 逐前缀条目仅记录，不计入判定。
+- 4.2 步骤 1 至 3、5：每台设备 3 个邻居均为 `Full`；`Fast-reroute per-prefix : enabled`，`LFA prefixes` 大于 0 且 `Protected by LFA` 大于 0；`172.16.1.0/24` 经 `10.0.12.2`、`10.0.13.2` 或 `10.0.14.2`；`ping 172.16.1.1` 为 `0% packet loss`。步骤 4 的 MHP 逐前缀条目仅记录，不计入判定。
 - 4.3 步骤 1 至 3：`172.16.1.1` 的下一跳切换为 `10.0.13.2` 或 `10.0.14.2`；`172.16.1.0/24` 改经 C 或 D；3 个 ping 均为 `0% packet loss`。
 - 4.4 步骤 1 至 4：`172.16.1.0/24` 恢复 `10.0.12.2`、`10.0.13.2` 或 `10.0.14.2` 的合法下一跳；`Protected by LFA` 大于 0；`ping 172.16.1.1` 为 `0% packet loss`。
 - 若形成 MHP ECMP，`show ip ospf route` 出现双下一跳且 `ping 172.16.1.1` 为 `0% packet loss`，判为满足主路径要求。

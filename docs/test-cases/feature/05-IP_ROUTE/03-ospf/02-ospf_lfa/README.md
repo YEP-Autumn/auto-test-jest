@@ -2,8 +2,8 @@
 
 - 脚本目录：`test/feature/05-IP_ROUTE/03-ospf/02-ospf_lfa/`
 - 用例文档目录：`docs/test-cases/feature/05-IP_ROUTE/03-ospf/02-ospf_lfa/`
-- 脚本数量：43
-- 用例文档数量：43
+- 脚本数量：44
+- 用例文档数量：44
 - 上级索引：[README.md](../README.md)
 
 ## 编号规则
@@ -13,7 +13,7 @@
 | 编号段 | 功能类型 | 覆盖内容 |
 | --- | --- | --- |
 | `0010~0099` | 基础与 CLI | 基线、链路保护、节点保护、无备份路径、无环不等式、接口角色、全局使能、多进程、tie-break CLI |
-| `0100~0199` | 快速倒换与回切 | BFD、node、link+node、Broadcast、并行链路、连续故障、链路/ECMP/节点回切 |
+| `0100~0199` | 快速倒换与回切 | BFD、VRF + BFD、node、link+node、Broadcast、并行链路、连续故障、链路/ECMP/节点回切 |
 | `0200~0299` | ECMP | ECMP 共存、成员独立 LFA、双 ECMP 独立第三方 LFA |
 | `0300~0399` | 动态选路 | 开销变化、备份下一跳切换、保护类型升级、非对称开销 |
 | `0400~0499` | 多区域、外部与网络类型 | ABR 汇总、外部路由、默认路由、ASBR 汇总、NBMA/P2MP |
@@ -54,6 +54,7 @@
 | `0170-IP_ROUTE-OSPF_LFA.test.ts` | [0170-IP_ROUTE-OSPF_LFA.md](0170-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
 | `0180-IP_ROUTE-OSPF_LFA.test.ts` | [0180-IP_ROUTE-OSPF_LFA.md](0180-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
 | `0190-IP_ROUTE-OSPF_LFA.test.ts` | [0190-IP_ROUTE-OSPF_LFA.md](0190-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
+| `0195-IP_ROUTE-OSPF_LFA.test.ts` | [0195-IP_ROUTE-OSPF_LFA.md](0195-IP_ROUTE-OSPF_LFA.md) | 已有文档 |
 | `0200-IP_ROUTE-OSPF_LFA.test.ts` | [0200-IP_ROUTE-OSPF_LFA.md](0200-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
 | `0210-IP_ROUTE-OSPF_LFA.test.ts` | [0210-IP_ROUTE-OSPF_LFA.md](0210-IP_ROUTE-OSPF_LFA.md) | 已有文档，待执行 |
 | `0220-IP_ROUTE-OSPF_LFA.test.ts` | [0220-IP_ROUTE-OSPF_LFA.md](0220-IP_ROUTE-OSPF_LFA.md) | 已有文档，待执行 |

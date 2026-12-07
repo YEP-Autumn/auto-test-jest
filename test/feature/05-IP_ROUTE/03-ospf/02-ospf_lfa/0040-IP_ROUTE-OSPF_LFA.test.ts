@@ -96,7 +96,7 @@ test("链形组网无可用备份路径时，LFA 保护前缀数为 0 且链路�
   testHelper.ExecRetMatchDutA("show ip ospf fast-reroute per-prefix", [
     "Area 0.0.0.0",
     new RegExp("Fast-reroute per-prefix\\s*:\\s*enabled"),
-    new RegExp("Intra-area prefixes\\s*:\\s*[1-9]\\d*"),
+    new RegExp("LFA prefixes\\s*:\\s*[1-9]\\d*"),
     new RegExp("Protected by LFA\\s*:\\s*0\\b"),
   ]);
   testHelper.ExecRetMatchDutA("show ip ospf route", [

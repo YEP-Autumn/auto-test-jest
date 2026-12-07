@@ -146,7 +146,7 @@ test("RFC 5286 Figure 1 反例中 N1-D 开销 30 不满足无环不等式，S �
   // 先等待 LFA 计算真正执行完成，再断言保护计数，避免把“计算被延迟”误判为“无 LFA”。
   testHelper.ReadyCheckDutA(
     "show ip ospf fast-reroute per-prefix",
-    new RegExp("Intra-area prefixes\\s*:\\s*[1-9]"),
+    new RegExp("LFA prefixes\\s*:\\s*[1-9]"),
     60_000,
   );
   testHelper.ReadyCheckDutA(
@@ -158,7 +158,7 @@ test("RFC 5286 Figure 1 反例中 N1-D 开销 30 不满足无环不等式，S �
   testHelper.ExecRetMatchDutA("show ip ospf fast-reroute per-prefix", [
     "Area 0.0.0.0",
     new RegExp("Fast-reroute per-prefix\\s*:\\s*enabled"),
-    new RegExp("Intra-area prefixes\\s*:\\s*[1-9]\\d*"),
+    new RegExp("LFA prefixes\\s*:\\s*[1-9]\\d*"),
     new RegExp("Protected by LFA\\s*:\\s*1\\b"),
   ]);
   testHelper.ExecRetMatchDutA("show ip ospf route", [

@@ -14,7 +14,7 @@
    - 查询命令：`show ip ospf fast-reroute per-prefix`
 4. 设备 tie-break 命令存在；旧镜像执行 `fast-reroute per-prefix tie-break node-protecting index 10` 会触发 OSPFv2 守护进程崩溃，新镜像未复现该崩溃，但 index 20、30、255 异常（`% OSPF unknown error.` 或未写入 running-config），`1~255` 范围未完整支持。prefix-priority、Remote LFA、TI-LFA 等扩展命令仍未暴露。`show ip ospf fast-reroute per-prefix` 在存在受保护前缀时会输出逐前缀 `Primary nbr / Backup nbr` 明细，但 MHP 条目是否出现取决于场景与收敛时序。
 5. 设备软件特性列表（HOS V2.4）未单独列出 OSPF LFA/FRR，说明该能力与具体软件版本、License 或 profile 相关。用例执行前必须以 CLI 是否接受命令、`show ip ospf fast-reroute per-prefix` 是否返回使能状态作为能力判定；不满足时结论标记为 `Blocked`。
-6. 已设计 42 个功能用例和 4 个 CLI 用例，覆盖基线、链路保护、节点保护、节点保护快速倒换、Broadcast 共享网段 node-only 能力验证、LFA 反复启停稳定性、无备份路径、接口角色、并行链路、开销变化、主路径不变时备份切换、link→link+node 保护升级、连续故障恢复、ECMP、仅 link 保护下的设备下线丢包测量、主备回切不丢包、多区域/ABR、外部路由/ASBR、汇总与默认路由、多 VRF/多进程、网络类型、unnumbered 能力探测、非对称开销，以及 RFC 5286/6571/8518 的简化拓扑和原图规模拓扑。
+6. 已设计 44 个功能用例和 5 个 CLI 用例，覆盖基线、链路保护、节点保护、节点保护快速倒换、VRF 内 BFD + LFA 快速倒换、Broadcast 共享网段 node-only 能力验证、LFA 反复启停稳定性、无备份路径、接口角色、并行链路、开销变化、主路径不变时备份切换、link→link+node 保护升级、连续故障恢复、ECMP、仅 link 保护下的设备下线丢包测量、主备回切不丢包、多区域/ABR、外部路由/ASBR、汇总与默认路由、多 VRF/多进程、网络类型、unnumbered 能力探测、非对称开销，以及 RFC 5286/6571/8518 的简化拓扑和原图规模拓扑。
 
 ## 2. LFA 原理
 
@@ -119,7 +119,7 @@ Switch# show ip ospf fast-reroute per-prefix
 
 Area 0.0.0.0
   Fast-reroute per-prefix : enabled
-  Intra-area prefixes     : 0
+  LFA prefixes            : 0
   Protected by LFA        : 0
 ```
 
@@ -132,9 +132,11 @@ Switch# show ip ospf fast-reroute per-prefix
 
 Area 0.0.0.0
   Fast-reroute per-prefix : disabled
-  Intra-area prefixes     : 0
+  LFA prefixes            : 0
   Protected by LFA        : 0
 ```
+
+> 字段名说明：当前镜像该行显示为 `LFA prefixes`（旧镜像曾显示 `Intra-area prefixes`），脚本按 `LFA prefixes` 匹配。
 
 接口角色配置回显：
 
@@ -173,7 +175,7 @@ Switch# show running-config | include fast-reroute
 | 逐前缀 LFA 使能 | 支持 | 功能用例按 per-prefix 设计 |
 | 候选接口禁用 | 支持 | 可设计接口角色用例 |
 | 受保护接口禁用 | 支持 | 可设计接口角色用例 |
-| LFA 汇总查询 | 支持 | 用 `Intra-area prefixes`、`Protected by LFA` 计数判定 |
+| LFA 汇总查询 | 支持 | 用 `LFA prefixes`、`Protected by LFA` 计数判定 |
 | 逐前缀备份下一跳明细 | 部分场景提供 | 存在受保护前缀时，`show ip ospf fast-reroute per-prefix` 会输出 `Prefix / Type / Primary nbr / Backup nbr / Cost / State` 表；MHP 条目是否出现取决于场景与收敛时序，仍需结合路由表变化 |
 | tie-break | 命令存在，index 20/30/255 异常 | 不设计多候选 LFA 选路用例；CLI 0060 标记 `Fail` |
 | prefix-priority | 未提供 | 不设计按优先级保护用例 |
@@ -256,15 +258,15 @@ A-D 链路开销设为 10 的原因：
 | 外部路由                           | 是         | 0400、0720 | 0400 覆盖 Type-1/Type-2 与默认路由；0720 覆盖双 ASBR 多归外部前缀                    |
 | ASBR 外部路由汇总                  | 是         | 0420       | `summary-address` 汇总与明细撤销；设计见 4.7.1                                      |
 | 默认路由 | 是 | 0400 | `default-information originate always`；独立设计见 4.7.2 |
-| BFD 联动                           | 是         | 0100、0140、0160 | BFD（3ms × 3）检测主路径故障，结合 LFA 和流量发送验证切换丢包                            |
+| BFD 联动                           | 是         | 0100、0140、0160、0195 | BFD（3ms × 3）检测主路径故障，结合 LFA 和流量发送验证切换丢包；0195 覆盖 VRF 内 BFD + LFA |
 | LFA 切换丢包                       | 是         | 0100、0140、0160、0200、0210、0220 | 1 包/ms 流量发送；0100/0140 丢包 9/10，0200 已验证 ECMP，0160 已调整流量待复测，0210/0220 待执行 |
 | 仅 link 保护时节点下线丢包测量 | 是 | 0810 | 主下一跳设备全部接口 `shutdown`，link 保护路径同时失效；重收敛到 A-E-C，记录 1 包/ms 丢包时间，要求 3s 内恢复 |
-| LFA 链路回切不丢包 | 是 | 0170 | 先制造并行链路主链路故障，恢复主链路后持续打流 40000 包，回切丢包 <50 |
+| LFA 链路回切不丢包 | 是 | 0170 | 先制造并行链路主链路故障，恢复主链路后持续打流 40000 包，回切丢包 = 0 |
 | ECMP 回切不丢包 | 是 | 0180 | 先关闭 A-B 使 ECMP 退化为单路径，恢复 A-B 后持续打流 40000 包，回切丢包 <50 |
 | 节点恢复回切不丢包 | 是 | 0190 | 节点整体恢复后应在主用路径 A-B-C 就绪后再回切；实测 40000 包 0 丢包 |
 | 节点保护 / link+node 快速倒换 | 是 | 0110、0120 | 0110 只注入节点故障，验证唯一节点保护 LFA；0120 分别注入链路故障和节点故障，验证 link+node LFA 双场景切换丢包 <50 |
 | 无 BFD 切换时间                    | 是         | 0150       | 同 0100 拓扑去掉 BFD，丢包 3，约 3ms                                                  |
-| 多 VRF / 多进程                    | CLI 是     | CLI 0020   | 不同 VRF 中独立进程和 LFA 配置                                                       |
+| 多 VRF / 多进程                    | 是 / CLI 是 | 0195、CLI 0020 | 0195 覆盖 VRF 内 OSPF BFD + LFA 流量倒换；CLI 0020 覆盖不同 VRF 中独立进程和 LFA 配置 |
 | Broadcast / NBMA / P2MP            | CLI 是     | CLI 0410   | 命令级已验证；功能设计见 4.7.3                                                       |
 | Broadcast 共享网段 node-only | 是 | 0130 | A/B/C 共享广播域，C 与主下一跳 B 同网段；备份 A-C-D 绕开 B 节点但仍使用广播网段，期望 Type=node |
 | LFA 反复使能/删除稳定性 | 是 | 0820 | 邻居/路由稳定后连续 3 轮使能/删除 LFA，校验 enabled/disabled、Protected 计数、repair path 与 ping |
@@ -272,7 +274,7 @@ A-D 链路开销设为 10 的原因：
 | RFC 5286 Figure 1 基本拓扑 | 是 | 0500 | 四设备环按 5/8/4/3 开销构造，N1 满足 Inequality 1 |
 | RFC 5286 Figure 1 反例 | 是 | 0510 | N1-D 开销 30，Inequality 1 不成立，S 到 D 的 Loopback 不再受保护（仅剩 N1 直连网段） |
 | RFC 6571 Triangle | 是 | 0600 | 三设备三角拓扑，直连链路故障后经第三条边恢复 |
-| RFC 6571 Full Mesh | 是 | 0610 | 四设备全互联，`Protected by LFA` 等于 `Intra-area prefixes`，单链路故障后可达 |
+| RFC 6571 Full Mesh | 是 | 0610 | 四设备全互联，`Protected by LFA` 等于 `LFA prefixes`，单链路故障后可达 |
 | RFC 8518 MHP（多发布者） | 是 | 0700 | C/D 双端发布同一前缀，主路径故障后经其他发布者保持可达 |
 | RFC 6571 Figure 1 原图             | 是         | 0620       | 9 设备原图规模拓扑，S 到 D 主路径故障后由 A 或 F 作为 LFA 恢复                       |
 | RFC 6571 Figure 2 原图             | 是         | 0630       | 4 设备还原 Triangle 原图，MHP 在单链路故障后保持可达                                 |
@@ -297,7 +299,7 @@ A-D 链路开销设为 10 的原因：
 | 外部（External） | 取决于外部路由类型、转发地址和 ASBR 路径 | 外部路由可达性、故障后是否切换、是否产生环路 |
 | 等价多路径（ECMP） | 与 ECMP 共存 | ECMP 下一跳、单路径故障、LFA 是否额外提供保护 |
 
-设备当前 `show ip ospf fast-reroute per-prefix` 的 `Intra-area prefixes` 只统计区域内前缀，因此区域间和外部前缀是否受保护不能仅凭该计数判断，需要结合路由表、故障注入和逐前缀明细验证。区域间前缀与外部 Type-1/Type-2 已由 0400 覆盖，ASBR 外部汇总由 0420 覆盖，双 ASBR 多归外部前缀由 0720 覆盖，BFD 联动由 0100、0140、0160 覆盖；仍待补充的是 4.7.3 的网络类型功能验证。
+设备当前 `show ip ospf fast-reroute per-prefix` 的 `LFA prefixes` 只统计区域内前缀，因此区域间和外部前缀是否受保护不能仅凭该计数判断，需要结合路由表、故障注入和逐前缀明细验证。区域间前缀与外部 Type-1/Type-2 已由 0400 覆盖，ASBR 外部汇总由 0420 覆盖，双 ASBR 多归外部前缀由 0720 覆盖，BFD 联动由 0100、0140、0160 覆盖；仍待补充的是 4.7.3 的网络类型功能验证。
 
 ### 4.5 观测面
 
@@ -413,7 +415,7 @@ default-information originate always metric-type 2
 | 0500 | RFC 5286 Figure 1 | 四设备环 S-E-D-N1 | N1 满足 Inequality 1，可作为 LFA；S-E 故障后经 N1 恢复 | 开销 5/8/4/3 |
 | 0510 | RFC 5286 Figure 1 反例 | 四设备环 S-E-D-N1 | N1-D 开销 30，`30 < 8 + 9` 不成立，S 到 D 的 Loopback 不再受保护 | 与 0500 成对，验证严格不等式；保护总数由 5 降为 1 |
 | 0600 | RFC 6571 Figure 2 Triangle | 三设备三角 C1-C2-E1 | 直连 C1-E1 故障后经 C2 恢复；Triangle 链路保护 | 受 4 DUT 限制，省略 E2 |
-| 0610 | RFC 6571 Figure 3 Full Mesh | 四设备全互联 6 链路 | `Protected by LFA` 等于 `Intra-area prefixes`；单链路故障后仍可达 | 新增 `four_devices_topo_links_type_4` |
+| 0610 | RFC 6571 Figure 3 Full Mesh | 四设备全互联 6 链路 | `Protected by LFA` 等于 `LFA prefixes`；单链路故障后仍可达 | 新增 `four_devices_topo_links_type_4` |
 | 0700 | RFC 8518 Figure 2 | 四设备全互联，C-D 网段双端发布 | MHP 主路径故障后经其他发布者保持可达 | MHP 逐前缀 LFA 条目可能缺失，必检项为故障后可达性 |
 | 0620 | RFC 6571 Figure 1 原图        | 9 设备 S/A/B/C/D/E/F/G/H       | S 到 D 主路径故障后由 A 或 F 作为 LFA 恢复                                 | 详见 `LARGE_TOPOLOGY_DESIGN.md` §4.1                               |
 | 0630 | RFC 6571 Figure 2 原图        | 4 设备 C1/C2/E1/E2 + MHP P     | E1 到 P 的 MHP 在单链路故障后保持可达                                       | 详见 `LARGE_TOPOLOGY_DESIGN.md` §4.2                               |
@@ -459,7 +461,7 @@ default-information originate always metric-type 2
 
 ### 7.2 配置时序说明
 
-全部 42 个功能脚本（`0010~0820`，含 `0041`、`0100`、`0110`、`0120`、`0130`、`0150`、`0210`、`0220`、`0310`、`0320`、`0810`、`0820`）在初始 OSPF 配置中使能 LFA。邻居 `Full` 后使用 `ReadyCheck` 等待关键路由收敛、`Calculation` 的 `runs` 增长和 `Protected by LFA` 刷新，再进行保护计数与转发面断言。
+全部 44 个功能脚本（`0010~0820`，含 `0041`、`0100`、`0110`、`0120`、`0130`、`0150`、`0195`、`0210`、`0220`、`0310`、`0320`、`0810`、`0820`）在初始 OSPF 配置中使能 LFA。邻居 `Full` 后使用 `ReadyCheck` 等待关键路由收敛、`Calculation` 的 `runs` 增长和 `Protected by LFA` 刷新，再进行保护计数与转发面断言。
 
 ## 8. 参考资料
 

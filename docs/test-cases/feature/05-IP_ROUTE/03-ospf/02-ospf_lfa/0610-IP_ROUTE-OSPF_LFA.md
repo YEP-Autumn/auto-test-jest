@@ -137,7 +137,7 @@ DUTB、DUTC、DUTD 按第 2 节地址与开销对称配置。DUTA 及 DUTB、DUT
 | 顺序 | 动作 | 命令 / 触发方式 | 预期 |
 | --- | --- | --- | --- |
 | 1 | 检查邻居 | `show ip ospf neighbor` | 每台设备 3 个邻居均为 `Full` |
-| 2 | 检查 LFA 状态 | `show ip ospf fast-reroute per-prefix`（DUTA） | `Fast-reroute per-prefix : enabled`，`Intra-area prefixes` 大于 0，`Protected by LFA` 等于 `Intra-area prefixes` |
+| 2 | 检查 LFA 状态 | `show ip ospf fast-reroute per-prefix`（DUTA） | `Fast-reroute per-prefix : enabled`，`LFA prefixes` 大于 0，`Protected by LFA` 等于 `LFA prefixes` |
 | 3 | 检查主路径 | `show ip ospf route`、`show ip route` | `2.2.2.2/32` 经 `10.0.12.2`；`3.3.3.3/32` 经 `10.0.13.2`；`4.4.4.4/32` 经 `10.0.14.2` |
 | 4 | 检查基线连通性 | `ping 2.2.2.2`、`ping 3.3.3.3`、`ping 4.4.4.4` | 均为 `0% packet loss` |
 
@@ -173,13 +173,13 @@ end
 | --- | --- | --- |
 | 协议状态面 | `show ip ospf neighbor` | 故障前 3 个邻居均为 `Full`；恢复后 A-C 邻居重新为 `Full` |
 | 表项面 | `show ip ospf route` | A 到 B、C、D 的 OSPF 路由存在；故障后 C 的前缀改经 B 或 D |
-| 保护表面 | `show ip ospf fast-reroute per-prefix`（DUTA） | `Fast-reroute per-prefix : enabled`；故障前 `Protected by LFA` 等于 `Intra-area prefixes`，恢复后 `Protected by LFA` 大于 0 |
+| 保护表面 | `show ip ospf fast-reroute per-prefix`（DUTA） | `Fast-reroute per-prefix : enabled`；故障前 `Protected by LFA` 等于 `LFA prefixes`，恢复后 `Protected by LFA` 大于 0 |
 | 转发面 | `show ip route`、`ping` | 故障前后 `show ip route 3.3.3.3` 均有有效下一跳；3 个 ping 均为 `0% packet loss` |
 | 恢复 / 资源面 | `show ip ospf neighbor`、`show ip route` | 恢复后邻居、主路径和保护计数回到基线 |
 
 ### 4.6 判定标准
 
-- 4.2 步骤 1 至 4：每台设备 3 个邻居均为 `Full`；`Fast-reroute per-prefix : enabled`，`Intra-area prefixes` 大于 0 且 `Protected by LFA` 等于 `Intra-area prefixes`；A 到 B、C、D 的下一跳分别为 `10.0.12.2`、`10.0.13.2`、`10.0.14.2`；3 个 ping 均为 `0% packet loss`。
+- 4.2 步骤 1 至 4：每台设备 3 个邻居均为 `Full`；`Fast-reroute per-prefix : enabled`，`LFA prefixes` 大于 0 且 `Protected by LFA` 等于 `LFA prefixes`；A 到 B、C、D 的下一跳分别为 `10.0.12.2`、`10.0.13.2`、`10.0.14.2`；3 个 ping 均为 `0% packet loss`。
 - 4.3 步骤 1 至 3：`3.3.3.3/32` 的下一跳切换为 `10.0.12.2` 或 `10.0.14.2`；故障期间 3 个 ping 均为 `0% packet loss`。
 - 4.4 步骤 1 至 4：`3.3.3.3/32` 的下一跳回到 `10.0.13.2`；`Protected by LFA` 大于 0；`ping 3.3.3.3` 为 `0% packet loss`。
 - 上述必检项全部满足，且清理后无 `router ospf`、`fast-reroute` 残留 → `Pass`。

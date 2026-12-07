@@ -14,6 +14,15 @@ afterAll(async () => {
   await testHelper.destroy();
 });
 
+function protectedCount(output: string): number {
+  const match = /Protected by LFA\s*:\s*(\d+)/.exec(output);
+  return match ? Number(match[1]) : -1;
+}
+
+function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
 /**
  *    +--------+                   +--------+
  *    |  DUTA  |--PortA <=> PortA--|  DUTB  |
@@ -27,20 +36,20 @@ afterAll(async () => {
  *    |  DUTD  |--PortC <=> PortC--|  DUTC  |
  *    +--------+                   +--------+
  */
-test("RFC 5286 Figure 1 反例中 N1-D 开销 30 不满足无环不等式，S 到 D 的 Loopback 不再受 LFA 保护", async () => {
+test("禁用候选接口或受保护接口后，LFA 保护计数按预期下降并可恢复", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
     `interface ${Port.A}`,
     "no switchport",
     "ip address 10.0.12.1/24",
     "ip ospf network point-to-point",
-    "ip ospf cost 5",
+    "ip ospf cost 1",
     "exit",
     `interface ${Port.D}`,
     "no switchport",
     "ip address 10.0.41.2/24",
     "ip ospf network point-to-point",
-    "ip ospf cost 8",
+    "ip ospf cost 10",
     "exit",
     "interface loopback0",
     "ip address 1.1.1.1/32",
@@ -60,13 +69,11 @@ test("RFC 5286 Figure 1 反例中 N1-D 开销 30 不满足无环不等式，S �
     "no switchport",
     "ip address 10.0.12.2/24",
     "ip ospf network point-to-point",
-    "ip ospf cost 5",
     "exit",
     `interface ${Port.B}`,
     "no switchport",
     "ip address 10.0.23.1/24",
     "ip ospf network point-to-point",
-    "ip ospf cost 4",
     "exit",
     "interface loopback0",
     "ip address 2.2.2.2/32",
@@ -86,13 +93,11 @@ test("RFC 5286 Figure 1 反例中 N1-D 开销 30 不满足无环不等式，S �
     "no switchport",
     "ip address 10.0.23.2/24",
     "ip ospf network point-to-point",
-    "ip ospf cost 4",
     "exit",
     `interface ${Port.C}`,
     "no switchport",
     "ip address 10.0.34.1/24",
     "ip ospf network point-to-point",
-    "ip ospf cost 30",
     "exit",
     "interface loopback0",
     "ip address 3.3.3.3/32",
@@ -112,13 +117,12 @@ test("RFC 5286 Figure 1 反例中 N1-D 开销 30 不满足无环不等式，S �
     "no switchport",
     "ip address 10.0.34.2/24",
     "ip ospf network point-to-point",
-    "ip ospf cost 30",
     "exit",
     `interface ${Port.D}`,
     "no switchport",
     "ip address 10.0.41.1/24",
     "ip ospf network point-to-point",
-    "ip ospf cost 8",
+    "ip ospf cost 10",
     "exit",
     "interface loopback0",
     "ip address 4.4.4.4/32",
@@ -136,80 +140,95 @@ test("RFC 5286 Figure 1 反例中 N1-D 开销 30 不满足无环不等式，S �
   testHelper.ReadyCheckDutB("show ip ospf neighbor", "Full", 90_000);
   testHelper.ReadyCheckDutC("show ip ospf neighbor", "Full", 90_000);
   testHelper.ReadyCheckDutD("show ip ospf neighbor", "Full", 90_000);
-
-  // 等待 DUTA 到 C（经 B）和到 D 的路由都出现，确认两个邻居均已 Full，
-  // 再使能 LFA，确保保护表按最终拓扑计算。
-  testHelper.ReadyCheckDutA("show ip ospf route", "3.3.3.3/32", 90_000);
-  testHelper.ReadyCheckDutA("show ip ospf route", "4.4.4.4/32", 90_000);
-
   testHelper.ReadyCheckDutA("show ip ospf route", "3.3.3.3/32", 60_000);
-  // 先等待 LFA 计算真正执行完成，再断言保护计数，避免把“计算被延迟”误判为“无 LFA”。
   testHelper.ReadyCheckDutA(
     "show ip ospf fast-reroute per-prefix",
-    new RegExp("LFA prefixes\\s*:\\s*[1-9]"),
-    60_000,
-  );
-  testHelper.ReadyCheckDutA(
-    "show ip ospf fast-reroute per-prefix",
-    new RegExp("Calculation\\s*:\\s*[1-9]\\d*\\s+runs"),
+    new RegExp("Protected by LFA\\s*:\\s*[1-9]"),
     60_000,
   );
 
-  testHelper.ExecRetMatchDutA("show ip ospf fast-reroute per-prefix", [
-    "Area 0.0.0.0",
-    new RegExp("Fast-reroute per-prefix\\s*:\\s*enabled"),
-    new RegExp("LFA prefixes\\s*:\\s*[1-9]\\d*"),
-    new RegExp("Protected by LFA\\s*:\\s*1\\b"),
-  ]);
-  testHelper.ExecRetMatchDutA("show ip ospf route", [
-    "3.3.3.3/32",
-    "via 10.0.12.2",
-  ]);
+  testHelper.ExecCustomDutA(async (dut) => {
+    const before = protectedCount(
+      await dut.safeExec("show ip ospf fast-reroute per-prefix"),
+    );
+    if (before <= 0) {
+      return false;
+    }
 
-  testHelper.ReadyCheckDutA("ping 3.3.3.3", " 0% packet loss", 60_000);
+    // 1) 禁止 PortD 作为备份下一跳，保护计数应下降。
+    await dut.safeExec("configure terminal");
+    await dut.safeExec(`interface ${Port.D}`);
+    await dut.safeExec("ip ospf fast-reroute per-prefix candidate disable");
+    await dut.safeExec("end");
 
-  // 主链路 S-E 故障：没有预计算 LFA，只能等待 OSPF 收敛到 S-N1-D。
-  testHelper.ExecConfigDutA([
-    "configure terminal",
-    `interface ${Port.A}`,
-    "shutdown",
-    "end",
-  ]);
-  testHelper.ReadyCheckDutA(
-    "show ip route 3.3.3.3",
-    new RegExp("10\\.0\\.41\\.1,\\s+via"),
-    60_000,
-  );
-  testHelper.ExecRetMatchDutA("show ip ospf route", [
-    "3.3.3.3/32",
-    "via 10.0.41.1",
-  ]);
-  testHelper.ReadyCheckDutA("ping 3.3.3.3", " 0% packet loss", 60_000);
+    let afterCandidate = before;
+    for (let i = 0; i < 15; i++) {
+      await wait(2000);
+      afterCandidate = protectedCount(
+        await dut.safeExec("show ip ospf fast-reroute per-prefix"),
+      );
+      if (afterCandidate < before) {
+        break;
+      }
+    }
+    if (afterCandidate >= before) {
+      return false;
+    }
 
-  // 恢复主链路，路由回到 S-E-D。
-  testHelper.ExecConfigDutA([
-    "configure terminal",
-    `interface ${Port.A}`,
-    "no shutdown",
-    "end",
-  ]);
-  testHelper.ReadyCheckDutA(
-    "show ip route 3.3.3.3",
-    new RegExp("10\\.0\\.12\\.2,\\s+via"),
-    60_000,
-  );
-  testHelper.ReadyCheckDutA("show ip ospf route", "3.3.3.3/32", 60_000);
-  testHelper.ExecRetMatchDutA("show ip ospf route", [
-    "3.3.3.3/32",
-    "via 10.0.12.2",
-  ]);
-  testHelper.ReadyCheckDutA("ping 3.3.3.3", " 0% packet loss", 60_000);
+    // 2) 恢复候选接口，保护计数应回升。
+    await dut.safeExec("configure terminal");
+    await dut.safeExec(`interface ${Port.D}`);
+    await dut.safeExec("no ip ospf fast-reroute per-prefix candidate disable");
+    await dut.safeExec("end");
+
+    let restored = afterCandidate;
+    for (let i = 0; i < 15; i++) {
+      await wait(2000);
+      restored = protectedCount(
+        await dut.safeExec("show ip ospf fast-reroute per-prefix"),
+      );
+      if (restored >= before) {
+        break;
+      }
+    }
+    if (restored < before) {
+      return false;
+    }
+
+    // 3) 禁止 PortA 上的前缀被保护，保护计数应再次下降。
+    await dut.safeExec("configure terminal");
+    await dut.safeExec(`interface ${Port.A}`);
+    await dut.safeExec("ip ospf fast-reroute per-prefix protection disable");
+    await dut.safeExec("end");
+
+    let afterProtection = restored;
+    for (let i = 0; i < 15; i++) {
+      await wait(2000);
+      afterProtection = protectedCount(
+        await dut.safeExec("show ip ospf fast-reroute per-prefix"),
+      );
+      if (afterProtection < before) {
+        break;
+      }
+    }
+    if (afterProtection >= before) {
+      return false;
+    }
+
+    // 4) 恢复受保护接口，供后续清理。
+    await dut.safeExec("configure terminal");
+    await dut.safeExec(`interface ${Port.A}`);
+    await dut.safeExec("no ip ospf fast-reroute per-prefix protection disable");
+    await dut.safeExec("end");
+    return true;
+  });
 
   testHelper.CleanConfigDutA([
     "configure terminal",
     "no router ospf",
     `interface ${Port.A}`,
     "no shutdown",
+    "no ip ospf fast-reroute per-prefix protection disable",
     "no ip ospf cost",
     "no ip ospf network",
     "no ip address",
@@ -217,6 +236,7 @@ test("RFC 5286 Figure 1 反例中 N1-D 开销 30 不满足无环不等式，S �
     "exit",
     `interface ${Port.D}`,
     "no shutdown",
+    "no ip ospf fast-reroute per-prefix candidate disable",
     "no ip ospf cost",
     "no ip ospf network",
     "no ip address",
@@ -231,14 +251,12 @@ test("RFC 5286 Figure 1 反例中 N1-D 开销 30 不满足无环不等式，S �
     "no router ospf",
     `interface ${Port.A}`,
     "no shutdown",
-    "no ip ospf cost",
     "no ip ospf network",
     "no ip address",
     "switchport",
     "exit",
     `interface ${Port.B}`,
     "no shutdown",
-    "no ip ospf cost",
     "no ip ospf network",
     "no ip address",
     "switchport",
@@ -252,14 +270,12 @@ test("RFC 5286 Figure 1 反例中 N1-D 开销 30 不满足无环不等式，S �
     "no router ospf",
     `interface ${Port.B}`,
     "no shutdown",
-    "no ip ospf cost",
     "no ip ospf network",
     "no ip address",
     "switchport",
     "exit",
     `interface ${Port.C}`,
     "no shutdown",
-    "no ip ospf cost",
     "no ip ospf network",
     "no ip address",
     "switchport",
@@ -273,7 +289,6 @@ test("RFC 5286 Figure 1 反例中 N1-D 开销 30 不满足无环不等式，S �
     "no router ospf",
     `interface ${Port.C}`,
     "no shutdown",
-    "no ip ospf cost",
     "no ip ospf network",
     "no ip address",
     "switchport",

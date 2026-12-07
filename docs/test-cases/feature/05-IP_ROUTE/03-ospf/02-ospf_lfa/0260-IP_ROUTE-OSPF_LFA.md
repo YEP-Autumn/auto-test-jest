@@ -1,11 +1,11 @@
 # OSPF 邻居与路由稳定后反复使能和删除 LFA，协议状态与转发路径保持正常
 
 > 本文依据 `docs/spec/test-case-template.md` 编写；文档中的子用例与用例编号一一对应。
-> 自动化实现：`0820-IP_ROUTE-OSPF_LFA.test.ts`（可选，手工执行时省略）
+> 自动化实现：`0260-IP_ROUTE-OSPF_LFA.test.ts`（可选，手工执行时省略）
 
 ## 1. 基本信息
 
-- 用例编号：`0820`
+- 用例编号：`0260`
 - 用例标题：OSPF 邻居与路由稳定后反复使能和删除 LFA，协议状态与转发路径保持正常
 - 所属特性 / 分组：`05-IP_ROUTE` / `OSPF配置` / `OSPF LFA`
 - 级别 / 类型：P1 / 功能
@@ -280,7 +280,7 @@ show ip ospf neighbor
 | --- | --- | --- |
 | 1 | 命令拼写 | 设备实际命令为 OSPF 进程视图下的 `fast-reroute per-prefix enable`，不是 `ip fast-reroute per-prefix enable`；接口视图另有 `ip ospf fast-reroute per-prefix ...` 角色命令 |
 | 2 | 与 0010 的差异 | 0010 是不依赖邻居的 CLI 使能 / 去使能用例；本用例要求 OSPF 邻居和路由已稳定，并反复变更 3 轮 |
-| 3 | 与 0330 的差异 | 0330 通过修改接口开销使 LFA 无环条件不满足；本用例直接反复使能和删除全局 LFA 功能 |
+| 3 | 与 0100 的差异 | 0100 通过修改接口开销使 LFA 无环条件不满足；本用例直接反复使能和删除全局 LFA 功能 |
 | 4 | 无流量注入 | 本用例用双向 ping 验证转发面，不占用测试仪流量端口 |
 | 5 | 状态判定 | 删除 LFA 后要求 running-config 无残留、LFA 为 `disabled`、RIB 无 `repair path`，避免只检查命令回显 |
 | 6 | 异常处理 | 失败时保存每轮 `show ip ospf neighbor`、LFA 明细、路由和 ping 回显 |
@@ -299,4 +299,4 @@ show ip ospf neighbor
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0820` | | | |
+| `0260` | | | |

@@ -8,19 +8,20 @@
 
 ## 编号规则
 
-功能用例按功能大类分段，段内以 10 为步长递增；新增用例放入对应功能段，段内编号顺延。CLI 用例沿用同一分段规则，放在 `02-ospf_lfa_cli` 目录。
+用例按功能类型连续编排，编号以 10 为步长递增，同类用例相邻放置；新增用例插入对应分组，组内顺延并保持步长 10。CLI 用例在 `02-ospf_lfa_cli` 目录内使用同一规则独立编号。
 
 | 编号段 | 功能类型 | 覆盖内容 |
 | --- | --- | --- |
-| `0010~0099` | 基础与 CLI | 基线、链路保护、节点保护、无备份路径、无环不等式、接口角色、全局使能、多进程、tie-break CLI |
-| `0100~0199` | 快速倒换与回切 | BFD、VRF + BFD、node、link+node、Broadcast、并行链路、连续故障、链路/ECMP/节点回切 |
-| `0200~0299` | ECMP | ECMP 共存、成员独立 LFA、双 ECMP 独立第三方 LFA |
-| `0300~0399` | 动态选路 | 开销变化、备份下一跳切换、保护类型升级、非对称开销 |
-| `0400~0499` | 多区域、外部与网络类型 | ABR 汇总、外部路由、默认路由、ASBR 汇总、NBMA/P2MP |
-| `0500~0599` | RFC 5286 | Figure 1 正例/反例、Figure 7、MAX_METRIC |
-| `0600~0699` | RFC 6571 | Triangle、Full Mesh、Figure 1、Figure 4、Figure 5 |
-| `0700~0799` | RFC 8518 | MHP 简化/原图、双 ASBR、Figure 1 |
-| `0800~0899` | 稳定性与异常 | 反复启停、仅 link 保护节点下线、BGP 递归异常、能力不支持 |
+| `0010~0060` | 基础与接口角色 | 基线、链路故障、节点故障、无备份路径、无环不等式、接口角色 disable |
+| `0070~0100` | 动态选路 | 开销变化、备份下一跳切换、保护类型升级、非对称开销 |
+| `0110~0170` | 快速倒换 | BFD、node、link+node、Broadcast、并行链路、无 BFD、连续故障 |
+| `0180~0200` | ECMP | 单路径故障、成员独立 LFA、双 ECMP 独立第三方 LFA |
+| `0210~0240` | 回切 | 链路回切、ECMP 回切、节点恢复回切、VRF + BFD |
+| `0250~0270` | 稳定性与异常 | 仅 link 保护节点下线、反复启停、BGP 递归异常 |
+| `0280~0290` | 多区域与外部 | ABR 汇总、外部路由、默认路由、ASBR 汇总 |
+| `0300~0330` | RFC 5286 | Figure 1 正例/反例、MAX_METRIC、Figure 7 |
+| `0340~0400` | RFC 6571 | Triangle、Full Mesh、Figure 1、Figure 2、Figure 3、Figure 4、Figure 5 |
+| `0410~0440` | RFC 8518 | MHP 简化/原图、双 ASBR、Figure 1 |
 
 ## 子目录索引
 
@@ -42,43 +43,43 @@
 | `0020-IP_ROUTE-OSPF_LFA.test.ts` | [0020-IP_ROUTE-OSPF_LFA.md](0020-IP_ROUTE-OSPF_LFA.md) | 已有文档 |
 | `0030-IP_ROUTE-OSPF_LFA.test.ts` | [0030-IP_ROUTE-OSPF_LFA.md](0030-IP_ROUTE-OSPF_LFA.md) | 已有文档 |
 | `0040-IP_ROUTE-OSPF_LFA.test.ts` | [0040-IP_ROUTE-OSPF_LFA.md](0040-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
-| `0041-IP_ROUTE-OSPF_LFA.test.ts` | [0041-IP_ROUTE-OSPF_LFA.md](0041-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
-| `0050-IP_ROUTE-OSPF_LFA.test.ts` | [0050-IP_ROUTE-OSPF_LFA.md](0050-IP_ROUTE-OSPF_LFA.md) | 已有文档 |
+| `0050-IP_ROUTE-OSPF_LFA.test.ts` | [0050-IP_ROUTE-OSPF_LFA.md](0050-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
+| `0060-IP_ROUTE-OSPF_LFA.test.ts` | [0060-IP_ROUTE-OSPF_LFA.md](0060-IP_ROUTE-OSPF_LFA.md) | 已有文档 |
+| `0070-IP_ROUTE-OSPF_LFA.test.ts` | [0070-IP_ROUTE-OSPF_LFA.md](0070-IP_ROUTE-OSPF_LFA.md) | 已有文档 |
+| `0080-IP_ROUTE-OSPF_LFA.test.ts` | [0080-IP_ROUTE-OSPF_LFA.md](0080-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
+| `0090-IP_ROUTE-OSPF_LFA.test.ts` | [0090-IP_ROUTE-OSPF_LFA.md](0090-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
 | `0100-IP_ROUTE-OSPF_LFA.test.ts` | [0100-IP_ROUTE-OSPF_LFA.md](0100-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
 | `0110-IP_ROUTE-OSPF_LFA.test.ts` | [0110-IP_ROUTE-OSPF_LFA.md](0110-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
 | `0120-IP_ROUTE-OSPF_LFA.test.ts` | [0120-IP_ROUTE-OSPF_LFA.md](0120-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
 | `0130-IP_ROUTE-OSPF_LFA.test.ts` | [0130-IP_ROUTE-OSPF_LFA.md](0130-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
 | `0140-IP_ROUTE-OSPF_LFA.test.ts` | [0140-IP_ROUTE-OSPF_LFA.md](0140-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
 | `0150-IP_ROUTE-OSPF_LFA.test.ts` | [0150-IP_ROUTE-OSPF_LFA.md](0150-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
-| `0160-IP_ROUTE-OSPF_LFA.test.ts` | [0160-IP_ROUTE-OSPF_LFA.md](0160-IP_ROUTE-OSPF_LFA.md) | 已有文档，待复测 |
-| `0170-IP_ROUTE-OSPF_LFA.test.ts` | [0170-IP_ROUTE-OSPF_LFA.md](0170-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
+| `0160-IP_ROUTE-OSPF_LFA.test.ts` | [0160-IP_ROUTE-OSPF_LFA.md](0160-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
+| `0170-IP_ROUTE-OSPF_LFA.test.ts` | [0170-IP_ROUTE-OSPF_LFA.md](0170-IP_ROUTE-OSPF_LFA.md) | 已有文档，待复测 |
 | `0180-IP_ROUTE-OSPF_LFA.test.ts` | [0180-IP_ROUTE-OSPF_LFA.md](0180-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
-| `0190-IP_ROUTE-OSPF_LFA.test.ts` | [0190-IP_ROUTE-OSPF_LFA.md](0190-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
-| `0195-IP_ROUTE-OSPF_LFA.test.ts` | [0195-IP_ROUTE-OSPF_LFA.md](0195-IP_ROUTE-OSPF_LFA.md) | 已有文档 |
-| `0200-IP_ROUTE-OSPF_LFA.test.ts` | [0200-IP_ROUTE-OSPF_LFA.md](0200-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
-| `0210-IP_ROUTE-OSPF_LFA.test.ts` | [0210-IP_ROUTE-OSPF_LFA.md](0210-IP_ROUTE-OSPF_LFA.md) | 已有文档，待执行 |
-| `0220-IP_ROUTE-OSPF_LFA.test.ts` | [0220-IP_ROUTE-OSPF_LFA.md](0220-IP_ROUTE-OSPF_LFA.md) | 已有文档，待执行 |
+| `0190-IP_ROUTE-OSPF_LFA.test.ts` | [0190-IP_ROUTE-OSPF_LFA.md](0190-IP_ROUTE-OSPF_LFA.md) | 已有文档，待执行 |
+| `0200-IP_ROUTE-OSPF_LFA.test.ts` | [0200-IP_ROUTE-OSPF_LFA.md](0200-IP_ROUTE-OSPF_LFA.md) | 已有文档，待执行 |
+| `0210-IP_ROUTE-OSPF_LFA.test.ts` | [0210-IP_ROUTE-OSPF_LFA.md](0210-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
+| `0220-IP_ROUTE-OSPF_LFA.test.ts` | [0220-IP_ROUTE-OSPF_LFA.md](0220-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
+| `0230-IP_ROUTE-OSPF_LFA.test.ts` | [0230-IP_ROUTE-OSPF_LFA.md](0230-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
+| `0240-IP_ROUTE-OSPF_LFA.test.ts` | [0240-IP_ROUTE-OSPF_LFA.md](0240-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
+| `0250-IP_ROUTE-OSPF_LFA.test.ts` | [0250-IP_ROUTE-OSPF_LFA.md](0250-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
+| `0260-IP_ROUTE-OSPF_LFA.test.ts` | [0260-IP_ROUTE-OSPF_LFA.md](0260-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
+| `0270-IP_ROUTE-OSPF_LFA.test.ts` | [0270-IP_ROUTE-OSPF_LFA.md](0270-IP_ROUTE-OSPF_LFA.md) | 已有文档，已知失败（test.failing） |
+| `0280-IP_ROUTE-OSPF_LFA.test.ts` | [0280-IP_ROUTE-OSPF_LFA.md](0280-IP_ROUTE-OSPF_LFA.md) | 已有文档 |
+| `0290-IP_ROUTE-OSPF_LFA.test.ts` | [0290-IP_ROUTE-OSPF_LFA.md](0290-IP_ROUTE-OSPF_LFA.md) | 已有文档 |
 | `0300-IP_ROUTE-OSPF_LFA.test.ts` | [0300-IP_ROUTE-OSPF_LFA.md](0300-IP_ROUTE-OSPF_LFA.md) | 已有文档 |
-| `0310-IP_ROUTE-OSPF_LFA.test.ts` | [0310-IP_ROUTE-OSPF_LFA.md](0310-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
+| `0310-IP_ROUTE-OSPF_LFA.test.ts` | [0310-IP_ROUTE-OSPF_LFA.md](0310-IP_ROUTE-OSPF_LFA.md) | 已有文档 |
 | `0320-IP_ROUTE-OSPF_LFA.test.ts` | [0320-IP_ROUTE-OSPF_LFA.md](0320-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
 | `0330-IP_ROUTE-OSPF_LFA.test.ts` | [0330-IP_ROUTE-OSPF_LFA.md](0330-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
-| `0400-IP_ROUTE-OSPF_LFA.test.ts` | [0400-IP_ROUTE-OSPF_LFA.md](0400-IP_ROUTE-OSPF_LFA.md) | 已有文档 |
-| `0420-IP_ROUTE-OSPF_LFA.test.ts` | [0420-IP_ROUTE-OSPF_LFA.md](0420-IP_ROUTE-OSPF_LFA.md) | 已有文档 |
-| `0500-IP_ROUTE-OSPF_LFA.test.ts` | [0500-IP_ROUTE-OSPF_LFA.md](0500-IP_ROUTE-OSPF_LFA.md) | 已有文档 |
-| `0510-IP_ROUTE-OSPF_LFA.test.ts` | [0510-IP_ROUTE-OSPF_LFA.md](0510-IP_ROUTE-OSPF_LFA.md) | 已有文档 |
-| `0520-IP_ROUTE-OSPF_LFA.test.ts` | [0520-IP_ROUTE-OSPF_LFA.md](0520-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
-| `0530-IP_ROUTE-OSPF_LFA.test.ts` | [0530-IP_ROUTE-OSPF_LFA.md](0530-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
-| `0600-IP_ROUTE-OSPF_LFA.test.ts` | [0600-IP_ROUTE-OSPF_LFA.md](0600-IP_ROUTE-OSPF_LFA.md) | 已有文档 |
-| `0610-IP_ROUTE-OSPF_LFA.test.ts` | [0610-IP_ROUTE-OSPF_LFA.md](0610-IP_ROUTE-OSPF_LFA.md) | 已有文档 |
-| `0620-IP_ROUTE-OSPF_LFA.test.ts` | [0620-IP_ROUTE-OSPF_LFA.md](0620-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
-| `0630-IP_ROUTE-OSPF_LFA.test.ts` | [0630-IP_ROUTE-OSPF_LFA.md](0630-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
-| `0640-IP_ROUTE-OSPF_LFA.test.ts` | [0640-IP_ROUTE-OSPF_LFA.md](0640-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
-| `0650-IP_ROUTE-OSPF_LFA.test.ts` | [0650-IP_ROUTE-OSPF_LFA.md](0650-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
-| `0660-IP_ROUTE-OSPF_LFA.test.ts` | [0660-IP_ROUTE-OSPF_LFA.md](0660-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
-| `0700-IP_ROUTE-OSPF_LFA.test.ts` | [0700-IP_ROUTE-OSPF_LFA.md](0700-IP_ROUTE-OSPF_LFA.md) | 已有文档 |
-| `0710-IP_ROUTE-OSPF_LFA.test.ts` | [0710-IP_ROUTE-OSPF_LFA.md](0710-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
-| `0720-IP_ROUTE-OSPF_LFA.test.ts` | [0720-IP_ROUTE-OSPF_LFA.md](0720-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
-| `0730-IP_ROUTE-OSPF_LFA.test.ts` | [0730-IP_ROUTE-OSPF_LFA.md](0730-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
-| `0800-IP_ROUTE-OSPF_LFA.test.ts` | [0800-IP_ROUTE-OSPF_LFA.md](0800-IP_ROUTE-OSPF_LFA.md) | 已有文档，已知失败（test.failing） |
-| `0810-IP_ROUTE-OSPF_LFA.test.ts` | [0810-IP_ROUTE-OSPF_LFA.md](0810-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
-| `0820-IP_ROUTE-OSPF_LFA.test.ts` | [0820-IP_ROUTE-OSPF_LFA.md](0820-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
+| `0340-IP_ROUTE-OSPF_LFA.test.ts` | [0340-IP_ROUTE-OSPF_LFA.md](0340-IP_ROUTE-OSPF_LFA.md) | 已有文档 |
+| `0350-IP_ROUTE-OSPF_LFA.test.ts` | [0350-IP_ROUTE-OSPF_LFA.md](0350-IP_ROUTE-OSPF_LFA.md) | 已有文档 |
+| `0360-IP_ROUTE-OSPF_LFA.test.ts` | [0360-IP_ROUTE-OSPF_LFA.md](0360-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
+| `0370-IP_ROUTE-OSPF_LFA.test.ts` | [0370-IP_ROUTE-OSPF_LFA.md](0370-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
+| `0380-IP_ROUTE-OSPF_LFA.test.ts` | [0380-IP_ROUTE-OSPF_LFA.md](0380-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
+| `0390-IP_ROUTE-OSPF_LFA.test.ts` | [0390-IP_ROUTE-OSPF_LFA.md](0390-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
+| `0400-IP_ROUTE-OSPF_LFA.test.ts` | [0400-IP_ROUTE-OSPF_LFA.md](0400-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
+| `0410-IP_ROUTE-OSPF_LFA.test.ts` | [0410-IP_ROUTE-OSPF_LFA.md](0410-IP_ROUTE-OSPF_LFA.md) | 已有文档 |
+| `0420-IP_ROUTE-OSPF_LFA.test.ts` | [0420-IP_ROUTE-OSPF_LFA.md](0420-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
+| `0430-IP_ROUTE-OSPF_LFA.test.ts` | [0430-IP_ROUTE-OSPF_LFA.md](0430-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
+| `0440-IP_ROUTE-OSPF_LFA.test.ts` | [0440-IP_ROUTE-OSPF_LFA.md](0440-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |

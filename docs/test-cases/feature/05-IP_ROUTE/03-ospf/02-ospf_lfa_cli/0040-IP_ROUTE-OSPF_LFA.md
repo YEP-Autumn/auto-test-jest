@@ -1,11 +1,11 @@
 # 接口角色命令在 L3 接口可配置和删除，在 L2 接口被拒绝
 
 > 本文依据 `docs/spec/test-case-template.md` 编写，覆盖本脚本的测试用例；文档中的子用例与脚本中的 `test()` 一一对应。
-> 脚本：`0070-IP_ROUTE-OSPF_LFA.test.ts`
+> 脚本：`0040-IP_ROUTE-OSPF_LFA.test.ts`
 
 ## 1. 基本信息
 
-- 用例编号：`0070`
+- 用例编号：`0040`
 - 用例标题：接口角色命令在 L3 接口可配置和删除，在 L2 接口被拒绝
 - 所属特性 / 分组：`05-IP_ROUTE` / `OSPF配置` / `OSPF LFA`
 - 级别 / 类型：P1 / CLI 负向
@@ -162,4 +162,4 @@ show running-config | include ip address
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0070` | | | |
+| `0040` | | | |

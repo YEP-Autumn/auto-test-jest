@@ -43,7 +43,7 @@ afterAll(async () => {
  *                                                            |
  *                                                       StreamPort.B
  */
-test("等开销 ECMP 下单路径恢复后流量回切等价路径，1 包/ms 丢包少于 50 个", async () => {
+test("等开销 ECMP 下单路径故障时流量切到另一条等价路径，1 包/ms 丢包少于 50 个", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
     `interface ${Port.A}`,
@@ -190,38 +190,25 @@ test("等开销 ECMP 下单路径恢复后流量回切等价路径，1 包/ms �
     new RegExp("LFA prefixes\\s*:\\s*[1-9]\\d*"),
   ]);
 
-  // 先关闭 A-B 路径，让 ECMP 退化为 A-D-C 单路径，确认流量稳定走备份。
-  testHelper.ExecConfigDutA([
-    "configure terminal",
-    `interface ${Port.A}`,
-    "shutdown",
-    "end",
-  ]);
+  // 目标前缀的两条 ECMP 主路径都必须已有 LFA 备份下一跳，
+  // 否则打流后故障注入期间会出现大范围丢包。
   testHelper.ReadyCheckDutA(
-    "show ip route 203.0.113.2",
-    new RegExp("10\\.0\\.41\\.1,\\s+via"),
-    90_000,
+    "show ip ospf fast-reroute per-prefix",
+    new RegExp("203\\.0\\.113\\.0/24[\\s\\S]*?10\\.0\\.41\\.1"),
+    120_000,
   );
-  testHelper.ReadyCheckDutA("ping 3.3.3.3", " 0% packet loss", 60_000);
+  testHelper.ReadyCheckDutA(
+    "show ip ospf fast-reroute per-prefix",
+    new RegExp("203\\.0\\.113\\.0/24[\\s\\S]*?10\\.0\\.12\\.2"),
+    120_000,
+  );
 
-  // 恢复 A-B 路径，先让拓扑稳定，再启动流量，聚焦 ECMP 回切时刻。
-  testHelper.ExecConfigDutA([
-    "configure terminal",
-    `interface ${Port.A}`,
-    "no shutdown",
-    "end",
-  ]);
-  testHelper.sleep(10000);
-
-  // 确认回切尚未发生：开始打流时路由必须仍在备份路径。
-  testHelper.ExecRetMatchDutA("show ip route 203.0.113.2", [
-    new RegExp("10\\.0\\.41\\.1,\\s+via"),
-  ]);
+  // 等待 LFA 安装结果稳定后再启动流量，避免与后台计算竞争。
+  testHelper.sleep(5000);
 
   testHelper.startCapture(StreamPort.B);
 
-  // 每个报文使用不同的 UDP 源端口，确保回切后流量重新哈希到两条 ECMP 路径。
-  // 发送 40000 个报文（40s），覆盖 ECMP 恢复和回切。
+  // 每个报文使用不同的 UDP 源端口，避免单条五元组只哈希到一条 ECMP 路径。
   testHelper.addPktSender({
     port: StreamPort.A,
     packet: new PacketBuilder()
@@ -238,14 +225,14 @@ test("等开销 ECMP 下单路径恢复后流量回切等价路径，1 包/ms �
         mode: ModifierMode.Increment,
         start_value: "1000",
         step: 1,
-        count: 40000,
+        count: 5000,
       },
     ],
     transmit_param: {
       mode: TransmitMode.BURST,
       param: {
         burst_size: 1,
-        burst_count: 40000,
+        burst_count: 5000,
         gap: 1,
         gap_unit: BurstGapUnit.MS,
         rate: 5000,
@@ -256,37 +243,54 @@ test("等开销 ECMP 下单路径恢复后流量回切等价路径，1 包/ms �
     wait_for_completion: false,
   });
 
-  // 打流同时校验邻居、两条 ECMP 路由和连通性，每项超时不超过 45s。
-  testHelper.ReadyCheckDutA(
-    "show ip ospf neighbor",
-    new RegExp("2\\.2\\.2\\.2\\s+\\d+\\s+Full"),
-    45_000,
-  );
-  testHelper.ReadyCheckDutA(
-    "show ip route 203.0.113.2",
-    new RegExp("10\\.0\\.12\\.2,\\s+via"),
-    45_000,
-  );
+  // PacketSender 启动后固定等待 3s 再返回，因此故障注入点在发流后约 4s。
+  testHelper.sleep(1000);
+
+  // 关闭 A-B 路径，ECMP 退化为 A-D-C。
+  testHelper.ExecConfigDutA([
+    "configure terminal",
+    `interface ${Port.A}`,
+    "shutdown",
+    "end",
+  ]);
   testHelper.ReadyCheckDutA(
     "show ip route 203.0.113.2",
     new RegExp("10\\.0\\.41\\.1,\\s+via"),
-    45_000,
+    90_000,
   );
-  testHelper.ReadyCheckDutA("ping 3.3.3.3", " 0% packet loss", 45_000);
+  testHelper.ReadyCheckDutA("ping 3.3.3.3", " 0% packet loss", 60_000);
 
-  // 等待剩余报文发送完成（30s 收尾 + 5s 余量），统计回切窗口内的接收数。
-  testHelper.sleep(35000);
+  // 等待剩余报文发送完成，统计接收匹配数。
+  testHelper.sleep(12000);
   testHelper.stopStream(StreamPort.A);
 
-  // 40000 - 50 = 39950；匹配数大于 39950 即回切丢包少于 50 个。
   testHelper.addPktChecker({
     port: StreamPort.B,
     packet: new PacketBuilder().setIPv4({
       src: "198.51.100.2",
       dst: "203.0.113.2",
     }),
-    expected_count: GreaterThan(40000 - 50),
+    expected_count: GreaterThan(5000 - 50),
   });
+
+  // 恢复 A-B 路径，等待 ECMP 重新形成。
+  testHelper.ExecConfigDutA([
+    "configure terminal",
+    `interface ${Port.A}`,
+    "no shutdown",
+    "end",
+  ]);
+  testHelper.ReadyCheckDutA(
+    "show ip route 203.0.113.2",
+    new RegExp("10\\.0\\.12\\.2,\\s+via"),
+    90_000,
+  );
+  testHelper.ReadyCheckDutA(
+    "show ip route 203.0.113.2",
+    new RegExp("10\\.0\\.41\\.1,\\s+via"),
+    90_000,
+  );
+  testHelper.ReadyCheckDutA("ping 3.3.3.3", " 0% packet loss", 60_000);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

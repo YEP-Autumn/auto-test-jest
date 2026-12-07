@@ -1,11 +1,11 @@
 # RFC 6571 Triangle 原图中 MHP 在单链路故障后保持可达
 
 > 本文依据 `docs/spec/test-case-template.md` 编写；文档中的子用例与用例编号一一对应。
-> 自动化实现：`0630-IP_ROUTE-OSPF_LFA.test.ts`（可选，手工执行时省略）
+> 自动化实现：`0370-IP_ROUTE-OSPF_LFA.test.ts`（可选，手工执行时省略）
 
 ## 1. 基本信息
 
-- 用例编号：`0630`
+- 用例编号：`0370`
 - 用例标题：RFC 6571 Triangle 原图中 MHP 在单链路故障后保持可达
 - 所属特性 / 分组：`05-IP_ROUTE` / `OSPF配置` / `OSPF LFA`
 - 级别 / 类型：P1 / 功能
@@ -247,4 +247,4 @@ show ip ospf processes-count
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0630` | | | |
+| `0370` | | | |

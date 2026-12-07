@@ -17,24 +17,24 @@
 
 当前 `Config.dut_list` 已配置 12 台设备；其中 DUTA~DUTD 为 e530，已扩展到 6 个端口，DUTB/DUTC/DUTD 可满足需要 5 口的用例。设备镜像已更换为支持 OSPF LFA 的版本。
 
-> 设备备注：初版 0620 使用 `172.16.9.131`（S3708P）作为第 9 台设备时无法建立 OSPF 邻接，相关 9 设备拓扑已改用 DUTL（`172.16.9.140`，S8232）。`172.16.9.131` 的端口映射仍需单独核对。
+> 设备备注：初版 0360 使用 `172.16.9.131`（S3708P）作为第 9 台设备时无法建立 OSPF 邻接，相关 9 设备拓扑已改用 DUTL（`172.16.9.140`，S8232）。`172.16.9.131` 的端口映射仍需单独核对。
 
 ## 2. 端口需求与设备数量
 
 | 用例 | RFC 图示 | DUT 数 | 单节点最大端口数 | 备注 |
 | --- | --- | --- | --- | --- |
-| 0620 | RFC 6571 Figure 1 | 9 | 4 | 4 口即可 |
-| 0630 | RFC 6571 Figure 2 原图 | 4 | 3 | 4 口即可 |
-| 0640 | RFC 6571 Figure 3 原图 | 6 | 5 | A1/A2 需要 5 口；对应 DUTC/DUTD（6 口） |
-| 0650 | RFC 6571 Figure 4 Square | 9 | 5 | C2/A1/A2 需要 5 口；对应 DUTB/DUTC/DUTD（6 口） |
-| 0660 | RFC 6571 Figure 5 Extended U | 9 | 5 | C2/A1/A2 对应 DUTB/DUTC/DUTD（6 口）；另需隧道/virtual-link |
-| 0710 | RFC 8518 Figure 2 | 6 | 3 | 4 口即可 |
-| 0720 | RFC 8518 §4.2 | 5～6 | 4 | 双 ASBR 多归外部前缀 |
-| 0730 | RFC 8518 Figure 1 | 7 | 4 | 4 口即可 |
-| 0520 | RFC 8518 Figure 3 | 5 | 3 | MAX_METRIC 观测型 |
-| 0530 | RFC 5286 Figure 7 | 9～11 | 4～5 | 9 台做等价裁剪，11 台可一比一 |
+| 0360 | RFC 6571 Figure 1 | 9 | 4 | 4 口即可 |
+| 0370 | RFC 6571 Figure 2 原图 | 4 | 3 | 4 口即可 |
+| 0380 | RFC 6571 Figure 3 原图 | 6 | 5 | A1/A2 需要 5 口；对应 DUTC/DUTD（6 口） |
+| 0390 | RFC 6571 Figure 4 Square | 9 | 5 | C2/A1/A2 需要 5 口；对应 DUTB/DUTC/DUTD（6 口） |
+| 0400 | RFC 6571 Figure 5 Extended U | 9 | 5 | C2/A1/A2 对应 DUTB/DUTC/DUTD（6 口）；另需隧道/virtual-link |
+| 0420 | RFC 8518 Figure 2 | 6 | 3 | 4 口即可 |
+| 0430 | RFC 8518 §4.2 | 5～6 | 4 | 双 ASBR 多归外部前缀 |
+| 0440 | RFC 8518 Figure 1 | 7 | 4 | 4 口即可 |
+| 0320 | RFC 8518 Figure 3 | 5 | 3 | MAX_METRIC 观测型 |
+| 0330 | RFC 5286 Figure 7 | 9～11 | 4～5 | 9 台做等价裁剪，11 台可一比一 |
 
-> 结论：当前 e530 的 DUTA~DUTD 已具备 6 口，0640/0650/0660 的一比一拓扑在端口上已满足；0660 仍取决于隧道/virtual-link 能力。
+> 结论：当前 e530 的 DUTA~DUTD 已具备 6 口，0380/0390/0400 的一比一拓扑在端口上已满足；0400 仍取决于隧道/virtual-link 能力。
 
 ## 3. 通用设计约定
 
@@ -84,7 +84,7 @@ MHP/外部前缀：192.0.2.1/32 或 192.0.2.0/24
 
 ## 4. 用例设计
 
-### 4.1 0620 — RFC 6571 Figure 1 Example 1
+### 4.1 0360 — RFC 6571 Figure 1 Example 1
 
 **设备映射（9 台）**
 
@@ -127,7 +127,7 @@ MHP/外部前缀：192.0.2.1/32 或 192.0.2.0/24
 
 **端口**：C 需要 4 口，其余不超过 3 口。
 
-### 4.2 0630 — RFC 6571 Figure 2 Triangle 原图
+### 4.2 0370 — RFC 6571 Figure 2 Triangle 原图
 
 **设备映射（4 台）**
 
@@ -162,7 +162,7 @@ MHP/外部前缀：192.0.2.1/32 或 192.0.2.0/24
 
 **端口**：每台最多 3 口，4 口满足。
 
-### 4.3 0640 — RFC 6571 Figure 3 Full Mesh 原图
+### 4.3 0380 — RFC 6571 Figure 3 Full Mesh 原图
 
 **设备映射（6 台）**
 
@@ -194,7 +194,7 @@ A1-E1, A1-E2, A2-E1, A2-E2
 
 **端口要求**：A1/A2 各需要 5 口（C1、C2、对端 A、E1、E2）。当前映射为 DUTC/DUTD，二者均已扩展到 6 口，满足要求。
 
-### 4.4 0650 — RFC 6571 Figure 4 Square
+### 4.4 0390 — RFC 6571 Figure 4 Square
 
 **设备映射（9 台）**
 
@@ -232,9 +232,9 @@ A3-E3, A4-E3
 
 **端口要求**：C2、A1、A2 各需要 5 口。当前映射为 DUTB/DUTC/DUTD，三者均已扩展到 6 口，满足要求。
 
-### 4.5 0660 — RFC 6571 Figure 5 Extended U
+### 4.5 0400 — RFC 6571 Figure 5 Extended U
 
-**拓扑**：与 0650 相同的 9 台设备、相同链路，但 **C1-C2 不作为 access 区域内的直连链路**。
+**拓扑**：与 0390 相同的 9 台设备、相同链路，但 **C1-C2 不作为 access 区域内的直连链路**。
 
 **额外要求**
 
@@ -249,11 +249,11 @@ A3-E3, A4-E3
 **测试重点**
 
 - C1/C2 通过隧道形成逻辑邻居，access 区域不出现 C1-C2 直连。
-- E1/E2/E3 的 LFA 覆盖与 0650 相同。
+- E1/E2/E3 的 LFA 覆盖与 0390 相同。
 - 关闭 A1-E1，流量经 A2 和隧道路径恢复。
 - 记录隧道开销对 LFA 无环条件的影响。
 
-### 4.6 0710 — RFC 8518 Figure 2 MHP 原图
+### 4.6 0420 — RFC 8518 Figure 2 MHP 原图
 
 **设备映射（6 台）**
 
@@ -295,9 +295,9 @@ A3-E3, A4-E3
 
 **端口**：每台最多 3 口。
 
-### 4.7 0720 — RFC 8518 §4.2 双 ASBR 多归外部前缀
+### 4.7 0430 — RFC 8518 §4.2 双 ASBR 多归外部前缀
 
-**建议设备数**：5～6 台，优先复用 0710 的 6 台拓扑。
+**建议设备数**：5～6 台，优先复用 0420 的 6 台拓扑。
 
 **拓扑**
 
@@ -315,7 +315,7 @@ A3-E3, A4-E3
 
 **注意**：本用例验证的是“备用 ASBR 可达性与选择”，不是完整的 Type-1/Type-2 全部规则；Type-1 与 Type-2 的差异可在后续拆成独立子用例。
 
-### 4.8 0730 — RFC 8518 Figure 1 同主下一跳 MHP
+### 4.8 0440 — RFC 8518 Figure 1 同主下一跳 MHP
 
 **设备映射（7 台）**
 
@@ -358,7 +358,7 @@ A3-E3, A4-E3
 
 **端口**：E 需要 4 口，其余不超过 3 口。
 
-### 4.9 0520 — RFC 5286 反向 MAX_METRIC 链路的 LFA 选择（观测型）
+### 4.9 0320 — RFC 5286 反向 MAX_METRIC 链路的 LFA 选择（观测型）
 
 **设备映射（5 台）**
 
@@ -394,7 +394,7 @@ A3-E3, A4-E3
 
 **端口**：N2 最多 3 口。
 
-### 4.10 0530 — RFC 5286 Appendix A / Figure 7
+### 4.10 0330 — RFC 5286 Appendix A / Figure 7
 
 **原图规模**：约 10～11 台设备，包含多区域 ABR/ASBR 和区域穿越。
 
@@ -446,20 +446,20 @@ A-B 100（backbone）
 
 | 用例 | 设备数 | 拓扑定义 | 状态 | 实测耗时 |
 | --- | --- | --- | --- | --- |
-| 0620 | 9 | `nine_devices_topo_links_type_1` | 通过 | 131.7 s |
-| 0630 | 4 | `four_devices_topo_links_type_5` | 通过 | 117.5 s |
-| 0640 | 6 | `six_devices_topo_links_type_4` | 通过 | 119.7 s |
-| 0650 | 9 | `nine_devices_topo_links_type_2` | 通过 | 145.9 s |
-| 0660 | 9 | `nine_devices_topo_links_type_3` + GRE | 通过 | 188.8 s |
-| 0710 | 6 | `six_devices_topo_links_type_3` | 通过 | 114.6 s |
-| 0720 | 6 | `six_devices_topo_links_type_3` | 通过 | 130.4 s |
-| 0730 | 7 | `seven_devices_topo_links_type_1` | 通过 | 110.6 s |
-| 0520 | 5 | `five_devices_topo_links_type_1` | 通过 | 115.9 s |
-| 0530 | 9 | `nine_devices_topo_links_type_4` | 通过 | 137.6 s |
+| 0360 | 9 | `nine_devices_topo_links_type_1` | 通过 | 131.7 s |
+| 0370 | 4 | `four_devices_topo_links_type_5` | 通过 | 117.5 s |
+| 0380 | 6 | `six_devices_topo_links_type_4` | 通过 | 119.7 s |
+| 0390 | 9 | `nine_devices_topo_links_type_2` | 通过 | 145.9 s |
+| 0400 | 9 | `nine_devices_topo_links_type_3` + GRE | 通过 | 188.8 s |
+| 0420 | 6 | `six_devices_topo_links_type_3` | 通过 | 114.6 s |
+| 0430 | 6 | `six_devices_topo_links_type_3` | 通过 | 130.4 s |
+| 0440 | 7 | `seven_devices_topo_links_type_1` | 通过 | 110.6 s |
+| 0320 | 5 | `five_devices_topo_links_type_1` | 通过 | 115.9 s |
+| 0330 | 9 | `nine_devices_topo_links_type_4` | 通过 | 137.6 s |
 
-> 0640 的远端 MHP 在 DUTE 上只安装单条最优路径，脚本已改为按可达性和下一跳切换判定，不强制 ECMP。
-> 0660 使用 GRE over Loopback 模拟 C1/C2 逻辑链路；`tunnel enable` 仅支持物理接口，tunnel 接口无需配置。
-> 0530 初版 ASBR 放在 DUTF/113（110 矩阵）或 DUTL/140（110 矩阵）时，多区域邻居会停在 `Init`；改到 DUTK/120（106 矩阵）后通过。拓扑后端对多矩阵/多区域的链路下发存在偶发不稳定，失败时优先复跑确认。
+> 0380 的远端 MHP 在 DUTE 上只安装单条最优路径，脚本已改为按可达性和下一跳切换判定，不强制 ECMP。
+> 0400 使用 GRE over Loopback 模拟 C1/C2 逻辑链路；`tunnel enable` 仅支持物理接口，tunnel 接口无需配置。
+> 0330 初版 ASBR 放在 DUTF/113（110 矩阵）或 DUTL/140（110 矩阵）时，多区域邻居会停在 `Init`；改到 DUTK/120（106 矩阵）后通过。拓扑后端对多矩阵/多区域的链路下发存在偶发不稳定，失败时优先复跑确认。
 
 ## 6. 阻塞条件
 
@@ -467,7 +467,7 @@ A-B 100（backbone）
 | --- | --- |
 | DUT 数少于用例要求 | `Blocked`，脚本可先写但不在默认回归执行 |
 | 节点端口数不足 | 使用简化拓扑或 `Blocked`；不改变 RFC 判定条件 |
-| 隧道/virtual-link 不支持 | `0660` 标记 `Blocked` |
-| MAX_METRIC 反向链路是否作为 LFA | `0520` 按 RFC 5286 §3.6 观测型处理：安装或严格排除都判 `Pass` |
+| 隧道/virtual-link 不支持 | `0400` 标记 `Blocked` |
+| MAX_METRIC 反向链路是否作为 LFA | `0320` 按 RFC 5286 §3.6 观测型处理：安装或严格排除都判 `Pass` |
 | MHP 逐前缀条目不稳定 | 必检项退化为路由切换和 ping，逐前缀明细作为观测项 |
 | 设备 LFA 命令缺失 | `Blocked`，不判功能失败 |

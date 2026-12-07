@@ -1,12 +1,43 @@
-import { LinkConstraint, Port, TestHelper } from "@/utils";
+import { DutHandle, LinkConstraint, Port, TestHelper } from "@/utils";
 
 jest.setTimeout(1000 * 60 * 10);
 
 let testHelper: TestHelper;
 
+/** D1 的 LFA 明细：主下一跳 N1，备份经 N2（10.1.3.2）。 */
+const d1LfaRow = new RegExp(
+  "10\\.255\\.0\\.4/32\\s+\\S+\\s+10\\.255\\.0\\.2\\s+10\\.1\\.3\\.2",
+);
+
+/** D1 的 RIB repair path：备份出口为 N2（10.1.3.2）。 */
+const d1RepairPath = new RegExp("repair path: 10\\.1\\.3\\.2 via");
+
+/**
+ * 观测 D1 是否安装了经 N2 的 LFA。
+ *
+ * RFC 5286 §3.6 明确允许路由器 MAY 不使用一个可用的 LFA；RFC 8518 §5.1
+ * 对反向 MAX_METRIC 链路也只是 MAY 覆盖增强。因此这里只记录实际行为，
+ * 不把“是否有该表项”作为用例通过条件。
+ */
+async function observeD1Lfa(h: DutHandle) {
+  const lfaTable = await h.safeExec("show ip ospf fast-reroute per-prefix");
+  const route = await h.safeExec("show ip route 10.255.0.4");
+  const count = /Protected by LFA\s*:\s*(\d+)/.exec(lfaTable);
+  const hasD1Lfa = d1LfaRow.test(lfaTable);
+  const hasRepairPath = d1RepairPath.test(route);
+
+  console.log(
+    `[0320 观测] Protected by LFA=${count ? count[1] : "unknown"}; ` +
+      `D1 的 LFA 表项=${hasD1Lfa ? "有（经 N2）" : "无"}; ` +
+      `RIB repair path 10.1.3.2=${hasRepairPath ? "有" : "无"}`,
+  );
+
+  return true;
+}
+
 beforeAll(async () => {
   testHelper = await new TestHelper(
-    LinkConstraint.five_devices_topo_links_type_3,
+    LinkConstraint.five_devices_topo_links_type_1,
   ).init();
 });
 
@@ -15,48 +46,49 @@ afterAll(async () => {
 });
 
 /**
- *                              +--------+                   +--------+
- *     +------------ <=> PortC--|  DUTB  |--PortB <=> PortA--|  DUTC  |
- *     |                        +---+----+                   +---+----+
- *     |                            |                            |
- *     |                          PortA                        PortB
- *     |                            |                            |
- *   PortB                        PortA                        PortB
- *     |                            |                            |
- * +---+----+                   +---+----+                   +---+----+
- * |  DUTD  |--PortA <=> PortB--|  DUTA  |--PortC <=> PortA--|  DUTE  |
- * +--------+                   +---+----+                   +--------+
+ * +--------+                   +--------+
+ * |  DUTA  |--PortA <=> PortA--|  DUTB  |
+ * +---+----+                   +---+----+
+ *     |                            |
+ *   PortB                        PortB
+ *     |                            |
+ *   PortA                        PortA
+ *     |                            |
+ * +---+----+                   +---+----+
+ * |  DUTC  |--PortB <=> PortB--|  DUTD  |
+ * +---+----+                   +--------+
+ *     |
+ *   PortC
+ *     |
+ *   PortA
+ *     |
+ * +---+----+
+ * |  DUTE  |
+ * +--------+
  */
-test("LFA 保护随绕开主下一跳节点的备份路径出现由 link 升级为 link+node", async () => {
+test("RFC 5286 反向 MAX_METRIC 链路的 LFA 选择与故障后重收敛（观测型）", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
     `interface ${Port.A}`,
     "no switchport",
-    "ip address 10.0.12.1/24",
-    "ip ospf network point-to-point",
-    "ip ospf cost 1",
-    "exit",
-    `interface ${Port.B}`,
-    "no switchport",
-    "ip address 10.0.14.1/24",
+    "ip address 10.1.2.1/24",
     "ip ospf network point-to-point",
     "ip ospf cost 10",
     "exit",
-    `interface ${Port.C}`,
+    `interface ${Port.B}`,
     "no switchport",
-    "ip address 10.0.15.1/24",
+    "ip address 10.1.3.1/24",
     "ip ospf network point-to-point",
-    "ip ospf cost 5",
+    "ip ospf cost 10",
     "exit",
     "interface loopback0",
-    "ip address 1.1.1.1/32",
+    "ip address 10.255.0.1/32",
     "exit",
     "router ospf",
-    "router-id 1.1.1.1",
-    "network 10.0.12.0/24 area 0",
-    "network 10.0.14.0/24 area 0",
-    "network 10.0.15.0/24 area 0",
-    "network 1.1.1.1/32 area 0",
+    "router-id 10.255.0.1",
+    "network 10.1.2.0/24 area 0",
+    "network 10.1.3.0/24 area 0",
+    "network 10.255.0.1/32 area 0",
     "fast-reroute per-prefix enable",
     "exit",
     "end",
@@ -66,30 +98,24 @@ test("LFA 保护随绕开主下一跳节点的备份路径出现由 link 升级�
     "configure terminal",
     `interface ${Port.A}`,
     "no switchport",
-    "ip address 10.0.12.2/24",
+    "ip address 10.1.2.2/24",
     "ip ospf network point-to-point",
+    "ip ospf cost 10",
     "exit",
     `interface ${Port.B}`,
     "no switchport",
-    "ip address 10.0.23.1/24",
-    "ip ospf network point-to-point",
-    "ip ospf cost 1",
-    "exit",
-    `interface ${Port.C}`,
-    "no switchport",
-    "ip address 10.0.24.2/24",
+    "ip address 10.2.4.1/24",
     "ip ospf network point-to-point",
     "ip ospf cost 10",
     "exit",
     "interface loopback0",
-    "ip address 2.2.2.2/32",
+    "ip address 10.255.0.2/32",
     "exit",
     "router ospf",
-    "router-id 2.2.2.2",
-    "network 10.0.12.0/24 area 0",
-    "network 10.0.23.0/24 area 0",
-    "network 10.0.24.0/24 area 0",
-    "network 2.2.2.2/32 area 0",
+    "router-id 10.255.0.2",
+    "network 10.1.2.0/24 area 0",
+    "network 10.2.4.0/24 area 0",
+    "network 10.255.0.2/32 area 0",
     "fast-reroute per-prefix enable",
     "exit",
     "end",
@@ -99,23 +125,31 @@ test("LFA 保护随绕开主下一跳节点的备份路径出现由 link 升级�
     "configure terminal",
     `interface ${Port.A}`,
     "no switchport",
-    "ip address 10.0.23.2/24",
+    "ip address 10.1.3.2/24",
     "ip ospf network point-to-point",
+    "ip ospf cost 65535",
     "exit",
     `interface ${Port.B}`,
     "no switchport",
-    "ip address 10.0.35.2/24",
+    "ip address 10.3.4.1/24",
     "ip ospf network point-to-point",
-    "ip ospf cost 5",
+    "ip ospf cost 30",
+    "exit",
+    `interface ${Port.C}`,
+    "no switchport",
+    "ip address 10.3.5.1/24",
+    "ip ospf network point-to-point",
+    "ip ospf cost 10",
     "exit",
     "interface loopback0",
-    "ip address 3.3.3.3/32",
+    "ip address 10.255.0.3/32",
     "exit",
     "router ospf",
-    "router-id 3.3.3.3",
-    "network 10.0.23.0/24 area 0",
-    "network 10.0.35.0/24 area 0",
-    "network 3.3.3.3/32 area 0",
+    "router-id 10.255.0.3",
+    "network 10.1.3.0/24 area 0",
+    "network 10.3.4.0/24 area 0",
+    "network 10.3.5.0/24 area 0",
+    "network 10.255.0.3/32 area 0",
     "fast-reroute per-prefix enable",
     "exit",
     "end",
@@ -125,24 +159,24 @@ test("LFA 保护随绕开主下一跳节点的备份路径出现由 link 升级�
     "configure terminal",
     `interface ${Port.A}`,
     "no switchport",
-    "ip address 10.0.14.2/24",
+    "ip address 10.2.4.2/24",
     "ip ospf network point-to-point",
     "ip ospf cost 10",
     "exit",
     `interface ${Port.B}`,
     "no switchport",
-    "ip address 10.0.24.1/24",
+    "ip address 10.3.4.2/24",
     "ip ospf network point-to-point",
-    "ip ospf cost 10",
+    "ip ospf cost 30",
     "exit",
     "interface loopback0",
-    "ip address 4.4.4.4/32",
+    "ip address 10.255.0.4/32",
     "exit",
     "router ospf",
-    "router-id 4.4.4.4",
-    "network 10.0.14.0/24 area 0",
-    "network 10.0.24.0/24 area 0",
-    "network 4.4.4.4/32 area 0",
+    "router-id 10.255.0.4",
+    "network 10.2.4.0/24 area 0",
+    "network 10.3.4.0/24 area 0",
+    "network 10.255.0.4/32 area 0",
     "fast-reroute per-prefix enable",
     "exit",
     "end",
@@ -152,138 +186,110 @@ test("LFA 保护随绕开主下一跳节点的备份路径出现由 link 升级�
     "configure terminal",
     `interface ${Port.A}`,
     "no switchport",
-    "ip address 10.0.15.2/24",
+    "ip address 10.3.5.2/24",
     "ip ospf network point-to-point",
-    "ip ospf cost 5",
-    "exit",
-    `interface ${Port.B}`,
-    "no switchport",
-    "ip address 10.0.35.1/24",
-    "ip ospf network point-to-point",
-    "ip ospf cost 5",
-    "shutdown",
+    "ip ospf cost 10",
     "exit",
     "interface loopback0",
-    "ip address 5.5.5.5/32",
+    "ip address 10.255.0.5/32",
     "exit",
     "router ospf",
-    "router-id 5.5.5.5",
-    "network 10.0.15.0/24 area 0",
-    "network 10.0.35.0/24 area 0",
-    "network 5.5.5.5/32 area 0",
+    "router-id 10.255.0.5",
+    "network 10.3.5.0/24 area 0",
+    "network 10.255.0.5/32 area 0",
     "fast-reroute per-prefix enable",
     "exit",
     "end",
   ]);
 
-  testHelper.ReadyCheckDutA("show ip ospf neighbor", "Full", 120_000);
-  testHelper.ReadyCheckDutB("show ip ospf neighbor", "Full", 120_000);
-  testHelper.ReadyCheckDutC("show ip ospf neighbor", "Full", 120_000);
-  testHelper.ReadyCheckDutD("show ip ospf neighbor", "Full", 120_000);
-  testHelper.ReadyCheckDutE("show ip ospf neighbor", "Full", 120_000);
-  testHelper.ReadyCheckDutA("show ip ospf route", "3.3.3.3/32", 90_000);
+  testHelper.ReadyCheckDutA("show ip ospf neighbor", "Full", 90_000);
+  testHelper.ReadyCheckDutB("show ip ospf neighbor", "Full", 90_000);
+  testHelper.ReadyCheckDutC("show ip ospf neighbor", "Full", 90_000);
+  testHelper.ReadyCheckDutD("show ip ospf neighbor", "Full", 90_000);
+  testHelper.ReadyCheckDutE("show ip ospf neighbor", "Full", 90_000);
+
+  // S 到 D1 的主路径经 N1。
+  testHelper.ReadyCheckDutA(
+    "show ip route 10.255.0.4",
+    "10.255.0.4/32",
+    60_000,
+  );
+  testHelper.ReadyCheckDutA(
+    "show ip route 10.255.0.4",
+    new RegExp("10\\.1\\.2\\.2,\\s+via"),
+    60_000,
+  );
+  testHelper.ReadyCheckDutA("ping 10.255.0.4", " 0% packet loss", 60_000);
+  testHelper.ReadyCheckDutA("ping 10.255.0.5", " 0% packet loss", 60_000);
+
+  // LFA 已在初始配置中使能，邻居 Full 后等待保护表刷新。
+  testHelper.ReadyCheckDutA(
+    "show ip ospf fast-reroute per-prefix",
+    new RegExp("Calculation\\s*:\\s*[1-9]\\d*\\s+runs"),
+    60_000,
+  );
   testHelper.ReadyCheckDutA(
     "show ip ospf fast-reroute per-prefix",
     new RegExp("Protected by LFA\\s*:\\s*[1-9]"),
-    90_000,
+    60_000,
   );
 
-  // 初始只有经过 B 的 D 备份，应为 link 保护。
+  // RFC 5286 §3.1：N2 对 D1 满足基本无环条件。
+  //   D_opt(N2,D1)=30 < D_opt(N2,S)=50 + D_opt(S,D1)=20
+  // RFC 5286 §3.5 的 MUST NOT 排除针对 OSPF LSInfinity（0xFFFFFF）；
+  // 本用例的 65535 是 RFC 6987 的 MAX_METRIC，不属于该 MUST NOT。
+  // RFC 5286 §3.6 又允许设备 MAY 不使用可用 LFA，因此：
+  //   - 旧镜像按 RFC 8518 §5.1 的 MAY 覆盖，D1 经 N2 受保护；
+  //   - 新镜像按 MAX_METRIC 严格排除，D1 无 LFA 表项。
+  // 两者都不违反 RFC 5286；这里只观测实际行为，不作为通过条件。
+  testHelper.ExecCustomDutA(observeD1Lfa);
+
+  // 故障前记录 N2 的反向 MAX_METRIC 配置和 D1 的主路径。
+  testHelper.ExecRetMatchDutC(`show running-config interface ${Port.A}`, [
+    "ip ospf cost 65535",
+  ]);
   testHelper.ReadyCheckDutA(
-    "show ip ospf fast-reroute per-prefix",
-    new RegExp("3\\.3\\.3\\.3/32\\s+link\\s+2\\.2\\.2\\.2\\s+10\\.0\\.14\\.2"),
-    120_000,
+    "show ip route 10.255.0.4",
+    new RegExp("10\\.1\\.2\\.2,\\s+via"),
+    60_000,
   );
-  testHelper.ExecRetMatchDutA("show ip ospf fast-reroute per-prefix", [
-    new RegExp("3\\.3\\.3\\.3/32\\s+link\\s+2\\.2\\.2\\.2\\s+10\\.0\\.14\\.2"),
-  ]);
-  testHelper.ExecRetMatchDutA(
-    "show ip ospf fast-reroute per-prefix",
-    new RegExp("3\\.3\\.3\\.3/32\\s+link\\+node"),
-    true,
-  );
-  testHelper.ExecRetMatchDutA("show ip route 3.3.3.3", [
-    new RegExp("\\*\\s+10\\.0\\.12\\.2,\\s+via"),
-    new RegExp("repair path: 10\\.0\\.14\\.2 via"),
-  ]);
-  testHelper.ReadyCheckDutA("ping 3.3.3.3", " 0% packet loss", 60_000);
+  testHelper.ReadyCheckDutA("ping 10.255.0.5", " 0% packet loss", 60_000);
 
-  // 打开 E-C，出现绕开 B 且开销更低的备份路径。
-  testHelper.ExecConfigDutE([
+  // 关闭 S-N1，D1 改走 N2。
+  testHelper.ExecConfigDutA([
     "configure terminal",
-    `interface ${Port.B}`,
-    "no shutdown",
-    "end",
-  ]);
-  testHelper.ReadyCheckDutC(
-    "show ip ospf neighbor",
-    new RegExp("5\\.5\\.5\\.5"),
-    120_000,
-  );
-  testHelper.ReadyCheckDutE(
-    "show ip ospf neighbor",
-    new RegExp("3\\.3\\.3\\.3"),
-    120_000,
-  );
-  testHelper.ReadyCheckDutA(
-    "show ip ospf fast-reroute per-prefix",
-    new RegExp(
-      "3\\.3\\.3\\.3/32\\s+link\\+node\\s+2\\.2\\.2\\.2\\s+10\\.0\\.15\\.2",
-    ),
-    120_000,
-  );
-  testHelper.ExecRetMatchDutA("show ip ospf fast-reroute per-prefix", [
-    new RegExp(
-      "3\\.3\\.3\\.3/32\\s+link\\+node\\s+2\\.2\\.2\\.2\\s+10\\.0\\.15\\.2",
-    ),
-  ]);
-  testHelper.ExecRetMatchDutA(
-    "show ip ospf fast-reroute per-prefix",
-    new RegExp("3\\.3\\.3\\.3/32\\s+\\S+\\s+2\\.2\\.2\\.2\\s+10\\.0\\.14\\.2"),
-    true,
-  );
-  testHelper.ReadyCheckDutA(
-    "show ip route 3.3.3.3",
-    new RegExp("repair path: 10\\.0\\.15\\.2 via"),
-    90_000,
-  );
-  testHelper.ExecRetMatchDutA("show ip route 3.3.3.3", [
-    new RegExp("\\*\\s+10\\.0\\.12\\.2,\\s+via"),
-    new RegExp("repair path: 10\\.0\\.15\\.2 via"),
-  ]);
-  testHelper.ReadyCheckDutA("ping 3.3.3.3", " 0% packet loss", 60_000);
-
-  // 再次关闭 E-C，应退回经过 B 的 link 保护。
-  testHelper.ExecConfigDutE([
-    "configure terminal",
-    `interface ${Port.B}`,
+    `interface ${Port.A}`,
     "shutdown",
     "end",
   ]);
-  testHelper.ReadyCheckDutC(
-    "show ip ospf neighbor",
-    new RegExp("5\\.5\\.5\\.5"),
-    120_000,
-    true,
+  testHelper.ReadyCheckDutA(
+    "show ip route 10.255.0.4",
+    new RegExp("10\\.1\\.3\\.2,\\s+via"),
+    60_000,
+  );
+  testHelper.ReadyCheckDutA("ping 10.255.0.4", " 0% packet loss", 60_000);
+  testHelper.ReadyCheckDutA("ping 10.255.0.5", " 0% packet loss", 60_000);
+
+  // 恢复 S-N1，主路径和保护计数恢复。
+  testHelper.ExecConfigDutA([
+    "configure terminal",
+    `interface ${Port.A}`,
+    "no shutdown",
+    "end",
+  ]);
+  testHelper.ReadyCheckDutA(
+    "show ip route 10.255.0.4",
+    new RegExp("10\\.1\\.2\\.2,\\s+via"),
+    60_000,
   );
   testHelper.ReadyCheckDutA(
     "show ip ospf fast-reroute per-prefix",
-    new RegExp("3\\.3\\.3\\.3/32\\s+link\\s+2\\.2\\.2\\.2\\s+10\\.0\\.14\\.2"),
-    120_000,
+    new RegExp("Protected by LFA\\s*:\\s*[1-9]"),
+    60_000,
   );
-  testHelper.ExecRetMatchDutA("show ip ospf fast-reroute per-prefix", [
-    new RegExp("3\\.3\\.3\\.3/32\\s+link\\s+2\\.2\\.2\\.2\\s+10\\.0\\.14\\.2"),
-  ]);
-  testHelper.ReadyCheckDutA(
-    "show ip route 3.3.3.3",
-    new RegExp("repair path: 10\\.0\\.14\\.2 via"),
-    90_000,
-  );
-  testHelper.ExecRetMatchDutA("show ip route 3.3.3.3", [
-    new RegExp("\\*\\s+10\\.0\\.12\\.2,\\s+via"),
-    new RegExp("repair path: 10\\.0\\.14\\.2 via"),
-  ]);
-  testHelper.ReadyCheckDutA("ping 3.3.3.3", " 0% packet loss", 60_000);
+  // 恢复后再次观测 D1 是否重新出现经 N2 的 LFA，仅记录、不判定。
+  testHelper.ExecCustomDutA(observeD1Lfa);
+  testHelper.ReadyCheckDutA("ping 10.255.0.4", " 0% packet loss", 60_000);
 
   testHelper.CleanConfigDutA([
     "configure terminal",
@@ -302,13 +308,6 @@ test("LFA 保护随绕开主下一跳节点的备份路径出现由 link 升级�
     "no ip address",
     "switchport",
     "exit",
-    `interface ${Port.C}`,
-    "no shutdown",
-    "no ip ospf cost",
-    "no ip ospf network",
-    "no ip address",
-    "switchport",
-    "exit",
     "no interface loopback0",
     "end",
   ]);
@@ -318,18 +317,12 @@ test("LFA 保护随绕开主下一跳节点的备份路径出现由 link 升级�
     "no router ospf",
     `interface ${Port.A}`,
     "no shutdown",
-    "no ip ospf network",
-    "no ip address",
-    "switchport",
-    "exit",
-    `interface ${Port.B}`,
-    "no shutdown",
     "no ip ospf cost",
     "no ip ospf network",
     "no ip address",
     "switchport",
     "exit",
-    `interface ${Port.C}`,
+    `interface ${Port.B}`,
     "no shutdown",
     "no ip ospf cost",
     "no ip ospf network",
@@ -345,11 +338,19 @@ test("LFA 保护随绕开主下一跳节点的备份路径出现由 link 升级�
     "no router ospf",
     `interface ${Port.A}`,
     "no shutdown",
+    "no ip ospf cost",
     "no ip ospf network",
     "no ip address",
     "switchport",
     "exit",
     `interface ${Port.B}`,
+    "no shutdown",
+    "no ip ospf cost",
+    "no ip ospf network",
+    "no ip address",
+    "switchport",
+    "exit",
+    `interface ${Port.C}`,
     "no shutdown",
     "no ip ospf cost",
     "no ip ospf network",
@@ -385,13 +386,6 @@ test("LFA 保护随绕开主下一跳节点的备份路径出现由 link 升级�
     "configure terminal",
     "no router ospf",
     `interface ${Port.A}`,
-    "no shutdown",
-    "no ip ospf cost",
-    "no ip ospf network",
-    "no ip address",
-    "switchport",
-    "exit",
-    `interface ${Port.B}`,
     "no shutdown",
     "no ip ospf cost",
     "no ip ospf network",

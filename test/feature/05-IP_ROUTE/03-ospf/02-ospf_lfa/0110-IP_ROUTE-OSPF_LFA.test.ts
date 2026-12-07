@@ -11,14 +11,13 @@ import {
   TransmitMode,
 } from "@/utils";
 
-jest.setTimeout(1000 * 60 * 15);
+jest.setTimeout(1000 * 60 * 10);
 
 let testHelper: TestHelper;
 
 beforeAll(async () => {
-  testHelper = await new TestHelper(
-    LinkConstraint.five_devices_topo_links_type_4,
-  ).init();
+  testHelper = new TestHelper(LinkConstraint.four_devices_topo_links_type_6);
+  await testHelper.init();
 });
 
 afterAll(async () => {
@@ -26,24 +25,23 @@ afterAll(async () => {
 });
 
 /**
- *                              +--------+                   +--------+
- *     +------------ <=> PortC--|  DUTB  |--PortB <=> PortA--|  DUTC  |--PortC <=> StreamPort.B
- *     |                        +---+----+                   +---+----+
- *     |                            |                            |
- *     |                          PortA                        PortB
- *     |                            |                            |
- *   PortB                        PortA                        PortB
- *     |                            |                            |
- * +---+----+                   +---+----+                   +---+----+
- * |  DUTD  |--PortA <=> PortB--|  DUTA  |--PortC <=> PortA--|  DUTE  |
- * +--------+                   +---+----+                   +--------+
- *                                  |
- *                                PortD <=> StreamPort.A
- *
- * 目的 3.3.3.3/32 的主路径为 A-B-C；D-B 开销抬高到 30 后 D 不满足
- * 无环不等式，A 上唯一可用的 LFA 是绕开 B 的 E（link+node）。
+ *                           +--------+                   +--------+
+ *   StreamPort.A <=> PortB--|  DUTA  |--PortA <=> PortA--|  DUTB  |
+ *                           +---+----+                   +---+----+
+ *                               |                            |
+ *                             PortD                        PortB
+ *                               |                            |
+ *                             PortD                        PortB
+ *                               |                            |
+ *                           +---+----+                   +---+----+
+ *                           |  DUTD  |--PortC <=> PortC--|  DUTC  |
+ *                           +--------+                   +---+----+
+ *                                                            |
+ *                                                           PortA
+ *                                                            |
+ *                                                       StreamPort.B
  */
-test("节点保护 LFA 在主下一跳节点整体下线时 1 包/ms 流量丢包少于 50 个", async () => {
+test("OSPF LFA + BFD 保护切换时 1 包/ms 流量丢包少于 50 个", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
     `interface ${Port.A}`,
@@ -51,42 +49,30 @@ test("节点保护 LFA 在主下一跳节点整体下线时 1 包/ms 流量丢�
     "no shutdown",
     "ip address 10.0.12.1/24",
     "ip ospf network point-to-point",
-    "ip ospf cost 1",
     "bfd interval mintx 3 minrx 3 multiplier 3",
     "ip ospf bfd",
     "exit",
     `interface ${Port.B}`,
     "no switchport",
     "no shutdown",
-    "ip address 10.0.14.1/24",
-    "ip ospf network point-to-point",
-    "ip ospf cost 10",
-    "bfd interval mintx 3 minrx 3 multiplier 3",
-    "ip ospf bfd",
-    "exit",
-    `interface ${Port.C}`,
-    "no switchport",
-    "no shutdown",
-    "ip address 10.0.15.1/24",
-    "ip ospf network point-to-point",
-    "ip ospf cost 5",
-    "bfd interval mintx 3 minrx 3 multiplier 3",
-    "ip ospf bfd",
+    "ip address 198.51.100.1/24",
     "exit",
     `interface ${Port.D}`,
     "no switchport",
     "no shutdown",
-    "ip address 198.51.100.1/24",
+    "ip address 10.0.41.2/24",
+    "ip ospf network point-to-point",
+    "ip ospf cost 10",
+    "bfd interval mintx 3 minrx 3 multiplier 3",
+    "ip ospf bfd",
     "exit",
     "interface loopback0",
     "ip address 1.1.1.1/32",
     "no shutdown",
     "exit",
     "router ospf",
-    "router-id 1.1.1.1",
     "network 10.0.12.0/24 area 0",
-    "network 10.0.14.0/24 area 0",
-    "network 10.0.15.0/24 area 0",
+    "network 10.0.41.0/24 area 0",
     "network 1.1.1.1/32 area 0",
     "fast-reroute per-prefix enable",
     "exit",
@@ -100,7 +86,6 @@ test("节点保护 LFA 在主下一跳节点整体下线时 1 包/ms 流量丢�
     "no shutdown",
     "ip address 10.0.12.2/24",
     "ip ospf network point-to-point",
-    "ip ospf cost 1",
     "bfd interval mintx 3 minrx 3 multiplier 3",
     "ip ospf bfd",
     "exit",
@@ -109,16 +94,6 @@ test("节点保护 LFA 在主下一跳节点整体下线时 1 包/ms 流量丢�
     "no shutdown",
     "ip address 10.0.23.1/24",
     "ip ospf network point-to-point",
-    "ip ospf cost 1",
-    "bfd interval mintx 3 minrx 3 multiplier 3",
-    "ip ospf bfd",
-    "exit",
-    `interface ${Port.C}`,
-    "no switchport",
-    "no shutdown",
-    "ip address 10.0.24.2/24",
-    "ip ospf network point-to-point",
-    "ip ospf cost 30",
     "bfd interval mintx 3 minrx 3 multiplier 3",
     "ip ospf bfd",
     "exit",
@@ -127,10 +102,8 @@ test("节点保护 LFA 在主下一跳节点整体下线时 1 包/ms 流量丢�
     "no shutdown",
     "exit",
     "router ospf",
-    "router-id 2.2.2.2",
     "network 10.0.12.0/24 area 0",
     "network 10.0.23.0/24 area 0",
-    "network 10.0.24.0/24 area 0",
     "network 2.2.2.2/32 area 0",
     "fast-reroute per-prefix enable",
     "exit",
@@ -142,25 +115,24 @@ test("节点保护 LFA 在主下一跳节点整体下线时 1 包/ms 流量丢�
     `interface ${Port.A}`,
     "no switchport",
     "no shutdown",
-    "ip address 10.0.23.2/24",
+    "ip address 203.0.113.1/24",
     "ip ospf network point-to-point",
-    "ip ospf cost 1",
-    "bfd interval mintx 3 minrx 3 multiplier 3",
-    "ip ospf bfd",
     "exit",
     `interface ${Port.B}`,
     "no switchport",
     "no shutdown",
-    "ip address 10.0.35.2/24",
+    "ip address 10.0.23.2/24",
     "ip ospf network point-to-point",
-    "ip ospf cost 5",
     "bfd interval mintx 3 minrx 3 multiplier 3",
     "ip ospf bfd",
     "exit",
     `interface ${Port.C}`,
     "no switchport",
     "no shutdown",
-    "ip address 203.0.113.1/24",
+    "ip address 10.0.34.1/24",
+    "ip ospf network point-to-point",
+    "bfd interval mintx 3 minrx 3 multiplier 3",
+    "ip ospf bfd",
     "exit",
     "interface loopback0",
     "ip address 3.3.3.3/32",
@@ -168,9 +140,8 @@ test("节点保护 LFA 在主下一跳节点整体下线时 1 包/ms 流量丢�
     "exit",
     "arp 203.0.113.2 0002.0002.0002",
     "router ospf",
-    "router-id 3.3.3.3",
     "network 10.0.23.0/24 area 0",
-    "network 10.0.35.0/24 area 0",
+    "network 10.0.34.0/24 area 0",
     "network 203.0.113.0/24 area 0",
     "network 3.3.3.3/32 area 0",
     "fast-reroute per-prefix enable",
@@ -180,21 +151,20 @@ test("节点保护 LFA 在主下一跳节点整体下线时 1 包/ms 流量丢�
 
   testHelper.ExecConfigDutD([
     "configure terminal",
-    `interface ${Port.A}`,
+    `interface ${Port.C}`,
     "no switchport",
     "no shutdown",
-    "ip address 10.0.14.2/24",
+    "ip address 10.0.34.2/24",
     "ip ospf network point-to-point",
-    "ip ospf cost 10",
     "bfd interval mintx 3 minrx 3 multiplier 3",
     "ip ospf bfd",
     "exit",
-    `interface ${Port.B}`,
+    `interface ${Port.D}`,
     "no switchport",
     "no shutdown",
-    "ip address 10.0.24.1/24",
+    "ip address 10.0.41.1/24",
     "ip ospf network point-to-point",
-    "ip ospf cost 30",
+    "ip ospf cost 10",
     "bfd interval mintx 3 minrx 3 multiplier 3",
     "ip ospf bfd",
     "exit",
@@ -203,102 +173,46 @@ test("节点保护 LFA 在主下一跳节点整体下线时 1 包/ms 流量丢�
     "no shutdown",
     "exit",
     "router ospf",
-    "router-id 4.4.4.4",
-    "network 10.0.14.0/24 area 0",
-    "network 10.0.24.0/24 area 0",
+    "network 10.0.34.0/24 area 0",
+    "network 10.0.41.0/24 area 0",
     "network 4.4.4.4/32 area 0",
     "fast-reroute per-prefix enable",
     "exit",
     "end",
   ]);
 
-  testHelper.ExecConfigDutE([
-    "configure terminal",
-    `interface ${Port.A}`,
-    "no switchport",
-    "no shutdown",
-    "ip address 10.0.15.2/24",
-    "ip ospf network point-to-point",
-    "ip ospf cost 5",
-    "bfd interval mintx 3 minrx 3 multiplier 3",
-    "ip ospf bfd",
-    "exit",
-    `interface ${Port.B}`,
-    "no switchport",
-    "no shutdown",
-    "ip address 10.0.35.1/24",
-    "ip ospf network point-to-point",
-    "ip ospf cost 5",
-    "bfd interval mintx 3 minrx 3 multiplier 3",
-    "ip ospf bfd",
-    "exit",
-    "interface loopback0",
-    "ip address 5.5.5.5/32",
-    "no shutdown",
-    "exit",
-    "router ospf",
-    "router-id 5.5.5.5",
-    "network 10.0.15.0/24 area 0",
-    "network 10.0.35.0/24 area 0",
-    "network 5.5.5.5/32 area 0",
-    "fast-reroute per-prefix enable",
-    "exit",
-    "end",
-  ]);
+  testHelper.ReadyCheckDutA("show ip ospf neighbor", "Full", 90_000);
+  testHelper.ReadyCheckDutB("show ip ospf neighbor", "Full", 90_000);
+  testHelper.ReadyCheckDutC("show ip ospf neighbor", "Full", 90_000);
+  testHelper.ReadyCheckDutD("show ip ospf neighbor", "Full", 90_000);
 
-  testHelper.ReadyCheckDutA("show ip ospf neighbor", "Full", 120_000);
-  testHelper.ReadyCheckDutB("show ip ospf neighbor", "Full", 120_000);
-  testHelper.ReadyCheckDutC("show ip ospf neighbor", "Full", 120_000);
-  testHelper.ReadyCheckDutD("show ip ospf neighbor", "Full", 120_000);
-  testHelper.ReadyCheckDutE("show ip ospf neighbor", "Full", 120_000);
-
-  // A/B 各有 3 条 OSPF BFD 会话；C/D/E 各有 2 条。
-  const bfdSessionsUp3 = new RegExp(
-    "Session State : Up[\\s\\S]*Session State : Up[\\s\\S]*Session State : Up",
-  );
-  const bfdSessionsUp2 = new RegExp(
+  // 每台 DUT 各有两条 OSPF 邻居，BFD 会话需全部 Up。
+  const bfdSessionsUp = new RegExp(
     "Session State : Up[\\s\\S]*Session State : Up",
   );
-  testHelper.ReadyCheckDutA("show bfd session detail", bfdSessionsUp3, 90_000);
-  testHelper.ReadyCheckDutB("show bfd session detail", bfdSessionsUp3, 90_000);
-  testHelper.ReadyCheckDutC("show bfd session detail", bfdSessionsUp2, 90_000);
-  testHelper.ReadyCheckDutD("show bfd session detail", bfdSessionsUp2, 90_000);
-  testHelper.ReadyCheckDutE("show bfd session detail", bfdSessionsUp2, 90_000);
+  testHelper.ReadyCheckDutA("show bfd session detail", bfdSessionsUp, 90_000);
+  testHelper.ReadyCheckDutB("show bfd session detail", bfdSessionsUp, 90_000);
+  testHelper.ReadyCheckDutC("show bfd session detail", bfdSessionsUp, 90_000);
+  testHelper.ReadyCheckDutD("show bfd session detail", bfdSessionsUp, 90_000);
 
-  testHelper.ReadyCheckDutA("show ip ospf route", "3.3.3.3/32", 90_000);
+  // 主路径唯一经 B，LFA 备份经 D；确认受保护后再打流。
   testHelper.ReadyCheckDutA(
-    "show ip ospf fast-reroute per-prefix",
-    new RegExp("Protected by LFA\\s*:\\s*[1-9]"),
+    "show ip route 203.0.113.2",
+    new RegExp("10\\.0\\.12\\.2,\\s+via"),
     90_000,
   );
-
-  // D-B 开销 30 使 D 不满足无环不等式，唯一 LFA 是绕开 B 的 E。
+  // 必须等到目标前缀本身出现在 LFA 明细表，不能只看保护计数 > 0：
+  // 其他前缀先被保护时，目标前缀可能仍在 deferred/retries 中。
   testHelper.ReadyCheckDutA(
     "show ip ospf fast-reroute per-prefix",
-    new RegExp(
-      "3\\.3\\.3\\.3/32\\s+link\\+node\\s+2\\.2\\.2\\.2\\s+10\\.0\\.15\\.2",
-    ),
+    new RegExp("203\\.0\\.113\\.0/24[\\s\\S]*?10\\.0\\.41\\.1"),
     120_000,
   );
-  testHelper.ExecRetMatchDutA("show ip ospf fast-reroute per-prefix", [
-    new RegExp("Fast-reroute per-prefix\\s*:\\s*enabled"),
-    new RegExp("Protected by LFA\\s*:\\s*[1-9]\\d*"),
-    new RegExp(
-      "3\\.3\\.3\\.3/32\\s+link\\+node\\s+2\\.2\\.2\\.2\\s+10\\.0\\.15\\.2",
-    ),
-  ]);
-  testHelper.ExecRetMatchDutA(
-    "show ip ospf fast-reroute per-prefix",
-    new RegExp("3\\.3\\.3\\.3/32\\s+\\S+\\s+2\\.2\\.2\\.2\\s+10\\.0\\.14\\.2"),
-    true,
-  );
-  testHelper.ExecRetMatchDutA("show ip route 3.3.3.3", [
-    new RegExp("\\*\\s+10\\.0\\.12\\.2,\\s+via"),
-    new RegExp("repair path: 10\\.0\\.15\\.2 via"),
-  ]);
-  testHelper.ReadyCheckDutA("ping 3.3.3.3", " 0% packet loss", 60_000);
 
   testHelper.startCapture(StreamPort.B);
+
+  // 每 1ms 发 1 帧：burst 间 gap 1ms，burst 内 5000 FPS。
+  // 5000 个 burst 共 5000 包，发送约 6s；发送不等待完成。
   testHelper.addPktSender({
     port: StreamPort.A,
     packet: new PacketBuilder()
@@ -316,7 +230,7 @@ test("节点保护 LFA 在主下一跳节点整体下线时 1 包/ms 流量丢�
         burst_count: 5000,
         gap: 1,
         gap_unit: BurstGapUnit.MS,
-        rate: 1000,
+        rate: 5000,
         rate_unit: BurstRateUnit.FRAME_PER_SEC,
       },
     },
@@ -324,40 +238,30 @@ test("节点保护 LFA 在主下一跳节点整体下线时 1 包/ms 流量丢�
     wait_for_completion: false,
   });
 
-  // PacketSender 启动后固定等待 3s 再返回，故障点约在发流开始后 4s。
+  // PacketSender 启动后固定等待 3s 再返回，因此故障注入点在发流后约 4s。
   testHelper.sleep(1000);
 
-  // B 整机下线：关闭其全部 OSPF 三层接口。A 的节点保护 LFA 已预装，
-  // 不依赖 OSPF 重新收敛即可把流量切到 E。
-  testHelper.ExecConfigDutB([
+  // 断开 A-B 主路径，LFA 应在 50ms 内切到 A-D-C。
+  testHelper.ExecConfigDutA([
     "configure terminal",
     `interface ${Port.A}`,
-    "shutdown",
-    "exit",
-    `interface ${Port.B}`,
-    "shutdown",
-    "exit",
-    `interface ${Port.C}`,
     "shutdown",
     "end",
   ]);
 
-  testHelper.ReadyCheckDutA(
-    "show ip route 3.3.3.3",
-    new RegExp("10\\.0\\.15\\.2,\\s+via"),
-    90_000,
-  );
+  // 先确认故障后控制面已切到 A-D-C，并验证目的仍可达。
   testHelper.ReadyCheckDutA(
     "show ip route 203.0.113.2",
-    new RegExp("10\\.0\\.15\\.2,\\s+via"),
+    new RegExp("10\\.0\\.41\\.1,\\s+via"),
     90_000,
   );
   testHelper.ReadyCheckDutA("ping 3.3.3.3", " 0% packet loss", 60_000);
 
+  // 等待剩余报文发送完成（5000 个，约 1 包/ms，含仪表开销约 6~8s）。
   testHelper.sleep(12000);
   testHelper.stopStream(StreamPort.A);
 
-  // 5000 - 50 = 4950；匹配数大于 4950 即丢包少于 50 个（<50ms）。
+  // 5000 - 50 = 4950；匹配数大于 4950 即丢包少于 50 个。
   testHelper.addPktChecker({
     port: StreamPort.B,
     packet: new PacketBuilder().setIPv4({
@@ -367,49 +271,24 @@ test("节点保护 LFA 在主下一跳节点整体下线时 1 包/ms 流量丢�
     expected_count: GreaterThan(5000 - 50),
   });
 
-  testHelper.ExecConfigDutB([
+  // 恢复主路径，确认路由回切。
+  testHelper.ExecConfigDutA([
     "configure terminal",
     `interface ${Port.A}`,
     "no shutdown",
-    "exit",
-    `interface ${Port.B}`,
-    "no shutdown",
-    "exit",
-    `interface ${Port.C}`,
-    "no shutdown",
     "end",
   ]);
-  testHelper.ReadyCheckDutA("show ip ospf neighbor", "10.0.12.2", 120_000);
-  testHelper.ReadyCheckDutA(
-    "show ip route 3.3.3.3",
-    new RegExp("10\\.0\\.12\\.2,\\s+via"),
-    90_000,
-  );
   testHelper.ReadyCheckDutA(
     "show ip route 203.0.113.2",
     new RegExp("10\\.0\\.12\\.2,\\s+via"),
     90_000,
   );
-  testHelper.ReadyCheckDutA(
-    "show ip ospf fast-reroute per-prefix",
-    new RegExp(
-      "3\\.3\\.3\\.3/32\\s+link\\+node\\s+2\\.2\\.2\\.2\\s+10\\.0\\.15\\.2",
-    ),
-    120_000,
-  );
-  testHelper.ReadyCheckDutA(
-    "show ip route 3.3.3.3",
-    new RegExp("repair path: 10\\.0\\.15\\.2 via"),
-    90_000,
-  );
-  testHelper.ReadyCheckDutA("ping 3.3.3.3", " 0% packet loss", 60_000);
 
   testHelper.CleanConfigDutA([
     "configure terminal",
     "no router ospf",
     `interface ${Port.A}`,
     "no shutdown",
-    "no ip ospf cost",
     "no ip ospf bfd",
     "no bfd interval",
     "no ip ospf network",
@@ -418,24 +297,15 @@ test("节点保护 LFA 在主下一跳节点整体下线时 1 包/ms 流量丢�
     "exit",
     `interface ${Port.B}`,
     "no shutdown",
-    "no ip ospf cost",
-    "no ip ospf bfd",
-    "no bfd interval",
-    "no ip ospf network",
-    "no ip address",
-    "switchport",
-    "exit",
-    `interface ${Port.C}`,
-    "no shutdown",
-    "no ip ospf cost",
-    "no ip ospf bfd",
-    "no bfd interval",
-    "no ip ospf network",
     "no ip address",
     "switchport",
     "exit",
     `interface ${Port.D}`,
     "no shutdown",
+    "no ip ospf cost",
+    "no ip ospf bfd",
+    "no bfd interval",
+    "no ip ospf network",
     "no ip address",
     "switchport",
     "exit",
@@ -448,7 +318,6 @@ test("节点保护 LFA 在主下一跳节点整体下线时 1 包/ms 流量丢�
     "no router ospf",
     `interface ${Port.A}`,
     "no shutdown",
-    "no ip ospf cost",
     "no ip ospf bfd",
     "no bfd interval",
     "no ip ospf network",
@@ -457,16 +326,6 @@ test("节点保护 LFA 在主下一跳节点整体下线时 1 包/ms 流量丢�
     "exit",
     `interface ${Port.B}`,
     "no shutdown",
-    "no ip ospf cost",
-    "no ip ospf bfd",
-    "no bfd interval",
-    "no ip ospf network",
-    "no ip address",
-    "switchport",
-    "exit",
-    `interface ${Port.C}`,
-    "no shutdown",
-    "no ip ospf cost",
     "no ip ospf bfd",
     "no bfd interval",
     "no ip ospf network",
@@ -482,16 +341,12 @@ test("节点保护 LFA 在主下一跳节点整体下线时 1 包/ms 流量丢�
     "no router ospf",
     `interface ${Port.A}`,
     "no shutdown",
-    "no ip ospf cost",
-    "no ip ospf bfd",
-    "no bfd interval",
     "no ip ospf network",
     "no ip address",
     "switchport",
     "exit",
     `interface ${Port.B}`,
     "no shutdown",
-    "no ip ospf cost",
     "no ip ospf bfd",
     "no bfd interval",
     "no ip ospf network",
@@ -500,6 +355,9 @@ test("节点保护 LFA 在主下一跳节点整体下线时 1 包/ms 流量丢�
     "exit",
     `interface ${Port.C}`,
     "no shutdown",
+    "no ip ospf bfd",
+    "no bfd interval",
+    "no ip ospf network",
     "no ip address",
     "switchport",
     "exit",
@@ -511,41 +369,15 @@ test("节点保护 LFA 在主下一跳节点整体下线时 1 包/ms 流量丢�
   testHelper.CleanConfigDutD([
     "configure terminal",
     "no router ospf",
-    `interface ${Port.A}`,
+    `interface ${Port.C}`,
     "no shutdown",
-    "no ip ospf cost",
     "no ip ospf bfd",
     "no bfd interval",
     "no ip ospf network",
     "no ip address",
     "switchport",
     "exit",
-    `interface ${Port.B}`,
-    "no shutdown",
-    "no ip ospf cost",
-    "no ip ospf bfd",
-    "no bfd interval",
-    "no ip ospf network",
-    "no ip address",
-    "switchport",
-    "exit",
-    "no interface loopback0",
-    "end",
-  ]);
-
-  testHelper.CleanConfigDutE([
-    "configure terminal",
-    "no router ospf",
-    `interface ${Port.A}`,
-    "no shutdown",
-    "no ip ospf cost",
-    "no ip ospf bfd",
-    "no bfd interval",
-    "no ip ospf network",
-    "no ip address",
-    "switchport",
-    "exit",
-    `interface ${Port.B}`,
+    `interface ${Port.D}`,
     "no shutdown",
     "no ip ospf cost",
     "no ip ospf bfd",

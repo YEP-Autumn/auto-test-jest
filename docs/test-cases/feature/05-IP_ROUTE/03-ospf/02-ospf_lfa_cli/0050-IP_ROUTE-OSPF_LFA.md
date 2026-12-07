@@ -1,11 +1,11 @@
 # OSPF 四种网络类型与 NBMA neighbor 命令均可正确配置
 
 > 本文依据 `docs/spec/test-case-template.md` 编写，覆盖本脚本的测试用例；文档中的子用例与脚本中的 `test()` 一一对应。
-> 脚本：`0410-IP_ROUTE-OSPF_LFA.test.ts`
+> 脚本：`0050-IP_ROUTE-OSPF_LFA.test.ts`
 
 ## 1. 基本信息
 
-- 用例编号：`0410`
+- 用例编号：`0050`
 - 用例标题：OSPF 四种网络类型与 NBMA neighbor 命令均可正确配置
 - 所属特性 / 分组：`05-IP_ROUTE` / `OSPF配置` / `OSPF LFA`
 - 级别 / 类型：P1 / CLI
@@ -125,4 +125,4 @@ end
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0410` | | | |
+| `0050` | | | |

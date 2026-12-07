@@ -1,11 +1,11 @@
 # OSPF LFA tie-break 命令在支持时可按类型和 index 配置，不支持时被明确拒绝
 
 > 本文依据 `docs/spec/test-case-template.md` 编写，覆盖本脚本的测试用例；文档中的子用例与脚本中的 `test()` 一一对应。
-> 脚本：`0060-IP_ROUTE-OSPF_LFA.test.ts`
+> 脚本：`0030-IP_ROUTE-OSPF_LFA.test.ts`
 
 ## 1. 基本信息
 
-- 用例编号：`0060`
+- 用例编号：`0030`
 - 用例标题：OSPF LFA tie-break 命令在支持时可按类型和 index 配置，不支持时被明确拒绝
 - 所属特性 / 分组：`05-IP_ROUTE` / `OSPF配置` / `OSPF LFA`
 - 级别 / 类型：P1 / CLI
@@ -183,4 +183,4 @@ show running-config | include fast-reroute
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0060` | | | |
+| `0030` | | | |

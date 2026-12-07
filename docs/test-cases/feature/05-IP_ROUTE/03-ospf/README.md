@@ -2,8 +2,8 @@
 
 - 脚本目录：`test/feature/05-IP_ROUTE/03-ospf/`
 - 用例文档目录：`docs/test-cases/feature/05-IP_ROUTE/03-ospf/`
-- 脚本数量：48
-- 用例文档数量：48
+- 脚本数量：49
+- 用例文档数量：49
 - 上级索引：[README.md](../README.md)
 
 ## 子目录索引
@@ -12,7 +12,7 @@
 | --- | --- | --- | --- |
 | `01-ospf_basic/` | [`01-ospf_basic/README.md`](01-ospf_basic/README.md) | 0 | 0 |
 | `01-ospf_basic_cli/` | [`01-ospf_basic_cli/README.md`](01-ospf_basic_cli/README.md) | 0 | 0 |
-| `02-ospf_lfa/` | [`02-ospf_lfa/README.md`](02-ospf_lfa/README.md) | 43 | 43 |
+| `02-ospf_lfa/` | [`02-ospf_lfa/README.md`](02-ospf_lfa/README.md) | 44 | 44 |
 | `02-ospf_lfa_cli/` | [`02-ospf_lfa_cli/README.md`](02-ospf_lfa_cli/README.md) | 5 | 5 |
 
 ## 脚本

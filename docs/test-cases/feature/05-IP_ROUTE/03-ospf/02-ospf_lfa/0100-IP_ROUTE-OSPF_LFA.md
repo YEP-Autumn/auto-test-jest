@@ -1,4 +1,4 @@
-# OSPF LFA + BFD 保护切换时 1 包/ms 流量丢包少于 50 个
+# 非对称开销导致 LFA 无环条件不满足时，受保护前缀数下降并可恢复
 
 > 本文依据 `docs/spec/test-case-template.md` 编写；文档中的子用例与用例编号一一对应。
 > 自动化实现：`0100-IP_ROUTE-OSPF_LFA.test.ts`（可选，手工执行时省略）
@@ -6,11 +6,11 @@
 ## 1. 基本信息
 
 - 用例编号：`0100`
-- 用例标题：OSPF LFA + BFD 保护切换时 1 包/ms 流量丢包少于 50 个
+- 用例标题：非对称开销导致 LFA 无环条件不满足时，受保护前缀数下降并可恢复
 - 所属特性 / 分组：`05-IP_ROUTE` / `OSPF配置` / `OSPF LFA`
-- 级别 / 类型：P1 / 性能
-- 执行方式：自动化工具 + 测试仪
-- 预估耗时：约 3 分钟
+- 级别 / 类型：P1 / 功能
+- 执行方式：自动化工具 / 手工
+- 预估耗时：约 5 分钟
 - 关联：`test/feature/05-IP_ROUTE/03-ospf/02-ospf_lfa/`；设计模板见 [test-case-template.md](../../../../../spec/test-case-template.md)
 
 ### 1.1 标准依据
@@ -18,57 +18,45 @@
 | 标准 / RFC | 条款 | 本用例验证的要求 |
 | --- | --- | --- |
 | RFC 2328 | Hello、邻居状态机、LSA、SPF | OSPF 邻居与路由计算 |
-| RFC 5286 | 1、2、3 | LFA 无环不等式、链路保护与快速切换 |
-| RFC 6571 | LFA 适用性 | LFA 对单链路故障的覆盖范围 |
+| RFC 5286 | 1、2、3 | LFA 无环条件、链路/节点保护 |
+| RFC 6571 | LFA 适用性 | LFA 覆盖范围与无备份路径场景 |
 
 ### 1.2 能力前提
 
 | 项 | 要求 | 说明 |
 | --- | --- | --- |
 | 设备能力 / 版本 | 按实际执行环境填写 | 以 CLI 是否接受命令为准 |
-| 端口形态 | 每台 DUT 至少 2 个三层接口 | 接口需支持 `no switchport` |
-| 拓扑后端 | 能建立四设备环及测试仪接入链路 | 邻居无法 Full 时标记 `Blocked` |
-| 测试仪 | 支持 burst 发送与抓包计数 | burst 内按帧速率发送，burst 间按时间间隔 |
+| 端口形态 | 按拓扑需要 2～4 个三层接口 | 接口需支持 `no switchport` |
+| 拓扑后端 | 能建立对应拓扑 | 邻居无法 Full 时标记 `Blocked` |
 | 软件版本 | 接受本用例命令 | 不支持时标记 `Blocked` |
 
 ## 2. 组网与拓扑
 
 ```text
-                          +--------+                   +--------+
-  StreamPort.A <=> PortB--|  DUTA  |--PortA <=> PortA--|  DUTB  |
-                          +---+----+                   +---+----+
-                              |                            |
-                            PortD                        PortB
-                              |                            |
-                            PortD                        PortB
-                              |                            |
-                          +---+----+                   +---+----+
-                          |  DUTD  |--PortC <=> PortC--|  DUTC  |
-                          +--------+                   +---+----+
-                                                           |
-                                                          PortA
-                                                           |
-                                                      StreamPort.B
+   +--------+                   +--------+
+   |  DUTA  |--PortA <=> PortA--|  DUTB  |
+   +--------+                   +--------+
+       |                            |
+     PortD                        PortB
+       |                            |
+     PortD                        PortB
+       |                            |
+   +--------+                   +--------+
+   |  DUTD  |--PortC <=> PortC--|  DUTC  |
+   +--------+                   +--------+
 ```
 
-拓扑名称 / 来源：`four_devices_topo_links_type_6`（内置拓扑）。
+拓扑名称 / 来源：`four_devices_topo_links_type_3`（内置拓扑）。
 
 | 链路 | 网段 | 端点地址 | 开销 |
 | --- | --- | --- | --- |
-| 逻辑端口 A ↔ DUTA PortB | 198.51.100.0/24 | A 侧 198.51.100.1，测试仪 198.51.100.2 | 1 |
-| A-B | 10.0.12.0/24 | A=10.0.12.1，B=10.0.12.2 | 1 / 1 |
-| B-C | 10.0.23.0/24 | B=10.0.23.1，C=10.0.23.2 | 1 / 1 |
-| C-D | 10.0.34.0/24 | C=10.0.34.1，D=10.0.34.2 | 1 / 1 |
-| D-A | 10.0.41.0/24 | D=10.0.41.1，A=10.0.41.2 | 10 / 10 |
-| DUTC PortA ↔ 逻辑端口 B | 203.0.113.0/24 | C 侧 203.0.113.1，测试仪 203.0.113.2 | 1 |
+| A-B | 10.0.12.0/24 | A=10.0.12.1，B=10.0.12.2 | 1 |
+| B-C | 10.0.23.0/24 | B=10.0.23.1，C=10.0.23.2 | 1 |
+| C-D | 10.0.34.0/24 | C=10.0.34.1，D=10.0.34.2 | 1 |
+| D-A | 10.0.41.0/24 | D=10.0.41.1，A=10.0.41.2 | 10 |
 | Loopback0 | 主机路由 | A=1.1.1.1/32，B=2.2.2.2/32，C=3.3.3.3/32，D=4.4.4.4/32 | 1 |
 
-A 到 203.0.113.0/24 的主路径为 A-B-C，LFA 备份为 A-D-C：
-
-- 主路径开销：`A-B` 1 + `B-C` 1 + C 侧网段 1 = 3。
-- 备份路径开销：`A-D` 10 + `D-C` 1 + C 侧网段 1 = 12。
-- D 到该前缀的最短路径为 D-C，`D(D,prefix)=2`，`D(D,A)=10`，`D(A,prefix)=3`，`2 < 13` 成立，D 可作为 LFA。
-- A-D 开销设为 10，使 A 到 C 的主路径唯一，避免主路径形成 ECMP。
+A 到 C 的主路径为 A-B-C（开销 2），备份路径为 A-D-C（开销 11）。对邻居 D 满足 `D(D,C)=1 < D(D,A)=10 + D(A,C)=2`，因此 D 是合法 LFA。
 
 ## 3. 预置条件
 
@@ -77,30 +65,17 @@ A 到 203.0.113.0/24 的主路径为 A-B-C，LFA 备份为 A-D-C：
 | 参数 | 取值 | 说明 |
 | --- | --- | --- |
 | OSPF 进程 | 0（`router ospf`） | 同一 VRF 仅支持一个进程 |
-| Area | 0 | 单区域 |
-| Network Type | point-to-point | 避免广播网络 DR/BDR 影响切换时间 |
+| Router ID | A=1.1.1.1、B=2.2.2.2、C=3.3.3.3、D=4.4.4.4 | 与 Loopback0 一致 |
+| Area | 0 | 全部链路和 Loopback 均在 Area 0 |
+| Network Type | point-to-point | 全部互联接口 |
 | Hello / Dead | 10s / 40s | 设备默认值 |
-| OSPF BFD | `ip ospf bfd` | 在所有 OSPF 点对点接口使能 BFD 与 OSPF 联动 |
-| BFD 检测 | `bfd interval mintx 3 minrx 3 multiplier 3` | 收发包间隔 3ms，检测倍数 3，故障检测约 9ms |
-| LFA | `fast-reroute per-prefix enable` | 在初始 OSPF 配置中使能 |
+| LFA | `fast-reroute per-prefix enable` | A～D 全部使能 |
 
 ### 3.2 初始状态
 
-- 接口处于默认二层状态；OSPF 进程、Loopback、L3 地址、接口开销、静态 ARP 和 LFA 配置为空。
-- 拓扑后端已建立并启用四设备环及两个测试仪接入链路。
+- 接口处于默认二层状态；OSPF 进程、Loopback、L3 地址和 LFA 配置为空。
+- 拓扑后端已建立并启用对应链路。
 - 现场保留：默认清理。
-
-### 3.3 流量参数
-
-| 参数 | 取值 | 说明 |
-| --- | --- | --- |
-| 发送端口 | 逻辑端口 A | 接入 DUTA PortB |
-| 接收端口 | 逻辑端口 B | 从 DUTC PortA 收包 |
-| 报文 | IPv4/UDP，198.51.100.2 → 203.0.113.2，UDP 1234 → 5678 | 目的地址属于 LFA 受保护前缀 |
-| 包间隔 | 1ms | 每个 burst 1 帧，burst 间隔 1ms |
-| 发送数量 | 5000 个（5000 个 burst × 1 帧） | 发送时长约 6~8s（含测试仪开销） |
-| 发送模式 | Burst，每 burst 1 个包，burst 间隔 1ms | burst 内按 5000 帧/秒发送，burst 间 gap 1ms，等效约 1000 帧/秒 |
-| 丢包判据 | 接收数 > 4950 | 发送 5000，丢包少于 50 个 |
 
 ## 4. 测试步骤与预期结果
 
@@ -112,29 +87,17 @@ DUTA：
 configure terminal
 interface <PortA>
 no switchport
-no shutdown
 ip address 10.0.12.1/24
 ip ospf network point-to-point
-bfd interval mintx 3 minrx 3 multiplier 3
-ip ospf bfd
-exit
-interface <PortB>
-no switchport
-no shutdown
-ip address 198.51.100.1/24
 exit
 interface <PortD>
 no switchport
-no shutdown
 ip address 10.0.41.2/24
 ip ospf network point-to-point
 ip ospf cost 10
-bfd interval mintx 3 minrx 3 multiplier 3
-ip ospf bfd
 exit
 interface loopback0
 ip address 1.1.1.1/32
-no shutdown
 exit
 router ospf
 network 10.0.12.0/24 area 0
@@ -151,23 +114,16 @@ DUTB：
 configure terminal
 interface <PortA>
 no switchport
-no shutdown
 ip address 10.0.12.2/24
 ip ospf network point-to-point
-bfd interval mintx 3 minrx 3 multiplier 3
-ip ospf bfd
 exit
 interface <PortB>
 no switchport
-no shutdown
 ip address 10.0.23.1/24
 ip ospf network point-to-point
-bfd interval mintx 3 minrx 3 multiplier 3
-ip ospf bfd
 exit
 interface loopback0
 ip address 2.2.2.2/32
-no shutdown
 exit
 router ospf
 network 10.0.12.0/24 area 0
@@ -182,37 +138,22 @@ DUTC：
 
 ```text
 configure terminal
-interface <PortA>
-no switchport
-no shutdown
-ip address 203.0.113.1/24
-ip ospf network point-to-point
-exit
 interface <PortB>
 no switchport
-no shutdown
 ip address 10.0.23.2/24
 ip ospf network point-to-point
-bfd interval mintx 3 minrx 3 multiplier 3
-ip ospf bfd
 exit
 interface <PortC>
 no switchport
-no shutdown
 ip address 10.0.34.1/24
 ip ospf network point-to-point
-bfd interval mintx 3 minrx 3 multiplier 3
-ip ospf bfd
 exit
 interface loopback0
 ip address 3.3.3.3/32
-no shutdown
 exit
-arp 203.0.113.2 0002.0002.0002
 router ospf
 network 10.0.23.0/24 area 0
 network 10.0.34.0/24 area 0
-network 203.0.113.0/24 area 0
 network 3.3.3.3/32 area 0
 fast-reroute per-prefix enable
 exit
@@ -225,24 +166,17 @@ DUTD：
 configure terminal
 interface <PortC>
 no switchport
-no shutdown
 ip address 10.0.34.2/24
 ip ospf network point-to-point
-bfd interval mintx 3 minrx 3 multiplier 3
-ip ospf bfd
 exit
 interface <PortD>
 no switchport
-no shutdown
 ip address 10.0.41.1/24
 ip ospf network point-to-point
 ip ospf cost 10
-bfd interval mintx 3 minrx 3 multiplier 3
-ip ospf bfd
 exit
 interface loopback0
 ip address 4.4.4.4/32
-no shutdown
 exit
 router ospf
 network 10.0.34.0/24 area 0
@@ -255,93 +189,80 @@ end
 
 ### 4.2 基线检查与执行顺序
 
+执行顺序：4.2 基线检查 → 4.3 触发与流量发送 → 4.4 恢复。
+
 | 顺序 | 动作 | 命令 / 触发方式 | 预期 |
 | --- | --- | --- | --- |
-| 1 | 邻居基线检查 | `show ip ospf neighbor` | 四台设备邻居均为 `Full` |
-| 2 | BFD 会话基线 | `show bfd session detail` | 四台设备各两条 OSPF BFD 会话均为 `Session State : Up` |
-| 3 | 主路径基线 | `show ip route 203.0.113.2` | 下一跳为 `10.0.12.2` |
-| 4 | LFA 保护基线 | `show ip ospf fast-reroute per-prefix` | 目标前缀 `203.0.113.0/24` 出现在明细表，且备份下一跳为 `10.0.41.1` |
-| 5 | 启动流量发送与抓包 | 见 4.3 | 发送 5000 个报文，接收端开始计数 |
-| 6 | 注入 A-B 主链路故障 | 见 4.3 | 流量切换到 A-D-C，丢包少于 50 个 |
-| 7 | 恢复 A-B 主链路 | 见 4.4 | 路由回切到 `10.0.12.2` |
+| 1 | 检查邻居 | `show ip ospf neighbor` | 四台设备的直连邻居均为 `Full` |
+| 2 | 检查 OSPF 路由 | `show ip ospf route` | 存在 `3.3.3.3/32` |
+| 3 | 检查 LFA 保护计数 | `show ip ospf fast-reroute per-prefix`（DUTA） | `Protected by LFA` 大于 0，记录基线值 N |
+| 4 | 检查主路径与 repair path | `show ip route 3.3.3.3` | 主下一跳为 `10.0.12.2`，存在 `repair path: 10.0.41.1 via ...` |
 
 ### 4.3 触发与流量发送
 
-1. 在逻辑端口 B 启动抓包。
-2. 逻辑端口 A 以 1ms 间隔发送 5000 个 IPv4 报文，发送不等待完成。
-3. 发送开始约 4s 后，在 DUTA 上关闭 `<PortA>`，模拟 A-B 主路径故障；BFD（3ms × 3）快速检测邻居中断并触发 LFA 切换。
-4. 等待剩余报文发送完成，停止发送并停止抓包。
-5. 统计 逻辑端口 B 收到的匹配报文数。
-
-| 触发 / 观测项 | 操作或方法 | 预期 |
-| --- | --- | --- |
-| A-B 主链路故障 | DUTA `<PortA>` 执行 `shutdown` | BFD 检测邻居中断，LFA 切换生效 |
-| 发送报文数 | 逻辑端口 A 发送统计 | 5000 个 |
-| 接收匹配报文数 | 逻辑端口 B 抓包统计 | 大于 4950 个 |
-| 丢包数 | `5000 - 接收数` | 小于 50 个 |
-| 切换中断时间 | 按 1 包/ms 折算 | 小于 50ms |
-| 切换后路由 | `show ip route 203.0.113.2` | 下一跳为 `10.0.41.1`（A-D-C） |
-
-### 4.4 恢复
-
-DUTA：
+在 DUTD 上把 PortC 出方向开销改为 100：
 
 ```text
 configure terminal
-interface <PortA>
-no shutdown
+interface <PortC>
+ip ospf cost 100
 end
 ```
 
+接口开销是出方向属性：DUTD 到 C 的方向变为高开销，C 到 DUTD 仍为默认开销，形成非对称开销。DUTD 到 C Loopback 的最短路径会绕回 DUTA，D 邻居不再满足 LFA 无环条件。
+
+| 触发 | 操作 | 预期 |
+| --- | --- | --- |
+| 非对称开销注入 | DUTD 的 `<PortC>` 执行 `ip ospf cost 100` | D 邻居不再满足 LFA 无环条件 |
+| 保护计数下降 | 等待 `show ip ospf fast-reroute per-prefix` 刷新 | `Protected by LFA` 小于基线值 N |
+| repair path 移除 | 等待 `show ip route 3.3.3.3` 刷新 | 不再出现 `repair path:` |
+| 主路径保持 | `show ip route 3.3.3.3` | 主下一跳始终为 `10.0.12.2`，不因 LFA 有无而变化 |
+
+### 4.4 恢复
+
 | 恢复动作 | 命令 | 预期 |
 | --- | --- | --- |
-| A-B 主链路恢复 | DUTA `<PortA>` 执行 `no shutdown` | `203.0.113.2` 下一跳回到 `10.0.12.2` |
+| 恢复开销 | DUTD 的 `<PortC>` 执行 `ip ospf cost 1` | D 邻居重新满足 LFA 无环条件 |
+| 保护计数恢复 | `show ip ospf fast-reroute per-prefix` | `Protected by LFA` 恢复到不小于基线值 N |
+| repair path 恢复 | `show ip route 3.3.3.3` | `repair path: 10.0.41.1 via ...` 重新出现 |
+| 主路径保持 | `show ip route 3.3.3.3` | 主下一跳始终为 `10.0.12.2` |
 
 ### 4.5 观测面
 
 | 观测面 | 命令 / 方法 | 判定 |
 | --- | --- | --- |
-| 协议状态面 | `show ip ospf neighbor` | 故障前四台设备邻居均为 `Full`；故障后 A-B 邻居中断；恢复后邻居重新为 `Full` |
-| BFD 会话面 | `show bfd session detail` | 故障前各条 OSPF BFD 会话为 `Session State : Up` |
-| LFA 明细面 | `show ip ospf fast-reroute per-prefix` | `203.0.113.0/24` 出现在明细表，备份下一跳为 `10.0.41.1` |
-| 表项面 | `show ip route 203.0.113.2` | 故障前 `10.0.12.2`；故障后 `10.0.41.1`；恢复后 `10.0.12.2` |
-| 转发面 | 逻辑端口 B 抓包统计 | 发送 5000 个，接收匹配大于 4950 个，丢包小于 50 个 |
-| 恢复 / 资源面 | 恢复后再次查询路由 | `203.0.113.2` 下一跳回到 `10.0.12.2` |
+| 协议状态面 | `show ip ospf neighbor` | 四台设备的直连邻居均为 `Full`，非对称开销不导致邻居断开 |
+| 表项面 | `show ip ospf route`、`show ip route 3.3.3.3` | `3.3.3.3/32` 存在，主下一跳始终为 `10.0.12.2` |
+| 保护表面 | `show ip ospf fast-reroute per-prefix`（DUTA） | `Protected by LFA` 随开销变化先下降、后恢复到不小于基线值 |
+| 转发面 | `show ip route 3.3.3.3` | 故障前后均有有效主下一跳 `10.0.12.2`，不因 LFA 有无而变化 |
+| 恢复 / 资源面 | `show ip ospf fast-reroute per-prefix`、`show ip route 3.3.3.3` | 恢复后保护计数不小于基线值，`repair path` 重新出现 |
 
 ### 4.6 判定标准
 
-- 4.2 步骤 1 至 4 全部满足：邻居 `Full`，BFD 会话 `Up`，主路径下一跳为 `10.0.12.2`，`203.0.113.0/24` 的备份下一跳为 `10.0.41.1`。
-- 4.3 流量发送满足：发送 5000 个，接收匹配大于 4950 个，丢包小于 50 个，折算切换中断时间小于 50ms；切换后 `203.0.113.2` 下一跳为 `10.0.41.1`。
-- 4.4 恢复后 `203.0.113.2` 下一跳回到 `10.0.12.2`。
-- 上述条件全部满足且第 5 章清理成功：结论为 `Pass`。
-- 上述条件任一不满足：结论为 `Fail`。
-- 设备不支持 LFA 或 OSPF BFD、拓扑后端无法建立四设备环，或测试仪无法稳定达到约 1000 包/秒：结论为 `Blocked`，记录缺失项与现场。
+- 4.2 步骤 1 至 4：直连邻居均为 `Full`；`Fast-reroute per-prefix : enabled`，`3.3.3.3/32` 存在；`Protected by LFA` 大于 0，记录基线值 N；主下一跳为 `10.0.12.2` 且存在 `repair path: 10.0.41.1 via ...`。
+- 4.3 步骤 1 至 4：`Protected by LFA` 小于 N；`show ip route 3.3.3.3` 不再出现 `repair path:`；主下一跳仍为 `10.0.12.2`。
+- 4.4 步骤 1 至 4：`Protected by LFA` 恢复到不小于 N；`repair path: 10.0.41.1 via ...` 重新出现；主下一跳仍为 `10.0.12.2`。
+- 上述必检项全部满足，且清理后无 `router ospf`、`fast-reroute` 残留 → `Pass`。
+- 上述任一必检项不满足，或清理失败 → `Fail`。
+- LFA 命令或 `repair path` 回显不可用、四设备环形拓扑无法建立、邻居无法 `Full` → `Blocked`，记录缺失项。
 
 ## 5. 清理与恢复
 
-DUTA/DUTB/DUTC/DUTD 按各自接口、开销、静态 ARP 和 Loopback 对称执行，以 DUTA 为例：
+以 DUTA 为例，DUTB/DUTC/DUTD 按各自接口和 Loopback 对称执行：
 
 ```text
 configure terminal
 no router ospf
 interface <PortA>
 no shutdown
-no ip ospf bfd
-no bfd interval
+no ip ospf cost
 no ip ospf network
-no ip address
-switchport
-exit
-interface <PortB>
-no shutdown
 no ip address
 switchport
 exit
 interface <PortD>
 no shutdown
 no ip ospf cost
-no ip ospf bfd
-no bfd interval
 no ip ospf network
 no ip address
 switchport
@@ -350,29 +271,21 @@ no interface loopback0
 end
 ```
 
-DUTC 还需要执行 `no arp 203.0.113.2`。
-
 清理后检查：
 
 ```text
 show running-config | include router ospf
 show running-config | include fast-reroute
-show running-config | include ip ospf cost
-show running-config | include ip ospf bfd
-show running-config | include bfd interval
-show running-config | include arp 203.0.113.2
 show ip ospf processes-count
+show ip ospf neighbor
 ```
 
 ## 6. 备注 / 标准裁剪
 
 | # | 项 | 说明 |
 | --- | --- | --- |
-| 1 | 丢包换算 | 1 包/ms 时，50 个包对应 50ms 中断；判据为丢包数小于 50 |
-| 2 | 统计口径 | 以发送总数 5000 减去接收匹配数计算丢包；接收数大于 4950 即通过 |
-| 3 | 抓包匹配 | 仅匹配 IPv4/UDP 五元组，不依赖出口 MAC；DUTC 通过静态 ARP 将报文送到测试仪 B |
-| 4 | 拓扑选择 | 使用带两个测试仪端口的四设备环 `four_devices_topo_links_type_6`，与 0040/0041 的无测试仪拓扑隔离 |
-| 5 | 版本差异 | 测试仪无法稳定达到约 1000 包/秒时标记 `Blocked`，不将测试仪能力缺失判为功能失败 |
+| 1 | 版本差异 | 命令不可用时标记 `Blocked`，将版本差异记录为环境限制 |
+| 2 | 清理要求 | 在全局配置视图执行 `no router ospf` 删除进程，再恢复接口二层状态 |
 
 ## 7. 执行与结果记录
 

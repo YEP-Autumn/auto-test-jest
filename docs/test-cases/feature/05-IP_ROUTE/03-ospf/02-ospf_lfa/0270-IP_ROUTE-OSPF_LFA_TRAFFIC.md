@@ -1,7 +1,7 @@
 # BGP 路由递归到 OSPF LFA 受保护前缀时 1 包/ms 流量丢包少于 50 个
 
 > 本文依据 `docs/spec/test-case-template.md` 编写；文档中的子用例与用例编号一一对应。
-> 自动化实现：`0270-IP_ROUTE-OSPF_LFA.test.ts`（可选，手工执行时省略）
+> 自动化实现：`0270-IP_ROUTE-OSPF_LFA_TRAFFIC.test.ts`（可选，手工执行时省略）
 >
 > **当前结论**：在当前软件版本上，递归 BGP 路由的 FIB 表项不会继承 OSPF LFA 的预安装备份路径，实测丢包约 2300 个（约 2.3s），未达到 50ms。脚本以 `test.failing` 固化该差距，固件修复后应改回 `test(...)`。
 

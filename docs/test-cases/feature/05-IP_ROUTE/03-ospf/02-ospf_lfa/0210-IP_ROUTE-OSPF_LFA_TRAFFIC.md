@@ -1,7 +1,7 @@
 # 并行链路主链路恢复后 LFA 回切主路径，1 包/ms 流量回切丢包为 0
 
 > 本文依据 `docs/spec/test-case-template.md` 编写；文档中的子用例与用例编号一一对应。
-> 自动化实现：`0210-IP_ROUTE-OSPF_LFA.test.ts`（可选，手工执行时省略）
+> 自动化实现：`0210-IP_ROUTE-OSPF_LFA_TRAFFIC.test.ts`（可选，手工执行时省略）
 
 ## 1. 基本信息
 

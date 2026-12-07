@@ -1,7 +1,7 @@
 # 节点保护 LFA 在主下一跳节点整体下线时 1 包/ms 流量丢包少于 50 个
 
 > 本文依据 `docs/spec/test-case-template.md` 编写；文档中的子用例与用例编号一一对应。
-> 自动化实现：`0120-IP_ROUTE-OSPF_LFA.test.ts`（可选，手工执行时省略）
+> 自动化实现：`0120-IP_ROUTE-OSPF_LFA_TRAFFIC.test.ts`（可选，手工执行时省略）
 
 ## 1. 基本信息
 

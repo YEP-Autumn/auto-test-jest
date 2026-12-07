@@ -1,7 +1,7 @@
 # 不依赖 BFD 时本地接口 shutdown 的 LFA 切换时间小于 50ms
 
 > 本文依据 `docs/spec/test-case-template.md` 编写；文档中的子用例与用例编号一一对应。
-> 自动化实现：`0160-IP_ROUTE-OSPF_LFA.test.ts`（可选，手工执行时省略）
+> 自动化实现：`0160-IP_ROUTE-OSPF_LFA_TRAFFIC.test.ts`（可选，手工执行时省略）
 
 ## 1. 基本信息
 

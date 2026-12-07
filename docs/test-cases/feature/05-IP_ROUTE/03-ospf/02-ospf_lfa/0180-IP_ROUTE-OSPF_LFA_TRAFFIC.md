@@ -1,7 +1,7 @@
 # 等开销 ECMP 下单路径故障时流量切到另一条等价路径，1 包/ms 丢包少于 50 个
 
 > 本文依据 `docs/spec/test-case-template.md` 编写；文档中的子用例与用例编号一一对应。
-> 自动化实现：`0180-IP_ROUTE-OSPF_LFA.test.ts`（可选，手工执行时省略）
+> 自动化实现：`0180-IP_ROUTE-OSPF_LFA_TRAFFIC.test.ts`（可选，手工执行时省略）
 
 ## 1. 基本信息
 

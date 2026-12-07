@@ -1,7 +1,7 @@
 # 6 设备双 ECMP 主路径下，每个成员分别使用独立的第三方 LFA 备份路径
 
 > 本文依据 `docs/spec/test-case-template.md` 编写；文档中的子用例与用例编号一一对应。
-> 自动化实现：`0200-IP_ROUTE-OSPF_LFA.test.ts`（可选，手工执行时省略）
+> 自动化实现：`0200-IP_ROUTE-OSPF_LFA_TRAFFIC.test.ts`（可选，手工执行时省略）
 
 ## 1. 基本信息
 

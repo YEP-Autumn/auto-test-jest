@@ -19,32 +19,20 @@ import {
 } from "./actions/index";
 import { Config } from "./config/index";
 import { Dut } from "../adapters/device/dut";
-import { createTrafficSession } from "./create-session";
-import type { TrafficSession } from "./traffic/session";
-import type { StreamPort, TrafficPortId } from "../domain/traffic/stream-port";
-import { TopoApi } from "../adapters/topology/api";
+import type { StreamPort } from "../domain/traffic/stream-port";
 import { TopoLinks } from "../domain/topology/model";
+import { DutIdx } from "../domain/topology/dut";
+import { TestRunner, TestStep } from "./execution/test-runner";
+import { DutPool } from "./resources/dut-pool";
+import { TopologyResource } from "./resources/topology-resource";
+import { TrafficResource } from "./resources/traffic-resource";
+
+export { DutIdx };
 
 export let DeviceARouteMac: string;
 export let DeviceBRouteMac: string;
 export let DeviceCRouteMac: string;
 export let DeviceDRouteMac: string;
-
-/** DUT 索引，与 Config.dut_list / this.dut_list 的下标一一对应（最多 12 台） */
-export enum DutIdx {
-  A = 0,
-  B = 1,
-  C = 2,
-  D = 3,
-  E = 4,
-  F = 5,
-  G = 6,
-  H = 7,
-  I = 8,
-  J = 9,
-  K = 10,
-  L = 11,
-}
 
 /** `TestHelper.init()` 的可选参数 */
 export interface TestHelperInitOptions {
@@ -57,28 +45,39 @@ export interface TestHelperInitOptions {
   duts?: DutIdx[];
 }
 
+/**
+ * TestHelper 的可替换依赖。
+ *
+ * 默认全部使用真实实现；单元测试或特殊环境可以注入假对象。
+ */
+export interface TestHelperOptions {
+  dutPool?: DutPool;
+  topology?: TopologyResource;
+  traffic?: TrafficResource;
+  runner?: TestRunner;
+}
+
 export class TestHelper {
-  private dut_list: Dut[] = [];
-  private actuator: Actuator[] = [];
-  private testResult: boolean = true;
+  private steps: TestStep[] = [];
   private topo: TopoLinks | undefined;
-  private trafficSession: TrafficSession | undefined;
-  private topoApi: TopoApi;
-  private topoId?: number;
   private _inner_debug_preserve_scene_when_failed: boolean = false;
 
-  private streamPorts: Map<TrafficPortId, StreamPort> = new Map();
+  private readonly dutPool: DutPool;
+  private readonly topologyResource: TopologyResource;
+  private readonly trafficResource: TrafficResource;
+  private readonly runner: TestRunner;
 
-  /** 用例注册动作时实际引用到的 DUT 下标 */
-  private usedDutIndexes: Set<number> = new Set();
-  /** 已成功建立连接的 DUT 下标 */
-  private connectedDutIndexes: Set<number> = new Set();
-  /** 正在连接中的 DUT，避免同一设备重复建连 */
-  private pendingConnects: Map<number, Promise<Dut>> = new Map();
-
-  constructor(topo?: TopoLinks) {
-    this.topoApi = new TopoApi();
+  constructor(topo?: TopoLinks, options: TestHelperOptions = {}) {
     this.topo = topo;
+    this.dutPool =
+      options.dutPool ??
+      new DutPool({
+        onConnected: (idx, dut) => this.cacheRouteMac(idx, dut),
+      });
+    this.topologyResource = options.topology ?? new TopologyResource();
+    this.trafficResource = options.traffic ?? new TrafficResource();
+    this.runner = options.runner ?? new TestRunner();
+
     // 调试开关：PRESERVE_SCENE=1 时，用例失败后保留拓扑与设备配置，便于现场排查。
     this._inner_debug_preserve_scene_when_failed =
       process.env.PRESERVE_SCENE == "1";
@@ -91,53 +90,11 @@ export class TestHelper {
    * `startTest()`，从而避免连接 `Config.dut_list` 中未被本用例使用的设备。
    */
   private getDut(idx: DutIdx): Dut {
-    this.usedDutIndexes.add(idx);
-
-    const existing = this.dut_list[idx];
-    if (existing) return existing;
-
-    const cfg = Config.dut_list[idx];
-    if (!cfg) {
-      throw new Error(
-        `DUT ${DutIdx[idx]} 未配置（当前 Config.dut_list 长度=${Config.dut_list.length}）。` +
-          `请检查 config/env/*.json 的 dut.mapping / dut.list 配置。`,
-      );
-    }
-
-    const dut = new Dut(cfg);
-    this.dut_list[idx] = dut;
-    return dut;
-  }
-
-  /**
-   * 确保指定 DUT 已连接，并缓存 A~D 的 route-mac。
-   *
-   * 并发调用同一设备时复用同一个连接 Promise，避免重复建连。
-   */
-  private async connectDut(idx: number): Promise<Dut> {
-    const dut = this.getDut(idx as DutIdx);
-    if (this.connectedDutIndexes.has(idx)) return dut;
-
-    let pending = this.pendingConnects.get(idx);
-    if (!pending) {
-      pending = (async () => {
-        try {
-          await dut.connect();
-          this.connectedDutIndexes.add(idx);
-          await this.cacheRouteMac(idx, dut);
-          return dut;
-        } finally {
-          this.pendingConnects.delete(idx);
-        }
-      })();
-      this.pendingConnects.set(idx, pending);
-    }
-
-    return await pending;
+    return this.dutPool.get(idx);
   }
 
   /** 记录 A~D 的 route-mac（原有行为：仅给对应 DeviceXRouteMac 赋值）。 */
-  private async cacheRouteMac(idx: number, dut: Dut) {
+  private async cacheRouteMac(idx: DutIdx, dut: Dut) {
     if (idx > DutIdx.D) return;
 
     const route_mac = await dut.exec("show route-mac", true);
@@ -161,7 +118,7 @@ export class TestHelper {
   }
 
   /** init 阶段需要预先连接的 DUT 下标：显式参数优先，否则按拓扑声明推导。 */
-  private resolveInitDutIndexes(options: TestHelperInitOptions): number[] {
+  private resolveInitDutIndexes(options: TestHelperInitOptions): DutIdx[] {
     if (options.duts) return [...new Set(options.duts)];
 
     const names = this.topo?.dutNames;
@@ -180,21 +137,6 @@ export class TestHelper {
     ];
   }
 
-  /** 连接用例注册动作时引用到的、但尚未连接的 DUT。 */
-  private async connectUsedDuts() {
-    for (const idx of this.usedDutIndexes) {
-      if (this.connectedDutIndexes.has(idx)) continue;
-
-      try {
-        await this.connectDut(idx);
-      } catch (err) {
-        const host = Config.dut_list[idx]?.host ?? "unknown";
-        const reason = err instanceof Error ? err.message : String(err);
-        throw new Error(`DUT ${DutIdx[idx]}（${host}）连接失败：${reason}`);
-      }
-    }
-  }
-
   /**
    * 登录拓扑后端、连接本用例需要的 DUT、按需重建拓扑。
    *
@@ -204,41 +146,14 @@ export class TestHelper {
    */
   async init(options: TestHelperInitOptions = {}) {
     try {
-      await this.topoApi.login();
+      await this.topologyResource.login();
 
       for (const idx of this.resolveInitDutIndexes(options)) {
-        try {
-          await this.connectDut(idx);
-        } catch (err) {
-          const host = Config.dut_list[idx]?.host ?? "unknown";
-          const reason = err instanceof Error ? err.message : String(err);
-          throw new Error(`DUT ${DutIdx[idx]}（${host}）连接失败：${reason}`);
-        }
+        await this.dutPool.connect(idx);
       }
 
       if (this.topo) {
-        const topologies = (await this.topoApi.list()) as {
-          id: number;
-          name: string;
-          links: unknown[];
-        }[];
-        const existing = topologies.find(
-          (t) => t.name === Config.defaultTopoName,
-        );
-        if (existing) {
-          await this.topoApi.delete(existing.id);
-        }
-        const res = await this.topoApi.create(Config.defaultTopoName);
-        this.topoId = res.id;
-        const links = this.topo.links.map((link) => ({
-          src_device: link.in_port.device,
-          src_port_index: link.in_port.if_index,
-          dst_device: link.out_port.device,
-          dst_port_index: link.out_port.if_index,
-          is_two_way: true,
-        }));
-        await this.topoApi.bulkAddLinks(this.topoId, links);
-        await this.topoApi.enable(this.topoId);
+        await this.topologyResource.ensure(this.topo, Config.defaultTopoName);
       }
 
       return this;
@@ -252,88 +167,57 @@ export class TestHelper {
   /**
    * 归还本实例持有的全部资源。
    *
-   * 通过取走并清空字段实现幂等：重复调用不会重复释放，
+   * 通过资源对象自身的幂等实现重复调用安全：重复调用不会重复释放，
    * 也不需要额外的 destroyed 标志。单个资源释放失败不阻断其它资源。
    */
   async destroy() {
-    const duts = this.dut_list.splice(0);
-    const trafficSession = this.trafficSession;
-    const topoId = this.topoId;
-    this.trafficSession = undefined;
-    this.topoId = undefined;
-    this.usedDutIndexes.clear();
-    this.connectedDutIndexes.clear();
-    this.pendingConnects.clear();
-
-    const tasks: Promise<unknown>[] = duts.map((dut) => dut.disconnect());
-    if (trafficSession) tasks.push(trafficSession.close());
+    const tasks: Promise<unknown>[] = [
+      this.dutPool.disconnectAll(),
+      this.trafficResource.close(),
+    ];
     if (
       this.topo &&
-      topoId &&
+      this.topologyResource.id !== undefined &&
       !(
-        this._inner_debug_preserve_scene_when_failed && this.testResult == false
+        this._inner_debug_preserve_scene_when_failed &&
+        this.runner.getResult() == false
       )
     ) {
-      tasks.push(this.topoApi.delete(topoId));
+      tasks.push(this.topologyResource.remove());
     }
 
+    this.steps = [];
     await Promise.allSettled(tasks);
   }
 
   async startTest() {
-    this.testResult = true;
+    this.runner.reset();
 
     // 只连接本用例真正引用到的设备；失败时直接抛出带设备信息的错误。
-    await this.connectUsedDuts();
+    await this.dutPool.connectMarked();
 
-    for (const act of this.actuator) {
-      if (
-        this.testResult == false &&
-        this._inner_debug_preserve_scene_when_failed == true
-      ) {
-        break;
-      }
-
-      if (
-        act instanceof CleanConfig ||
-        (act instanceof ExecCustom && act.is_exec_clean() == true)
-      ) {
-        let ret = await act.start();
-        this.testResult = false == ret ? ret : this.testResult;
-      } else if (
-        act instanceof PacketSender ||
-        act instanceof StartCapture ||
-        act instanceof PacketChecker ||
-        act instanceof StopStream
-      ) {
-        if (!this.testResult) {
-          continue;
-        }
-
-        if (this.trafficSession == undefined) {
-          try {
-            this.trafficSession = createTrafficSession();
-            /** 建连并预约本测试用到的逻辑端口 */
-            await this.trafficSession.init(this.streamPorts.values());
-          } catch (err) {
-            console.error("TrafficSession init or port_reserve error:", err);
-            this.testResult = false;
-            continue;
-          }
-        }
-        this.testResult = await act.start(this.trafficSession);
-      } else {
-        this.testResult = this.testResult ? await act.start() : this.testResult;
-      }
+    try {
+      await this.runner.run(this.steps, {
+        ensureTraffic: () => this.trafficResource.ensureSession(),
+        shouldStop: () => this._inner_debug_preserve_scene_when_failed,
+      });
+    } finally {
+      this.steps = [];
     }
-
-    this.actuator = [];
 
     return this;
   }
 
   result() {
-    return this.testResult;
+    return this.runner.getResult();
+  }
+
+  /** 注册一个待执行步骤；真正的执行顺序与短路逻辑由 TestRunner 负责。 */
+  private pushStep(step: Actuator, kind: TestStep["kind"]): void {
+    this.steps.push({
+      kind,
+      run: (ctx) => step.start(ctx.traffic),
+    });
   }
 
   /**
@@ -343,13 +227,12 @@ export class TestHelper {
    * `TrafficSession` 内部解析，测试用例不需要感知。
    */
   private registerStreamPort(streamPort: StreamPort): StreamPort {
-    this.streamPorts.set(streamPort.id, streamPort);
-    return streamPort;
+    return this.trafficResource.register(streamPort);
   }
 
   startCapture(stream_port: StreamPort) {
     const port = this.registerStreamPort(stream_port);
-    this.actuator.push(new StartCapture(port));
+    this.pushStep(new StartCapture(port), "traffic");
     return this;
   }
 
@@ -358,13 +241,13 @@ export class TestHelper {
       ...packetSendParam,
       port: this.registerStreamPort(packetSendParam.port),
     };
-    this.actuator.push(new PacketSender(param));
+    this.pushStep(new PacketSender(param), "traffic");
     return this;
   }
 
   stopStream(stream_port: StreamPort) {
     const port = this.registerStreamPort(stream_port);
-    this.actuator.push(new StopStream(port));
+    this.pushStep(new StopStream(port), "traffic");
     return this;
   }
 
@@ -378,7 +261,7 @@ export class TestHelper {
       ...packetCheckParam,
       port: this.registerStreamPort(packetCheckParam.port),
     };
-    this.actuator.push(new PacketChecker(param));
+    this.pushStep(new PacketChecker(param), "traffic");
     return this;
   }
 
@@ -386,7 +269,7 @@ export class TestHelper {
   ExecConfigDut(idx: DutIdx, config: string[]) {
     const dut = this.getDut(idx);
     const cmds = replaceCmdTemplates([...config], dut);
-    this.actuator.push(new ExecConfig(dut, cmds));
+    this.pushStep(new ExecConfig(dut, cmds), "setup");
     return this;
   }
 
@@ -442,7 +325,7 @@ export class TestHelper {
   CleanConfigDut(idx: DutIdx, config: string[]) {
     const dut = this.getDut(idx);
     const cmds = replaceCmdTemplates([...config], dut);
-    this.actuator.push(new CleanConfig(dut, cmds));
+    this.pushStep(new CleanConfig(dut, cmds), "cleanup");
     return this;
   }
 
@@ -507,7 +390,7 @@ export class TestHelper {
     const expects = (Array.isArray(expect) ? expect : [expect]).map((e) =>
       toRegExp(e, dut),
     );
-    this.actuator.push(new ExecRetMatch(dut, cmd, expects, notMatch));
+    this.pushStep(new ExecRetMatch(dut, cmd, expects, notMatch), "check");
     return this;
   }
 
@@ -616,8 +499,9 @@ export class TestHelper {
   ) {
     const dut = this.getDut(idx);
     const cmd = replaceCmdTemplate(config, dut);
-    this.actuator.push(
+    this.pushStep(
       new ReadyCheck(dut, cmd, toRegExp(expect, dut), timeout, notMatch),
+      "check",
     );
     return this;
   }
@@ -731,7 +615,7 @@ export class TestHelper {
   }
 
   sleep(milliseconds: number) {
-    this.actuator.push(new Sleep(milliseconds));
+    this.pushStep(new Sleep(milliseconds), "wait");
     return this;
   }
 
@@ -745,7 +629,10 @@ export class TestHelper {
     exec_clean: boolean = false,
   ) {
     const dut = this.getDut(idx);
-    this.actuator.push(new ExecCustom(dut, cb, exec_clean));
+    this.pushStep(
+      new ExecCustom(dut, cb, exec_clean),
+      exec_clean ? "cleanup" : "setup",
+    );
     return this;
   }
 

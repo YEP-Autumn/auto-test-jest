@@ -121,7 +121,8 @@ test("配置 LDP 后邻居进入 OPERATIONAL", async () => {
 ### 设备端口与占位符
 
 - `Port.A/B/C/D/E/F`（值形如 `<PortA>`）是**端口占位符**，DUT 最多支持 6 个端口；命令字符串里直接写
-  `` `interface ${Port.A}` ``，执行前会按当前 DUT 的 `portList` 替换为真实端口名。
+  `` `interface ${Port.A}` ``，注册动作时会按当前 DUT 的 `portList` 替换为真实端口名。
+  若设备只配置了 4 个端口却使用 `Port.E/F`，会立即抛出 `PortCapabilityError`（fail-fast）。
 - 流量收发端口使用 `StreamPort.A`-`J`，只填逻辑端口；实际后端/地址由
   `config/env/default.json` 的 `traffic.ports` 数组顺序决定（代码中对应 `streamPorts`）。
 

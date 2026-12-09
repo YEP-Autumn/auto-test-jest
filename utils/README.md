@@ -38,6 +38,16 @@ utils/index.ts                 测试用例唯一入口
 | `utils/runtime`   | 配置、动作、会话、拓扑目录、`TestHelper`、组合根 | `adapters`、`contracts`、`domain` |
 | `utils/rpc`       | gRPC / Thrift 契约与生成代码                     | 无                                |
 
+`runtime` 内部按职责拆分：
+
+| 目录/文件                             | 职责                                                 |
+| ------------------------------------- | ---------------------------------------------------- |
+| `runtime/test-helper.ts`              | 对用例暴露的薄门面：DSL、init/destroy/startTest 委托 |
+| `runtime/resources/dut-pool`          | DUT 惰性创建、连接、route-mac 回调、断开             |
+| `runtime/resources/topology-resource` | 拓扑后端登录、按名称重建/删除拓扑                    |
+| `runtime/resources/traffic-resource`  | 逻辑端口登记、TrafficSession 惰性创建与关闭          |
+| `runtime/execution/test-runner`       | 步骤顺序、失败短路、cleanup 语义                     |
+
 ## 规则
 
 1. 测试用例只 import `@/utils`，不感知 provider / address / codec，也不关心工具模块如何拆分。

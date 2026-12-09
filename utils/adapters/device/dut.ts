@@ -3,6 +3,7 @@ import type {
   ITransport,
   ITransportOptions,
 } from "../../contracts/device-transport";
+import { DevicePorts } from "../../domain/topology/ports";
 import { SshConnection, TelnetConnection } from "./transport";
 
 /**
@@ -13,11 +14,15 @@ export class Dut {
   private transport: ITransport;
   private connected = false;
 
+  /** 逻辑端口能力（A~F -> portList 中的真实端口名） */
+  public readonly ports: DevicePorts;
+
   private lastCmdMode = "Switch# ";
 
   constructor(conn_param: ITransportOptions) {
     // 浅拷贝合并，避免就地修改并共享 Config.default_cfg（否则所有 Dut 的 host 会被最后一次连接覆盖）
     this.conn_param = Object.assign({}, Config.default_cfg, conn_param);
+    this.ports = new DevicePorts(this.conn_param.portList ?? []);
 
     // 根据 protocol 字段选择传输方式，默认 Telnet，向后兼容。
     const protocol = this.conn_param.protocol ?? "telnet";

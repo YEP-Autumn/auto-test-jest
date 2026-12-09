@@ -1,11 +1,11 @@
 import {
-  Port,
   sleep,
   STR_DEBUG_INFO,
   STR_FAILED,
   STR_SUCCESS,
   isPacketCheckDebug,
 } from "../../shared/base";
+import type { PortName } from "../../domain/topology/ports";
 import { formatPktList } from "../../domain/packet/format";
 import {
   matchARP,
@@ -484,17 +484,13 @@ export class Sleep implements Actuator {
   }
 }
 
-export function replaceCmdTemplate(configs: string, dut: Dut): string {
-  const repl = (s: string) =>
-    s
-      .replace(new RegExp(Port.A, "g"), dut.getPortList()[0] ?? Port.A)
-      .replace(new RegExp(Port.B, "g"), dut.getPortList()[1] ?? Port.B)
-      .replace(new RegExp(Port.C, "g"), dut.getPortList()[2] ?? Port.C)
-      .replace(new RegExp(Port.D, "g"), dut.getPortList()[3] ?? Port.D)
-      .replace(new RegExp(Port.E, "g"), dut.getPortList()[4] ?? Port.E)
-      .replace(new RegExp(Port.F, "g"), dut.getPortList()[5] ?? Port.F);
+/** 命令模板中的端口占位符，例如 `<PortA>` */
+const PORT_PLACEHOLDER = /<Port([A-F])>/g;
 
-  return repl(configs);
+export function replaceCmdTemplate(configs: string, dut: Dut): string {
+  return configs.replace(PORT_PLACEHOLDER, (_, name) =>
+    dut.ports.require(name as PortName, `DUT（${dut.getHost()}）`),
+  );
 }
 
 export function replaceCmdTemplates(configs: string[], dut: Dut): string[] {

@@ -104,6 +104,9 @@ function validateTopo(value: unknown): void {
 /** 逻辑槽位数量：A ~ L */
 const DUT_SLOT_COUNT = 12;
 
+/** 单台 DUT 最多支持的逻辑端口数：A ~ F */
+const MAX_DUT_PORTS = 6;
+
 function validateDut(value: unknown): void {
   if (!isRecord(value)) fail("dut", "必须是对象");
 
@@ -132,6 +135,12 @@ function validateDut(value: unknown): void {
 
     if (!Array.isArray(item.portList) || item.portList.length === 0) {
       fail(`${prefix}.portList`, "必须是非空数组");
+    }
+    if (item.portList.length > MAX_DUT_PORTS) {
+      fail(
+        `${prefix}.portList`,
+        `最多只能配置 ${MAX_DUT_PORTS} 个端口（A ~ F）`,
+      );
     }
     item.portList.forEach((port, portIndex) => {
       requireString(port, `${prefix}.portList[${portIndex}]`);

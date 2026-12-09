@@ -41,6 +41,7 @@ export type {
   Endpoint,
   PortName,
 } from "./runtime/topologies/endpoints";
+export { PortCapabilityError } from "./domain/topology/ports";
 
 /** 发送/校验参数与常用枚举 */
 export {

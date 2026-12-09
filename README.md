@@ -246,6 +246,7 @@ DUT 连接行为默认值（`shellPrompt`、分页正则、超时、缓冲区、
 - `dut.list` 中每台设备都必须有唯一 `name`（仅用于 `dut.mapping` 引用，与 IP 无关），
   通过 `portList`（如 `eth-0-1 ~ eth-0-4`，最多支持 6 个端口）和 `portMapping`
   （`{ device, if_index }`，指向拓扑/流量收发后端里的真实端口）描述物理连接。
+  4 口设备与 6 口设备可以混用；`portList` 超过 6 项会在配置加载时直接报错。
 - `traffic.ports` 定义测试仪/Scapy 端口；测试代码使用 `@/utils` 的 `StreamPort.A/B/...` 逻辑端口令牌，
   provider/address 在 `startTest()` 时由 `runtime/config/traffic.ts` 的 `streamPorts` 解析。
 - `Config.defaultTopoName`（默认 `auto-test-topo`）：`TestHelper.init()` 会先删除同名旧拓扑再重建。
@@ -321,9 +322,10 @@ test("DUTA 配置 VLAN 100 后，DUTB 能收到带 VLAN 100 的报文", async ()
 | 流量发送/抓包 | `addPktSender(...)`、`startCapture(port)`、`stopStream(port)`、`addPktChecker(...)` | 见 `components.ts` |
 | 延时 | `sleep(ms)` | 固定等待 |
 
-**端口占位符**：命令字符串中的 `<PortA>`、`<PortB>` 等（`Port` 枚举）会在执行前按当前
-DUT 的 `portList` 自动替换为真实端口名。`expect` 传入 `string` 按纯文本匹配（自动转义），
-传入 `RegExp` 按正则匹配。
+**端口占位符**：命令字符串中的 `<PortA>`、`<PortB>` 等（`Port` 枚举）会在注册动作时按当前
+DUT 的 `portList` 自动替换为真实端口名。若命令用到了该设备未配置的逻辑端口（例如 4 口设备
+使用 `<PortE>`），会立即抛出 `PortCapabilityError`，不会把占位符原样下发到设备。
+`expect` 传入 `string` 按纯文本匹配（自动转义），传入 `RegExp` 按正则匹配。
 
 ### 报文构造（`PacketBuilder`）
 

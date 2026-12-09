@@ -293,10 +293,15 @@ test("link+node LFA 在链路故障和节点故障下 1 包/ms 流量丢包均�
     new RegExp("3\\.3\\.3\\.3/32\\s+\\S+\\s+2\\.2\\.2\\.2\\s+10\\.0\\.14\\.2"),
     true,
   );
-  testHelper.ExecRetMatchDutA("show ip route 3.3.3.3", [
-    new RegExp("\\*\\s+10\\.0\\.12\\.2,\\s+via"),
-    new RegExp("repair path: 10\\.0\\.15\\.2 via"),
-  ]);
+  // LFA 表项与内核 repair path 的安装存在时间差：在同一次回显中同时等待
+  // 主路径和 repair path 稳定，再继续后续流量验证，避免 FIB 尚未更新时误判。
+  testHelper.ReadyCheckDutA(
+    "show ip route 3.3.3.3",
+    new RegExp(
+      "\\*\\s+10\\.0\\.12\\.2,\\s+via[\\s\\S]*?repair path: 10\\.0\\.15\\.2 via",
+    ),
+    90_000,
+  );
   testHelper.ReadyCheckDutA("ping 3.3.3.3", " 0% packet loss", 60_000);
 
   // ---------------------------------------------------------------------
@@ -354,10 +359,12 @@ test("link+node LFA 在链路故障和节点故障下 1 包/ms 流量丢包均�
 
   testHelper.addPktChecker({
     port: StreamPort.B,
-    packet: new PacketBuilder().setIPv4({
-      src: "198.51.100.2",
-      dst: "203.0.113.2",
-    }),
+    packet: new PacketBuilder()
+      .setIPv4({
+        src: "198.51.100.2",
+        dst: "203.0.113.2",
+      })
+      .setUDP({ sport: 1234, dport: 5678 }),
     expected_count: GreaterThan(5000 - 50),
   });
 
@@ -453,10 +460,12 @@ test("link+node LFA 在链路故障和节点故障下 1 包/ms 流量丢包均�
 
   testHelper.addPktChecker({
     port: StreamPort.B,
-    packet: new PacketBuilder().setIPv4({
-      src: "198.51.100.2",
-      dst: "203.0.113.2",
-    }),
+    packet: new PacketBuilder()
+      .setIPv4({
+        src: "198.51.100.2",
+        dst: "203.0.113.2",
+      })
+      .setUDP({ sport: 1234, dport: 5678 }),
     expected_count: GreaterThan(5000 - 50),
   });
 

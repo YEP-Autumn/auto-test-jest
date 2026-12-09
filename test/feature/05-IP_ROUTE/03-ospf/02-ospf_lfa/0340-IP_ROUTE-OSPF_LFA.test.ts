@@ -32,20 +32,24 @@ test("RFC 6571 Triangle 拓扑中直连链路故障后可通过第三条边恢�
     "configure terminal",
     `interface ${Port.A}`,
     "no switchport",
+    "no shutdown",
     "ip address 10.0.12.1/24",
     "ip ospf network point-to-point",
     "ip ospf cost 1",
     "exit",
     `interface ${Port.B}`,
     "no switchport",
+    "no shutdown",
     "ip address 10.0.13.1/24",
     "ip ospf network point-to-point",
     "ip ospf cost 1",
     "exit",
     "interface loopback0",
     "ip address 1.1.1.1/32",
+    "no shutdown",
     "exit",
     "router ospf",
+    "router-id 1.1.1.1",
     "network 10.0.12.0/24 area 0",
     "network 10.0.13.0/24 area 0",
     "network 1.1.1.1/32 area 0",
@@ -58,20 +62,24 @@ test("RFC 6571 Triangle 拓扑中直连链路故障后可通过第三条边恢�
     "configure terminal",
     `interface ${Port.A}`,
     "no switchport",
+    "no shutdown",
     "ip address 10.0.12.2/24",
     "ip ospf network point-to-point",
     "ip ospf cost 1",
     "exit",
     `interface ${Port.B}`,
     "no switchport",
+    "no shutdown",
     "ip address 10.0.23.1/24",
     "ip ospf network point-to-point",
     "ip ospf cost 1",
     "exit",
     "interface loopback0",
     "ip address 2.2.2.2/32",
+    "no shutdown",
     "exit",
     "router ospf",
+    "router-id 2.2.2.2",
     "network 10.0.12.0/24 area 0",
     "network 10.0.23.0/24 area 0",
     "network 2.2.2.2/32 area 0",
@@ -84,20 +92,24 @@ test("RFC 6571 Triangle 拓扑中直连链路故障后可通过第三条边恢�
     "configure terminal",
     `interface ${Port.B}`,
     "no switchport",
+    "no shutdown",
     "ip address 10.0.13.2/24",
     "ip ospf network point-to-point",
     "ip ospf cost 1",
     "exit",
     `interface ${Port.A}`,
     "no switchport",
+    "no shutdown",
     "ip address 10.0.23.2/24",
     "ip ospf network point-to-point",
     "ip ospf cost 1",
     "exit",
     "interface loopback0",
     "ip address 3.3.3.3/32",
+    "no shutdown",
     "exit",
     "router ospf",
+    "router-id 3.3.3.3",
     "network 10.0.13.0/24 area 0",
     "network 10.0.23.0/24 area 0",
     "network 3.3.3.3/32 area 0",
@@ -128,10 +140,11 @@ test("RFC 6571 Triangle 拓扑中直连链路故障后可通过第三条边恢�
     new RegExp("LFA prefixes\\s*:\\s*[1-9]\\d*"),
     new RegExp("Protected by LFA\\s*:\\s*[1-9]\\d*"),
   ]);
-  testHelper.ExecRetMatchDutA("show ip ospf route", [
-    "3.3.3.3/32",
-    "via 10.0.13.2",
-  ]);
+  testHelper.ReadyCheckDutA(
+    "show ip ospf route",
+    new RegExp("3\\.3\\.3\\.3/32[\\s\\S]*?via 10\\.0\\.13\\.2"),
+    60_000,
+  );
 
   testHelper.ReadyCheckDutA("ping 3.3.3.3", " 0% packet loss", 60_000);
 
@@ -147,10 +160,11 @@ test("RFC 6571 Triangle 拓扑中直连链路故障后可通过第三条边恢�
     new RegExp("10\\.0\\.12\\.2,\\s+via"),
     60_000,
   );
-  testHelper.ExecRetMatchDutA("show ip ospf route", [
-    "3.3.3.3/32",
-    "via 10.0.12.2",
-  ]);
+  testHelper.ReadyCheckDutA(
+    "show ip ospf route",
+    new RegExp("3\\.3\\.3\\.3/32[\\s\\S]*?via 10\\.0\\.12\\.2"),
+    60_000,
+  );
   testHelper.ReadyCheckDutA("ping 3.3.3.3", " 0% packet loss", 60_000);
 
   // 恢复 A-C 直连链路，路由回到直连主路径，LFA 保护计数恢复。
@@ -170,10 +184,11 @@ test("RFC 6571 Triangle 拓扑中直连链路故障后可通过第三条边恢�
     new RegExp("Protected by LFA\\s*:\\s*[1-9]"),
     60_000,
   );
-  testHelper.ExecRetMatchDutA("show ip ospf route", [
-    "3.3.3.3/32",
-    "via 10.0.13.2",
-  ]);
+  testHelper.ReadyCheckDutA(
+    "show ip ospf route",
+    new RegExp("3\\.3\\.3\\.3/32[\\s\\S]*?via 10\\.0\\.13\\.2"),
+    60_000,
+  );
   testHelper.ReadyCheckDutA("ping 3.3.3.3", " 0% packet loss", 60_000);
 
   testHelper.CleanConfigDutA([

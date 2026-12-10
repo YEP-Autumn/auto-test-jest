@@ -25,7 +25,17 @@ export class TelnetConnection implements ITransport {
   }
 
   async end() {
-    await this.connection.end();
+    try {
+      await this.connection.end();
+    } finally {
+      // telnet-client 的 end() 只做半关闭；若对端不主动断开，底层 Socket
+      // 仍会留在事件循环中，导致 Jest 跑完后无法退出。这里强制销毁。
+      try {
+        await this.connection.destroy();
+      } catch {
+        /* ignore */
+      }
+    }
   }
 }
 

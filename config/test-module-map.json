@@ -1350,7 +1350,8 @@
           "ug": "16.1",
           "title": "BHM配置",
           "types": [
-            "func"
+            "func",
+            "neg"
           ]
         },
         {
@@ -1358,7 +1359,8 @@
           "ug": "16.2",
           "title": "EFM OAM配置",
           "types": [
-            "func"
+            "func",
+            "neg"
           ]
         },
         {
@@ -1366,7 +1368,9 @@
           "ug": "16.3",
           "title": "CFM配置",
           "types": [
-            "func"
+            "func",
+            "cli",
+            "neg"
           ]
         },
         {
@@ -1374,7 +1378,9 @@
           "ug": "16.4",
           "title": "CPU Traffic配置",
           "types": [
-            "func"
+            "func",
+            "neg",
+            "traffic"
           ]
         },
         {
@@ -1398,7 +1404,8 @@
           "ug": "16.7",
           "title": "UDLD配置",
           "types": [
-            "func"
+            "func",
+            "neg"
           ]
         },
         {
@@ -1406,7 +1413,8 @@
           "ug": "16.8",
           "title": "ERPS配置",
           "types": [
-            "func"
+            "func",
+            "traffic"
           ]
         },
         {
@@ -1414,7 +1422,9 @@
           "ug": "16.9",
           "title": "Smart-Link配置",
           "types": [
-            "func"
+            "func",
+            "cli",
+            "neg"
           ]
         },
         {
@@ -1422,7 +1432,9 @@
           "ug": "16.10",
           "title": "Multi-Link配置",
           "types": [
-            "func"
+            "func",
+            "cli",
+            "neg"
           ]
         },
         {
@@ -1430,7 +1442,8 @@
           "ug": "16.11",
           "title": "Monitor-Link配置",
           "types": [
-            "func"
+            "func",
+            "neg"
           ]
         },
         {
@@ -1438,7 +1451,9 @@
           "ug": "16.12",
           "title": "VRRP配置",
           "types": [
-            "func"
+            "func",
+            "neg",
+            "traffic"
           ]
         },
         {
@@ -1446,7 +1461,8 @@
           "ug": "16.13",
           "title": "IP-SLA配置",
           "types": [
-            "func"
+            "func",
+            "neg"
           ]
         },
         {
@@ -1454,7 +1470,9 @@
           "ug": "16.14",
           "title": "IP BFD配置",
           "types": [
-            "func"
+            "func",
+            "cli",
+            "neg"
           ]
         },
         {
@@ -1462,7 +1480,8 @@
           "ug": "16.15",
           "title": "Track配置",
           "types": [
-            "func"
+            "func",
+            "neg"
           ]
         },
         {
@@ -1470,7 +1489,9 @@
           "ug": "16.16",
           "title": "VARP配置",
           "types": [
-            "func"
+            "cli",
+            "neg",
+            "traffic"
           ]
         },
         {
@@ -1478,7 +1499,10 @@
           "ug": "16.17",
           "title": "UDP Helper配置",
           "types": [
-            "func"
+            "func",
+            "cli",
+            "neg",
+            "traffic"
           ]
         }
       ]

@@ -1,0 +1,61 @@
+import {
+  DutHandle,
+  LinkConstraint,
+  PacketBuilder,
+  Port,
+  StreamPort,
+  TestHelper,
+  TransmitMode,
+} from "@/utils";
+
+jest.setTimeout(1000 * 60 * 10);
+
+let testHelper: TestHelper;
+
+beforeAll(async () => {
+  testHelper = await new TestHelper(
+    LinkConstraint.one_device_topo_links_type_1,
+  ).init();
+});
+
+afterAll(async () => {
+  await testHelper.destroy();
+});
+
+test("CPU 流量统计记录上送 CPU 的 BPDU 报文", async () => {
+  testHelper.ExecConfigDutA([
+    "configure terminal",
+    "cpu-traffic-limit reason bpdu rate 100",
+    "end",
+  ]);
+
+  const bpdu = new PacketBuilder()
+    .setDot3({
+      dst: "01:80:c2:00:00:00",
+      src: "0011.2233.4455",
+    })
+    .setLLC({ dsap: 0x42, ssap: 0x42, ctrl: 0x03 })
+    .setRaw({ payload: Buffer.alloc(35, 0) });
+
+  testHelper.addPktSender({
+    port: StreamPort.A,
+    packet: bpdu,
+    transmit_param: { mode: TransmitMode.STEP, param: { step_count: 100 } },
+  });
+  testHelper.sleep(2000);
+
+  testHelper.ExecCustomDutA(async (dut: DutHandle) => {
+    const out = await dut.safeExec("show cpu traffic-statistics receive all");
+    const m = out.match(/\bbpdu\s+(\d+)/i);
+    return !!m && parseInt(m[1], 10) > 0;
+  });
+
+  testHelper.CleanConfigDutA([
+    "configure terminal",
+    "no cpu-traffic-limit reason bpdu rate",
+    "end",
+  ]);
+
+  await testHelper.startTest();
+  expect(testHelper.result()).toBeTruthy();
+});

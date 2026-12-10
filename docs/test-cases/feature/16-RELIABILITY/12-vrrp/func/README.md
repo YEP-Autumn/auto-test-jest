@@ -1,0 +1,24 @@
+# 功能用例
+
+- 脚本目录：`test/feature/16-RELIABILITY/12-vrrp/func/`
+- 用例文档目录：`docs/test-cases/feature/16-RELIABILITY/12-vrrp/func/`
+- 脚本数量：8
+- 用例文档数量：8
+- 上级索引：[README.md](../README.md)
+
+## 子目录索引
+
+当前目录无子目录。
+
+## 脚本
+
+| 脚本 | 用例文档 | 状态 |
+| --- | --- | --- |
+| `0010-RELIABILITY-VRRP_FUN.test.ts` | [0010-RELIABILITY-VRRP_FUN.md](0010-RELIABILITY-VRRP_FUN.md) | 已有文档 |
+| `0020-RELIABILITY-VRRP_FUN.test.ts` | [0020-RELIABILITY-VRRP_FUN.md](0020-RELIABILITY-VRRP_FUN.md) | 已有文档 |
+| `0030-RELIABILITY-VRRP_FUN.test.ts` | [0030-RELIABILITY-VRRP_FUN.md](0030-RELIABILITY-VRRP_FUN.md) | 已有文档 |
+| `0040-RELIABILITY-VRRP_FUN.test.ts` | [0040-RELIABILITY-VRRP_FUN.md](0040-RELIABILITY-VRRP_FUN.md) | 已有文档 |
+| `0050-RELIABILITY-VRRP_FUN.test.ts` | [0050-RELIABILITY-VRRP_FUN.md](0050-RELIABILITY-VRRP_FUN.md) | 已有文档 |
+| `0060-RELIABILITY-VRRP_FUN.test.ts` | [0060-RELIABILITY-VRRP_FUN.md](0060-RELIABILITY-VRRP_FUN.md) | 已有文档 |
+| `0070-RELIABILITY-VRRP_FUN.test.ts` | [0070-RELIABILITY-VRRP_FUN.md](0070-RELIABILITY-VRRP_FUN.md) | 已有文档 |
+| `0080-RELIABILITY-VRRP_FUN.test.ts` | [0080-RELIABILITY-VRRP_FUN.md](0080-RELIABILITY-VRRP_FUN.md) | 已有文档 |

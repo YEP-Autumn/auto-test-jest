@@ -2,13 +2,13 @@
 
 - 脚本目录：`test/feature/05-IP_ROUTE/03-ospf/02-ospf_lfa/`
 - 用例文档目录：`docs/test-cases/feature/05-IP_ROUTE/03-ospf/02-ospf_lfa/`
-- 脚本数量：44
-- 用例文档数量：44
+- 脚本数量：49
+- 用例文档数量：49
 - 上级索引：[README.md](../README.md)
 
 ## 编号规则
 
-用例按功能类型连续编排，编号以 10 为步长递增，同类用例相邻放置；新增用例插入对应分组，组内顺延并保持步长 10。CLI 用例在 `02-ospf_lfa_cli` 目录内使用同一规则独立编号。
+用例按功能类型连续编排，编号以 10 为步长递增，同类用例相邻放置；新增用例插入对应分组，组内顺延并保持步长 10。CLI 用例在 `02-ospf_lfa/cli` 目录内使用同一规则独立编号。
 
 | 编号段 | 功能类型 | 覆盖内容 |
 | --- | --- | --- |
@@ -31,7 +31,10 @@ npx jest --testPathPattern='_TRAFFIC'
 
 ## 子目录索引
 
-当前目录无子目录。
+| 子目录 | 目录索引 | 脚本数量 | 用例文档数量 |
+| --- | --- | --- | --- |
+| `cli/` | [`cli/README.md`](cli/README.md) | 5 | 5 |
+| `func/` | [`func/README.md`](func/README.md) | 44 | 44 |
 
 ## 文档
 
@@ -43,49 +46,4 @@ npx jest --testPathPattern='_TRAFFIC'
 
 ## 脚本
 
-| 脚本 | 用例文档 | 状态 |
-| --- | --- | --- |
-| `0010-IP_ROUTE-OSPF_LFA.test.ts` | [0010-IP_ROUTE-OSPF_LFA.md](0010-IP_ROUTE-OSPF_LFA.md) | 已有文档 |
-| `0020-IP_ROUTE-OSPF_LFA.test.ts` | [0020-IP_ROUTE-OSPF_LFA.md](0020-IP_ROUTE-OSPF_LFA.md) | 已有文档 |
-| `0030-IP_ROUTE-OSPF_LFA.test.ts` | [0030-IP_ROUTE-OSPF_LFA.md](0030-IP_ROUTE-OSPF_LFA.md) | 已有文档 |
-| `0040-IP_ROUTE-OSPF_LFA.test.ts` | [0040-IP_ROUTE-OSPF_LFA.md](0040-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
-| `0050-IP_ROUTE-OSPF_LFA.test.ts` | [0050-IP_ROUTE-OSPF_LFA.md](0050-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
-| `0060-IP_ROUTE-OSPF_LFA.test.ts` | [0060-IP_ROUTE-OSPF_LFA.md](0060-IP_ROUTE-OSPF_LFA.md) | 已有文档 |
-| `0070-IP_ROUTE-OSPF_LFA.test.ts` | [0070-IP_ROUTE-OSPF_LFA.md](0070-IP_ROUTE-OSPF_LFA.md) | 已有文档 |
-| `0080-IP_ROUTE-OSPF_LFA.test.ts` | [0080-IP_ROUTE-OSPF_LFA.md](0080-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
-| `0090-IP_ROUTE-OSPF_LFA.test.ts` | [0090-IP_ROUTE-OSPF_LFA.md](0090-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
-| `0100-IP_ROUTE-OSPF_LFA.test.ts` | [0100-IP_ROUTE-OSPF_LFA.md](0100-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
-| `0110-IP_ROUTE-OSPF_LFA_TRAFFIC.test.ts` | [0110-IP_ROUTE-OSPF_LFA_TRAFFIC.md](0110-IP_ROUTE-OSPF_LFA_TRAFFIC.md) | 已有文档 |
-| `0120-IP_ROUTE-OSPF_LFA_TRAFFIC.test.ts` | [0120-IP_ROUTE-OSPF_LFA_TRAFFIC.md](0120-IP_ROUTE-OSPF_LFA_TRAFFIC.md) | 已有文档 |
-| `0130-IP_ROUTE-OSPF_LFA_TRAFFIC.test.ts` | [0130-IP_ROUTE-OSPF_LFA_TRAFFIC.md](0130-IP_ROUTE-OSPF_LFA_TRAFFIC.md) | 已有文档 |
-| `0140-IP_ROUTE-OSPF_LFA_TRAFFIC.test.ts` | [0140-IP_ROUTE-OSPF_LFA_TRAFFIC.md](0140-IP_ROUTE-OSPF_LFA_TRAFFIC.md) | 已有文档 |
-| `0150-IP_ROUTE-OSPF_LFA_TRAFFIC.test.ts` | [0150-IP_ROUTE-OSPF_LFA_TRAFFIC.md](0150-IP_ROUTE-OSPF_LFA_TRAFFIC.md) | 已有文档 |
-| `0160-IP_ROUTE-OSPF_LFA_TRAFFIC.test.ts` | [0160-IP_ROUTE-OSPF_LFA_TRAFFIC.md](0160-IP_ROUTE-OSPF_LFA_TRAFFIC.md) | 已有文档 |
-| `0170-IP_ROUTE-OSPF_LFA_TRAFFIC.test.ts` | [0170-IP_ROUTE-OSPF_LFA_TRAFFIC.md](0170-IP_ROUTE-OSPF_LFA_TRAFFIC.md) | 已有文档 |
-| `0180-IP_ROUTE-OSPF_LFA_TRAFFIC.test.ts` | [0180-IP_ROUTE-OSPF_LFA_TRAFFIC.md](0180-IP_ROUTE-OSPF_LFA_TRAFFIC.md) | 已有文档 |
-| `0190-IP_ROUTE-OSPF_LFA_TRAFFIC.test.ts` | [0190-IP_ROUTE-OSPF_LFA_TRAFFIC.md](0190-IP_ROUTE-OSPF_LFA_TRAFFIC.md) | 已有文档 |
-| `0200-IP_ROUTE-OSPF_LFA_TRAFFIC.test.ts` | [0200-IP_ROUTE-OSPF_LFA_TRAFFIC.md](0200-IP_ROUTE-OSPF_LFA_TRAFFIC.md) | 已有文档 |
-| `0210-IP_ROUTE-OSPF_LFA_TRAFFIC.test.ts` | [0210-IP_ROUTE-OSPF_LFA_TRAFFIC.md](0210-IP_ROUTE-OSPF_LFA_TRAFFIC.md) | 已有文档 |
-| `0220-IP_ROUTE-OSPF_LFA_TRAFFIC.test.ts` | [0220-IP_ROUTE-OSPF_LFA_TRAFFIC.md](0220-IP_ROUTE-OSPF_LFA_TRAFFIC.md) | 已有文档 |
-| `0230-IP_ROUTE-OSPF_LFA_TRAFFIC.test.ts` | [0230-IP_ROUTE-OSPF_LFA_TRAFFIC.md](0230-IP_ROUTE-OSPF_LFA_TRAFFIC.md) | 已有文档 |
-| `0240-IP_ROUTE-OSPF_LFA_TRAFFIC.test.ts` | [0240-IP_ROUTE-OSPF_LFA_TRAFFIC.md](0240-IP_ROUTE-OSPF_LFA_TRAFFIC.md) | 已有文档 |
-| `0250-IP_ROUTE-OSPF_LFA_TRAFFIC.test.ts` | [0250-IP_ROUTE-OSPF_LFA_TRAFFIC.md](0250-IP_ROUTE-OSPF_LFA_TRAFFIC.md) | 已有文档 |
-| `0260-IP_ROUTE-OSPF_LFA.test.ts` | [0260-IP_ROUTE-OSPF_LFA.md](0260-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
-| `0270-IP_ROUTE-OSPF_LFA_TRAFFIC.test.ts` | [0270-IP_ROUTE-OSPF_LFA_TRAFFIC.md](0270-IP_ROUTE-OSPF_LFA_TRAFFIC.md) | 已有文档 |
-| `0280-IP_ROUTE-OSPF_LFA.test.ts` | [0280-IP_ROUTE-OSPF_LFA.md](0280-IP_ROUTE-OSPF_LFA.md) | 已有文档 |
-| `0290-IP_ROUTE-OSPF_LFA.test.ts` | [0290-IP_ROUTE-OSPF_LFA.md](0290-IP_ROUTE-OSPF_LFA.md) | 已有文档 |
-| `0300-IP_ROUTE-OSPF_LFA.test.ts` | [0300-IP_ROUTE-OSPF_LFA.md](0300-IP_ROUTE-OSPF_LFA.md) | 已有文档 |
-| `0310-IP_ROUTE-OSPF_LFA.test.ts` | [0310-IP_ROUTE-OSPF_LFA.md](0310-IP_ROUTE-OSPF_LFA.md) | 已有文档 |
-| `0320-IP_ROUTE-OSPF_LFA.test.ts` | [0320-IP_ROUTE-OSPF_LFA.md](0320-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
-| `0330-IP_ROUTE-OSPF_LFA.test.ts` | [0330-IP_ROUTE-OSPF_LFA.md](0330-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
-| `0340-IP_ROUTE-OSPF_LFA.test.ts` | [0340-IP_ROUTE-OSPF_LFA.md](0340-IP_ROUTE-OSPF_LFA.md) | 已有文档 |
-| `0350-IP_ROUTE-OSPF_LFA.test.ts` | [0350-IP_ROUTE-OSPF_LFA.md](0350-IP_ROUTE-OSPF_LFA.md) | 已有文档 |
-| `0360-IP_ROUTE-OSPF_LFA.test.ts` | [0360-IP_ROUTE-OSPF_LFA.md](0360-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
-| `0370-IP_ROUTE-OSPF_LFA.test.ts` | [0370-IP_ROUTE-OSPF_LFA.md](0370-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
-| `0380-IP_ROUTE-OSPF_LFA.test.ts` | [0380-IP_ROUTE-OSPF_LFA.md](0380-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
-| `0390-IP_ROUTE-OSPF_LFA.test.ts` | [0390-IP_ROUTE-OSPF_LFA.md](0390-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
-| `0400-IP_ROUTE-OSPF_LFA.test.ts` | [0400-IP_ROUTE-OSPF_LFA.md](0400-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
-| `0410-IP_ROUTE-OSPF_LFA.test.ts` | [0410-IP_ROUTE-OSPF_LFA.md](0410-IP_ROUTE-OSPF_LFA.md) | 已有文档 |
-| `0420-IP_ROUTE-OSPF_LFA.test.ts` | [0420-IP_ROUTE-OSPF_LFA.md](0420-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
-| `0430-IP_ROUTE-OSPF_LFA.test.ts` | [0430-IP_ROUTE-OSPF_LFA.md](0430-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
-| `0440-IP_ROUTE-OSPF_LFA.test.ts` | [0440-IP_ROUTE-OSPF_LFA.md](0440-IP_ROUTE-OSPF_LFA.md) | 已有文档，已实测通过 |
+当前目录无直属脚本。

@@ -2,7 +2,7 @@
 
 > 调研对象：OSPFv2 Loop-Free Alternate（LFA，无环备份路径）及其 IP Fast Reroute（IP FRR，IP 快速重路由）能力。
 > 调研方式：标准文本分析、设备 CLI 实测、现有测试框架能力核对。
-> 关联用例目录：`test/feature/05-IP_ROUTE/03-ospf/02-ospf_lfa/`、`test/feature/05-IP_ROUTE/03-ospf/02-ospf_lfa_cli/`。
+> 关联用例目录：`test/feature/05-IP_ROUTE/03-ospf/02-ospf_lfa/`、`test/feature/05-IP_ROUTE/03-ospf/02-ospf_lfa/cli/`。
 
 ## 1. 结论摘要
 
@@ -359,7 +359,7 @@ default-information originate always metric-type 2
 | NBMA | `ip ospf network non-broadcast` + `neighbor <ip> priority <n>` | `Network Type NBMA`；邻居 Full；DR/BDR 选举完成；LFA 保护计数大于 0 |
 | P2MP | `ip ospf network point-to-multipoint` | `Network Type POINT_TO_MULTIPOINT`；邻居 Full；LFA 保护计数大于 0 |
 
-网络类型的命令级验证已由 `02-ospf_lfa_cli/0040` 覆盖；Broadcast 共享网段的 node-only 能力由 `0140` 覆盖，NBMA/P2MP 的功能级验证仍待补充。
+网络类型的命令级验证已由 `02-ospf_lfa/cli/0040` 覆盖；Broadcast 共享网段的 node-only 能力由 `0140` 覆盖，NBMA/P2MP 的功能级验证仍待补充。
 
 ## 5. 风险与限制
 
@@ -379,10 +379,10 @@ default-information originate always metric-type 2
 
 | 项 | 结果 | 证据 |
 | ------------------------------------------------------------------ | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| CLI 用例 `02-ospf_lfa_cli/0010` | 通过 | 在 172.16.9.104 上执行，覆盖使能、去使能、接口角色和 L2 接口拒绝；清理后 `show ip ospf processes-count` 为 0 |
-| CLI 用例 `02-ospf_lfa_cli/0020` | 通过 | 多 VRF 进程 100/200 分别绑定 vpn1/vpn2，进程数为 2，LFA 配置独立 |
-| CLI 用例 `02-ospf_lfa_cli/0030` | 通过 | `ip unnumbered` 返回 `% Unrecognized command`，无配置残留 |
-| CLI 用例 `02-ospf_lfa_cli/0040` | 通过 | Broadcast/NBMA/P2MP/P2P 网络类型与 NBMA neighbor 命令均写入 running-config |
+| CLI 用例 `02-ospf_lfa/cli/0010` | 通过 | 在 172.16.9.104 上执行，覆盖使能、去使能、接口角色和 L2 接口拒绝；清理后 `show ip ospf processes-count` 为 0 |
+| CLI 用例 `02-ospf_lfa/cli/0020` | 通过 | 多 VRF 进程 100/200 分别绑定 vpn1/vpn2，进程数为 2，LFA 配置独立 |
+| CLI 用例 `02-ospf_lfa/cli/0030` | 通过 | `ip unnumbered` 返回 `% Unrecognized command`，无配置残留 |
+| CLI 用例 `02-ospf_lfa/cli/0040` | 通过 | Broadcast/NBMA/P2MP/P2P 网络类型与 NBMA neighbor 命令均写入 running-config |
 | 早期功能用例批次（基线、链路/节点保护、并行链路、开销与恢复）      | 通过 | 四设备环、三设备链形和双设备并行链路拓扑复测，15/15 通过；邻居 Full、LFA 受保护前缀按预期变化，链路/节点故障切换与恢复均符合预期                                             |
 | RFC 简化拓扑用例 0300~0410                                         | 通过 | 覆盖 RFC 5286 Figure 1（正例/反例）、RFC 6571 Triangle/Full Mesh、RFC 8518 多归前缀；0300、0310、0340、0350、0410 连续执行 5/5 通过，日志：`/tmp/opencode/ospf-new5-all.log` |
 | RFC 原图规模用例 0360/0370/0380/0390/0400/0420/0430/0440/0320/0330 | 通过 | `LARGE_TOPOLOGY_DESIGN.md` §5 记录 10/10 实测通过，单用例耗时 110.6~188.8 s；0400 使用 GRE over Loopback                                                                     |

@@ -8,8 +8,8 @@
 | 更新日期 | 2026-12-04 |
 | 文档状态 | Active |
 | 适用特性 | OSPFv2 本地 LFA / IP FRR |
-| 脚本目录 | `test/feature/05-IP_ROUTE/03-ospf/02-ospf_lfa/`、`02-ospf_lfa_cli/` |
-| 设计文档目录 | `docs/test-cases/feature/05-IP_ROUTE/03-ospf/02-ospf_lfa/`、`02-ospf_lfa_cli/` |
+| 脚本目录 | `test/feature/05-IP_ROUTE/03-ospf/02-ospf_lfa/`、`02-ospf_lfa/cli/` |
+| 设计文档目录 | `docs/test-cases/feature/05-IP_ROUTE/03-ospf/02-ospf_lfa/`、`02-ospf_lfa/cli/` |
 | 当前阻塞 | 3 个流量用例等待流量后端；tie-break index 20/30/255 异常 |
 
 ### 0.1 变更记录
@@ -334,7 +334,7 @@ fast-reroute per-prefix tie-break node-protecting index 255  # % OSPF unknown er
 
 ### 5.1 编号规则
 
-用例按功能类型连续编排，编号以 10 为步长递增，同类用例相邻；新增用例插入对应分组，组内顺延并保持步长 10。CLI 用例在 `02-ospf_lfa_cli` 目录内按同一规则独立编号。
+用例按功能类型连续编排，编号以 10 为步长递增，同类用例相邻；新增用例插入对应分组，组内顺延并保持步长 10。CLI 用例在 `02-ospf_lfa/cli` 目录内按同一规则独立编号。
 
 | 编号段 | 功能类型 | 覆盖内容 |
 | --- | --- | --- |

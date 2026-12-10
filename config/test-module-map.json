@@ -1652,10 +1652,7 @@
             },
             {
               "id": "06-mpls_stacking_vlan_ac",
-              "title": "Stacking VLAN AC",
-              "types": [
-                "func"
-              ]
+              "title": "Stacking VLAN AC"
             },
             {
               "id": "07-mpls_load_balance",
@@ -1669,18 +1666,12 @@
         {
           "id": "03-vpls",
           "ug": "19.3",
-          "title": "VPLS配置",
-          "types": [
-            "func"
-          ]
+          "title": "VPLS配置"
         },
         {
           "id": "04-vpws",
           "ug": "19.4",
-          "title": "VPWS配置",
-          "types": [
-            "func"
-          ]
+          "title": "VPWS配置"
         },
         {
           "id": "05-mpls_qos",

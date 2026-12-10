@@ -1123,7 +1123,8 @@
           "ug": "11.1",
           "title": "IPv6 over IPv4隧道配置",
           "types": [
-            "func"
+            "func",
+            "neg"
           ]
         },
         {
@@ -1131,7 +1132,9 @@
           "ug": "11.2",
           "title": "NDP配置",
           "types": [
-            "func"
+            "func",
+            "cli",
+            "neg"
           ]
         },
         {
@@ -1139,7 +1142,10 @@
           "ug": "11.3",
           "title": "DHCPv6 Relay配置",
           "types": [
-            "func"
+            "func",
+            "cli",
+            "neg",
+            "traffic"
           ]
         }
       ]
@@ -1154,7 +1160,10 @@
           "ug": "12.1",
           "title": "DHCPv6 Snooping配置",
           "types": [
-            "func"
+            "func",
+            "cli",
+            "neg",
+            "traffic"
           ]
         },
         {
@@ -1162,7 +1171,8 @@
           "ug": "12.2",
           "title": "IPv6 ND RA Guard配置",
           "types": [
-            "func"
+            "cli",
+            "neg"
           ]
         },
         {
@@ -1170,7 +1180,8 @@
           "ug": "12.3",
           "title": "ND Snooping配置",
           "types": [
-            "func"
+            "cli",
+            "neg"
           ]
         }
       ]
@@ -1185,7 +1196,10 @@
           "ug": "13.1",
           "title": "IPv6单播路由配置",
           "types": [
-            "func"
+            "func",
+            "cli",
+            "neg",
+            "traffic"
           ]
         },
         {
@@ -1193,7 +1207,8 @@
           "ug": "13.2",
           "title": "OSPFv3配置",
           "types": [
-            "func"
+            "func",
+            "neg"
           ]
         },
         {
@@ -1201,7 +1216,10 @@
           "ug": "13.3",
           "title": "RIPng配置",
           "types": [
-            "func"
+            "func",
+            "cli",
+            "neg",
+            "traffic"
           ]
         },
         {
@@ -1209,7 +1227,10 @@
           "ug": "13.4",
           "title": "IPv6 Prefix-list配置",
           "types": [
-            "func"
+            "func",
+            "cli",
+            "neg",
+            "spec"
           ]
         },
         {
@@ -1217,7 +1238,9 @@
           "ug": "13.5",
           "title": "IPv6 PBR配置",
           "types": [
-            "func"
+            "func",
+            "neg",
+            "traffic"
           ]
         }
       ]
@@ -1232,7 +1255,9 @@
           "ug": "14.1",
           "title": "IPv6组播路由配置",
           "types": [
-            "func"
+            "func",
+            "neg",
+            "spec"
           ]
         },
         {
@@ -1240,7 +1265,8 @@
           "ug": "14.2",
           "title": "MLD配置",
           "types": [
-            "func"
+            "func",
+            "neg"
           ]
         },
         {
@@ -1248,7 +1274,10 @@
           "ug": "14.3",
           "title": "PIMv6-SM配置",
           "types": [
-            "func"
+            "func",
+            "cli",
+            "neg",
+            "spec"
           ]
         },
         {
@@ -1256,7 +1285,9 @@
           "ug": "14.4",
           "title": "MLD Snooping配置",
           "types": [
-            "func"
+            "func",
+            "neg",
+            "traffic"
           ]
         },
         {
@@ -1264,7 +1295,9 @@
           "ug": "14.5",
           "title": "MVR6配置",
           "types": [
-            "func"
+            "func",
+            "neg",
+            "traffic"
           ]
         }
       ]

@@ -2,14 +2,15 @@
 
 - 脚本目录：`test/misc/bugfix/`
 - 用例文档目录：`docs/test-cases/misc/bugfix/`
-- 脚本数量：26
-- 缺陷编号数量：14
+- 脚本数量：27
+- 缺陷编号数量：15
 - 上级索引：[docs/test-cases/misc/README.md](../README.md)
 
 ## 目录索引
 
 | 缺陷编号 | 目录索引 | 脚本数量 | 用例文档数量 |
 | --- | --- | --- | --- |
+| `2751/` | [`2751/README.md`](2751/README.md) | 1 | 0 |
 | `2900/` | [`2900/README.md`](2900/README.md) | 1 | 0 |
 | `2914/` | [`2914/README.md`](2914/README.md) | 1 | 0 |
 | `2987/` | [`2987/README.md`](2987/README.md) | 1 | 0 |

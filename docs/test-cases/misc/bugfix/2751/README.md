@@ -1,7 +1,7 @@
-# vxlan-xiaoq 缺陷回归
+# 2751 缺陷回归
 
-- 脚本目录：`test/misc/bugfix/vxlan-xiaoq/`
-- 用例文档目录：`docs/test-cases/misc/bugfix/vxlan-xiaoq/`
+- 脚本目录：`test/misc/bugfix/2751/`
+- 用例文档目录：`docs/test-cases/misc/bugfix/2751/`
 - 脚本数量：1
 - 用例文档数量：0
 - 上级索引：[README.md](../README.md)
@@ -14,4 +14,4 @@
 
 | 脚本 | 用例文档 | 状态 |
 | --- | --- | --- |
-| `vxlan_example_xiaoq.test.ts` | 待补充 | 待补充 |
+| `bug_2751.test.ts` | 待补充 | 待补充 |

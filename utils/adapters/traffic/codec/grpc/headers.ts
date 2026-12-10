@@ -192,6 +192,7 @@ const SHORT_NAME: Record<number, string> = {
   [HeaderType.LLC]: "llc",
   [HeaderType.SNAP]: "snap",
   [HeaderType.SNMP]: "snmp",
+  [HeaderType.MPLS]: "mpls",
 };
 
 const LAYER_TO_HEADER: Partial<Record<FieldType, number>> = {
@@ -207,10 +208,12 @@ const LAYER_TO_HEADER: Partial<Record<FieldType, number>> = {
   [FieldType.LLC]: HeaderType.LLC,
   [FieldType.SNAP]: HeaderType.SNAP,
   [FieldType.SNMP]: HeaderType.SNMP,
+  [FieldType.MPLS]: HeaderType.MPLS,
 };
 
 const UNSUPPORTED_LAYERS: Partial<Record<FieldType, string>> = {
   [FieldType.RAW]: "RAW",
+  [FieldType.ControlWord]: "ControlWord",
 };
 
 const MODIFIER_KIND: Record<ModifierMode, number> = {
@@ -413,6 +416,26 @@ function vlanFields(
   add("dei", field.dei);
   add("vid", field.vlan);
   add("ethertype", field.type);
+  return fields;
+}
+
+/**
+ * MPLS 字段名与 Renix/引擎的 MPLS 头保持一致：label / cos / s / ttl。
+ * 多层标签由多个 HeaderInstance 依次表达。
+ */
+function mplsFields(
+  field: any,
+  modifiers: ReturnType<typeof buildModifierIndex>,
+): PacketField[] {
+  const fields: PacketField[] = [];
+  const add = (name: string, value: any) => {
+    if (value != null)
+      addFixed(fields, name, u64(value), modifiers, FieldType.MPLS);
+  };
+  add("label", field.label);
+  add("cos", field.cos);
+  add("s", field.s);
+  add("ttl", field.ttl);
   return fields;
 }
 
@@ -789,6 +812,9 @@ function layerToHeader(
       break;
     case FieldType.VLAN:
       fields = vlanFields(field.vlan, modifiers);
+      break;
+    case FieldType.MPLS:
+      fields = mplsFields(field.mpls, modifiers);
       break;
     case FieldType.IPv4:
       options = normalizeHeaderOptions(field.ipv4?.options, "IPv4");

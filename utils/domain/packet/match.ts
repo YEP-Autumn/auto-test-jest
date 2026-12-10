@@ -447,3 +447,52 @@ export function matchSNMP(field: any, actualField: any): boolean {
 
   return true;
 }
+
+/**
+ * 比较 MPLS 字段是否匹配
+ * @param field 期望的字段内容
+ * @param actualField 实际捕获的字段内容
+ * @returns 是否匹配
+ */
+export function matchMPLS(field: any, actualField: any): boolean {
+  if (field.mpls == null || actualField.mpls == null) {
+    console.log("MPLS field is null.");
+    return false;
+  }
+  return (
+    fieldEq("MPLS.label", field.mpls.label, actualField.mpls.label) &&
+    fieldEq("MPLS.cos", field.mpls.cos, actualField.mpls.cos) &&
+    fieldEq("MPLS.s", field.mpls.s, actualField.mpls.s) &&
+    fieldEq("MPLS.ttl", field.mpls.ttl, actualField.mpls.ttl)
+  );
+}
+
+/**
+ * 比较 ControlWord 字段是否匹配
+ * @param field 期望的字段内容
+ * @param actualField 实际捕获的字段内容
+ * @returns 是否匹配
+ */
+export function matchControlWord(field: any, actualField: any): boolean {
+  if (field.control_word == null || actualField.control_word == null) {
+    console.log("ControlWord field is null.");
+    return false;
+  }
+  return (
+    fieldEq(
+      "ControlWord.zero",
+      field.control_word.zero,
+      actualField.control_word.zero,
+    ) &&
+    fieldEq(
+      "ControlWord.reserved",
+      field.control_word.reserved,
+      actualField.control_word.reserved,
+    ) &&
+    fieldEq(
+      "ControlWord.seq",
+      field.control_word.seq,
+      actualField.control_word.seq,
+    )
+  );
+}

@@ -47,6 +47,8 @@ export const {
   LLC,
   Varbind,
   SNMP,
+  MPLS,
+  ControlWord,
   FieldMeta,
   Field,
   PacketList,
@@ -71,13 +73,15 @@ const FIELD_KEY_TO_STRUCT: Record<string, string> = {
   dot3: "Dot3",
   llc: "LLC",
   snmp: "SNMP",
+  mpls: "MPLS",
+  control_word: "ControlWord",
 };
 
 /**
  * 把中立 layer 还原成 thrift 生成类实例。
  * 生成代码里 Field 只认识自己声明过的字段，因此老版本生成文件会忽略
- * raw/dot3/llc/snmp 等层；这是生成代码与 packet.thrift 不同步导致的，
- * 与本次重构无关（script/gen-thrift.js 会在源文件更新后重新生成）。
+ * raw/dot3/llc/snmp/mpls/control_word 等层；这是生成代码与 packet.thrift
+ * 不同步导致的，script/gen-thrift.js 会在源文件更新后重新生成。
  */
 function toThriftFieldMeta(layer: PacketLayer): any {
   for (const key of ["ipv4", "tcp"]) {

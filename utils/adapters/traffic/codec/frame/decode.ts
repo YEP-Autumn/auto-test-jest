@@ -21,6 +21,20 @@ const ETHERTYPE_IPV6 = 0x86dd;
 const ETHERTYPE_ARP = 0x0806;
 const ETHERTYPE_VLAN = 0x8100;
 const ETHERTYPE_QINQ = 0x88a8;
+const ETHERTYPE_MPLS = 0x8847;
+const ETHERTYPE_MPLS_MULTICAST = 0x8848;
+const ETHERTYPE_LLDP = 0x88cc;
+
+const KNOWN_INNER_ETHERTYPES = new Set<number>([
+  ETHERTYPE_IPV4,
+  ETHERTYPE_IPV6,
+  ETHERTYPE_ARP,
+  ETHERTYPE_VLAN,
+  ETHERTYPE_QINQ,
+  ETHERTYPE_MPLS,
+  ETHERTYPE_MPLS_MULTICAST,
+  ETHERTYPE_LLDP,
+]);
 
 const IPPROTO_ICMP = 1;
 const IPPROTO_TCP = 6;
@@ -499,6 +513,169 @@ function decodeSnmpFromUdp(
   }
 }
 
+// ------------------------------------------------------------------ MPLS / ControlWord
+
+function decodeControlWord(buf: Buffer, offset: number): PacketLayer {
+  const word = buf.readUInt32BE(offset);
+  return layer(FieldType.ControlWord, {
+    control_word: {
+      zero: (word >>> 28) & 0x0f,
+      reserved: (word >>> 16) & 0x0fff,
+      seq: word & 0xffff,
+    },
+  });
+}
+
+/** 判断指定偏移是否像一个以太网头（用于识别 MPLS PW 内层帧） */
+function looksLikeEthernet(buf: Buffer, offset: number): boolean {
+  if (offset + 14 > buf.length) return false;
+  const typeOrLen = buf.readUInt16BE(offset + 12);
+  return typeOrLen <= 1500 || KNOWN_INNER_ETHERTYPES.has(typeOrLen);
+}
+
+/**
+ * 识别控制字后的内层以太网头时要求 EtherType 已知，避免把
+ * “00:00 开头的无控制字以太网帧”误判成控制字。
+ */
+function looksLikeEthernetII(buf: Buffer, offset: number): boolean {
+  if (offset + 14 > buf.length) return false;
+  return KNOWN_INNER_ETHERTYPES.has(buf.readUInt16BE(offset + 12));
+}
+
+function decodeMplsPayload(frame: Buffer, offset: number): PacketLayer[] {
+  if (offset >= frame.length) return [];
+
+  const version = frame[offset] >> 4;
+  if (version === 4 && offset + 20 <= frame.length) {
+    return decodeIpv4(frame, offset);
+  }
+  if (version === 6 && offset + 40 <= frame.length) {
+    return decodeIpv6(frame, offset);
+  }
+
+  // PW 场景：MPLS 栈底之后是 4B 控制字，再跟内层以太网帧。
+  if (
+    offset + 4 + 14 <= frame.length &&
+    frame.readUInt16BE(offset) === 0 &&
+    looksLikeEthernetII(frame, offset + 4)
+  ) {
+    return [
+      decodeControlWord(frame, offset),
+      ...decodeEthernetFrame(frame, offset + 4),
+    ];
+  }
+
+  // 部分 VPWS/raw 场景没有控制字，栈底标签后直接是以太网头。
+  if (looksLikeEthernet(frame, offset)) {
+    return decodeEthernetFrame(frame, offset);
+  }
+
+  const raw = rawLayer(frame.subarray(offset));
+  return raw ? [raw] : [];
+}
+
+function decodeMpls(frame: Buffer, offset: number): PacketLayer[] {
+  const layers: PacketLayer[] = [];
+  let pos = offset;
+  let bottom = false;
+
+  while (pos + 4 <= frame.length) {
+    const word = frame.readUInt32BE(pos);
+    const label = (word >>> 12) & 0xfffff;
+    const cos = (word >>> 9) & 0x07;
+    const s = (word >>> 8) & 0x01;
+    const ttl = word & 0xff;
+    layers.push(
+      layer(FieldType.MPLS, {
+        mpls: { label, cos, s, ttl },
+      }),
+    );
+    pos += 4;
+    if (s === 1) {
+      bottom = true;
+      break;
+    }
+  }
+
+  if (bottom && pos < frame.length) {
+    layers.push(...decodeMplsPayload(frame, pos));
+  }
+  return layers;
+}
+
+/**
+ * 从指定偏移解析一个以太网 II 帧（支持 VLAN/MPLS 递归）。
+ * 外层 802.3 帧仍由 decodeDot3 处理。
+ */
+function decodeEthernetFrame(frame: Buffer, start: number): PacketLayer[] {
+  const etherTypeOrLen = frame.readUInt16BE(start + 12);
+  const layers: PacketLayer[] = [
+    layer(FieldType.EthernetII, {
+      ether: {
+        dst: bufferToMac(frame, start),
+        src: bufferToMac(frame, start + 6),
+        type: etherTypeOrLen,
+      },
+    }),
+  ];
+
+  if (etherTypeOrLen <= 1500) {
+    const raw = rawLayer(
+      frame.subarray(
+        start + 14,
+        Math.min(frame.length, start + 14 + etherTypeOrLen),
+      ),
+    );
+    if (raw) layers.push(raw);
+    return layers;
+  }
+
+  let offset = start + 14;
+  let etherType = etherTypeOrLen;
+  while (
+    (etherType === ETHERTYPE_VLAN || etherType === ETHERTYPE_QINQ) &&
+    offset + 4 <= frame.length
+  ) {
+    const tci = frame.readUInt16BE(offset);
+    const innerType = frame.readUInt16BE(offset + 2);
+    layers.push(
+      layer(FieldType.VLAN, {
+        vlan: {
+          prio: (tci >> 13) & 0x07,
+          dei: (tci >> 12) & 0x01,
+          vlan: tci & 0x0fff,
+          type: innerType,
+        },
+      }),
+    );
+    offset += 4;
+    etherType = innerType;
+  }
+
+  if (etherType === ETHERTYPE_IPV4) {
+    layers.push(...decodeIpv4(frame, offset));
+  } else if (etherType === ETHERTYPE_IPV6) {
+    layers.push(...decodeIpv6(frame, offset));
+  } else if (etherType === ETHERTYPE_ARP) {
+    layers.push(decodeArp(frame.subarray(offset)));
+  } else if (
+    etherType === ETHERTYPE_MPLS ||
+    etherType === ETHERTYPE_MPLS_MULTICAST
+  ) {
+    const mpls = decodeMpls(frame, offset);
+    if (mpls.length > 0) {
+      layers.push(...mpls);
+    } else {
+      const raw = rawLayer(frame.subarray(offset));
+      if (raw) layers.push(raw);
+    }
+  } else {
+    const raw = rawLayer(frame.subarray(offset));
+    if (raw) layers.push(raw);
+  }
+  return layers;
+}
+
 // ------------------------------------------------------------------ 入口
 
 export function decodeFrame(frame: Buffer): PacketLayer[] {
@@ -513,49 +690,7 @@ export function decodeFrame(frame: Buffer): PacketLayer[] {
       return decodeDot3(frame, etherTypeOrLen);
     }
 
-    const layers: PacketLayer[] = [
-      layer(FieldType.EthernetII, {
-        ether: {
-          dst: bufferToMac(frame, 0),
-          src: bufferToMac(frame, 6),
-          type: etherTypeOrLen,
-        },
-      }),
-    ];
-
-    let offset = 14;
-    let etherType = etherTypeOrLen;
-    while (
-      (etherType === ETHERTYPE_VLAN || etherType === ETHERTYPE_QINQ) &&
-      offset + 4 <= frame.length
-    ) {
-      const tci = frame.readUInt16BE(offset);
-      const innerType = frame.readUInt16BE(offset + 2);
-      layers.push(
-        layer(FieldType.VLAN, {
-          vlan: {
-            prio: (tci >> 13) & 0x07,
-            dei: (tci >> 12) & 0x01,
-            vlan: tci & 0x0fff,
-            type: innerType,
-          },
-        }),
-      );
-      offset += 4;
-      etherType = innerType;
-    }
-
-    if (etherType === ETHERTYPE_IPV4) {
-      layers.push(...decodeIpv4(frame, offset));
-    } else if (etherType === ETHERTYPE_IPV6) {
-      layers.push(...decodeIpv6(frame, offset));
-    } else if (etherType === ETHERTYPE_ARP) {
-      layers.push(decodeArp(frame.subarray(offset)));
-    } else {
-      const raw = rawLayer(frame.subarray(offset));
-      if (raw) layers.push(raw);
-    }
-    return layers;
+    return decodeEthernetFrame(frame, 0);
   } catch {
     const raw = rawLayer(frame);
     return raw ? [raw] : [];

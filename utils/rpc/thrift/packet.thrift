@@ -20,7 +20,9 @@ enum FieldType {
   RAW  = 9,
   Dot3 = 10,
   LLC  = 11,
-  SNMP = 12
+  SNMP = 12,
+  MPLS = 13,
+  ControlWord = 14
 }
 
 struct EthernetII {
@@ -124,6 +126,19 @@ struct LLC {
     3: optional i16 ctrl
 }
 
+struct MPLS {
+    1: optional i32 label,   # 20-bit label value
+    2: optional i16 cos,     # 3-bit traffic class / EXP
+    3: optional i16 s,       # bottom-of-stack flag
+    4: optional i16 ttl
+}
+
+struct ControlWord {
+    1: optional i16 zero,      # 4-bit，固定 0
+    2: optional i16 reserved,  # 12-bit
+    3: optional i32 seq        # 16-bit sequence number
+}
+
 struct Varbind {
     1: optional string oid,        # 点分形式，如 "1.3.6.1.2.1.1.1.0"
     2: optional string value,      # 值字符串：INTEGER 为十进制数；OCTET STRING 为 UTF-8 文本
@@ -171,7 +186,9 @@ union Field {
     9: optional RAW raw,
     10: optional Dot3 dot3,
     11: optional LLC llc,
-    12: optional SNMP snmp
+    12: optional SNMP snmp,
+    13: optional MPLS mpls,
+    14: optional ControlWord control_word
 }
 
 struct FieldMeta {

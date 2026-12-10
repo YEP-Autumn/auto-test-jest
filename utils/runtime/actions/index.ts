@@ -9,12 +9,14 @@ import type { PortName } from "../../domain/topology/ports";
 import { formatPktList } from "../../domain/packet/format";
 import {
   matchARP,
+  matchControlWord,
   matchDot3,
   matchEthernetII,
   matchICMP,
   matchIPv4,
   matchIPv6,
   matchLLC,
+  matchMPLS,
   matchRaw,
   matchSNAP,
   matchSNMP,
@@ -355,7 +357,13 @@ export class PacketChecker implements Actuator {
       case 12: // SNMP
         return matchSNMP(field, actualField);
 
-      case 13: // SNAP
+      case 13: // MPLS
+        return matchMPLS(field, actualField);
+
+      case 14: // ControlWord
+        return matchControlWord(field, actualField);
+
+      case 15: // SNAP
         return matchSNAP(field, actualField);
 
       default:

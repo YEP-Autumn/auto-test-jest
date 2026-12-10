@@ -34,8 +34,9 @@ Renix 测试仪或 Scapy 网卡收发/抓取报文，通过**拓扑后端（topo
   `SshConnection`，对上暴露统一的 `exec` / `safeExec` 接口。
 - **声明式拓扑**：用 `dut("A", "D")`、`traffic("A")`、`link(...)`、`topo(...)` 描述连线，
   `LinkConstraint` 提供可复用的内置拓扑。
-- **报文构造与校验**：`PacketBuilder` 逐步拼装 Ethernet / VLAN / IPv4 / IPv6 / ARP /
-  TCP / UDP / ICMP / LLC / SNMP / RAW，配合 `PacketSender`、`PacketChecker` 完成收发校验。
+- **报文构造与校验**：`PacketBuilder` 逐步拼装 Ethernet / VLAN / MPLS / ControlWord /
+  IPv4 / IPv6 / ARP / TCP / UDP / ICMP / LLC / SNMP / RAW，配合 `PacketSender`、`PacketChecker`
+  完成收发校验。
 - **自动生成 Thrift 代码**：报文的线格式由 `utils/rpc/thrift/packet.thrift` 定义，
   `postinstall` / `pretest` 自动生成，生成物由脚本自动维护。
 - **失败用例重试**：`npm run gen-failed` 从最新 HTML 报告提取失败用例，生成
@@ -329,8 +330,8 @@ DUT 的 `portList` 自动替换为真实端口名。若命令用到了该设备�
 
 ### 报文构造（`PacketBuilder`）
 
-支持逐层拼装：`setEthernet` / `setVLAN` / `setIPv4` / `setIPv6` / `setARP` / `setTCP` /
-`setUDP` / `setICMP` / `setLLC` / `setSNMP` / `setRaw`。
+支持逐层拼装：`setEthernet` / `setVLAN` / `setMPLS` / `setControlWord` / `setIPv4` /
+`setIPv6` / `setARP` / `setTCP` / `setUDP` / `setICMP` / `setLLC` / `setSNMP` / `setRaw`。
 
 发送参数 `PacketSendParam`：
 

@@ -69,6 +69,8 @@ gRPC 网关参数在 `config/env/default.json` 的 `traffic.streamControl` 中�
 | 抓包读取               | ✅ thrift PacketList          | ✅ ReadByIndex + pcap 批量下载                                    |
 | 发送报文               | ✅ thrift + modifier/transmit | ✅ template/channel + `TrafficService.Start`（默认）              |
 | Dot3 / LLC / SNAP 发送 | ✅                            | ✅ `HeaderType.DOT3/LLC/SNAP` + `payload`（RAW 用 `blob/custom`） |
+| MPLS 发送 / 解码       | ✅ thrift MPLS                | ✅ `HeaderType.MPLS` / 抓包解码                                   |
+| ControlWord 发送/解码  | ✅ thrift ControlWord         | ⛔ 发送（无对应 HeaderType）/ ✅ 抓包解码                         |
 | IPv4/TCP options       | ✅ thrift options             | ✅ `HeaderOption[]` + 自动 IHL/data_off                           |
 | SNMP 发送              | ✅                            | ✅ 固定 43B 模板 + 可变 PDU `payload: custom`                     |
 | SNMP 解码              | ✅                            | ✅ v1/v2c/v3（抓包校验）                                          |
@@ -243,6 +245,8 @@ testHelper.addPktSender({
 - 旧入口 `utils/stream/**`、`utils/test-helper.ts`、`utils/controller/**`、`RenixPort` 已删除。
 - `ModifierField` / `TransmitMode` 等类型由 `@/utils` 统一导出，
   定义在 `utils/domain/packet/types.ts`。
-- 支持解码：Ethernet / VLAN / IPv4 / IPv6 / TCP / UDP / ICMP / ARP / Dot3 / LLC / SNAP，
-  以及 IPv4/IPv6 上的 SNMP v1/v2c/v3（用于 Storm Control Trap 用例）。
+- 支持解码：Ethernet / VLAN / MPLS / ControlWord / IPv4 / IPv6 / TCP / UDP / ICMP / ARP /
+  Dot3 / LLC / SNAP，以及 IPv4/IPv6 上的 SNMP v1/v2c/v3（用于 Storm Control Trap 用例）。
+- `PacketBuilder` 新增 `setMPLS({ label, cos, s, ttl })` / `setControlWord({ zero, reserved, seq })`；
+  `matchMPLS()` / `matchControlWord()` 已接入 `PacketChecker`。
 - `PacketBuilder` 新增 `setSNAP({ oui, pid })`；`matchSNAP()` 已接入 `PacketChecker`。

@@ -9,7 +9,7 @@
  * 因此 packet/match 与 packet/format 可以继续直接复用。
  */
 
-/** 协议层类型，数值与原 thrift FieldType 保持一致 */
+/** 协议层类型，数值与原 thrift FieldType 保持一致（SNAP 除外，见下） */
 export enum FieldType {
   EthernetII = 1,
   VLAN = 2,
@@ -23,13 +23,16 @@ export enum FieldType {
   Dot3 = 10,
   LLC = 11,
   SNMP = 12,
-  SNAP = 13,
+  MPLS = 13,
+  ControlWord = 14,
+  /** SNAP 在 thrift 中没有对应结构，为避免与 MPLS=13 冲突顺延为 15 */
+  SNAP = 15,
 }
 
 /**
  * 单个协议层。
  * field 里只会有且仅有一个非空键：ether / vlan / ipv4 / ipv6 / arp / tcp /
- * udp / icmp / raw / dot3 / llc / snmp。
+ * udp / icmp / raw / dot3 / llc / snmp / mpls / control_word / snap。
  */
 export interface PacketLayer {
   type: FieldType;
@@ -65,6 +68,25 @@ export interface VLANOptions {
   dei?: number;
   vlan?: number;
   type?: number;
+}
+
+export interface MPLSOptions {
+  /** 20-bit label value */
+  label?: number;
+  /** 3-bit traffic class / EXP */
+  cos?: number;
+  /** bottom-of-stack flag，栈底为 1 */
+  s?: number;
+  ttl?: number;
+}
+
+export interface ControlWordOptions {
+  /** 4-bit，固定 0 */
+  zero?: number;
+  /** 12-bit */
+  reserved?: number;
+  /** 16-bit sequence number */
+  seq?: number;
 }
 
 /**
@@ -437,6 +459,24 @@ export class PacketBuilder {
     this.layers.push({
       type: FieldType.SNMP,
       field: { snmp: { ...options } },
+    });
+    return this;
+  }
+
+  /** 设置一个 MPLS 标签；多层标签按调用顺序压栈 */
+  setMPLS(options: MPLSOptions = {}): PacketBuilder {
+    this.layers.push({
+      type: FieldType.MPLS,
+      field: { mpls: { ...options } },
+    });
+    return this;
+  }
+
+  /** 设置 PWE3 控制字（zero / reserved / seq） */
+  setControlWord(options: ControlWordOptions = {}): PacketBuilder {
+    this.layers.push({
+      type: FieldType.ControlWord,
+      field: { control_word: { ...options } },
     });
     return this;
   }

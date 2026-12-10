@@ -2,20 +2,16 @@
 
 - 脚本目录：`test/feature/17-NETWORK_VIRTUALIZATION/06-evpn/`
 - 用例文档目录：`docs/test-cases/feature/17-NETWORK_VIRTUALIZATION/06-evpn/`
-- 脚本数量：5
-- 用例文档数量：5
+- 脚本数量：4
+- 用例文档数量：4
 - 上级索引：[README.md](../README.md)
 
 ## 子目录索引
 
-当前目录无子目录。
+| 子目录 | 目录索引 | 脚本数量 | 用例文档数量 |
+| --- | --- | --- | --- |
+| `func/` | [`func/README.md`](func/README.md) | 4 | 4 |
 
 ## 脚本
 
-| 脚本 | 用例文档 | 状态 |
-| --- | --- | --- |
-| `0010-NETWORK_VIRTUALIZATION-EVPN.test.ts` | [0010-NETWORK_VIRTUALIZATION-EVPN.md](0010-NETWORK_VIRTUALIZATION-EVPN.md) | 已有文档 |
-| `0020-NETWORK_VIRTUALIZATION-EVPN.test.ts` | [0020-NETWORK_VIRTUALIZATION-EVPN.md](0020-NETWORK_VIRTUALIZATION-EVPN.md) | 已有文档 |
-| `0030-NETWORK_VIRTUALIZATION-EVPN.test.ts` | [0030-NETWORK_VIRTUALIZATION-EVPN.md](0030-NETWORK_VIRTUALIZATION-EVPN.md) | 已有文档 |
-| `0040-NETWORK_VIRTUALIZATION-EVPN.test.ts` | [0040-NETWORK_VIRTUALIZATION-EVPN.md](0040-NETWORK_VIRTUALIZATION-EVPN.md) | 已有文档 |
-| `0050-NETWORK_VIRTUALIZATION-EVPN.test.ts` | [0050-NETWORK_VIRTUALIZATION-EVPN.md](0050-NETWORK_VIRTUALIZATION-EVPN.md) | 已有文档 |
+当前目录无直属脚本。

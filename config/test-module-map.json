@@ -1493,7 +1493,9 @@
           "ug": "17.1",
           "title": "VXLAN配置",
           "types": [
-            "func"
+            "cli",
+            "neg",
+            "traffic"
           ]
         },
         {
@@ -1501,7 +1503,8 @@
           "ug": "17.2",
           "title": "NVGRE配置",
           "types": [
-            "func"
+            "cli",
+            "neg"
           ]
         },
         {
@@ -1509,7 +1512,8 @@
           "ug": "17.3",
           "title": "GENEVE配置",
           "types": [
-            "func"
+            "cli",
+            "neg"
           ]
         },
         {
@@ -1517,7 +1521,8 @@
           "ug": "17.4",
           "title": "Overlay配置",
           "types": [
-            "func"
+            "cli",
+            "neg"
           ]
         },
         {
@@ -1525,7 +1530,7 @@
           "ug": "17.5",
           "title": "OVSDB配置",
           "types": [
-            "func"
+            "neg"
           ]
         },
         {
@@ -1533,7 +1538,10 @@
           "ug": "17.6",
           "title": "EVPN配置",
           "types": [
-            "func"
+            "func",
+            "cli",
+            "neg",
+            "traffic"
           ]
         }
       ]
@@ -1548,7 +1556,8 @@
           "ug": "18.1",
           "title": "基于优先级的流量控制配置",
           "types": [
-            "func"
+            "func",
+            "neg"
           ]
         },
         {
@@ -1556,7 +1565,9 @@
           "ug": "18.2",
           "title": "EFD配置",
           "types": [
-            "func"
+            "func",
+            "cli",
+            "neg"
           ]
         },
         {
@@ -1564,7 +1575,9 @@
           "ug": "18.3",
           "title": "ECN配置",
           "types": [
-            "func"
+            "cli",
+            "neg",
+            "spec"
           ]
         }
       ]

@@ -526,7 +526,9 @@
           "ug": "6.1",
           "title": "IP组播路由配置",
           "types": [
-            "func"
+            "func",
+            "neg",
+            "spec"
           ]
         },
         {
@@ -534,7 +536,9 @@
           "ug": "6.2",
           "title": "IGMP配置",
           "types": [
-            "func"
+            "func",
+            "cli",
+            "neg"
           ]
         },
         {
@@ -542,7 +546,9 @@
           "ug": "6.3",
           "title": "PIM-SM配置",
           "types": [
-            "func"
+            "func",
+            "cli",
+            "traffic"
           ]
         },
         {
@@ -550,7 +556,9 @@
           "ug": "6.4",
           "title": "PIM-DM配置",
           "types": [
-            "func"
+            "cli",
+            "neg",
+            "traffic"
           ]
         },
         {
@@ -558,7 +566,9 @@
           "ug": "6.5",
           "title": "IGMP Snooping配置",
           "types": [
-            "func"
+            "func",
+            "neg",
+            "traffic"
           ]
         },
         {
@@ -566,7 +576,9 @@
           "ug": "6.6",
           "title": "MVR配置",
           "types": [
-            "func"
+            "func",
+            "neg",
+            "traffic"
           ]
         }
       ]

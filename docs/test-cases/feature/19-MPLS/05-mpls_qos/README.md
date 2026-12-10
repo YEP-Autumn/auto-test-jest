@@ -1,14 +1,16 @@
-# 05-mpls_qos MPLS QoS配置
+# MPLS QoS配置
 
 - 脚本目录：`test/feature/19-MPLS/05-mpls_qos/`
 - 用例文档目录：`docs/test-cases/feature/19-MPLS/05-mpls_qos/`
-- 脚本数量：0
-- 用例文档数量：0
+- 脚本数量：4
+- 用例文档数量：4
 - 上级索引：[README.md](../README.md)
 
 ## 子目录索引
 
-当前目录无子目录。
+| 子目录 | 目录索引 | 脚本数量 | 用例文档数量 |
+| --- | --- | --- | --- |
+| `cli/` | [`cli/README.md`](cli/README.md) | 4 | 4 |
 
 ## 脚本
 

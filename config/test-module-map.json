@@ -732,18 +732,12 @@
         {
           "id": "10-dot1x",
           "ug": "7.10",
-          "title": "Dot1x配置",
-          "types": [
-            "func"
-          ]
+          "title": "Dot1x配置"
         },
         {
           "id": "11-guest_vlan",
           "ug": "7.11",
-          "title": "Guest VLAN配置",
-          "types": [
-            "func"
-          ]
+          "title": "Guest VLAN配置"
         },
         {
           "id": "12-arp_inspection",
@@ -792,10 +786,7 @@
         {
           "id": "16-aaa",
           "ug": "7.16",
-          "title": "AAA配置",
-          "types": [
-            "func"
-          ]
+          "title": "AAA配置"
         },
         {
           "id": "17-port_isolation",
@@ -1386,18 +1377,12 @@
         {
           "id": "05-g_8031",
           "ug": "16.5",
-          "title": "G.8031配置",
-          "types": [
-            "func"
-          ]
+          "title": "G.8031配置"
         },
         {
           "id": "06-g_8032",
           "ug": "16.6",
-          "title": "G.8032配置",
-          "types": [
-            "func"
-          ]
+          "title": "G.8032配置"
         },
         {
           "id": "07-udld",
@@ -1645,8 +1630,7 @@
               "title": "MPLS 与 VLAN 映射",
               "types": [
                 "cli",
-                "neg",
-                "traffic"
+                "neg"
               ]
             },
             {
@@ -1663,27 +1647,21 @@
               "title": "BPDU AC",
               "types": [
                 "cli",
-                "neg",
-                "spec",
-                "traffic"
+                "neg"
               ]
             },
             {
               "id": "06-mpls_stacking_vlan_ac",
               "title": "Stacking VLAN AC",
               "types": [
-                "func",
-                "cli",
-                "neg",
-                "traffic"
+                "func"
               ]
             },
             {
               "id": "07-mpls_load_balance",
               "title": "MPLS 负载分担",
               "types": [
-                "neg",
-                "traffic"
+                "neg"
               ]
             }
           ]
@@ -1693,9 +1671,7 @@
           "ug": "19.3",
           "title": "VPLS配置",
           "types": [
-            "func",
-            "neg",
-            "traffic"
+            "func"
           ]
         },
         {
@@ -1703,9 +1679,7 @@
           "ug": "19.4",
           "title": "VPWS配置",
           "types": [
-            "func",
-            "cli",
-            "traffic"
+            "func"
           ]
         },
         {
@@ -1721,10 +1695,8 @@
           "ug": "19.6",
           "title": "L3VPN配置",
           "types": [
-            "func",
             "cli",
-            "neg",
-            "traffic"
+            "neg"
           ]
         },
         {

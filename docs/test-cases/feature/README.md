@@ -2,7 +2,7 @@
 
 - 脚本目录：`test/feature/`
 - 用例文档目录：`docs/test-cases/feature/`
-- 脚本数量：1099
+- 脚本数量：1032
 - 模块数量：19
 - 上级索引：[docs/test-cases/README.md](../README.md)
 
@@ -27,5 +27,5 @@
 | 16-RELIABILITY 可靠性 | [`16-RELIABILITY/README.md`](16-RELIABILITY/README.md) | 80 | 80 |
 | 17-NETWORK_VIRTUALIZATION 网络虚拟化 | [`17-NETWORK_VIRTUALIZATION/README.md`](17-NETWORK_VIRTUALIZATION/README.md) | 33 | 33 |
 | 18-INTELLIGENT_LOSSLESS 智能无损网络 | [`18-INTELLIGENT_LOSSLESS/README.md`](18-INTELLIGENT_LOSSLESS/README.md) | 13 | 13 |
-| 19-MPLS MPLS | [`19-MPLS/README.md`](19-MPLS/README.md) | 110 | 110 |
+| 19-MPLS MPLS | [`19-MPLS/README.md`](19-MPLS/README.md) | 43 | 43 |
 | 20-STACKING 堆叠 | [`20-STACKING/README.md`](20-STACKING/README.md) | 4 | 4 |

@@ -1,14 +1,16 @@
-# 07-mpls_sr MPLS SR配置
+# MPLS SR配置
 
 - 脚本目录：`test/feature/19-MPLS/07-mpls_sr/`
 - 用例文档目录：`docs/test-cases/feature/19-MPLS/07-mpls_sr/`
-- 脚本数量：0
-- 用例文档数量：0
+- 脚本数量：2
+- 用例文档数量：2
 - 上级索引：[README.md](../README.md)
 
 ## 子目录索引
 
-当前目录无子目录。
+| 子目录 | 目录索引 | 脚本数量 | 用例文档数量 |
+| --- | --- | --- | --- |
+| `neg/` | [`neg/README.md`](neg/README.md) | 2 | 2 |
 
 ## 脚本
 

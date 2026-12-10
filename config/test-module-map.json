@@ -127,7 +127,10 @@
           "ug": "3.1",
           "title": "接口配置",
           "types": [
-            "func"
+            "func",
+            "cli",
+            "neg",
+            "traffic"
           ]
         },
         {
@@ -135,7 +138,7 @@
           "ug": "3.2",
           "title": "接口组速率配置",
           "types": [
-            "func"
+            "neg"
           ]
         },
         {
@@ -147,21 +150,30 @@
               "id": "01-vlan_subif",
               "title": "VLAN子接口",
               "types": [
-                "func"
+                "func",
+                "cli",
+                "neg",
+                "traffic"
               ]
             },
             {
               "id": "02-routed_port",
               "title": "路由端口",
               "types": [
-                "func"
+                "func",
+                "cli",
+                "neg",
+                "traffic"
               ]
             },
             {
               "id": "03-vlan_interface",
               "title": "VLAN三层接口",
               "types": [
-                "func"
+                "func",
+                "cli",
+                "neg",
+                "traffic"
               ]
             }
           ]
@@ -171,7 +183,9 @@
           "ug": "3.4",
           "title": "接口Errdisable配置",
           "types": [
-            "func"
+            "cli",
+            "neg",
+            "traffic"
           ]
         },
         {
@@ -179,7 +193,10 @@
           "ug": "3.5",
           "title": "MAC表配置",
           "types": [
-            "func"
+            "func",
+            "cli",
+            "neg",
+            "traffic"
           ]
         },
         {
@@ -187,7 +204,10 @@
           "ug": "3.6",
           "title": "VLAN配置",
           "types": [
-            "func"
+            "cli",
+            "neg",
+            "spec",
+            "traffic"
           ]
         },
         {
@@ -195,7 +215,9 @@
           "ug": "3.7",
           "title": "Voice VLAN配置",
           "types": [
-            "func"
+            "cli",
+            "neg",
+            "traffic"
           ]
         },
         {
@@ -203,7 +225,9 @@
           "ug": "3.8",
           "title": "VLAN划分配置",
           "types": [
-            "func"
+            "cli",
+            "neg",
+            "traffic"
           ]
         },
         {
@@ -215,14 +239,19 @@
               "id": "01-vlan_mapping",
               "title": "VLAN转换",
               "types": [
-                "func"
+                "cli",
+                "neg",
+                "spec",
+                "traffic"
               ]
             },
             {
               "id": "02-dot1q_tunnel",
               "title": "802.1Q Tunneling / QinQ",
               "types": [
-                "func"
+                "cli",
+                "neg",
+                "traffic"
               ]
             }
           ]
@@ -232,7 +261,10 @@
           "ug": "3.10",
           "title": "链路聚合配置",
           "types": [
-            "func"
+            "func",
+            "cli",
+            "neg",
+            "traffic"
           ]
         },
         {
@@ -240,7 +272,9 @@
           "ug": "3.11",
           "title": "流量控制配置",
           "types": [
-            "func"
+            "func",
+            "cli",
+            "neg"
           ]
         },
         {
@@ -252,21 +286,27 @@
               "id": "01-action_shutdown",
               "title": "shutdown 动作",
               "types": [
-                "func"
+                "neg",
+                "spec",
+                "traffic"
               ]
             },
             {
               "id": "02-action_trap",
               "title": "trap 动作",
               "types": [
-                "func"
+                "neg",
+                "spec",
+                "traffic"
               ]
             },
             {
               "id": "03-recovery_errdisable",
               "title": "Errdisable 恢复",
               "types": [
-                "func"
+                "cli",
+                "neg",
+                "traffic"
               ]
             }
           ]
@@ -276,7 +316,8 @@
           "ug": "3.13",
           "title": "环路检测配置",
           "types": [
-            "func"
+            "cli",
+            "neg"
           ]
         },
         {
@@ -284,7 +325,9 @@
           "ug": "3.14",
           "title": "二层协议隧道配置",
           "types": [
-            "func"
+            "cli",
+            "neg",
+            "traffic"
           ]
         },
         {
@@ -292,7 +335,9 @@
           "ug": "3.15",
           "title": "MSTP配置",
           "types": [
-            "func"
+            "cli",
+            "neg",
+            "traffic"
           ]
         },
         {
@@ -300,7 +345,9 @@
           "ug": "3.16",
           "title": "MLAG配置",
           "types": [
-            "func"
+            "func",
+            "neg",
+            "traffic"
           ]
         },
         {
@@ -308,7 +355,9 @@
           "ug": "3.17",
           "title": "HASH负载均衡配置",
           "types": [
-            "func"
+            "cli",
+            "neg",
+            "traffic"
           ]
         },
         {
@@ -316,7 +365,9 @@
           "ug": "3.18",
           "title": "PORT-XCONNECT配置",
           "types": [
-            "func"
+            "cli",
+            "neg",
+            "traffic"
           ]
         }
       ]
@@ -593,7 +644,10 @@
           "ug": "7.1",
           "title": "端口安全配置",
           "types": [
-            "func"
+            "cli",
+            "neg",
+            "spec",
+            "traffic"
           ]
         },
         {
@@ -601,7 +655,10 @@
           "ug": "7.2",
           "title": "VLAN安全配置",
           "types": [
-            "func"
+            "func",
+            "cli",
+            "neg",
+            "traffic"
           ]
         },
         {
@@ -610,7 +667,9 @@
           "title": "时间段配置",
           "types": [
             "func",
-            "cli"
+            "cli",
+            "neg",
+            "traffic"
           ]
         },
         {
@@ -618,8 +677,9 @@
           "ug": "7.4",
           "title": "访问控制列表配置",
           "types": [
-            "func",
-            "cli"
+            "cli",
+            "neg",
+            "traffic"
           ]
         },
         {
@@ -627,8 +687,9 @@
           "ug": "7.5",
           "title": "扩展访问控制列表配置",
           "types": [
-            "func",
-            "cli"
+            "cli",
+            "neg",
+            "traffic"
           ]
         },
         {
@@ -636,8 +697,8 @@
           "ug": "7.6",
           "title": "IPv6访问控制列表配置",
           "types": [
-            "func",
-            "cli"
+            "cli",
+            "neg"
           ]
         },
         {
@@ -645,7 +706,8 @@
           "ug": "7.7",
           "title": "Port-Group配置",
           "types": [
-            "func"
+            "cli",
+            "neg"
           ]
         },
         {
@@ -653,7 +715,8 @@
           "ug": "7.8",
           "title": "VLAN-Group配置",
           "types": [
-            "func"
+            "cli",
+            "neg"
           ]
         },
         {
@@ -661,7 +724,9 @@
           "ug": "7.9",
           "title": "COPP控制面策略配置",
           "types": [
-            "func"
+            "func",
+            "cli",
+            "neg"
           ]
         },
         {
@@ -685,7 +750,10 @@
           "ug": "7.12",
           "title": "ARP Inspection配置",
           "types": [
-            "func"
+            "func",
+            "cli",
+            "neg",
+            "traffic"
           ]
         },
         {
@@ -693,7 +761,10 @@
           "ug": "7.13",
           "title": "DHCP Snooping配置",
           "types": [
-            "func"
+            "func",
+            "cli",
+            "neg",
+            "traffic"
           ]
         },
         {
@@ -701,7 +772,10 @@
           "ug": "7.14",
           "title": "IP Source Guard配置",
           "types": [
-            "func"
+            "func",
+            "cli",
+            "neg",
+            "traffic"
           ]
         },
         {
@@ -709,7 +783,10 @@
           "ug": "7.15",
           "title": "私有VLAN配置",
           "types": [
-            "func"
+            "func",
+            "cli",
+            "neg",
+            "traffic"
           ]
         },
         {
@@ -725,7 +802,10 @@
           "ug": "7.17",
           "title": "端口隔离配置",
           "types": [
-            "func"
+            "func",
+            "cli",
+            "neg",
+            "traffic"
           ]
         },
         {
@@ -733,7 +813,10 @@
           "ug": "7.18",
           "title": "DDoS配置",
           "types": [
-            "func"
+            "func",
+            "cli",
+            "neg",
+            "traffic"
           ]
         },
         {
@@ -741,7 +824,8 @@
           "ug": "7.19",
           "title": "Key Chain配置",
           "types": [
-            "func"
+            "cli",
+            "neg"
           ]
         },
         {
@@ -749,7 +833,9 @@
           "ug": "7.20",
           "title": "Port-Block配置",
           "types": [
-            "func"
+            "cli",
+            "neg",
+            "traffic"
           ]
         },
         {
@@ -757,7 +843,8 @@
           "ug": "7.21",
           "title": "MACSec配置",
           "types": [
-            "func"
+            "cli",
+            "neg"
           ]
         },
         {
@@ -765,8 +852,8 @@
           "ug": "7.22",
           "title": "全局ACL配置",
           "types": [
-            "func",
-            "cli"
+            "cli",
+            "neg"
           ]
         }
       ]
@@ -1437,28 +1524,28 @@
               "id": "03-mpls_vlan_mapping",
               "title": "MPLS 与 VLAN 映射",
               "types": [
-                "traffic",
                 "cli",
-                "neg"
+                "neg",
+                "traffic"
               ]
             },
             {
               "id": "04-mpls_ac_vlan_range",
               "title": "AC VLAN 范围",
               "types": [
-                "traffic",
                 "cli",
-                "neg"
+                "neg",
+                "traffic"
               ]
             },
             {
               "id": "05-mpls_bpdu_ac",
               "title": "BPDU AC",
               "types": [
-                "traffic",
                 "cli",
+                "neg",
                 "spec",
-                "neg"
+                "traffic"
               ]
             },
             {
@@ -1475,8 +1562,8 @@
               "id": "07-mpls_load_balance",
               "title": "MPLS 负载分担",
               "types": [
-                "traffic",
-                "neg"
+                "neg",
+                "traffic"
               ]
             }
           ]

@@ -2,13 +2,15 @@
 
 - 脚本目录：`test/feature/07-SECURITY/18-ddos/`
 - 用例文档目录：`docs/test-cases/feature/07-SECURITY/18-ddos/`
-- 脚本数量：0
-- 用例文档数量：0
+- 脚本数量：1
+- 用例文档数量：1
 - 上级索引：[README.md](../README.md)
 
 ## 子目录索引
 
-当前目录无子目录。
+| 子目录 | 目录索引 | 脚本数量 | 用例文档数量 |
+| --- | --- | --- | --- |
+| `func/` | [`func/README.md`](func/README.md) | 1 | 1 |
 
 ## 脚本
 

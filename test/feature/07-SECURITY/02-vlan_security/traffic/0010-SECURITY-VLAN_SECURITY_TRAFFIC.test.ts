@@ -1,0 +1,108 @@
+import {
+  GreaterThan,
+  LinkConstraint,
+  PacketBuilder,
+  Port,
+  StreamPort,
+  TestHelper,
+  TransmitMode,
+} from "@/utils";
+
+jest.setTimeout(1000 * 60 * 10);
+
+let testHelper: TestHelper;
+
+beforeAll(async () => {
+  testHelper = await new TestHelper(
+    LinkConstraint.one_device_topo_links_type_1,
+  ).init();
+});
+
+afterAll(async () => {
+  await testHelper.destroy();
+});
+
+/**
+ *
+ *                          +--------+
+ *  StreamPort.A <=> PortA--|  DUTA  |--PortB <=> StreamPort.B
+ *                          +--------+
+ */
+test("VLAN MAC 数量达到上限后丢弃后续报文", async () => {
+  testHelper.ExecConfigDutA([
+    "configure terminal",
+    "vlan database",
+    "vlan 2",
+    "vlan 2 mac-limit maximum 1",
+    "vlan 2 mac-limit action discard",
+    "exit",
+    `interface ${Port.A}`,
+    "switchport mode access",
+    "switchport access vlan 2",
+    "exit",
+    `interface ${Port.B}`,
+    "switchport mode access",
+    "switchport access vlan 2",
+    "end",
+  ]);
+
+  const first = new PacketBuilder()
+    .setEthernet({
+      dst: "ff:ff:ff:ff:ff:ff",
+      src: "0011.2233.4401",
+      type: 0x0800,
+    })
+    .setIPv4({ src: "10.0.0.1", dst: "255.255.255.255" });
+
+  const second = new PacketBuilder()
+    .setEthernet({
+      dst: "ff:ff:ff:ff:ff:ff",
+      src: "0011.2233.4402",
+      type: 0x0800,
+    })
+    .setIPv4({ src: "10.0.0.2", dst: "255.255.255.255" });
+
+  testHelper.startCapture(StreamPort.B);
+  testHelper.addPktSender({
+    port: StreamPort.A,
+    packet: first,
+    transmit_param: { mode: TransmitMode.STEP, param: { step_count: 5 } },
+  });
+  testHelper.addPktChecker({
+    port: StreamPort.B,
+    packet: first,
+    expected_count: GreaterThan(0),
+  });
+  testHelper.sleep(1000);
+
+  testHelper.addPktSender({
+    port: StreamPort.A,
+    packet: second,
+    transmit_param: { mode: TransmitMode.STEP, param: { step_count: 10 } },
+  });
+  testHelper.addPktChecker({
+    port: StreamPort.B,
+    packet: second,
+    expected_count: 0,
+  });
+
+  testHelper.CleanConfigDutA([
+    "configure terminal",
+    "vlan database",
+    "no vlan 2 mac-limit action",
+    "no vlan 2 mac-limit maximum",
+    "no vlan 2",
+    "exit",
+    `interface ${Port.A}`,
+    "no switchport access vlan",
+    "switchport mode access",
+    "exit",
+    `interface ${Port.B}`,
+    "no switchport access vlan",
+    "switchport mode access",
+    "end",
+  ]);
+
+  await testHelper.startTest();
+  expect(testHelper.result()).toBeTruthy();
+});

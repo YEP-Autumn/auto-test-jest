@@ -406,14 +406,19 @@
               "id": "01-ip_route_basic",
               "title": "IP路由基础",
               "types": [
-                "func"
+                "func",
+                "cli",
+                "neg",
+                "traffic"
               ]
             },
             {
               "id": "02-ip_route_rnh",
               "title": "递归下一跳",
               "types": [
-                "func"
+                "cli",
+                "neg",
+                "traffic"
               ]
             }
           ]
@@ -423,7 +428,9 @@
           "ug": "5.2",
           "title": "RIP配置",
           "types": [
-            "func"
+            "func",
+            "cli",
+            "neg"
           ]
         },
         {
@@ -436,7 +443,9 @@
               "title": "OSPF基础",
               "types": [
                 "func",
-                "cli"
+                "cli",
+                "neg",
+                "traffic"
               ]
             },
             {
@@ -454,7 +463,8 @@
           "ug": "5.4",
           "title": "Prefix List配置",
           "types": [
-            "func"
+            "cli",
+            "neg"
           ]
         },
         {
@@ -462,7 +472,8 @@
           "ug": "5.5",
           "title": "Route Map配置",
           "types": [
-            "func"
+            "cli",
+            "neg"
           ]
         },
         {
@@ -470,7 +481,9 @@
           "ug": "5.6",
           "title": "策略路由(PBR)配置",
           "types": [
-            "func"
+            "func",
+            "neg",
+            "traffic"
           ]
         },
         {
@@ -483,7 +496,9 @@
               "title": "BGP多实例",
               "types": [
                 "func",
-                "cli"
+                "cli",
+                "neg",
+                "traffic"
               ]
             }
           ]
@@ -493,7 +508,10 @@
           "ug": "5.8",
           "title": "ISIS配置",
           "types": [
-            "func"
+            "func",
+            "cli",
+            "neg",
+            "traffic"
           ]
         }
       ]

@@ -11,7 +11,6 @@
 | 子目录 | 目录索引 | 脚本数量 | 用例文档数量 |
 | --- | --- | --- | --- |
 | `01-bgp_multiple_instance/` | [`01-bgp_multiple_instance/README.md`](01-bgp_multiple_instance/README.md) | 25 | 25 |
-| `01-bgp_multiple_instance_cli/` | [`01-bgp_multiple_instance_cli/README.md`](01-bgp_multiple_instance_cli/README.md) | 0 | 0 |
 
 ## 脚本
 

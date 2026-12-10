@@ -2,22 +2,16 @@
 
 - 脚本目录：`test/feature/05-IP_ROUTE/01-ip_unicast_route/01-ip_route_basic/`
 - 用例文档目录：`docs/test-cases/feature/05-IP_ROUTE/01-ip_unicast_route/01-ip_route_basic/`
-- 脚本数量：7
-- 用例文档数量：7
+- 脚本数量：3
+- 用例文档数量：3
 - 上级索引：[README.md](../README.md)
 
 ## 子目录索引
 
-当前目录无子目录。
+| 子目录 | 目录索引 | 脚本数量 | 用例文档数量 |
+| --- | --- | --- | --- |
+| `func/` | [`func/README.md`](func/README.md) | 3 | 3 |
 
 ## 脚本
 
-| 脚本 | 用例文档 | 状态 |
-| --- | --- | --- |
-| `0010-IP_ROUTE-BASIC.test.ts` | [0010-IP_ROUTE-BASIC.md](0010-IP_ROUTE-BASIC.md) | 已有文档 |
-| `0020-IP_ROUTE-BASIC.test.ts` | [0020-IP_ROUTE-BASIC.md](0020-IP_ROUTE-BASIC.md) | 已有文档 |
-| `0030-IP_ROUTE-BASIC.test.ts` | [0030-IP_ROUTE-BASIC.md](0030-IP_ROUTE-BASIC.md) | 已有文档 |
-| `0040-IP_ROUTE-BASIC.test.ts` | [0040-IP_ROUTE-BASIC.md](0040-IP_ROUTE-BASIC.md) | 已有文档 |
-| `0050-IP_ROUTE-BASIC.test.ts` | [0050-IP_ROUTE-BASIC.md](0050-IP_ROUTE-BASIC.md) | 已有文档 |
-| `0060-IP_ROUTE-BASIC.test.ts` | [0060-IP_ROUTE-BASIC.md](0060-IP_ROUTE-BASIC.md) | 已有文档 |
-| `0070-IP_ROUTE-BASIC.test.ts` | [0070-IP_ROUTE-BASIC.md](0070-IP_ROUTE-BASIC.md) | 已有文档 |
+当前目录无直属脚本。

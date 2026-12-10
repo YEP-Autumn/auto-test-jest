@@ -2,7 +2,7 @@
 
 - 脚本目录：`test/feature/`
 - 用例文档目录：`docs/test-cases/feature/`
-- 脚本数量：1032
+- 脚本数量：1044
 - 模块数量：19
 - 上级索引：[docs/test-cases/README.md](../README.md)
 
@@ -11,7 +11,7 @@
 | 模块 | 目录索引 | 脚本数量 | 用例文档数量 |
 | --- | --- | --- | --- |
 | 02-BASIC 基础配置 | [`02-BASIC/README.md`](02-BASIC/README.md) | 37 | 37 |
-| 03-ETHERNET 以太网 | [`03-ETHERNET/README.md`](03-ETHERNET/README.md) | 195 | 195 |
+| 03-ETHERNET 以太网 | [`03-ETHERNET/README.md`](03-ETHERNET/README.md) | 207 | 207 |
 | 04-IP_SERVICE IP业务 | [`04-IP_SERVICE/README.md`](04-IP_SERVICE/README.md) | 36 | 36 |
 | 05-IP_ROUTE IP路由 | [`05-IP_ROUTE/README.md`](05-IP_ROUTE/README.md) | 141 | 141 |
 | 06-MULTICAST 组播 | [`06-MULTICAST/README.md`](06-MULTICAST/README.md) | 35 | 35 |

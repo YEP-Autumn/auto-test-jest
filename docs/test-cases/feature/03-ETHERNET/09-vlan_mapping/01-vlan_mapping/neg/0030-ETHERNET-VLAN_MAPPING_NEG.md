@@ -1,73 +1,398 @@
-# dot1q mapped-vlan 超出 1-4094 被拒绝
+# 含 raw-vlan untagged 的映射表不能应用到 trunk VLAN 转换接口
 
-> 依据 `../../spec/test-case-template.md` 编写；本文档与脚本中的 `test()` 一一对应。
+> 本文依据 `docs/spec/test-case-template.md` 编写；本文档与脚本中的 `test()` 一一对应。
 
 ## 0. 用例清单
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0060 | dot1q mapped-vlan 超出 1-4094 被拒绝 | `0030-ETHERNET-VLAN_MAPPING_NEG.test.ts` | P1 / 功能 | 通过 |
+| 0030 | 含 raw-vlan untagged 的映射表不能应用到 trunk VLAN 转换接口 | `0030-ETHERNET-VLAN_MAPPING_NEG.test.ts` | P1 / 反向 | 待执行 |
 
-## 1. 基本信息
+## 1. 基本信息（用例）
 
-- 用例编号：`0060`
-- 用例标题：dot1q mapped-vlan 超出 1-4094 被拒绝
-- 所属特性 / 分组：`03-ETHERNET` / `01-vlan_mapping`
-- 级别 / 类型：P1 / 功能
-- 关联功能点：`F-ETH-ETHERNET_VLAN_MAPPING_VLAN_MAPPING-0060`（03-ETHERNET/09-vlan_mapping/01-vlan_mapping）
-- 关联脚本：`0030-ETHERNET-VLAN_MAPPING_NEG.test.ts`
+- 用例编号：`0030`
+- 用例标题：含 raw-vlan untagged 的映射表不能应用到 trunk VLAN 转换接口
+- 所属特性 / 分组：`03-ETHERNET` / `VLAN映射配置` / `VLAN转换`
+- 级别 / 类型：P1 / 反向
+- 执行方式：手工 / 自动化脚本
+- 预估耗时：约 3 分钟
+- 关联：`test/feature/03-ETHERNET/09-vlan_mapping/01-vlan_mapping/func/`；设计模板见 [test-case-template.md](../../../../../spec/test-case-template.md)
 
 ### 1.1 标准依据
 
-| 标准 / 文档 | 条款 | 本用例验证的要求 |
-| --- | --- | --- |
-| 设备配置指导 | 对应特性章节 | 配置命令可执行、回显符合预期 |
-| 设备命令参考 | 对应命令章节 | 参数校验、显示与删除行为正确 |
+| 标准 / RFC       | 条款                        | 本文档验证的要求                                                           |
+| ---------------- | --------------------------- | -------------------------------------------------------------------------- |
+| IEEE 802.1Q-2018 | 6.7、8.8                    | VLAN 标记与双层标记的合法组合                                              |
+| 设备配置指导 3.9 | 3.9.2 配置 VLAN 转换        | trunk VLAN 转换接口支持的映射表类型                                        |
+| 设备命令参考 3.8 | 3.8.3、3.8.5、3.8.6、3.8.17 | `dot1q mapped-double-vlan`、`raw vlan group`、`raw-vlan`、映射表应用的限制 |
 
 ### 1.2 能力前提
 
-| 项 | 要求 | 说明 |
-| --- | --- | --- |
-| 设备 profile | `default` | 特性在当前 profile 可用 |
-| 端口形态 | 脚本使用的逻辑端口可用 | 端口能力不足时标记 Blocked |
-| 软件版本 | 接受本用例命令 | 不支持时标记 Blocked |
+| 项             | 要求                                  | 说明                   |
+| -------------- | ------------------------------------- | ---------------------- |
+| 设备 profile   | `default`                             | 确认 VLAN 转换特性可用 |
+| License / 单板 | 支持 EVC、raw vlan group 与 VLAN 映射 | 确认功能授权与端口能力 |
+| 端口形态       | 至少 1 个可切换为 trunk 的接口        | 本用例使用 `<PortA>`     |
+| 规格           | raw vlan group 1 可用                 | 组号 1-64              |
+
+能力不匹配时，用例结果标记为 `Blocked`，记录缺失项；环境具备后补测。
 
 ## 2. 组网与拓扑
 
-单设备 CLI 用例，无需额外拓扑；设备通过管理网或带内口登录。
+本用例只检测单台设备的配置拒绝行为，不发送流量，也不需要测试仪端口。
+
+```text
+          +--------+
+          |  DUTA  |--<PortA>
+          +--------+
+```
+
+| 设备 / 对象 | 端口占位符 | 说明                                                    |
+| ----------- | ---------- | ------------------------------------------------------- |
+| DUTA        | `<PortA>`  | 被测 trunk 接口，执行前替换为实际接口名，例如 `eth-0-1` |
+| 测试仪      | 无         | 本用例不发送流量                                      |
 
 ## 3. 预置条件
 
-- 设备可登录并进入全局配置模式。
-- 相关接口、VLAN、协议进程、ACL 处于默认状态。
-- 不保存配置，仅修改运行配置。
+### 3.1 协议基线参数
+
+| 参数           | 取值               | 说明                         |
+| -------------- | ------------------ | ---------------------------- |
+| 接口模式       | trunk              | VLAN 转换只能在 trunk 口开启 |
+| EVC 名称       | 数字 `1`、`2`、`5` | 本用例按需创建             |
+| 映射表名称     | `vm`               | 本用例的映射表名称         |
+| raw vlan group | `1`                | 0030.2 使用，成员 VLAN 30-40 |
+
+### 3.2 初始状态
+
+- 接口处于二层默认态或三层默认态，执行配置前不要求预先切换模式。
+- 设备上不存在 `vm` 映射表、本用例使用的 EVC、raw vlan group 和 VLAN。
+- 设备已具备 console、telnet 或 ssh 登录方式，可进入全局配置模式。
+- 现场保留：默认清理；保留位置：无。
 
 ## 4. 测试步骤与预期结果
 
-### 4.1 配置 / 操作
+本用例的公共执行顺序如下。
+
+| 步骤 | 设备 | 动作                        | 预期                                                 |
+| ---- | ---- | --------------------------- | ---------------------------------------------------- |
+| 1    | DUTA | 执行基线检查                | 映射表、EVC、raw vlan group、被测 VLAN 均不存在      |
+| 2    | DUTA | 按 4.1 的配置块下发基础配置 | 命令均被接受                                         |
+| 3    | DUTA | 按 4.1 下发受限命令         | 设备拒绝并返回 4.1 规定的错误信息                    |
+| 4    | DUTA | 按 4.1 执行回显校验         | 受限条目未进入映射表或未应用到接口                   |
+| 5    | DUTA | 按 4.1 的清理块恢复         | 映射表、EVC、raw vlan group、VLAN 和接口配置均无残留 |
+
+> 受限命令的失败**不**计入脚本失败；脚本判定的是「设备返回了规定错误 + 配置未生效 + 清理成功」。
+> 观测面说明见 `test-case-template.md` 附录 A；判定标准见附录 B。
+
+### 4.1 用例 0030：含 raw-vlan untagged 的映射表不能应用到 trunk VLAN 转换接口
+
+- 级别 / 类型：P1 / 反向
+- 预估耗时：约 3 分钟
+
+**配置**
+
+DUTA：
 
 ```text
 configure terminal
+vlan database
+vlan 200
+exit
 ethernet evc 1
-dot1q mapped-vlan 5000
+dot1q mapped-vlan 200
+exit
+vlan mapping table vm
+raw-vlan untagged evc 1
+exit
+interface <PortA>
+switchport
+switchport mode trunk
+switchport trunk vlan-translation
+exit
 end
-no ethernet evc 1
 ```
 
-### 4.2 观测与预期
+**触发**
 
-命令被设备拒绝，输出包含 `Invalid input` / `Invalid VLAN` / `No access-list` 等错误提示。
+DUTA：
 
-### 4.3 判定标准
+```text
+configure terminal
+interface <PortA>
+switchport trunk vlan-translation mapping table vm
+end
+```
 
-- 正向用例：命令被接受，查询/显示结果与预期一致。
-- 负向用例：非法参数被设备拒绝，且不产生残留配置。
-- 用例结束后按第 5 章清理现场。
+**观测与预期**
+
+| 观测命令 / 返回                             | 预期                                                              |
+| ------------------------------------------- | ----------------------------------------------------------------- |
+| 应用映射表命令的回显                        | `% Can't apply VLAN mapping table, untagged raw vlan entry exist` |
+| `show vlan mapping table applied-interface` | 不出现 `vm  <PortA>  VLAN Translation`                            |
+
+**清理**
+
+DUTA：
+
+```text
+configure terminal
+interface <PortA>
+no switchport trunk vlan-translation
+switchport mode access
+exit
+no vlan mapping table vm
+no ethernet evc 1
+vlan database
+no vlan 200
+exit
+end
+```
 
 ## 5. 清理与恢复
 
-脚本在 `CleanConfig` / `safeExec` 中删除本用例创建的配置；如异常中断，按 4.1 中的命令逐条 `no` 删除。
+本用例的清理命令见第 4 节对应小节。清理必须按以下顺序执行：
 
-## 6. 备注
+1. 接口解绑映射表（若已应用）：`no switchport trunk vlan-translation mapping table`；
+2. 关闭 VLAN 转换并恢复二层模式：`no switchport trunk vlan-translation`、`switchport mode access`；
+3. 删除映射表：`no vlan mapping table vm`；
+4. 删除 EVC：`no ethernet evc <id>`；
+5. 删除 raw vlan group：`no raw vlan group 1`；
+6. 删除 VLAN：`vlan database`、`no vlan <list>`、`exit`。
 
-- 本用例为自有功能点体系中的场景，不绑定外部清单编号。
+清理完成后执行以下命令确认无残留：
+
+```text
+show vlan mapping table
+show vlan mapping table applied-interface
+show running-config | include raw-vlan|ethernet evc|dot1q|vlan mapping table|raw vlan group
+show vlan brief
+```
+
+预期：映射表查询报 `% VLAN mapping table  not found`，`applied-interface` 无 `vm` 记录，过滤后的 `running-config` 为空。
+
+## 6. 备注 / 标准裁剪
+
+| #   | 项               | 说明                                                                                                      |
+| --- | ---------------- | --------------------------------------------------------------------------------------------------------- |
+| 1   | 反向判定         | 受限命令返回错误属于预期结果，脚本通过自定义动作捕获错误文本，不将命令失败判为用例失败                    |
+| 2   | 应用失败后的清理 | 映射表未应用成功时，不执行 `no switchport trunk vlan-translation mapping table`，否则设备会报映射表不存在 |
+| 3   | 设备拼写         | 设备回显为 `VLAN traslation`（缺少 `n`），涉及回显校验时按实际值匹配                                      |
+| 4   | 脚本与文档一致性 | 本文以当前脚本为事实来源；脚本修改后应同步更新本文                                                        |
+
+## 7. 执行与结果记录
+
+|
+ 
+项
+ 
+|
+ 
+内
+容
+ 
+|
+
+
+|
+ 
+-
+-
+-
+ 
+|
+ 
+-
+-
+-
+ 
+|
+
+
+|
+ 
+执
+行
+时
+间
+ 
+/
+ 
+执
+行
+人
+ 
+|
+ 
+|
+
+
+|
+ 
+结
+论
+ 
+|
+ 
+`
+P
+a
+s
+s
+`
+ 
+/
+ 
+`
+F
+a
+i
+l
+`
+ 
+/
+ 
+`
+B
+l
+o
+c
+k
+e
+d
+`
+ 
+|
+
+
+|
+ 
+实
+际
+观
+测
+ 
+|
+ 
+|
+
+
+|
+ 
+证
+据
+ 
+|
+ 
+|
+
+
+|
+ 
+关
+联
+缺
+陷
+ 
+/
+ 
+需
+求
+ 
+|
+ 
+|
+
+
+
+
+逐
+条
+结
+果
+（
+与
+用
+例
+编
+号
+一
+一
+对
+应
+）
+：
+
+
+
+
+|
+ 
+用
+例
+编
+号
+ 
+|
+ 
+结
+论
+ 
+|
+ 
+实
+际
+观
+测
+ 
+|
+ 
+证
+据
+ 
+|
+
+
+|
+ 
+-
+-
+-
+ 
+|
+ 
+-
+-
+-
+ 
+|
+ 
+-
+-
+-
+ 
+|
+ 
+-
+-
+-
+ 
+|
+
+
+|
+ 
+`
+0
+0
+3
+0
+`
+ 
+|
+ 
+|
+ 
+|
+ 
+|

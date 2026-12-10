@@ -1,4 +1,4 @@
-import { DutHandle, TestHelper } from "@/utils";
+import { Port, TestHelper } from "@/utils";
 
 jest.setTimeout(1000 * 60 * 10);
 
@@ -12,59 +12,66 @@ afterAll(async () => {
   await testHelper.destroy();
 });
 
-test("非法 raw VLAN 被拒绝且删除映射后表项回退", async () => {
+/**
+ *
+ *          +--------+
+ *          |  DUTA  |--PortA
+ *          +--------+
+ */
+
+test("含 raw-vlan group 的映射表不能应用到 trunk VLAN 转换接口", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
     "vlan database",
-    "vlan 10,200",
+    "vlan 30-40,200",
     "exit",
+    "raw vlan group 1 vlan 30-40",
     "ethernet evc 1",
     "dot1q mapped-vlan 200",
     "exit",
     "vlan mapping table vm",
-    "raw-vlan 10 evc 1",
+    "raw-vlan group 1 evc 1",
+    "exit",
+    `interface ${Port.A}`,
+    "switchport",
+    "switchport mode trunk",
+    "switchport trunk vlan-translation",
     "exit",
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    "show vlan mapping table",
-    new RegExp("vm\\s+1\\s+200\\s+10"),
-  );
-
-  testHelper.ExecCustomDutA(async (dut: DutHandle) => {
+  testHelper.ExecCustomDutA(async (dut) => {
     await dut.safeExec("configure terminal");
-    await dut.safeExec("vlan mapping table vm");
-    const high = await dut.safeExec("raw-vlan 4095 evc 1");
-    const zero = await dut.safeExec("raw-vlan 0 evc 1");
-    await dut.safeExec("exit");
+    await dut.safeExec(`interface ${Port.A}`);
+    const out = await dut.safeExec(
+      "switchport trunk vlan-translation mapping table vm",
+    );
     await dut.safeExec("end");
-    return /Invalid Raw VLAN ID/.test(high) && /Invalid Raw VLAN ID/.test(zero);
+    return out.includes("% VLAN mapping table owns raw group");
   });
 
-  testHelper.ExecConfigDutA([
-    "configure terminal",
-    "vlan mapping table vm",
-    "no raw-vlan 10",
-    "exit",
-    "end",
-  ]);
   testHelper.ExecRetMatchDutA(
-    "show vlan mapping table",
-    new RegExp("vm\\s+1\\s+200\\s+10"),
+    "show vlan mapping table applied-interface",
+    new RegExp(Port.A),
     true,
   );
 
   testHelper.CleanConfigDutA([
     "configure terminal",
+    `interface ${Port.A}`,
+    "no switchport trunk vlan-translation",
+    "switchport mode access",
+    "exit",
     "no vlan mapping table vm",
     "no ethernet evc 1",
+    "no raw vlan group 1",
     "vlan database",
-    "no vlan 10,200",
+    "no vlan 30-40,200",
     "exit",
     "end",
   ]);
 
   await testHelper.startTest();
+
   expect(testHelper.result()).toBeTruthy();
 });

@@ -1678,6 +1678,8 @@
           "ug": "19.3",
           "title": "VPLS配置",
           "types": [
+            "func",
+            "cli",
             "neg",
             "traffic"
           ]

@@ -12,14 +12,29 @@ afterAll(async () => {
   await testHelper.destroy();
 });
 
-test("当前版本不支持 VPLS l2-circuit 命令", async () => {
+test("mpls l2-circuit 拒绝非法 VC-ID 且不产生残留", async () => {
   testHelper.ExecCustomDutA(async (dut: DutHandle) => {
     await dut.safeExec("configure terminal");
-    const output = await dut.safeExec(
-      "mpls l2-circuit pw1 1 100.100.100.1 manual",
+    const zero = await dut.safeExec("mpls l2-circuit badzero 0 1.1.1.1 manual");
+    const max = await dut.safeExec(
+      "mpls l2-circuit badmax 4294967296 1.1.1.1 manual",
     );
     await dut.safeExec("end");
-    return /Invalid input/.test(output);
+    return /Invalid input/.test(zero) && /Invalid input/.test(max);
+  });
+
+  testHelper.ExecRetMatchDutA(
+    "show mpls l2-circuit",
+    new RegExp("badzero|badmax"),
+    true,
+  );
+
+  testHelper.ExecCustomDutA(async (dut: DutHandle) => {
+    await dut.safeExec("configure terminal");
+    await dut.safeExec("no mpls l2-circuit badzero");
+    await dut.safeExec("no mpls l2-circuit badmax");
+    await dut.safeExec("end");
+    return true;
   });
 
   await testHelper.startTest();

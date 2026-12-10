@@ -1,4 +1,4 @@
-# 三层接口配置描述与 MTU 后运行配置包含对应参数
+# show interface 显示收发报文、错包与丢弃计数
 
 > 依据 `../../spec/test-case-template.md` 编写；本文档与脚本中的 `test()` 一一对应。
 
@@ -6,12 +6,12 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0020 | 三层接口配置描述与 MTU 后运行配置包含对应参数 | `0020-ETHERNET-INTERFACE_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0060 | show interface 显示收发报文、错包与丢弃计数 | `0020-ETHERNET-INTERFACE_FUN.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0020`
-- 用例标题：三层接口配置描述与 MTU 后运行配置包含对应参数
+- 用例编号：`0060`
+- 用例标题：show interface 显示收发报文、错包与丢弃计数
 - 所属特性 / 分组：`03-ETHERNET` / `01-interface`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
@@ -55,16 +55,7 @@
 
 ### 4.1 配置
 
-DUTA：
-
-```text
-configure terminal
-interface ${Port.A}
-no switchport
-description TC_UPLINK
-mtu 1500
-end
-```
+本用例为查询/探测型用例，无配置命令。
 
 ### 4.2 等待
 
@@ -72,7 +63,7 @@ end
 
 ### 4.3 观测与预期
 
-- DUTA：执行 `show running-config interface ${Port.A}`，回显应匹配 `description TC_UPLINK / mtu 1500`。
+- DUTA：执行 `show interface ${Port.A}`，回显应匹配 `packets input / Received / input errors / packets output / output errors / output discard`。
 
 ### 4.4 判定标准
 
@@ -82,16 +73,7 @@ end
 
 ## 5. 清理与恢复
 
-DUTA：
-
-```text
-configure terminal
-interface ${Port.A}
-no description
-no mtu
-switchport
-end
-```
+本用例无配置，无需清理。
 
 ## 6. 备注
 
@@ -110,5 +92,5 @@ end
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0020` | | | |
+| `0060` | | | |
 

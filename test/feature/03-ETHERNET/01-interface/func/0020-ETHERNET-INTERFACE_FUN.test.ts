@@ -12,28 +12,14 @@ afterAll(async () => {
   await testHelper.destroy();
 });
 
-test("三层接口配置描述与 MTU 后运行配置包含对应参数", async () => {
-  testHelper.ExecConfigDutA([
-    "configure terminal",
-    `interface ${Port.A}`,
-    "no switchport",
-    "description TC_UPLINK",
-    "mtu 1400",
-    "end",
-  ]);
-
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    ["description TC_UPLINK", "mtu 1400"],
-  );
-
-  testHelper.CleanConfigDutA([
-    "configure terminal",
-    `interface ${Port.A}`,
-    "no description",
-    "no mtu",
-    "switchport",
-    "end",
+test("show interface 显示收发报文、错包与丢弃计数", async () => {
+  testHelper.ExecRetMatchDutA(`show interface ${Port.A}`, [
+    "packets input",
+    "Received",
+    "input errors",
+    "packets output",
+    "output errors",
+    "output discard",
   ]);
 
   await testHelper.startTest();

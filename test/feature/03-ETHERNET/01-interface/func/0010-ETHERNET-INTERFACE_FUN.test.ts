@@ -12,27 +12,31 @@ afterAll(async () => {
   await testHelper.destroy();
 });
 
-test("接口配置速率与双工模式后运行配置包含对应参数", async () => {
+test("接口 shutdown 后状态为 Administratively DOWN，恢复后为 UP", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
     `interface ${Port.A}`,
-    "speed 1000",
-    "duplex full",
+    "shutdown",
     "end",
   ]);
 
   testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    ["speed 1000", "duplex full"],
+    `show interface ${Port.A}`,
+    "Interface current state: Administratively DOWN",
   );
 
-  testHelper.CleanConfigDutA([
+  testHelper.ExecConfigDutA([
     "configure terminal",
     `interface ${Port.A}`,
-    "no speed",
-    "no duplex",
+    "no shutdown",
     "end",
   ]);
+
+  testHelper.ReadyCheckDutA(
+    `show interface ${Port.A}`,
+    "Interface current state: UP",
+    1000 * 10,
+  );
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

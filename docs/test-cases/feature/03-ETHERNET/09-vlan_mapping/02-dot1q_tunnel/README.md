@@ -2,25 +2,16 @@
 
 - 脚本目录：`test/feature/03-ETHERNET/09-vlan_mapping/02-dot1q_tunnel/`
 - 用例文档目录：`docs/test-cases/feature/03-ETHERNET/09-vlan_mapping/02-dot1q_tunnel/`
-- 脚本数量：10
-- 用例文档数量：10
+- 脚本数量：0
+- 用例文档数量：0
 - 上级索引：[README.md](../README.md)
 
 ## 子目录索引
 
-当前目录无子目录。
+| 子目录 | 目录索引 | 脚本数量 | 用例文档数量 |
+| --- | --- | --- | --- |
+| `func/` | [`func/README.md`](func/README.md) | 0 | 0 |
 
 ## 脚本
 
-| 脚本 | 用例文档 | 状态 |
-| --- | --- | --- |
-| `0010-ETHERNET-DOT1Q_TUNNEL.test.ts` | [0010-ETHERNET-DOT1Q_TUNNEL.md](0010-ETHERNET-DOT1Q_TUNNEL.md) | 已有文档 |
-| `0020-ETHERNET-DOT1Q_TUNNEL.test.ts` | [0020-ETHERNET-DOT1Q_TUNNEL.md](0020-ETHERNET-DOT1Q_TUNNEL.md) | 已有文档 |
-| `0030-ETHERNET-DOT1Q_TUNNEL.test.ts` | [0030-ETHERNET-DOT1Q_TUNNEL.md](0030-ETHERNET-DOT1Q_TUNNEL.md) | 已有文档 |
-| `0040-ETHERNET-DOT1Q_TUNNEL.test.ts` | [0040-ETHERNET-DOT1Q_TUNNEL.md](0040-ETHERNET-DOT1Q_TUNNEL.md) | 已有文档 |
-| `0050-ETHERNET-DOT1Q_TUNNEL.test.ts` | [0050-ETHERNET-DOT1Q_TUNNEL.md](0050-ETHERNET-DOT1Q_TUNNEL.md) | 已有文档 |
-| `0060-ETHERNET-DOT1Q_TUNNEL.test.ts` | [0060-ETHERNET-DOT1Q_TUNNEL.md](0060-ETHERNET-DOT1Q_TUNNEL.md) | 已有文档 |
-| `0070-ETHERNET-DOT1Q_TUNNEL.test.ts` | [0070-ETHERNET-DOT1Q_TUNNEL.md](0070-ETHERNET-DOT1Q_TUNNEL.md) | 已有文档 |
-| `0080-ETHERNET-DOT1Q_TUNNEL.test.ts` | [0080-ETHERNET-DOT1Q_TUNNEL.md](0080-ETHERNET-DOT1Q_TUNNEL.md) | 已有文档 |
-| `0090-ETHERNET-DOT1Q_TUNNEL.test.ts` | [0090-ETHERNET-DOT1Q_TUNNEL.md](0090-ETHERNET-DOT1Q_TUNNEL.md) | 已有文档 |
-| `0100-ETHERNET-DOT1Q_TUNNEL.test.ts` | [0100-ETHERNET-DOT1Q_TUNNEL.md](0100-ETHERNET-DOT1Q_TUNNEL.md) | 已有文档 |
+当前目录无直属脚本。

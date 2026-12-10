@@ -1074,7 +1074,9 @@
               "title": "class-map",
               "types": [
                 "func",
-                "cli"
+                "cli",
+                "neg",
+                "traffic"
               ]
             },
             {
@@ -1082,7 +1084,9 @@
               "title": "policy-map",
               "types": [
                 "func",
-                "cli"
+                "cli",
+                "neg",
+                "traffic"
               ]
             },
             {
@@ -1090,7 +1094,9 @@
               "title": "QoS 应用",
               "types": [
                 "func",
-                "cli"
+                "cli",
+                "neg",
+                "traffic"
               ]
             },
             {
@@ -1098,7 +1104,9 @@
               "title": "组合场景",
               "types": [
                 "func",
-                "cli"
+                "cli",
+                "neg",
+                "traffic"
               ]
             }
           ]

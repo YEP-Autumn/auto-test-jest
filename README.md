@@ -77,7 +77,7 @@ Renix 测试仪或 Scapy 网卡收发/抓取报文，通过**拓扑后端（topo
 │   └── setup/jest.setup.ts     # Jest 统一 console 设置
 ├── test/
 │   ├── demo.test.ts            # 最小可运行示例
-│   ├── feature/                # 特性用例：<NN-模块>/<NN-UG小节>[/<NN-子功能>[_类型]]/NNNN-<模块>[-<子功能>].test.ts
+│   ├── feature/                # 特性用例：<NN-模块>/<NN-UG小节>[/<NN-子功能>]/<type>/NNNN-<模块>[-<子功能>]_<TYPE>.test.ts
 │   ├── misc/                   # 缺陷回归与堆叠场景
 │   └── examples/               # 教程示例
 ├── utils/
@@ -143,7 +143,7 @@ npm run example   # 教程示例（test/examples）
 
 # 4) 仅执行单个用例 / 某个子模块
 npx jest -i --config=config/jest.default-regression.config.cjs -t "BGP 实例"
-npx jest -i --config=config/jest.mpls-regression.config.cjs test/feature/19-MPLS/02-mpls/01-mpls_basic
+npx jest -i --config=config/jest.mpls-regression.config.cjs test/feature/19-MPLS/02-mpls_basic
 
 # 5) 打印某个场景的精确用例清单（复制 / 调试用）
 npm run list:suite -- mpls regression
@@ -431,7 +431,7 @@ npm run failed       # 按该配置重新执行（报告名带 -failed）
 | `npm run hooks:install` | 安装 `commit-msg` / `pre-commit` git hook |
 
 说明：设备用例存在先后依赖，所有配置均设置 `maxWorkers: "1"`，并由
-`script/jest.sequencer.js` 按模块树路径排序（模块号 → UG 小节 → 子功能 → 用例序号），
+`script/jest.sequencer.js` 按模块树路径排序（模块号 → UG 小节 → 子功能 → 类型目录 → 用例序号），
 同目录内序号递增、目录之间不交错，设备用例应串行执行。
 
 ## 代码生成（Thrift）

@@ -8,9 +8,10 @@
  *   node script/scaffold-test-modules.js --check    # 只校验 map 与目录是否一致（CI 用）
  *
  * 目录规则见 docs/spec/naming-convention.md：
- *   test/feature/<NN-UPPER_SNAKE>[/<NN-lower_snake>[/<NN-lower_snake>[_类型后缀]]]
+ *   test/feature/<NN-UPPER_SNAKE>[/<NN-lower_snake>[/<NN-lower_snake>[/<type>]]]
  *   - 有 children 的子模块是「容器」，只建目录、不放用例；
- *   - 叶子子模块按 types 展开：func -> ""，cli -> "_cli"，其余见 typeSuffixes。
+ *   - 所有叶子固定使用类型子目录：func/cli/neg/spec/perf/traffic；
+ *   - 目录名来自根级 typeDirs。
  */
 const fs = require("fs");
 const path = require("path");
@@ -69,12 +70,13 @@ function collectSubs(parentRel, subs, depth) {
 
     const types = Array.isArray(sub.types) && sub.types.length > 0 ? sub.types : ["func"];
     for (const t of types) {
-      if (!(t in map.typeSuffixes)) {
-        errors.push(`未知类型 "${t}"：${rel}`);
+      const typeDir = (map.typeDirs || {})[t];
+      if (!typeDir) {
+        errors.push(`未知类型子目录 "${t}"：${rel}`);
         continue;
       }
       planned.push({
-        rel: `${rel}${map.typeSuffixes[t]}`,
+        rel: `${rel}/${typeDir}`,
         kind: "tests",
         type: t,
         title: sub.title,

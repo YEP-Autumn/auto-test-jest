@@ -1312,7 +1312,9 @@
           "ug": "15.1",
           "title": "VRF配置",
           "types": [
-            "func"
+            "cli",
+            "neg",
+            "traffic"
           ]
         },
         {
@@ -1320,7 +1322,10 @@
           "ug": "15.2",
           "title": "IPv4 over IPv4 GRE隧道配置",
           "types": [
-            "func"
+            "func",
+            "cli",
+            "neg",
+            "traffic"
           ]
         },
         {
@@ -1328,7 +1333,9 @@
           "ug": "15.3",
           "title": "IPv4 ERSPAN隧道配置",
           "types": [
-            "func"
+            "func",
+            "cli",
+            "neg"
           ]
         }
       ]

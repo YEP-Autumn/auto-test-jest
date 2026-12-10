@@ -1747,7 +1747,7 @@
           "ug": "20.1",
           "title": "Stacking启动配置",
           "types": [
-            "func"
+            "neg"
           ]
         },
         {
@@ -1755,7 +1755,7 @@
           "ug": "20.2",
           "title": "删除线卡配置",
           "types": [
-            "func"
+            "neg"
           ]
         },
         {
@@ -1763,7 +1763,7 @@
           "ug": "20.3",
           "title": "Stacking双主检测配置",
           "types": [
-            "func"
+            "neg"
           ]
         }
       ]

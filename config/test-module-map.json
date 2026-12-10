@@ -951,7 +951,8 @@
           "ug": "9.1",
           "title": "网络诊断配置",
           "types": [
-            "func"
+            "cli",
+            "neg"
           ]
         },
         {
@@ -959,7 +960,9 @@
           "ug": "9.2",
           "title": "NTP配置",
           "types": [
-            "func"
+            "func",
+            "cli",
+            "neg"
           ]
         },
         {
@@ -967,7 +970,9 @@
           "ug": "9.3",
           "title": "PTP配置",
           "types": [
-            "func"
+            "cli",
+            "neg",
+            "spec"
           ]
         },
         {
@@ -975,7 +980,9 @@
           "ug": "9.4",
           "title": "Loopback配置",
           "types": [
-            "func"
+            "func",
+            "cli",
+            "neg"
           ]
         },
         {
@@ -983,7 +990,8 @@
           "ug": "9.5",
           "title": "L2 Ping配置",
           "types": [
-            "func"
+            "cli",
+            "neg"
           ]
         },
         {
@@ -991,7 +999,10 @@
           "ug": "9.6",
           "title": "RMON配置",
           "types": [
-            "func"
+            "func",
+            "cli",
+            "neg",
+            "traffic"
           ]
         },
         {
@@ -999,7 +1010,9 @@
           "ug": "9.7",
           "title": "SNMP网络管理配置",
           "types": [
-            "func"
+            "cli",
+            "neg",
+            "spec"
           ]
         },
         {
@@ -1007,7 +1020,10 @@
           "ug": "9.8",
           "title": "Sflow配置",
           "types": [
-            "func"
+            "func",
+            "cli",
+            "neg",
+            "traffic"
           ]
         },
         {
@@ -1015,7 +1031,9 @@
           "ug": "9.9",
           "title": "LLDP配置",
           "types": [
-            "func"
+            "func",
+            "cli",
+            "neg"
           ]
         },
         {
@@ -1023,7 +1041,9 @@
           "ug": "9.10",
           "title": "IPFIX配置",
           "types": [
-            "func"
+            "cli",
+            "neg",
+            "traffic"
           ]
         },
         {
@@ -1031,7 +1051,10 @@
           "ug": "9.11",
           "title": "Hardware Monitor配置",
           "types": [
-            "func"
+            "func",
+            "cli",
+            "neg",
+            "spec"
           ]
         }
       ]

@@ -331,7 +331,9 @@
           "ug": "4.1",
           "title": "ARP配置",
           "types": [
-            "func"
+            "cli",
+            "neg",
+            "traffic"
           ]
         },
         {
@@ -339,7 +341,9 @@
           "ug": "4.2",
           "title": "ARP代理配置",
           "types": [
-            "func"
+            "cli",
+            "neg",
+            "traffic"
           ]
         },
         {
@@ -347,7 +351,7 @@
           "ug": "4.3",
           "title": "ARP主机路由配置",
           "types": [
-            "func"
+            "neg"
           ]
         },
         {
@@ -355,7 +359,8 @@
           "ug": "4.4",
           "title": "DHCP Client配置",
           "types": [
-            "func"
+            "cli",
+            "neg"
           ]
         },
         {
@@ -363,7 +368,8 @@
           "ug": "4.5",
           "title": "DHCP Relay配置",
           "types": [
-            "func"
+            "cli",
+            "neg"
           ]
         },
         {
@@ -371,7 +377,8 @@
           "ug": "4.6",
           "title": "DHCP Server配置",
           "types": [
-            "func"
+            "cli",
+            "neg"
           ]
         },
         {
@@ -379,7 +386,8 @@
           "ug": "4.7",
           "title": "DNS配置",
           "types": [
-            "func"
+            "cli",
+            "neg"
           ]
         }
       ]

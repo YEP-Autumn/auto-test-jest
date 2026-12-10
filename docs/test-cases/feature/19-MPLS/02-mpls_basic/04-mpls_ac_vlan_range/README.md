@@ -2,8 +2,8 @@
 
 - 脚本目录：`test/feature/19-MPLS/02-mpls_basic/04-mpls_ac_vlan_range/`
 - 用例文档目录：`docs/test-cases/feature/19-MPLS/02-mpls_basic/04-mpls_ac_vlan_range/`
-- 脚本数量：8
-- 用例文档数量：8
+- 脚本数量：10
+- 用例文档数量：10
 - 上级索引：[README.md](../README.md)
 
 ## 子目录索引
@@ -12,7 +12,7 @@
 | --- | --- | --- | --- |
 | `cli/` | [`cli/README.md`](cli/README.md) | 1 | 1 |
 | `neg/` | [`neg/README.md`](neg/README.md) | 4 | 4 |
-| `traffic/` | [`traffic/README.md`](traffic/README.md) | 3 | 3 |
+| `traffic/` | [`traffic/README.md`](traffic/README.md) | 5 | 5 |
 
 ## 脚本
 

@@ -1630,7 +1630,8 @@
               "title": "MPLS 与 VLAN 映射",
               "types": [
                 "cli",
-                "neg"
+                "neg",
+                "traffic"
               ]
             },
             {
@@ -1647,18 +1648,27 @@
               "title": "BPDU AC",
               "types": [
                 "cli",
-                "neg"
+                "neg",
+                "spec",
+                "traffic"
               ]
             },
             {
               "id": "06-mpls_stacking_vlan_ac",
-              "title": "Stacking VLAN AC"
+              "title": "Stacking VLAN AC",
+              "types": [
+                "func",
+                "cli",
+                "neg",
+                "traffic"
+              ]
             },
             {
               "id": "07-mpls_load_balance",
               "title": "MPLS 负载分担",
               "types": [
-                "neg"
+                "neg",
+                "traffic"
               ]
             }
           ]
@@ -1666,12 +1676,20 @@
         {
           "id": "03-vpls",
           "ug": "19.3",
-          "title": "VPLS配置"
+          "title": "VPLS配置",
+          "types": [
+            "neg",
+            "traffic"
+          ]
         },
         {
           "id": "04-vpws",
           "ug": "19.4",
-          "title": "VPWS配置"
+          "title": "VPWS配置",
+          "types": [
+            "cli",
+            "traffic"
+          ]
         },
         {
           "id": "05-mpls_qos",
@@ -1686,8 +1704,10 @@
           "ug": "19.6",
           "title": "L3VPN配置",
           "types": [
+            "func",
             "cli",
-            "neg"
+            "neg",
+            "traffic"
           ]
         },
         {

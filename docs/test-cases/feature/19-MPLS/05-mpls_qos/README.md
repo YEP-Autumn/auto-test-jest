@@ -2,15 +2,15 @@
 
 - 脚本目录：`test/feature/19-MPLS/05-mpls_qos/`
 - 用例文档目录：`docs/test-cases/feature/19-MPLS/05-mpls_qos/`
-- 脚本数量：4
-- 用例文档数量：4
+- 脚本数量：5
+- 用例文档数量：5
 - 上级索引：[README.md](../README.md)
 
 ## 子目录索引
 
 | 子目录 | 目录索引 | 脚本数量 | 用例文档数量 |
 | --- | --- | --- | --- |
-| `cli/` | [`cli/README.md`](cli/README.md) | 4 | 4 |
+| `cli/` | [`cli/README.md`](cli/README.md) | 5 | 5 |
 
 ## 脚本
 

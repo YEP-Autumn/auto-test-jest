@@ -2,8 +2,8 @@
 
 - 脚本目录：`test/feature/19-MPLS/04-vpws/cli/`
 - 用例文档目录：`docs/test-cases/feature/19-MPLS/04-vpws/cli/`
-- 脚本数量：0
-- 用例文档数量：0
+- 脚本数量：1
+- 用例文档数量：1
 - 上级索引：[README.md](../README.md)
 
 ## 子目录索引
@@ -12,4 +12,6 @@
 
 ## 脚本
 
-当前目录无直属脚本。
+| 脚本 | 用例文档 | 状态 |
+| --- | --- | --- |
+| `0010-MPLS-VPWS_CLI.test.ts` | [0010-MPLS-VPWS_CLI.md](0010-MPLS-VPWS_CLI.md) | 已有文档 |

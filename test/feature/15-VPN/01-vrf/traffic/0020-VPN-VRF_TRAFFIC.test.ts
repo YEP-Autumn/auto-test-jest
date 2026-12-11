@@ -67,7 +67,7 @@ test("不同 VRF 之间流量隔离，不跨 VRF 转发", async () => {
     "Interface current state: UP",
     1000 * 10,
   );
-  testHelper.sleep(2000);
+  testHelper.ReadyCheckDutA("show ip arp", "10.0.2.10", 30_000);
 
   testHelper.startCapture(StreamPort.B);
   testHelper.addPktSender({
@@ -105,7 +105,7 @@ test("不同 VRF 之间流量隔离，不跨 VRF 转发", async () => {
     "end",
   ]);
 
-  testHelper.sleep(2000);
+  testHelper.ReadyCheckDutA("show ip arp vrf vpnA", "10.0.2.10", 30_000);
 
   testHelper.startCapture(StreamPort.B);
   testHelper.addPktSender({

@@ -59,7 +59,7 @@ test("同一 VRF 内跨接口三层流量正常转发", async () => {
     "Interface current state: UP",
     1000 * 10,
   );
-  testHelper.sleep(2000);
+  testHelper.ReadyCheckDutA("show ip arp vrf vpnA", "10.0.2.10", 30_000);
 
   const packet = new PacketBuilder()
     .setEthernet({

@@ -135,8 +135,6 @@ test("测试BGP多实例Next-hop功能", async () => {
     60 * 1000,
   );
 
-  testHelper.sleep(10 * 1000);
-
   testHelper.ReadyCheckDutA(
     "show ip route",
     new RegExp("B.*?1.2.3.0\\/24 \\[200\\/0\\] via 2.2.2.2"),

@@ -135,8 +135,6 @@ test("测试BGP多实例配置邻居default-originate功能", async () => {
     60 * 1000,
   );
 
-  testHelper.sleep(10 * 1000);
-
   testHelper.ReadyCheckDutA(
     "show ip route",
     new RegExp("B\\*.*?0.0.0.0\\/0 \\[200\\/0\\] via 2.2.2.2"),

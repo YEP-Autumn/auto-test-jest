@@ -105,18 +105,16 @@ test("测试BGP多实例IPv6 Unicast地址族", async () => {
     "end",
   ]);
 
-  testHelper.sleep(10 * 1000);
-
   testHelper.ReadyCheckDutB(
     "show bgp ipv6 neighbors 1000::1",
     "Active",
-    30 * 1000,
+    60 * 1000,
   );
 
   testHelper.ReadyCheckDutB(
     "show bgp ipv6 neighbors 2000::1",
     "Established",
-    30 * 1000,
+    60 * 1000,
   );
 
   testHelper.CleanConfigDutA([

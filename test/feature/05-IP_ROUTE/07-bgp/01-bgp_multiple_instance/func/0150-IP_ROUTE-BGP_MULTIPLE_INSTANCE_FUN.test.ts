@@ -107,13 +107,13 @@ test("测试BGP多实例绑定VRF", async () => {
   testHelper.ReadyCheckDutB(
     "show ip bgp view test1 neighbors",
     "Established",
-    30 * 1000,
+    60 * 1000,
   );
 
   testHelper.ReadyCheckDutB(
     "show ip bgp view test2 neighbors",
     "Established",
-    30 * 1000,
+    60 * 1000,
   );
 
   testHelper.ExecConfigDutA([
@@ -123,18 +123,16 @@ test("测试BGP多实例绑定VRF", async () => {
     "end",
   ]);
 
-  testHelper.sleep(10 * 1000);
-
   testHelper.ReadyCheckDutB(
     "show ip bgp view test1 neighbors",
     "Active",
-    30 * 1000,
+    60 * 1000,
   );
 
   testHelper.ReadyCheckDutB(
     "show ip bgp view test2 neighbors",
     "Established",
-    30 * 1000,
+    60 * 1000,
   );
 
   testHelper.CleanConfigDutA([

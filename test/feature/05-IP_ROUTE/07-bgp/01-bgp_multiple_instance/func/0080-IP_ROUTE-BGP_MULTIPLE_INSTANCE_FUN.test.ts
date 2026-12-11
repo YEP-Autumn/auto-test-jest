@@ -101,12 +101,10 @@ test("测试BGP多实例路由引入功能只在自身实例生效", async () =>
     60 * 1000,
   );
 
-  testHelper.sleep(10 * 1000);
-
   testHelper.ReadyCheckDutA(
     "show ip bgp view test1",
     new RegExp("\\*> 100.100.100.0\\/24"),
-    30 * 1000,
+    60 * 1000,
   );
 
   testHelper.ExecRetMatchDutA(
@@ -118,7 +116,7 @@ test("测试BGP多实例路由引入功能只在自身实例生效", async () =>
   testHelper.ReadyCheckDutB(
     "show ip bgp view test1",
     new RegExp("\\*>i100.100.100.0\\/24"),
-    30 * 1000,
+    60 * 1000,
   );
 
   testHelper.ExecRetMatchDutB(

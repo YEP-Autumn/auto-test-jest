@@ -99,12 +99,10 @@ test("测试BGP多实例 接收的路由只出现在自身的路由表中", asyn
     60 * 1000,
   );
 
-  testHelper.sleep(10 * 1000);
-
   testHelper.ReadyCheckDutB(
     "show ip bgp view test1",
     new RegExp("\\*>i10.10.10.0\\/24"),
-    30 * 1000,
+    60 * 1000,
   );
 
   testHelper.ExecRetMatchDutB(

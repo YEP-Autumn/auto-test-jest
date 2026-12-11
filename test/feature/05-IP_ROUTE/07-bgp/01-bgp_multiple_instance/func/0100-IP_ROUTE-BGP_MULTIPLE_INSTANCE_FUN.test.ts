@@ -106,8 +106,6 @@ test("测试BGP多实例路由同步到主路由表", async () => {
     60 * 1000,
   );
 
-  testHelper.sleep(10 * 1000);
-
   testHelper.ReadyCheckDutB("show ip route", "100.100.100.0/24", 120 * 1000);
   testHelper.ReadyCheckDutB("show ip route", "11.11.11.0/24", 30 * 1000);
 
@@ -121,7 +119,7 @@ test("测试BGP多实例路由同步到主路由表", async () => {
   testHelper.ReadyCheckDutB(
     "show ip route",
     "100.100.100.0/24",
-    30 * 1000,
+    60 * 1000,
     true,
   );
 

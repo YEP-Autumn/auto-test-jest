@@ -108,8 +108,6 @@ test("测试BGP多实例Local-Preference功能", async () => {
     60 * 1000,
   );
 
-  testHelper.sleep(10 * 1000);
-
   testHelper.ReadyCheckDutB("show ip bgp view test1", "33333", 60 * 1000);
   testHelper.ReadyCheckDutB("show ip bgp view test2", "44444", 60 * 1000);
 

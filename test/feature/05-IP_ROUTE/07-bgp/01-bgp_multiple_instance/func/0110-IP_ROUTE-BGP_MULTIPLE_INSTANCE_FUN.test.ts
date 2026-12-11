@@ -112,8 +112,6 @@ test("测试BGP多实例配置邻居route-map功能", async () => {
     60 * 1000,
   );
 
-  testHelper.sleep(10 * 1000);
-
   testHelper.ReadyCheckDutB(
     "show ip route",
     new RegExp("B.*?11.11.11.0\\/24"),

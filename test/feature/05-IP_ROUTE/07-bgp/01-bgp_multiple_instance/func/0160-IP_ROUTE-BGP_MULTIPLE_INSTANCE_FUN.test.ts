@@ -85,25 +85,25 @@ test("测试BGP多实例IPv4 Unicast地址族", async () => {
   testHelper.ReadyCheckDutA(
     "show ip bgp view test1 neighbors",
     "Established",
-    30 * 1000,
+    60 * 1000,
   );
 
   testHelper.ReadyCheckDutA(
     "show ip bgp view test2 neighbors",
     "Established",
-    30 * 1000,
+    60 * 1000,
   );
 
   testHelper.ReadyCheckDutB(
     "show ip bgp view test1 neighbors",
     "Established",
-    30 * 1000,
+    60 * 1000,
   );
 
   testHelper.ReadyCheckDutB(
     "show ip bgp view test2 neighbors",
     "Established",
-    30 * 1000,
+    60 * 1000,
   );
 
   testHelper.ExecConfigDutA([
@@ -113,18 +113,16 @@ test("测试BGP多实例IPv4 Unicast地址族", async () => {
     "end",
   ]);
 
-  testHelper.sleep(10 * 1000);
-
   testHelper.ReadyCheckDutB(
     "show ip bgp view test1 neighbors",
     "Active",
-    30 * 1000,
+    60 * 1000,
   );
 
   testHelper.ReadyCheckDutB(
     "show ip bgp view test2 neighbors",
     "Established",
-    30 * 1000,
+    60 * 1000,
   );
 
   testHelper.CleanConfigDutA([

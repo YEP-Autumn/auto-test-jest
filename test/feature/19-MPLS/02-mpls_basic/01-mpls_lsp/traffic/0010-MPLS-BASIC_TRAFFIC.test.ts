@@ -85,7 +85,21 @@ test("配置静态MPLS LSP", async () => {
     "end",
   ]);
 
-  testHelper.sleep(5000);
+  testHelper.ReadyCheckDutA(
+    "show mpls ftn-database",
+    new RegExp("172\\.22\\.4\\.0/24"),
+    30_000,
+  );
+  testHelper.ReadyCheckDutB(
+    "show mpls ilm-database",
+    new RegExp("100/200"),
+    30_000,
+  );
+  testHelper.ReadyCheckDutC(
+    "show mpls ilm-database",
+    new RegExp("200/3"),
+    30_000,
+  );
 
   /**
    * TODO:

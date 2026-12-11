@@ -35,7 +35,7 @@ afterAll(async () => {
  *                               StreamPort.B <=> PortD--|  DUTC  |--PortB
  *                                                       +--------+
  */
-test.skip("测试MPLS VPWS 中间节点支持agg接口对MPLS内层src mac进行负载均衡（待设备AC资源释放后执行）", async () => {
+test("测试MPLS VPWS 中间节点支持agg接口对MPLS内层src mac进行负载均衡", async () => {
   testHelper.ExecConfigDutB(["clear counters"]);
   testHelper.ExecConfigDutA([
     "configure terminal",
@@ -156,12 +156,12 @@ test.skip("测试MPLS VPWS 中间节点支持agg接口对MPLS内层src mac进行
 
   testHelper.ReadyCheckDutA(
     "show ldp mpls-l2-circuit",
-    "Up     ethernet",
+    new RegExp("UP\\s+Ethernet"),
     1000 * 60,
   );
   testHelper.ReadyCheckDutC(
     "show ldp mpls-l2-circuit",
-    "Up     ethernet",
+    new RegExp("UP\\s+Ethernet"),
     1000 * 60,
   );
 

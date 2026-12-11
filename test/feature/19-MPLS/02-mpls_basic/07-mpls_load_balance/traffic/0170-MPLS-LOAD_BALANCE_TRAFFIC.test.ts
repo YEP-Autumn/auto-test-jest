@@ -33,7 +33,7 @@ afterAll(async () => {
  *                               StreamPort.B <=> PortD--|  DUTC  |--PortB
  *                                                       +--------+
  */
-test.skip("测试MPLS VPWS AC出口支持agg接口对MPLS内层src mac进行负载均衡（待设备AC资源释放后执行）", async () => {
+test.skip("测试MPLS VPWS AC出口支持agg接口对MPLS内层src mac进行负载均衡", async () => {
   testHelper.ExecConfigDutA(["clear counters"]);
   testHelper.ExecConfigDutA([
     "configure terminal",
@@ -98,7 +98,7 @@ test.skip("测试MPLS VPWS AC出口支持agg接口对MPLS内层src mac进行负�
     "configure terminal",
     "no mpls parser control-word exist",
     "hash-field mpls",
-    "vpls inner-layer2 macsa",
+    "mpls inner macsa",
     "exit",
     "hash-value global",
     "port-channel select mpls",
@@ -144,12 +144,12 @@ test.skip("测试MPLS VPWS AC出口支持agg接口对MPLS内层src mac进行负�
 
   testHelper.ReadyCheckDutA(
     "show ldp mpls-l2-circuit",
-    "Up     ethernet",
+    new RegExp("UP\\s+Ethernet"),
     1000 * 60,
   );
   testHelper.ReadyCheckDutC(
     "show ldp mpls-l2-circuit",
-    "Up     ethernet",
+    new RegExp("UP\\s+Ethernet"),
     1000 * 60,
   );
 

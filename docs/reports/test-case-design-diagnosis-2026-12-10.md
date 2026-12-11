@@ -919,3 +919,4 @@
 - `07-SECURITY/02-vlan_security/cli/0020` 实机通过；文档从待执行更新为 Pass，运行配置同时包含 `mac-limit maximum 100` 与 `action warn`。证据：`/tmp/opencode/test-runs/vlan-security-cli-0020.log`。
 - `07-SECURITY/01-port_security/cli/0010` 实机通过；文档从待执行更新为 Pass，运行配置包含端口安全与最大 MAC 数配置。证据：`/tmp/opencode/test-runs/port-security-cli-0010.log`。
 - `07-SECURITY/01-port_security/cli/0020` 实机通过；文档从待执行更新为 Pass，运行配置包含 restrict 动作与静态安全 MAC。证据：`/tmp/opencode/test-runs/port-security-cli-0020.log`。
+- `07-SECURITY/01-port_security/cli/0030` 实机通过；文档从待执行更新为 Pass，`show port-security` 显示最大 MAC 数 2、静态表项 2，地址表包含两条静态 MAC。证据：`/tmp/opencode/test-runs/port-security-cli-0030.log`。

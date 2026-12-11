@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0030 | 端口安全最大 MAC 数与静态安全表项可查询 | `0030-SECURITY-PORT_SECURITY_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0030 | 端口安全最大 MAC 数与静态安全表项可查询 | `0030-SECURITY-PORT_SECURITY_CLI.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0030`
 - 用例标题：端口安全最大 MAC 数与静态安全表项可查询
-- 所属特性 / 分组：`07-SECURITY` / `01-port_security`
+- 所属特性 / 分组：`07-SECURITY` / `01-port_security/cli`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0030-SECURITY-PORT_SECURITY_CLI.test.ts`
@@ -106,13 +106,13 @@ end
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-11 |
+| 结论 | `Pass` |
+| 实际观测 | `show port-security interface` 显示 enabled、maximum 2、total 2、static 2；地址表包含 0011.2233.4455 与 0011.2233.4466。 |
+| 证据 | `/tmp/opencode/test-runs/port-security-cli-0030.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0040` | | | |
+| `0030` | `Pass` | 最大 MAC 数 2、静态表项 2 均可查询 | `/tmp/opencode/test-runs/port-security-cli-0030.log` |
 

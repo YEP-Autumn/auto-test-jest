@@ -79,11 +79,10 @@ test("设备支持在子接口配置DHCP Relay", async () => {
     "end",
   ]);
 
-  testHelper.sleep(30000);
-
-  testHelper.ExecRetMatchDutC(
+  testHelper.ReadyCheckDutC(
     "show dhcp client verbose",
     "DHCP server: 4.4.4.1",
+    60_000,
   );
 
   testHelper.CleanConfigDutA([

@@ -30,10 +30,11 @@ test("Loopback 支持 IPv6 /128 地址配置", async () => {
     "show ipv6 interface loopback4",
     "Interface current state: UP",
   );
-  testHelper.sleep(3000);
-  testHelper.ExecRetMatchDutA("ping ipv6 2001:db8:ff::1", [
+  testHelper.ReadyCheckDutA(
+    "ping ipv6 2001:db8:ff::1",
     "5 packets transmitted, 5 received, 0% packet loss",
-  ]);
+    30_000,
+  );
 
   testHelper.CleanConfigDutA([
     "configure terminal",

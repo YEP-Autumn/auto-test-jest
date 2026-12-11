@@ -100,28 +100,25 @@
 - 级别 / 类型：P1 / 功能
 - 预估耗时：约 3 分钟
 - 脚本：`0150-MPLS-LOAD_BALANCE_TRAFFIC.test.ts`
+- 执行状态：`Blocked`，脚本中标记为 `test.skip`。当前设备 AC 入口 VPLS 内层 VLAN 哈希不生效；静态/动态 LAG、单层/QinQ、`l2 vlan`/`vpls inner-layer2 vlan` 组合均已实测，16 个 VLAN 流仍只从 agg1 的一个成员发出。同拓扑 `0130` 的 eth-type 哈希可正常分担，排除 LAG 与测试仪问题。恢复条件：设备/镜像支持或确认 AC 入口 VLAN 哈希命令。
 **执行顺序**
 
 | 顺序 | 动作 | 对象 |
 | --- | --- | --- |
 | 1 | 配置 | DUTA |
 | 2 | 配置 | DUTA |
-| 3 | 配置 | DUTA |
-| 4 | 配置 | DUTB |
-| 5 | 配置 | DUTC |
-| 6 | 固定等待 | — |
-| 7 | 等待就绪 | DUTB |
-| 8 | 等待就绪 | DUTB |
-| 9 | 等待就绪 | DUTA |
-| 10 | 等待就绪 | DUTC |
-| 11 | 固定等待 | — |
-| 12 | 流量发送 | StreamPort.A |
-| 13 | 流量发送 | StreamPort.A |
-| 14 | 自定义校验 | DUTA |
-| 15 | 清理 | DUTA |
-| 16 | 清理 | DUTA |
-| 17 | 清理 | DUTB |
-| 18 | 清理 | DUTC |
+| 3 | 配置 | DUTB |
+| 4 | 配置 | DUTC |
+| 5 | 等待就绪 | DUTB |
+| 6 | 等待就绪 | DUTB |
+| 7 | 等待就绪 | DUTA |
+| 8 | 等待就绪 | DUTC |
+| 9 | 流量发送 | StreamPort.A |
+| 10 | 自定义校验 | DUTA |
+| 11 | 清理 | DUTA |
+| 12 | 清理 | DUTA |
+| 13 | 清理 | DUTB |
+| 14 | 清理 | DUTC |
 
 **配置**
 
@@ -149,7 +146,8 @@ ip address 11.11.9.1/24
 enable-ldp
 exit
 interface <PortD>
-mpls-vpls v1 ethernet
+switchport mode trunk
+mpls-vpls v1 vlan 2
 exit
 interface loopback0
 ip address 11.11.1.1/32
@@ -171,8 +169,9 @@ DUTA：
 
 ```text
 configure terminal
+no mpls parser control-word exist
 hash-field mpls
-l2 vlan
+vpls inner-layer2 vlan
 exit
 hash-value global
 port-channel select mpls
@@ -245,19 +244,19 @@ end
 
 **触发与等待**
 
-- 固定等待 30 秒；等待依据见脚本注释。
 - DUTB：轮询 `show ldp session`，回显应匹配正则 `/11.11.1.1.*?OPERATIONAL/`；超时 60 秒。
-- DUTB：轮询 `show ldp session`，回显应匹配正则 `/11.11.4.4.*?OPERATIONAL/`；超时 30 秒。
+- DUTB：轮询 `show ldp session`，回显应匹配正则 `/11.11.4.4.*?OPERATIONAL/`；超时 90 秒。
 - DUTA：轮询 `show ldp vpls`，回显应包含 `Up     ethernet`；超时 60 秒。
 - DUTC：轮询 `show ldp vpls`，回显应包含 `Up     ethernet`；超时 60 秒。
-- 固定等待 30 秒；等待依据见脚本注释。
-- 从 `StreamPort.A` 发送报文，报文层包括 Ethernet、VLAN、IPv4，目的 MAC `00:00:00:00:00:ee`，VLAN 100，目的 IP `2.2.2.2`，发送模式为 `STEP`，步数为 600。
+- 就绪检查通过后直接发流，不使用固定等待。
+- 从 `StreamPort.A` 依次发送 16 个流：外层服务 VLAN 固定为 2，内层 VLAN 从 100 递增到 115，内层 ether-type 固定为 `0x0800`，目的 MAC `00:00:00:00:00:ee`，目的 IP `2.2.2.2`，发送模式为 `STEP`，每个流步数 100。
 
 <details>
 <summary>脚本片段（仅追溯）</summary>
 
 ```ts
-testHelper.addPktSender({
+for (let vlan = 100; vlan < 116; vlan += 1) {
+  testHelper.addPktSender({
     port: StreamPort.A,
     packet: new PacketBuilder()
       .setEthernet({
@@ -265,42 +264,17 @@ testHelper.addPktSender({
         src: "00:00:00:00:00:66",
         type: 0x8100,
       })
-      .setVLAN({ vlan: 100, type: 0x0800 })
+      .setVLAN({ vlan: 2, type: 0x8100 })
+      .setVLAN({ vlan, type: 0x0800 })
       .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
     transmit_param: {
       mode: TransmitMode.STEP,
       param: {
-        step_count: 600,
+        step_count: 100,
       },
     },
-  })
-```
-
-</details>
-
-- 从 `StreamPort.A` 发送报文，报文层包括 Ethernet、VLAN、IPv4，目的 MAC `00:00:00:00:00:ee`，VLAN 101，目的 IP `2.2.2.2`，发送模式为 `STEP`，步数为 600。
-
-<details>
-<summary>脚本片段（仅追溯）</summary>
-
-```ts
-testHelper.addPktSender({
-    port: StreamPort.A,
-    packet: new PacketBuilder()
-      .setEthernet({
-        dst: "00:00:00:00:00:ee",
-        src: "00:00:00:00:00:66",
-        type: 0x8100,
-      })
-      .setVLAN({ vlan: 101, type: 0x0801 })
-      .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
-    transmit_param: {
-      mode: TransmitMode.STEP,
-      param: {
-        step_count: 600,
-      },
-    },
-  })
+  });
+}
 ```
 
 </details>
@@ -353,6 +327,7 @@ switchport
 exit
 interface <PortD>
 no mpls-vpls v1
+switchport mode access
 exit
 no interface loopback 0
 no mpls vpls v1
@@ -365,6 +340,7 @@ DUTA：
 
 ```text
 configure terminal
+mpls parser control-word exist
 hash-value global
 no port-channel select
 exit
@@ -435,21 +411,21 @@ show ip route
 | # | 项 | 说明 |
 | --- | --- | --- |
 | 1 | 标准裁剪 | 设备支持可选特性时执行对应测试点；能力未覆盖时标记 `Blocked` 并注明原因 |
-| 2 | 脚本跳过项 | 0170、0180 在脚本中标记为 `test.skip`，当前不执行 |
+| 2 | 脚本跳过项 | 0150、0170 在脚本中标记为 `test.skip`，当前不执行 |
 | 3 | 脚本与文档一致性 | 本文以当前脚本为事实来源；脚本修改后应同步更新本文 |
 
 ## 7. 执行与结果记录
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-11 |
+| 结论 | `Blocked` |
+| 实际观测 | 16 个内层 VLAN 流全部从 agg1 的 PortA 成员发出（约 1667 个单播），PortC 为 0；`show hash-field` 已确认 mpls profile 的 `vpls(inner-l2)` 为 `inner-vlan`。 |
+| 证据 | `/tmp/opencode/test-runs/mpls-lb-0150-qinq.log`、`/tmp/opencode/test-runs/mpls-lb-0150-lacp.log` |
 | 关联缺陷 / 需求 | |
 
 逐条结果（与用例编号一一对应）：
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0150` | | | |
+| `0150` | `Blocked` | AC 入口 VPLS 内层 VLAN 哈希不生效，16 流仅走单成员 | 上述日志 |

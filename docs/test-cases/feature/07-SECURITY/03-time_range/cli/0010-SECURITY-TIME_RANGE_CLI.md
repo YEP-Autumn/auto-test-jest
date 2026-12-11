@@ -7,7 +7,7 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0010 | time-range 绝对/周期时间范围 | `0010-SECURITY-TIME_RANGE_CLI.test.ts` | P1 / CLI | |
+| 0010 | time-range 绝对/周期时间范围 | `0010-SECURITY-TIME_RANGE_CLI.test.ts` | P1 / CLI | 通过 |
 
 ## 1. 基本信息（用例）
 
@@ -171,14 +171,14 @@ show time-range
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-11 |
+| 结论 | `Pass` |
+| 实际观测 | 绝对/每日/工作日/周末 time-range 均下发成功，运行配置包含对应 absolute/periodic 条目。 |
+| 证据 | `/tmp/opencode/test-runs/time-range-cli-0010.log` |
 | 关联缺陷 / 需求 | |
 
 逐条结果（与用例编号一一对应）：
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0010` | | | |
+| `0010` | `Pass` | time-range 配置与运行配置回显匹配 | `/tmp/opencode/test-runs/time-range-cli-0010.log` |

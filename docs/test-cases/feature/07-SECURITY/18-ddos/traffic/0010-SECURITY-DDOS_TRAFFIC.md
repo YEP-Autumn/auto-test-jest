@@ -12,9 +12,9 @@
 
 - 用例编号：`0010`
 - 用例标题：ICMP 泛洪超过阈值后 DDoS 拦截统计增加
-- 所属特性 / 分组：`07-SECURITY` / `18-ddos`
+- 所属特性 / 分组：`07-SECURITY` / `18-ddos/traffic`
 - 级别 / 类型：P1 / 功能
-- 关联功能点：`F-SEC-SECURITY_DDOS-0070`（07-SECURITY/18-ddos）
+- 关联功能点：ICMP 泛洪 DDoS 拦截统计
 - 关联脚本：`0010-SECURITY-DDOS_TRAFFIC.test.ts`
 
 ### 1.1 标准依据
@@ -34,7 +34,14 @@
 
 ## 2. 组网与拓扑
 
-单设备 CLI 用例，无需额外拓扑；设备通过管理网或带内口登录。
+```text
+ *
+ *                          +--------+
+ *  StreamPort.A <=> PortA--|  DUTA  |--PortB <=> StreamPort.B
+ *                          +--------+
+```
+
+单设备流量用例：StreamPort.A 发送 ICMP 泛洪，统计通过 `show ip-intercept statistics` 计数器增量判定。
 
 ## 3. 预置条件
 
@@ -46,30 +53,60 @@
 
 ### 4.1 配置 / 操作
 
+DUTA：
+
 ```text
 configure terminal
 ip icmp intercept maxcount 100
-interface PortA
+interface ${Port.A}
 no switchport
 ip address 192.168.10.1/24
 end
-show ip-intercept statistics
 ```
+
+- 等待 PortA 状态为 `UP`（超时 10 秒）。
+- 读取发送前 `show ip-intercept statistics` 中的 `Resist ICMP Flood packets number` 作为 baseline。
+- 从 StreamPort.A 发送 300 个 ICMP Echo 报文。
 
 ### 4.2 观测与预期
 
-命令输出匹配用例断言中的预期结果。
+- `show ip-intercept statistics` 的 `Resist ICMP Flood packets number` 必须大于发送前 baseline。
+- 脚本采用计数器增量判据（`design:counter-baseline`），不依赖 StreamPort.B 报文捕获。
+- 30 次轮询（每次 200ms）内计数未增加时判定失败。
 
 ### 4.3 判定标准
 
-- 正向用例：命令被接受，查询/显示结果与预期一致。
-- 负向用例：非法参数被设备拒绝，且不产生残留配置。
-- 用例结束后按第 5 章清理现场。
+- 配置命令被接受，PortA 状态为 UP。
+- ICMP 泛洪后 DDoS 拦截计数增加。
+- 清理完成后接口地址与 `ip icmp intercept` 配置均无残留。
 
 ## 5. 清理与恢复
 
-脚本在 `CleanConfig` / `safeExec` 中删除本用例创建的配置；如异常中断，按 4.1 中的命令逐条 `no` 删除。
+DUTA：
+
+```text
+configure terminal
+interface ${Port.A}
+no ip address
+switchport
+exit
+no ip icmp intercept
+end
+```
 
 ## 6. 备注
 
 - 本用例为自有功能点体系中的场景，不绑定外部清单编号。
+
+## 7. 执行结果
+
+| 项 | 内容 |
+| --- | --- |
+| 执行时间 / 执行人 | 2026-12-11 |
+| 结论 | `Pass` |
+| 实际观测 | 发送 300 个 ICMP Echo 后，Resist ICMP Flood packets number 相对 baseline 增加。 |
+| 证据 | `/tmp/opencode/test-runs/ddos-0010.log` |
+
+| 用例编号 | 结论 | 实际观测 | 证据 |
+| --- | --- | --- | --- |
+| `0010` | `Pass` | DDoS 拦截计数增加 | `/tmp/opencode/test-runs/ddos-0010.log` |

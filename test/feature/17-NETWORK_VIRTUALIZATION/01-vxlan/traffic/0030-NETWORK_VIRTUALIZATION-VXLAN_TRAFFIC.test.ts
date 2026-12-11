@@ -93,7 +93,17 @@ test("VXLAN 将 VLAN 20 反向单播流量封装后跨设备转发", async () =>
     "end",
   ]);
 
-  testHelper.sleep(3000);
+  // 等待两端 VXLAN VLAN/VNI 编程完成，再发包
+  testHelper.ReadyCheckDutA(
+    "show overlay vlan 20",
+    new RegExp("VNI\\s*:\\s*10000"),
+    30_000,
+  );
+  testHelper.ReadyCheckDutB(
+    "show overlay vlan 20",
+    new RegExp("VNI\\s*:\\s*10000"),
+    30_000,
+  );
 
   const packet = new PacketBuilder()
     .setEthernet({

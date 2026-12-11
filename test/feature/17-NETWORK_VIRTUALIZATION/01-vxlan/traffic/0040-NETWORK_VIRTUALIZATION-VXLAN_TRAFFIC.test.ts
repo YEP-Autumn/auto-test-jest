@@ -95,7 +95,17 @@ test("VXLAN 封装前 ACL 丢弃命中 UDP 2000 的流量", async () => {
     "end",
   ]);
 
-  testHelper.sleep(3000);
+  // 等待两端 VXLAN VLAN/VNI 编程完成，再发包
+  testHelper.ReadyCheckDutA(
+    "show overlay vlan 20",
+    new RegExp("VNI\\s*:\\s*10000"),
+    30_000,
+  );
+  testHelper.ReadyCheckDutB(
+    "show overlay vlan 20",
+    new RegExp("VNI\\s*:\\s*10000"),
+    30_000,
+  );
 
   const packet = new PacketBuilder()
     .setEthernet({

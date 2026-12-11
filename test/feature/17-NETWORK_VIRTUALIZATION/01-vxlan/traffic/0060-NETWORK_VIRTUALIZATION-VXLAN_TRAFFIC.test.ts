@@ -104,7 +104,17 @@ test("VXLAN 反向封装前 QoS 将 AF11 重标记为 CS3 后跨设备转发", a
     "end",
   ]);
 
-  testHelper.sleep(3000);
+  // 等待两端 VXLAN VLAN/VNI 编程完成，再发包
+  testHelper.ReadyCheckDutA(
+    "show overlay vlan 20",
+    new RegExp("VNI\\s*:\\s*10000"),
+    30_000,
+  );
+  testHelper.ReadyCheckDutB(
+    "show overlay vlan 20",
+    new RegExp("VNI\\s*:\\s*10000"),
+    30_000,
+  );
 
   const packet = new PacketBuilder()
     .setEthernet({

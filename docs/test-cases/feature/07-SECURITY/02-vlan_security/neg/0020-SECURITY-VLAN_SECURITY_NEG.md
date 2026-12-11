@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0020 | VLAN MAC 上限边界 65535 可配，65536 被拒绝 | `0020-SECURITY-VLAN_SECURITY_NEG.test.ts` | P1 / 功能 | 待执行 |
+| 0020 | VLAN MAC 上限边界 65535 可配，65536 被拒绝 | `0020-SECURITY-VLAN_SECURITY_NEG.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0020`
 - 用例标题：VLAN MAC 上限边界 65535 可配，65536 被拒绝
-- 所属特性 / 分组：`07-SECURITY` / `02-vlan_security`
+- 所属特性 / 分组：`07-SECURITY` / `02-vlan_security/neg`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0020-SECURITY-VLAN_SECURITY_NEG.test.ts`
@@ -53,7 +53,7 @@
 
 ## 4. 测试步骤与预期结果
 
-### 4.1 配置
+### 4.1 配置 / 操作
 
 DUTA：
 
@@ -62,6 +62,7 @@ configure terminal
 vlan database
 vlan 2
 vlan 2 mac-limit maximum 65535
+vlan 2 mac-limit maximum 65536
 end
 ```
 
@@ -71,15 +72,15 @@ end
 
 ### 4.3 观测与预期
 
-- DUTA：执行 `show vlan-security vlan 2`，回显应匹配 `2     Enable       65535          0              Forward`。
-
-- DUTA：执行脚本中的自定义回调断言，返回 true 表示通过。
+- 边界值 `vlan 2 mac-limit maximum 65535` 应被接受。
+- `show vlan-security vlan 2` 应显示 `2     Enable       65535          0              Forward`。
+- 越界值 `vlan 2 mac-limit maximum 65536` 必须返回 `Invalid input`。
 
 ### 4.4 判定标准
 
-- 所有配置命令被接受，无 `% Invalid input`、`% Incomplete command` 等错误。
-- 所有观测项均满足预期，脚本 `testHelper.result()` 为 true。
-- 清理完成后无本用例残留配置。
+- 65535 被接受并出现在运行状态中。
+- 65536 被拒绝，且不产生配置。
+- 清理后 VLAN 2 与 mac-limit 配置均无残留。
 
 ## 5. 清理与恢复
 
@@ -103,13 +104,13 @@ end
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-11 |
+| 结论 | `Pass` |
+| 实际观测 | 65535 被接受，`show vlan-security vlan 2` 显示 65535/0/Forward；65536 返回 `% Invalid input detected at '^' marker.`。 |
+| 证据 | `/tmp/opencode/test-runs/vlan-security-neg-0020.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0060` | | | |
+| `0020` | `Pass` | 65535 可配，65536 被拒绝 | `/tmp/opencode/test-runs/vlan-security-neg-0020.log` |
 

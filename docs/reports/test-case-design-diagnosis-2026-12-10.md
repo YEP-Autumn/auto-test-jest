@@ -923,3 +923,4 @@
 - `07-SECURITY/02-vlan_security/func/0010` 实机通过；文档从待执行更新为 Pass，`show vlan-security vlan 2` 显示 learning 关闭、maximum 100、action Discard。证据：`/tmp/opencode/test-runs/vlan-security-func-0010.log`。
 - `07-SECURITY/02-vlan_security/func/0020` 实机通过；文档从待执行更新为 Pass，`show vlan-security vlan 3` 显示 learning 开启、maximum 50、action Forward。证据：`/tmp/opencode/test-runs/vlan-security-func-0020.log`。
 - `07-SECURITY/02-vlan_security/neg/0010` 实机通过；文档从待执行更新为 Pass，maximum 0、999999 与 action invalid 均返回 Invalid input。证据：`/tmp/opencode/test-runs/vlan-security-neg-0010.log`。
+- `07-SECURITY/02-vlan_security/neg/0020` 实机通过；文档从待执行更新为 Pass，65535 可配、65536 被拒绝。证据：`/tmp/opencode/test-runs/vlan-security-neg-0020.log`。

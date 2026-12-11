@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0010 | 接口使能端口安全并配置最大 MAC 数后运行配置包含对应命令 | `0010-SECURITY-PORT_SECURITY_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | 接口使能端口安全并配置最大 MAC 数后运行配置包含对应命令 | `0010-SECURITY-PORT_SECURITY_CLI.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0010`
 - 用例标题：接口使能端口安全并配置最大 MAC 数后运行配置包含对应命令
-- 所属特性 / 分组：`07-SECURITY` / `01-port_security`
+- 所属特性 / 分组：`07-SECURITY` / `01-port_security/cli`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0010-SECURITY-PORT_SECURITY_CLI.test.ts`
@@ -100,13 +100,13 @@ end
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-11 |
+| 结论 | `Pass` |
+| 实际观测 | 运行配置同时包含 `switchport port-security` 与 `switchport port-security maximum 3`。 |
+| 证据 | `/tmp/opencode/test-runs/port-security-cli-0010.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0010` | | | |
+| `0010` | `Pass` | 端口安全与最大 MAC 数配置均生效 | `/tmp/opencode/test-runs/port-security-cli-0010.log` |
 

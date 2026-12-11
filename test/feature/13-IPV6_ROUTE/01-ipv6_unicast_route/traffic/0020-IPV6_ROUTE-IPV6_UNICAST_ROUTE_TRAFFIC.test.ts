@@ -82,7 +82,7 @@ test("删除 IPv6 静态路由后目标前缀流量不再转发", async () => {
     "no ipv6 route 4000::/64 3040::2",
     "end",
   ]);
-  testHelper.sleep(2000);
+  testHelper.ReadyCheckDutA("show ipv6 neighbor", "3040::2", 30_000);
 
   testHelper.startCapture(StreamPort.B);
   testHelper.addPktSender({

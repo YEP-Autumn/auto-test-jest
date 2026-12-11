@@ -62,7 +62,7 @@ test("IPv6 静态路由将流量按下一跳送出目的接口", async () => {
     "4000::/64",
     1000 * 20,
   );
-  testHelper.sleep(2000);
+  testHelper.ReadyCheckDutA("show ipv6 neighbor", "3040::2", 30_000);
 
   const packet = new PacketBuilder()
     .setEthernet({

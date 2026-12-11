@@ -73,7 +73,7 @@ test("RIPng 学到的 IPv6 前缀可跨设备转发流量", async () => {
     new RegExp('Known via "rip"'),
     1000 * 60,
   );
-  testHelper.sleep(2000);
+  testHelper.ReadyCheckDutB("show ipv6 neighbor", "2001:20::10", 30_000);
 
   const packet = new PacketBuilder()
     .setEthernet({

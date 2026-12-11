@@ -48,4 +48,4 @@ end
 ## 6. 备注
 
 - 需求要求 VPLS stacking AC 只能与 tagged 模式 PW 配合使用。
-- 当前镜像实测 `vpls-peer ... raw` 会被接受，且 raw 模式流量可转发；本用例保留负向预期，用于暴露 VPLS 未执行 tagged 限制的问题。
+- 本用例校验 AC 先配置时，后续创建 raw 模式 PW 会被拒绝。

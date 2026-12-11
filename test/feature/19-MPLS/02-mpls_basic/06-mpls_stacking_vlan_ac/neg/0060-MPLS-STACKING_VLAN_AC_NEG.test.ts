@@ -15,7 +15,6 @@ afterAll(async () => {
 
 /**
  * 需求要求 VPLS stacking AC 只能与 tagged 模式 PW 组合使用。
- * 当前镜像未执行该校验，raw 模式会被接受；本用例保留负向预期以暴露问题。
  */
 test("VPLS stacking AC 先配置时，后续创建 raw 模式 PW 应被拒绝", async () => {
   testHelper.ExecConfigDutA([

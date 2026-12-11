@@ -60,7 +60,7 @@ test("测试 VRF 前缀和 VRF 下一跳静态路由配置recursive-lookup host-
     "Interface current state: UP",
   );
 
-  testHelper.sleep(3000);
+  testHelper.ReadyCheckDutA("show ip route vrf vpn1", "10.10.10.0/24", 30_000);
 
   testHelper.ExecRetMatchDutA("show ip route vrf vpn1", "10.10.10.0/24");
   testHelper.ExecRetMatchDutA("show ip route vrf vpn1", "11.11.11.0/24", true);

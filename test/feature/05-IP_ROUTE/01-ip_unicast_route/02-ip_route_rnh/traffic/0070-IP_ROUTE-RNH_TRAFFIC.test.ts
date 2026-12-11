@@ -50,7 +50,7 @@ test("测试recursive-lookup host-route不影响匹配直连网段路由", async
     "Interface current state: UP",
   );
 
-  testHelper.sleep(3000);
+  testHelper.ReadyCheckDutA("show ip route", "10.10.10.0/24", 30_000);
 
   testHelper.ExecRetMatchDutA("show ip route", "10.10.10.0/24");
 

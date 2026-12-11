@@ -54,7 +54,7 @@ test("测试无 VRF 静态路由配置recursive-lookup host-route", async () => 
     "Interface current state: UP",
   );
 
-  testHelper.sleep(3000);
+  testHelper.ReadyCheckDutA("show ip route", "10.10.10.0/24", 30_000);
 
   testHelper.ExecRetMatchDutA("show ip route", "10.10.10.0/24");
   testHelper.ExecRetMatchDutA("show ip route", "11.11.11.0/24", true);

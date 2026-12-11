@@ -51,7 +51,7 @@ test("测试当主机路由到达后，recursive-lookup host-route路由生效",
     "Interface current state: UP",
   );
 
-  testHelper.sleep(3000);
+  testHelper.ReadyCheckDutA("show ip route", "12.12.12.0/24", 30_000, true);
 
   testHelper.ExecRetMatchDutA("show ip route", "12.12.12.0/24", true);
   testHelper.ExecRetMatchDutA(
@@ -100,7 +100,7 @@ test("测试当主机路由到达后，recursive-lookup host-route路由生效",
     "end",
   ]);
 
-  testHelper.sleep(3000);
+  testHelper.ReadyCheckDutA("show ip route", "12.12.12.0/24", 30_000);
 
   testHelper.ExecRetMatchDutA("show ip route", "12.12.12.0/24");
 

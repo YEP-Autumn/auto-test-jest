@@ -51,7 +51,7 @@ test("静态路由更新recursive-lookup host-route参数 (不存在主机路由
     "Interface current state: UP",
   );
 
-  testHelper.sleep(3000);
+  testHelper.ReadyCheckDutA("show ip route", "10.10.10.0/24", 30_000);
 
   testHelper.ExecRetMatchDutA("show ip route", "10.10.10.0/24");
   testHelper.ExecRetMatchDutA(
@@ -235,7 +235,7 @@ test("静态路由更新recursive-lookup host-route参数 (存在主机路由的
     "Interface current state: UP",
   );
 
-  testHelper.sleep(3000);
+  testHelper.ReadyCheckDutA("show ip route", "10.10.10.0/24", 30_000);
 
   testHelper.ExecRetMatchDutA(
     "show running-config ip route",

@@ -2,8 +2,8 @@
 
 - 脚本目录：`test/feature/07-SECURITY/`
 - 用例文档目录：`docs/test-cases/feature/07-SECURITY/`
-- 脚本数量：132
-- 用例文档数量：132
+- 脚本数量：124
+- 用例文档数量：124
 - 上级索引：[README.md](../README.md)
 
 ## 子目录索引
@@ -13,7 +13,7 @@
 | `01-port_security/` | [`01-port_security/README.md`](01-port_security/README.md) | 6 | 6 |
 | `02-vlan_security/` | [`02-vlan_security/README.md`](02-vlan_security/README.md) | 7 | 7 |
 | `03-time_range/` | [`03-time_range/README.md`](03-time_range/README.md) | 9 | 9 |
-| `04-access_control_list/` | [`04-access_control_list/README.md`](04-access_control_list/README.md) | 20 | 20 |
+| `04-access_control_list/` | [`04-access_control_list/README.md`](04-access_control_list/README.md) | 12 | 12 |
 | `05-extended_access_control_list/` | [`05-extended_access_control_list/README.md`](05-extended_access_control_list/README.md) | 8 | 8 |
 | `06-ipv6_access_control_list/` | [`06-ipv6_access_control_list/README.md`](06-ipv6_access_control_list/README.md) | 6 | 6 |
 | `07-port_group/` | [`07-port_group/README.md`](07-port_group/README.md) | 4 | 4 |

@@ -3,9 +3,7 @@
   "description": "Layer 3 bias, with more Host Route/Indirect Route entries（当前无专属用例，沿用 default 的用例范围）",
   "exclude": [
     "test/feature/19-MPLS/**",
-    "test/feature/05-IP_ROUTE/07-bgp/01-bgp_multiple_instance/func/0190-IP_ROUTE-BGP_MULTIPLE_INSTANCE_FUN.test.ts",
-    "test/feature/07-SECURITY/04-access_control_list/cli/0050-SECURITY-MPLS_ACL_CLI.test.ts",
-    "test/feature/07-SECURITY/04-access_control_list/cli/0060-SECURITY-MPLS_ACL_EXTEND_CLI.test.ts"
+    "test/feature/05-IP_ROUTE/07-bgp/01-bgp_multiple_instance/func/0190-IP_ROUTE-BGP_MULTIPLE_INSTANCE_FUN.test.ts"
   ],
   "capacity": {}
 }

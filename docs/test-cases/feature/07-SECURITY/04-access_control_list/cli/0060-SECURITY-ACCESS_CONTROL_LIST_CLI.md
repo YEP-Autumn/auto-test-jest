@@ -6,16 +6,16 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0140 | ARP ACL 支持 host IP + MAC 规则查询 | `0140-SECURITY-ACCESS_CONTROL_LIST_CLI.test.ts` | P1 / 功能 | 通过 |
+| 0060 | ARP ACL 支持 host IP + MAC 规则查询 | `0060-SECURITY-ACCESS_CONTROL_LIST_CLI.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0140`
+- 用例编号：`0060`
 - 用例标题：ARP ACL 支持 host IP + MAC 规则查询
 - 所属特性 / 分组：`07-SECURITY` / `04-access_control_list`
 - 级别 / 类型：P1 / 功能
 - 关联功能点：`F-SEC-ACL-03`（ARP ACL 规则匹配）
-- 关联脚本：`0140-SECURITY-ACCESS_CONTROL_LIST_CLI.test.ts`
+- 关联脚本：`0060-SECURITY-ACCESS_CONTROL_LIST_CLI.test.ts`
 
 ### 1.1 标准依据
 

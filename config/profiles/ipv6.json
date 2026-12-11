@@ -3,9 +3,7 @@
   "description": "Unicast bias, supporting more IPv6 Ucast Routes（IPv6 特性在 default / ipv6 下均生效，规格不同）",
   "exclude": [
     "test/feature/19-MPLS/**",
-    "test/feature/05-IP_ROUTE/07-bgp/01-bgp_multiple_instance/func/0190-IP_ROUTE-BGP_MULTIPLE_INSTANCE_FUN.test.ts",
-    "test/feature/07-SECURITY/04-access_control_list/cli/0050-SECURITY-MPLS_ACL_CLI.test.ts",
-    "test/feature/07-SECURITY/04-access_control_list/cli/0060-SECURITY-MPLS_ACL_EXTEND_CLI.test.ts"
+    "test/feature/05-IP_ROUTE/07-bgp/01-bgp_multiple_instance/func/0190-IP_ROUTE-BGP_MULTIPLE_INSTANCE_FUN.test.ts"
   ],
   "capacity": {}
 }

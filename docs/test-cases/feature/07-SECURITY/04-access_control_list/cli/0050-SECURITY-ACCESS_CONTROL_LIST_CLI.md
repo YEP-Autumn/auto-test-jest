@@ -1,4 +1,4 @@
-# ACL 规则可按名称查询显示
+# ACL 支持按序号删除单条规则
 
 > 依据 `../../spec/test-case-template.md` 编写；本文档与脚本中的 `test()` 一一对应。
 
@@ -6,16 +6,16 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0120 | ACL 规则可按名称查询显示 | `0120-SECURITY-ACCESS_CONTROL_LIST_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0050 | ACL 支持按序号删除单条规则 | `0050-SECURITY-ACCESS_CONTROL_LIST_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0120`
-- 用例标题：ACL 规则可按名称查询显示
+- 用例编号：`0050`
+- 用例标题：ACL 支持按序号删除单条规则
 - 所属特性 / 分组：`07-SECURITY` / `04-access_control_list`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
-- 关联：`0120-SECURITY-ACCESS_CONTROL_LIST_CLI.test.ts`
+- 关联：`0050-SECURITY-ACCESS_CONTROL_LIST_CLI.test.ts`
 
 ### 1.1 标准依据
 
@@ -59,8 +59,19 @@ DUTA：
 
 ```text
 configure terminal
-ip access-list acl_apply
-permit tcp any any
+ip access-list acl_seq
+10 permit tcp any any
+20 deny udp any any
+exit
+end
+```
+
+DUTA：
+
+```text
+configure terminal
+ip access-list acl_seq
+no sequence-num 10
 exit
 end
 ```
@@ -71,7 +82,9 @@ end
 
 ### 4.3 观测与预期
 
-- DUTA：执行 `show access-list ip acl_apply`，回显应匹配 `ip access-list acl_apply / permit tcp any any`。
+- DUTA：执行 `show access-list ip acl_seq`，回显应匹配 `10 permit tcp any any / 20 deny udp any any`。
+- DUTA：执行 `show access-list ip acl_seq`，回显应不匹配 `10 permit tcp any any`。
+- DUTA：执行 `show access-list ip acl_seq`，回显应匹配 `20 deny udp any any`。
 
 ### 4.4 判定标准
 
@@ -85,7 +98,7 @@ DUTA：
 
 ```text
 configure terminal
-no ip access-list acl_apply
+no ip access-list acl_seq
 end
 ```
 
@@ -106,5 +119,5 @@ end
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0040` | | | |
+| `0050` | | | |
 

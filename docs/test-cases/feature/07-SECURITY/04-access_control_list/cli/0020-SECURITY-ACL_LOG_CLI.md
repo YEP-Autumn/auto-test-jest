@@ -1,4 +1,4 @@
-# user-define（UDF）ACL 满参数 rule 组合
+# 含 log 的 ACL 规则可配置并能在 show running-config 显示
 
 > 本文依据 `docs/spec/test-case-template.md` 编写，覆盖本脚本的测试用例；文档中的子用例与脚本中的 `test()` 一一对应。
 > 本脚本的测试用例共用公共拓扑、预置条件与判定口径；各子用例仅描述配置、触发、观测与清理差异。
@@ -7,12 +7,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0090 | user-define（UDF）ACL 满参数 rule 组合 | `0090-SECURITY-UDF_ACL_CLI.test.ts` | P1 / CLI | |
+| 0020.1 | 含 log 的 ACL 规则可配置并能在 show running-config 显示 | `0020-SECURITY-ACL_LOG_CLI.test.ts` | P1 / CLI | |
+| 0020.2 | 反复创建并删除含 log 规则的 ACL 不应耗尽 log 表项（当前固件会泄漏） | `0020-SECURITY-ACL_LOG_CLI.test.ts` | P1 / CLI | |
 
 ## 1. 基本信息（用例）
 
-- 用例编号：`0090`
-- 用例标题：user-define（UDF）ACL 满参数 rule 组合
+- 用例编号：`0020.1`、`0020.2`
+- 用例标题：含 log 的 ACL 规则可配置并能在 show running-config 显示 等 2 个子用例
 - 所属特性 / 分组：`07-SECURITY` / `访问控制列表配置`
 - 级别 / 类型：P1 / CLI
 - 执行方式：手工 / 自动化脚本
@@ -84,64 +85,110 @@
 > 命令中的 `<PortA>` 至 `<PortD>` 为逻辑端口名，执行前替换为实际接口名。
 > 观测面说明见 `test-case-template.md` 附录 A；判定标准与常用定时器见附录 B。
 
-### 4.9 用例 0090：user-define（UDF）ACL 满参数 rule 组合
+### 4.10 用例 0020.1：含 log 的 ACL 规则可配置并能在 show running-config 显示
 
 - 级别 / 类型：P1 / CLI
 - 预估耗时：约 2 分钟
-- 脚本：`0090-SECURITY-UDF_ACL_CLI.test.ts`
+- 脚本：`0020-SECURITY-ACL_LOG_CLI.test.ts`
 
 **执行顺序**
 
 | 顺序 | 动作 | 对象 |
 | --- | --- | --- |
-| 1 | 配置 | DUTA |
-| 2 | 观测 | DUTA |
-| 3 | 清理 | DUTA |
+| 1 | 自定义校验 | DUTA |
 
-**配置**
+**触发与等待**
 
-DUTA：
+- DUTA：执行自定义校验动作：检查是否出现 `acl log entry is full`。
 
-```text
-configure terminal
-time-range TC_TR_MAX
-periodic 08:00 daily to 18:00
-end
-configure terminal
-user-define access-list TC_UDF
-10 permit l2-head 0x0800 0xffff 12 time-range TC_TR_MAX
-20 deny ipv4-head 0x4500 0xffff 0 time-range TC_TR_MAX
-30 permit l4-head 0x0050 0xffff 0 time-range TC_TR_MAX
-40 deny l2-head 0x0806 0xffff 12
-50 permit l2-head 0x0800 0xffff 12 ipv4-head 0x4500 0xffff 0 time-range TC_TR_MAX
-60 permit l2-head 0x0800 0xffff 12 ipv4-head 0x4500 0xffff 0 l4-head 0x0050 0xffff 0 time-range TC_TR_MAX
-70 deny l2-head 0x0000 0xffff 0 ipv4-head 0x0000 0xffff 0
-end
+<details>
+<summary>脚本片段（仅追溯）</summary>
+
+```ts
+async (dut) => {
+    await dut.safeExec("end");
+    await dut.safeExec("configure terminal");
+    await dut.safeExec("no ip access-list ACL_LOG_FUNC");
+    await dut.safeExec("ip access-list ACL_LOG_FUNC");
+    const out = await dut.safeExec("10 permit tcp any any log");
+    full = /acl log entry is full/i.test(out);
+    await dut.safeExec("end");
+    run = await dut.safeExec("show running-config");
+    await dut.safeExec("configure terminal");
+    await dut.safeExec("no ip access-list ACL_LOG_FUNC");
+    await dut.safeExec("end");
+    return true;
+  }
 ```
 
-**观测与预期**
-
-- DUTA：执行 `show running-config`，回显应包含以下内容：
-
-  - `user-define access-list TC_UDF`
-  - `10 permit l2-head 0x00000800 0x0000ffff 12 time-range TC_TR_MAX`
-  - `50 permit l2-head 0x00000800 0x0000ffff 12 ipv4-head 0x00004500 0x0000ffff 0 time-range TC_TR_MAX`
-  - `60 permit l2-head 0x00000800 0x0000ffff 12 ipv4-head 0x00004500 0x0000ffff 0 l4-head 0x00000050 0x0000ffff 0 time-range TC_TR_MAX`
-  - `20 deny ipv4-head 0x00004500 0x0000ffff 0 time-range TC_TR_MAX`
-  - `30 permit l4-head 0x00000050 0x0000ffff 0 time-range TC_TR_MAX`
-  - `40 deny l2-head 0x00000806 0x0000ffff 12`
-  - `70 deny l2-head 0x00000000 0x0000ffff 0 ipv4-head 0x00000000 0x0000ffff 0`
+</details>
 
 **清理**
 
-DUTA：
+脚本未注册清理动作；执行后按第 5 节恢复初始状态。
 
-```text
-configure terminal
-no user-define access-list TC_UDF
-no time-range TC_TR_MAX
-end
+**判定**
+
+配置命令均被接受，观测项全部满足，清理后无本用例残留 → `Pass`；任一必检项不满足 → `Fail`；环境或能力不足 → `Blocked`。
+
+### 4.11 用例 0020.2：反复创建并删除含 log 规则的 ACL 不应耗尽 log 表项（当前固件会泄漏）
+
+- 级别 / 类型：P1 / CLI
+- 预估耗时：约 2 分钟
+- 脚本：`0020-SECURITY-ACL_LOG_CLI.test.ts`
+- 执行状态：脚本中标记为 `test.failing`，用于固化已知缺陷
+
+**执行顺序**
+
+| 顺序 | 动作 | 对象 |
+| --- | --- | --- |
+| 1 | 自定义校验 | DUTA |
+
+**触发与等待**
+
+- DUTA：执行自定义校验动作：检查是否出现 `acl log entry is full`。
+
+<details>
+<summary>脚本片段（仅追溯）</summary>
+
+```ts
+async (dut) => {
+      for (let i = 1; i <= 140; i++) {
+        const name = `ACL_LEAK_${i}`;
+        await dut.safeExec("end");
+        await dut.safeExec("configure terminal");
+        await dut.safeExec(`ip access-list ${name}`);
+        const out = await dut.safeExec("10 permit tcp any any log");
+        await dut.safeExec("end");
+        await dut.safeExec("configure terminal");
+        await dut.safeExec(`no ip access-list ${name}`);
+        await dut.safeExec("end");
+
+        if (
+          /acl log entry is full/i.test(out) ||
+          /(?:^|\r?\n)\s*%\s/.test(out)
+        ) {
+          failedAt = i;
+          console.error(
+            `[ACL-LOG] 第 ${i} 次创建 log 规则失败：${out.trim().split("\n").slice(-1)[0]}`,
+          );
+          break;
+        }
+        capacity = i;
+      }
+      console.log(
+        `[ACL-LOG] create+delete 成功次数(容量)=${capacity}，失败于第 ${failedAt} 次；` +
+          `failedAt=-1 表示无泄漏。`,
+      );
+      return true;
+    }
 ```
+
+</details>
+
+**清理**
+
+脚本未注册清理动作；执行后按第 5 节恢复初始状态。
 
 **判定**
 
@@ -164,7 +211,7 @@ show time-range
 | # | 项 | 说明 |
 | --- | --- | --- |
 | 1 | 标准裁剪 | 设备支持可选特性时执行对应测试点；能力未覆盖时标记 `Blocked` 并注明原因 |
-| 2 | 已知缺陷 | 0110.2 使用 `test.failing` 固化缺陷；固件修复后应改为普通 `test` |
+| 2 | 已知缺陷 | 0020.2 使用 `test.failing` 固化缺陷；固件修复后应改为普通 `test` |
 | 3 | 脚本与文档一致性 | 本文以当前脚本为事实来源；脚本修改后应同步更新本文 |
 
 ## 7. 执行与结果记录
@@ -181,4 +228,4 @@ show time-range
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0100` | | | |
+| `0110` | | | |

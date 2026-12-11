@@ -6,16 +6,16 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0110 | 创建 IPv4 访问控制列表并添加规则后运行配置包含对应条目 | `0110-SECURITY-ACCESS_CONTROL_LIST_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0030 | 创建 IPv4 访问控制列表并添加规则后运行配置包含对应条目 | `0030-SECURITY-ACCESS_CONTROL_LIST_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0110`
+- 用例编号：`0030`
 - 用例标题：创建 IPv4 访问控制列表并添加规则后运行配置包含对应条目
 - 所属特性 / 分组：`07-SECURITY` / `04-access_control_list`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
-- 关联：`0110-SECURITY-ACCESS_CONTROL_LIST_CLI.test.ts`
+- 关联：`0030-SECURITY-ACCESS_CONTROL_LIST_CLI.test.ts`
 
 ### 1.1 标准依据
 

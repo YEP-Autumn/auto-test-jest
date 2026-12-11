@@ -126,7 +126,6 @@ test("OSPF 中间节点故障后 A 经直连链路继续转发到 C", async () =
     "shutdown",
     "end",
   ]);
-  testHelper.sleep(15000);
 
   testHelper.ReadyCheckDutA(
     "show ip route 192.168.20.0/24",
@@ -143,7 +142,7 @@ test("OSPF 中间节点故障后 A 经直连链路继续转发到 C", async () =
     "arp 192.168.20.10 2.2.2",
     "end",
   ]);
-  testHelper.sleep(2000);
+  testHelper.ReadyCheckDutC("show ip arp", "192.168.20.10", 30_000);
 
   const packet = new PacketBuilder()
     .setEthernet({

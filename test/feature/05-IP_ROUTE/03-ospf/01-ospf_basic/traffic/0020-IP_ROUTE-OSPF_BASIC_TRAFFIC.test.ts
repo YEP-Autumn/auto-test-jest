@@ -97,7 +97,7 @@ test("OSPF 双等代价链路形成 ECMP 并正常转发", async () => {
     "arp 192.168.20.10 2.2.2",
     "end",
   ]);
-  testHelper.sleep(2000);
+  testHelper.ReadyCheckDutB("show ip arp", "192.168.20.10", 30_000);
 
   const packet = new PacketBuilder()
     .setEthernet({

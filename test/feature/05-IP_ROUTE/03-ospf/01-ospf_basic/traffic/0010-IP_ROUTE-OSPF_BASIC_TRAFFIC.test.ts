@@ -127,7 +127,7 @@ test("OSPF 多区域路由在 A-B 链路故障后仍可转发到 C", async () =>
     "arp 192.168.20.10 2.2.2",
     "end",
   ]);
-  testHelper.sleep(2000);
+  testHelper.ReadyCheckDutC("show ip arp", "192.168.20.10", 30_000);
 
   const packet = new PacketBuilder()
     .setEthernet({

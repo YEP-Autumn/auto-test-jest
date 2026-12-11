@@ -110,10 +110,10 @@
 | 1 | 配置 | DUTA |
 | 2 | 配置 | DUTB |
 | 3 | 配置 | DUTC |
-| 4 | 固定等待 | — |
+| 4 | 等待就绪 | DUTB |
 | 5 | 等待就绪 | DUTB |
-| 6 | 等待就绪 | DUTB |
-| 7 | 固定等待 | — |
+| 6 | 等待就绪 | DUTA |
+| 7 | 等待就绪 | DUTC |
 | 8 | 抓包 / 停流 | StreamPort.B |
 | 9 | 流量发送 | StreamPort.A |
 | 10 | 流量校验 | StreamPort.B |
@@ -212,10 +212,10 @@ end
 
 **触发与等待**
 
-- 固定等待 25 秒；等待依据见脚本注释。
 - DUTB：轮询 `show ldp session`，回显应匹配正则 `/11.11.1.1.*?OPERATIONAL/`；超时 60 秒。
-- DUTB：轮询 `show ldp session`，回显应匹配正则 `/11.11.4.4.*?OPERATIONAL/`；超时 30 秒。
-- 固定等待 5 秒；等待依据见脚本注释。
+- DUTB：轮询 `show ldp session`，回显应匹配正则 `/11.11.4.4.*?OPERATIONAL/`；超时 60 秒。
+- DUTA：轮询 `show ldp vpls`，回显应包含 `Up     ethernet`；超时 60 秒。
+- DUTC：轮询 `show ldp vpls`，回显应包含 `Up     ethernet`；超时 60 秒。
 - 在 `StreamPort.B` 启动抓包。
 - 从 `StreamPort.A` 发送报文，报文层包括 Ethernet、VLAN、IPv4，目的 MAC `1.1.1`，VLAN 2，目的 IP `1.1.1.1`，发送模式为 `STEP`，步数为 10。
 

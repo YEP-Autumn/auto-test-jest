@@ -71,10 +71,16 @@ test("配置静态VPWS", async () => {
     "mpls ilm-entry pop 111",
     "end",
   ]);
-  testHelper.sleep(5000);
-
-  testHelper.ExecRetMatchDutB("show mpls l2-circuit", new RegExp("t2.*?201"));
-  testHelper.ExecRetMatchDutB("show mpls vc-table", new RegExp("201.*?33\/44"));
+  testHelper.ReadyCheckDutB(
+    "show mpls l2-circuit",
+    new RegExp("t2.*?201"),
+    30_000,
+  );
+  testHelper.ReadyCheckDutB(
+    "show mpls vc-table",
+    new RegExp("201.*?33\/44"),
+    30_000,
+  );
 
   testHelper.startCapture(StreamPort.B);
 
@@ -108,7 +114,7 @@ test("配置静态VPWS", async () => {
     "no mpls-l2-circuit t2",
     "exit",
     "no interface loopback0",
-    "no mpls ftn-entry 192.168.11.0/24 111 8.8.8.2",
+    "no mpls ftn-entry 192.168.11.0/24 8.8.8.2",
     "no mpls l2-circuit t2",
     "no mpls ilm-entry 222",
     "end",
@@ -124,7 +130,7 @@ test("配置静态VPWS", async () => {
     "exit",
     "no interface loopback0",
     "no mpls l2-circuit t2",
-    "no mpls ftn-entry 192.168.10.0/24 222 8.8.8.1",
+    "no mpls ftn-entry 192.168.10.0/24 8.8.8.1",
     "no mpls ilm-entry 111",
     "end",
   ]);

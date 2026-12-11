@@ -107,9 +107,8 @@
 | --- | --- | --- |
 | 1 | 配置 | DUTA |
 | 2 | 配置 | DUTB |
-| 3 | 固定等待 | — |
-| 4 | 观测 | DUTB |
-| 5 | 观测 | DUTB |
+| 3 | 等待就绪 | DUTB |
+| 4 | 等待就绪 | DUTB |
 | 6 | 抓包 / 停流 | StreamPort.B |
 | 7 | 流量发送 | StreamPort.A |
 | 8 | 流量校验 | StreamPort.B |
@@ -164,7 +163,8 @@ end
 
 **触发与等待**
 
-- 固定等待 5 秒；等待依据见脚本注释。
+- DUTB：轮询 `show mpls l2-circuit`，回显应匹配正则 `/t2.*?201/`；超时 30 秒。
+- DUTB：轮询 `show mpls vc-table`，回显应匹配正则 `/201.*?33\/44/`；超时 30 秒。
 - 在 `StreamPort.B` 启动抓包。
 - 从 `StreamPort.A` 发送报文，报文层包括 Ethernet、IPv4，目的 MAC `1.1.1`，目的 IP `1.1.1.1`，发送模式为 `STEP`，步数为 10。
 

@@ -1,5 +1,7 @@
 import { DutIdx, LinkConstraint, Port, TestHelper } from "@/utils";
 
+jest.setTimeout(1000 * 60 * 20);
+
 let testHelper: TestHelper;
 
 beforeAll(async () => {

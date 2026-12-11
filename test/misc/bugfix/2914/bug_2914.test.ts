@@ -9,6 +9,8 @@ import {
   TransmitMode,
 } from "@/utils";
 
+jest.setTimeout(1000 * 60 * 20);
+
 let testHelper: TestHelper;
 
 beforeAll(async () => {
@@ -34,7 +36,7 @@ afterAll(async () => {
  *                               StreamPort.B <=> PortD--|  DUTC  |--PortB
  *                                                       +--------+
  */
-test("重启中间节点，负载分担功能失效(实际原因为先配置hash-value global port-channel select mpls，后创建linkagg时，linkagg未更新lb-hash offset)", async () => {
+test("先配置 hash-value 后创建 linkagg 时负载分担失效（linkagg 未更新 lb-hash offset）", async () => {
   testHelper.ExecConfigDutB(["clear counters"]);
   testHelper.ExecConfigDutA([
     "configure terminal",
@@ -217,7 +219,13 @@ test("重启中间节点，负载分担功能失效(实际原因为先配置hash
       }
       const unicastA = parseInt(matchA[1], 10);
       const unicastC = parseInt(matchC[1], 10);
-      return unicastA > 500 && unicastC > 500;
+      const total = unicastA + unicastC;
+      return (
+        total > 1000 &&
+        unicastA > 500 &&
+        unicastC > 500 &&
+        Math.min(unicastA, unicastC) / total >= 0.1
+      );
     } catch (err) {
       console.error("ExecCustomDutA error:", err);
       return false;

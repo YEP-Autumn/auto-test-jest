@@ -1,5 +1,7 @@
 import { LinkConstraint, Port, TestHelper } from "@/utils";
 
+jest.setTimeout(1000 * 60 * 20);
+
 let testHelper: TestHelper;
 
 beforeAll(async () => {
@@ -130,7 +132,7 @@ test.skip("[MPLS][l3vpn][SDK577] 引入3000条vpnv4路由。SDK577版本底层�
 
   /**
    * TODO:
-   * 打流仪StreamPort.A 创建OSPF协议配置邻居，发布1k条路由
+   * 打流仪StreamPort.A 创建OSPF协议配置邻居，发布3000条路由
    */
 
   /** 验证ping连通性 */

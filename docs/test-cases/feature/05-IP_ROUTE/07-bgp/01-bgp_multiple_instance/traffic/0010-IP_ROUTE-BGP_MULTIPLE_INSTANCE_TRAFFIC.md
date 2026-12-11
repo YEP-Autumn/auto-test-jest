@@ -113,15 +113,14 @@
 | 2 | 配置 | DUTB |
 | 3 | 配置 | DUTC |
 | 4 | 配置 | DUTB |
-| 5 | 固定等待 | — |
+| 5 | 等待就绪 | DUTA |
 | 6 | 等待就绪 | DUTA |
-| 7 | 等待就绪 | DUTA |
-| 8 | 抓包 / 停流 | StreamPort.B |
-| 9 | 流量发送 | StreamPort.A |
-| 10 | 流量校验 | StreamPort.B |
-| 11 | 清理 | DUTA |
-| 12 | 清理 | DUTB |
-| 13 | 清理 | DUTC |
+| 7 | 抓包 / 停流 | StreamPort.B |
+| 8 | 流量发送 | StreamPort.A |
+| 9 | 流量校验 | StreamPort.B |
+| 10 | 清理 | DUTA |
+| 11 | 清理 | DUTB |
+| 12 | 清理 | DUTC |
 
 **配置**
 
@@ -310,7 +309,6 @@ clear bgp view test1 *
 
 **触发与等待**
 
-- 固定等待 10 秒；等待依据见脚本注释。
 - DUTA：轮询 `show overlay`，回显应匹配正则 `/10.*?10.2.2.2/`；超时 30 秒。
 - DUTA：轮询 `show overlay`，回显应匹配正则 `/10.*?10.3.3.3/`；超时 30 秒。
 - 在 `StreamPort.B` 启动抓包。

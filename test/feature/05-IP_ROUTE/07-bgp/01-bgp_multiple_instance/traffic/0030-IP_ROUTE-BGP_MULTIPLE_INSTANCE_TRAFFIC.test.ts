@@ -133,6 +133,8 @@ test("BGP 三角形拓扑形成 ECMP 且中间节点故障后仍可转发", asyn
     "192.168.20.0/24",
     1000 * 120,
   );
+  testHelper.ReadyCheckDutA("show ip bgp", "10.0.2.2", 1000 * 120);
+  testHelper.ReadyCheckDutA("show ip bgp", "10.0.3.2", 1000 * 120);
 
   testHelper.ExecRetMatchDutA("show ip bgp", [
     "192.168.20.0/24",
@@ -153,13 +155,13 @@ test("BGP 三角形拓扑形成 ECMP 且中间节点故障后仍可转发", asyn
     "shutdown",
     "end",
   ]);
-  testHelper.sleep(15000);
-
   testHelper.ReadyCheckDutA(
     "show ip route 192.168.20.0/24",
     "192.168.20.0/24",
     1000 * 90,
   );
+  testHelper.ReadyCheckDutA("show ip bgp", "10.0.2.2", 1000 * 90);
+  testHelper.ReadyCheckDutA("show ip bgp", "10.0.3.2", 1000 * 90);
   testHelper.ExecRetMatchDutA("show ip bgp", [
     "192.168.20.0/24",
     "10.0.2.2",
@@ -175,7 +177,7 @@ test("BGP 三角形拓扑形成 ECMP 且中间节点故障后仍可转发", asyn
     "arp 192.168.20.10 2.2.2",
     "end",
   ]);
-  testHelper.sleep(2000);
+  testHelper.ReadyCheckDutC("show ip arp", "192.168.20.10", 30_000);
 
   const packet = new PacketBuilder()
     .setEthernet({

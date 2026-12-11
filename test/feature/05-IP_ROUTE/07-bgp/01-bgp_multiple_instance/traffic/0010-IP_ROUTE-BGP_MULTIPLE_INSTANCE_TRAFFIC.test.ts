@@ -204,8 +204,6 @@ test("测试BGP多实例配置 VXLAN L2 EVPN", async () => {
 
   testHelper.ExecConfigDutB(["clear bgp view test1 *"]);
 
-  testHelper.sleep(10 * 1000);
-
   testHelper.ReadyCheckDutA("show overlay", new RegExp("10.*?10.2.2.2"));
   testHelper.ReadyCheckDutA("show overlay", new RegExp("10.*?10.3.3.3"));
 

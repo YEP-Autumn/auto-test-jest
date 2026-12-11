@@ -111,8 +111,6 @@ test("BGP 邻居故障后路由重建并经备用链路转发到 C", async () =>
     "shutdown",
     "end",
   ]);
-  testHelper.sleep(15000);
-
   testHelper.ReadyCheckDutA(
     "show ip route 192.168.20.0/24",
     "192.168.20.0/24",
@@ -122,14 +120,12 @@ test("BGP 邻居故障后路由重建并经备用链路转发到 C", async () =>
     "192.168.20.0/24",
     new RegExp("bgp", "i"),
   ]);
-  testHelper.sleep(3000);
-
   testHelper.ExecConfigDutC([
     "configure terminal",
     "arp 192.168.20.10 2.2.2",
     "end",
   ]);
-  testHelper.sleep(2000);
+  testHelper.ReadyCheckDutC("show ip arp", "192.168.20.10", 30_000);
 
   const packet = new PacketBuilder()
     .setEthernet({

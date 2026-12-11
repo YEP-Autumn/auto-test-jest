@@ -63,7 +63,7 @@ test("PBR 将命中 ACL 的流量按策略下一跳转发", async () => {
     "Interface current state: UP",
     1000 * 10,
   );
-  testHelper.sleep(2000);
+  testHelper.ReadyCheckDutA("show ip arp", "2.2.2.2", 30_000);
 
   testHelper.startCapture(StreamPort.B);
   testHelper.addPktSender({

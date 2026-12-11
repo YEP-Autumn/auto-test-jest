@@ -90,7 +90,7 @@ test("多设备 PBR 将命中 ACL 的流量重定向到 B 的下一跳并转发"
     "Interface current state: UP",
     1000 * 10,
   );
-  testHelper.sleep(2000);
+  testHelper.ReadyCheckDutA("show ip arp", "192.168.20.10", 30_000);
 
   const packet = new PacketBuilder()
     .setEthernet({

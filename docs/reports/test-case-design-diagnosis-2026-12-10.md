@@ -884,3 +884,4 @@
 - 证据：`/tmp/opencode/test-runs/acl-traffic-0020-doc.log`。
 - 另修正 `07-SECURITY/04-access_control_list/traffic/0010`：文档原先写“单设备 CLI、无需拓扑”，脚本实际使用 one-device 流量拓扑；已补正向 baseline（UDP 2000 为 10/10）、ACL 后 deny 0/0 与 permit 10/10 的观测，实机通过。证据：`/tmp/opencode/test-runs/acl-ipv4-0010.log`。
 - 同组 `0040` 文档存在相同问题，已同步修正并补正向 baseline；实机 10/10 -> deny 0/0、permit 10/10 通过。证据：`/tmp/opencode/test-runs/acl-0040-doc.log`。
+- `07-SECURITY/02-vlan_security/traffic/0010` 文档原先写“单设备 CLI、无需拓扑”，脚本实际使用 one-device 流量拓扑；已补拓扑、配置、MAC 表就绪、首个 MAC >0、第二个 MAC 0 的观测与清理，实机通过。注意该用例受 mac-limit 行为影响，首个 MAC 实测仅 1 个报文，不能收紧为 5。证据：`/tmp/opencode/test-runs/vlan-security-0010b.log`。

@@ -73,6 +73,8 @@ test("VLAN MAC 数量达到上限后丢弃后续报文", async () => {
   testHelper.addPktChecker({
     port: StreamPort.B,
     packet: first,
+    // 正向 baseline 至少收到 1 个报文，证明首个 MAC 已正常学习并转发。
+    // mac-limit 生效后设备可能只放行首个报文，不能把 5 个全部到达作为前提。
     expected_count: GreaterThan(0),
   });
   testHelper.ReadyCheckDutA(

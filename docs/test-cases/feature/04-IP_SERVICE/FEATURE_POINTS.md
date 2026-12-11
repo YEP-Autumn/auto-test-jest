@@ -9,7 +9,7 @@
 | --- | --- | --- |
 | 01-arp ARP配置 | 8 | 配置静态 ARP 表项后可在运行配置中查询并删除；ARP 超时与重试间隔在三层接口生效并显示默认值恢复；静态 ARP 表项在 show ip arp 中显示为 S 类型；非法静态 ARP 的组播 MAC、广播/组播 IP 与非法 MAC 被拒绝；ARP fake 支持全局与端口使能并在摘要中显示；免费 ARP 支持端口使能与发送间隔配置；… |
 | 02-arp_proxy ARP代理配置 | 6 | 三层接口使能代理 ARP 后运行配置包含对应命令；三层接口支持普通 ARP 代理与本地 ARP 代理；VLANIF 接口支持 Proxy ARP 配置；关闭 Proxy ARP 后运行配置不再包含对应条目；VLANIF 接口支持本地 Proxy ARP 配置；全局免费 ARP 学习开关可关闭并重新使能 |
-| 03-arp_host_route ARP主机路由配置 | 2 | 当前版本设备拒绝不支持的 ARP 主机路由命令；ARP Host Route 与 ARP Probe 命令不被当前版本支持 |
+| 03-arp_host_route ARP主机路由配置 | 0 | COMMAND 手册未收录 ARP 主机路由命令，原用例已删除 |
 | 04-dhcp_client DHCP Client配置 | 3 | 接口使能 DHCP Client 后运行配置与客户端状态可查询；DHCP Client 支持主机名与 client-id 选项；DHCP 客户端可获取地址配置并查询当前状态 |
 | 05-dhcp_relay DHCP Relay配置 | 3 | 配置 DHCP Relay 服务器组并在接口引用后可查询；DHCP Relay 支持 Option82 选项、策略与信任配置；DHCP Relay 支持服务器组与接口绑定查询 |
 | 06-dhcp_server DHCP Server配置 | 3 | 配置 DHCP Server 地址池后 show dhcp server pool 显示地址范围；DHCP Server 支持排除地址并正确计算可用地址数；DHCP Server 地址池支持网段、DNS、域名与租期配置 |

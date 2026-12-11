@@ -14,8 +14,8 @@
 | 03-vpls VPLS配置 | 6 | VPLS 创建与转发、VLAN Interface VPLS、负向命令 |
 | 04-vpws VPWS配置 | 4 | 静态 VPWS、LDP VPWS、VC 表项、负向/未覆盖场景 |
 | 05-mpls_qos MPLS QoS配置 | 5 | LSP 模型、Pipe/Short Pipe、EXP 边界 |
-| 06-l3vpn L3VPN配置 | 11 | VRF/RD/RT、BGP vpnv4、L3VPN PING、多跳、explicit-null、ARP 触发、VLAN 子接口 |
-| 07-mpls_sr MPLS SR配置 | 2 | 静态 SR 邻接命令负向验证 |
+| 06-l3vpn L3VPN配置 | 10 | VRF/RD/RT、BGP vpnv4、L3VPN PING、多跳、explicit-null、ARP 触发、VLAN 子接口、兼容命令能力 Blocked |
+| 07-mpls_sr MPLS SR配置 | 1 | MPLS SR 静态邻接命令已由 COMMAND 手册定义，当前设备不支持，用例标记 Blocked |
 
 ### 1.1 02-mpls_basic 子功能分布
 

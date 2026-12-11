@@ -1,4 +1,4 @@
-# 当前接口不支持 group-speed，接口组信息可查询
+# group-speed 1000 在当前接口返回 Unsupported CLI，接口组信息可查询
 
 > 依据 `../../spec/test-case-template.md` 编写；本文档与脚本中的 `test()` 一一对应。
 
@@ -6,31 +6,30 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0010 | 当前接口不支持 group-speed，接口组信息可查询 | `0010-ETHERNET-INTERFACE_GROUP_RATE_NEG.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | group-speed 1000 在当前接口返回 Unsupported CLI，接口组信息可查询 | `0010-ETHERNET-INTERFACE_GROUP_RATE_NEG.test.ts` | P1 / 功能 | Blocked |
 
 ## 1. 基本信息
 
 - 用例编号：`0010`
-- 用例标题：当前接口不支持 group-speed，接口组信息可查询
+- 用例标题：group-speed 1000 在当前接口返回 Unsupported CLI，接口组信息可查询
 - 所属特性 / 分组：`03-ETHERNET` / `02-interface_group_rate`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
-- 关联：`0010-ETHERNET-INTERFACE_GROUP_RATE_NEG.test.ts`
+- 关联：`test/feature/03-ETHERNET/02-interface_group_rate/neg/0010-ETHERNET-INTERFACE_GROUP_RATE_NEG.test.ts`
 
 ### 1.1 标准依据
 
 | 标准 / 文档 | 条款 | 本用例验证的要求 |
 | --- | --- | --- |
-| 设备配置指导 | 03-ETHERNET 以太网对应章节 | 配置命令可执行、回显符合预期 |
-| 设备命令参考 | 对应命令章节 | 命令参数、显示与删除行为正确 |
+| 设备命令参考 | `group-speed`（3.1.6） | 接口组速率支持 `1000`、`10G`、`25G`、`default` |
+| 设备命令参考 | `show group-id info` | 查询接口组成员关系 |
 
 ### 1.2 能力前提
 
 | 项 | 要求 | 说明 |
 | --- | --- | --- |
-| 设备 profile | `default` | 特性在当前 profile 可用 |
-| 端口形态 | 脚本使用的逻辑端口可用 | 端口能力不足时标记 Blocked |
-| 软件版本 | 接受本用例命令 | 不支持时标记 Blocked |
+| 设备 profile | `default` | 设备应支持 `group-speed` |
+| 端口形态 | Port.A 所在接口组支持 1000M | 当前接口返回 `Unsupported CLI`，标记 Blocked |
 
 ## 2. 组网与拓扑
 
@@ -42,45 +41,55 @@
 
 | 参数 | 取值 | 说明 |
 | --- | --- | --- |
-| 定时器 | 设备默认值 | 脚本另有说明时以脚本为准 |
-| 端口 | 脚本中的逻辑端口 | 执行前替换为实际接口名 |
+| 接口 | Port.A | 待配置接口 |
+| 组速率 | `1000` | 目标速率 |
 
 ### 3.2 初始状态
 
-- 相关接口、VLAN、协议进程、ACL、QoS 对象处于默认状态。
+- Port.A 为默认二层接口。
 - 设备可通过 Telnet/SSH 登录，并可进入全局配置模式。
-- 用例结束后按第 5 章清理现场。
 
 ## 4. 测试步骤与预期结果
 
 ### 4.1 配置
 
-本用例为查询/探测型用例，无配置命令。
+DUTA：
 
-### 4.2 等待
+```text
+configure terminal
+interface Port.A
+group-speed 1000
+end
+```
 
-无显式等待，命令返回后直接观测。
+### 4.2 观测与预期
 
-### 4.3 观测与预期
+| 观测项 | 预期 |
+| --- | --- |
+| `group-speed 1000` 回显 | 当前接口返回 `Unsupported CLI`；支持的接口应接受配置 |
+| `show group-id info` | 显示 `Group Id` 与 Port.A 的成员关系 |
 
-- DUTA：执行 `show group-id info`，回显应匹配 `Group Id / 0\\s+${Port.A}`。
+### 4.3 判定标准
 
-- DUTA：执行脚本中的自定义回调断言，返回 true 表示通过。
-
-### 4.4 判定标准
-
-- 所有配置命令被接受，无 `% Invalid input`、`% Incomplete command` 等错误。
-- 所有观测项均满足预期，脚本 `testHelper.result()` 为 true。
-- 清理完成后无本用例残留配置。
+- 当前接口返回 `Unsupported CLI`：记录为 `Blocked`，不判为功能失败。
+- 接口组信息查询正常，脚本 `testHelper.result()` 为 true。
+- 清理后接口速率恢复默认。
 
 ## 5. 清理与恢复
 
-本用例无配置，无需清理。
+DUTA：
+
+```text
+configure terminal
+interface Port.A
+no group-speed
+end
+```
 
 ## 6. 备注
 
-- 本用例不保存配置，仅修改运行配置并在第 5 章恢复。
-- 设备能力不足时结果标记 Blocked，不误判为功能失败。
+- `group-speed` 是 COMMAND 手册 3.1.6 定义的命令；当前接口不支持 1000M 组速率，因此按能力不足标记 Blocked。
+- 本用例不再表述为“当前版本不支持 group-speed”。
 
 ## 7. 执行结果
 
@@ -95,4 +104,3 @@
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
 | `0010` | | | |
-

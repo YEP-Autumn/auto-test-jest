@@ -9,10 +9,12 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
-test("当前版本不支持 PTP device-type tc", async () => {
+test("PTP device-type 拒绝非法类型 tc", async () => {
   testHelper.ExecCustomDutA(async (dut: DutHandle) => {
     await dut.safeExec("configure terminal");
     const output = await dut.safeExec("ptp device-type tc");

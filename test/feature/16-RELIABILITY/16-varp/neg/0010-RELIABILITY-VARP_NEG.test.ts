@@ -9,10 +9,17 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
-test("当前版本不支持 IPv6 VARP 虚拟地址命令", async () => {
+/**
+ * Blocked：COMMAND 手册 13.16.3 已定义 `ipv6 virtual-router address`，
+ * 但当前测试设备返回 % Invalid input，按环境能力不足标记 Blocked。
+ * 待设备支持后改为正向配置与查询验证。
+ */
+test.skip("IPv6 VARP 虚拟地址命令在当前环境不可用（Blocked：设备不支持，手册已定义）", async () => {
   testHelper.ExecCustomDutA(async (dut: DutHandle) => {
     await dut.safeExec("configure terminal");
     await dut.safeExec(`interface ${Port.A}`);

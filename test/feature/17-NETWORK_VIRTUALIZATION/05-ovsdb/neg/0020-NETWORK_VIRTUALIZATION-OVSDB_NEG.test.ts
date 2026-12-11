@@ -9,20 +9,22 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
-test("当前版本不支持 OVSDB 相关命令", async () => {
+test("OVSDB 非法子命令被拒绝", async () => {
   testHelper.ExecCustomDutA(async (dut: DutHandle) => {
     await dut.safeExec("configure terminal");
-    const ovsdb = await dut.safeExec("ovsdb");
-    const enable = await dut.safeExec("ovsdb enable");
-    const ovs = await dut.safeExec("openvswitch");
+    const bare = await dut.safeExec("ovsdb");
+    const unknown = await dut.safeExec("openvswitch");
+    const badSubcommand = await dut.safeExec("ovsdb invalid-subcommand");
     await dut.safeExec("end");
     return (
-      /Invalid input/.test(ovsdb) &&
-      /Invalid input/.test(enable) &&
-      /Invalid input/.test(ovs)
+      /Invalid input|Incomplete command/.test(bare) &&
+      /Invalid input/.test(unknown) &&
+      /Invalid input/.test(badSubcommand)
     );
   });
 

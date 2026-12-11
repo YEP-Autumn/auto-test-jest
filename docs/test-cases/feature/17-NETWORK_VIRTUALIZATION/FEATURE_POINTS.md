@@ -11,7 +11,7 @@
 | 02-nvgre NVGRE配置 | 3 | 配置 NVGRE 远端 VTEP 后运行配置包含对应条目；NVGRE 远端 VTEP 在 show overlay remote-vtep 显示类型；非法 overlay 隧道类型 foo 被拒绝 |
 | 03-geneve GENEVE配置 | 3 | 配置 GENEVE 远端 VTEP 后运行配置包含对应条目；GENEVE 远端 VTEP 在 show overlay remote-vtep 显示类型；GENEVE 非法远端地址被拒绝 |
 | 04-overlay Overlay配置 | 3 | 配置 Overlay 源地址与 VXLAN 目的端口后运行配置包含对应条目；Overlay 支持源地址与 VXLAN UDP 目的端口配置；Overlay 非法源地址与非法端口被拒绝 |
-| 05-ovsdb OVSDB配置 | 2 | 当前版本设备拒绝不支持的 OVSDB 命令；当前版本不支持 OVSDB 相关命令 |
+| 05-ovsdb OVSDB配置 | 2 | OVSDB enable 命令已由 COMMAND 手册定义，当前设备不支持，用例标记 Blocked；OVSDB 非法子命令被拒绝 |
 | 06-evpn EVPN配置 | 7 | 测试 bgp evpn vxlan loopback ping功能, 模拟两台PC分别通过普通路由和vxlan隧道测试连通性；测试 bgp evpn vxlan loopback ping功能, 两台交换机使用loopback接口通过vxlan隧道互通；测试 bgp evpn vxlan loopback ping功能, L2集中式网关下设备通过vxlan隧道互通；通过BGP EVPN 发布 分布式vxlan三层网关的ARP表项；通过BGP EVPN 发布 分布式vxlan三层网关的ARP表项到VRF中；EVPN 支持为已映射 VNI 创建实例；… |
 
 ## 2. UG 功能点清单

@@ -9,10 +9,16 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
-test("当前设备不支持堆叠，stack enable 被拒绝", async () => {
+/**
+ * Blocked：当前环境为单芯片设备，无法组建堆叠。
+ * 仅验证“命令被拒绝”不能证明堆叠行为，需堆叠设备后重写为组建/主备/双主用例。
+ */
+test.skip("当前测试环境无法组建堆叠，stack enable 被拒绝（Blocked：需堆叠设备）", async () => {
   testHelper.ExecCustomDutA(async (dut: DutHandle) => {
     await dut.safeExec("configure terminal");
     const output = await dut.safeExec("stack enable");

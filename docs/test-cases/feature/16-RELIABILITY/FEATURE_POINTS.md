@@ -22,7 +22,7 @@
 | 13-ip_sla IP-SLA配置 | 4 | 创建 IP SLA 监控条目后 show ip sla monitor 显示条目；IP SLA 支持描述信息与条目查询；IP SLA 支持 icmp-echo 参数配置与调度；非法 IP SLA 探测类型被拒绝 |
 | 14-ip_bfd IP BFD配置 | 3 | 三层接口配置 BFD 参数后运行配置包含 bfd interval；BFD 支持在三层接口配置发送/接收间隔与检测倍数；BFD 静态配置与会话表可查询 |
 | 15-track Track配置 | 5 | 创建 Track 接口链路状态对象后 show track 显示条目；Track 支持 BFD 会话状态监测；Track 支持接口 linkstate 跟踪并显示状态；Track 支持 RTR reachability 与 state 跟踪；Track RTR 引用不存在的 SLA 项被拒绝 |
-| 16-varp VARP配置 | 3 | 配置 VARP 虚拟路由器 MAC 后运行配置包含对应条目；VARP 支持在三层接口配置虚拟路由器地址；当前版本不支持 IPv6 VARP 虚拟地址命令 |
+| 16-varp VARP配置 | 3 | 配置 VARP 虚拟路由器 MAC 后运行配置包含对应条目；VARP 支持在三层接口配置虚拟路由器地址；IPv6 VARP 虚拟地址命令已由 COMMAND 手册定义，当前设备不支持，用例标记 Blocked |
 | 17-udp_helper UDP Helper配置 | 4 | 使能 UDP Helper 后默认端口出现在运行配置中；UDP Helper 支持追加自定义目的端口；UDP Helper 支持在三层接口配置转发服务器；UDP Helper 服务器表显示转发统计字段 |
 
 ## 2. UG 功能点清单

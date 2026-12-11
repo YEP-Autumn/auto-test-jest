@@ -9,10 +9,12 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
-test("当前版本 traceroute 不支持 hop 与 source 选项", async () => {
+test("traceroute 拒绝未定义的 hop 与 source 参数", async () => {
   testHelper.ExecCustomDutA(async (dut: DutHandle) => {
     const hop = await dut.safeExec("traceroute 127.0.0.1 5");
     const source = await dut.safeExec("traceroute 127.0.0.1 source 127.0.0.1");

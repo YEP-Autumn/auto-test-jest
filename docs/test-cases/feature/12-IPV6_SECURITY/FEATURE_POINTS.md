@@ -8,8 +8,8 @@
 | 二级子模块 | 当前用例数 | 当前用例 |
 | --- | --- | --- |
 | 01-dhcpv6_snooping DHCPv6 Snooping配置 | 6 | 配置 DHCPv6 Snooping 与信任端口后查询结果正确；DHCPv6 Snooping 支持 remote-id option 配置；DHCPv6 Snooping 支持 VLAN 绑定与 remote-id option；DHCPv6 Snooping 信任端口在 trusted-sources 中显示；DHCPv6 Snooping 统计计数可查询并可清零；DHCPv6 Snooping 绑定不存在的 VLAN 被拒绝 |
-| 02-nd_ra_guard IPv6 ND RA Guard配置 | 3 | 当前版本设备拒绝不支持的 IPv6 ND RA Guard 命令；当前版本不支持 ND RA Guard 命令；无 ND RA Guard 使能命令时运行配置不产生残留 |
-| 03-nd_snooping ND Snooping配置 | 3 | 当前版本设备拒绝不支持的 IPv6 ND Snooping 命令；当前版本不支持 ND Snooping 命令；ND Snooping 不可用时无绑定表查询命令 |
+| 02-nd_ra_guard IPv6 ND RA Guard配置 | 0 | COMMAND 手册未收录 ND RA Guard 命令，原用例已删除 |
+| 03-nd_snooping ND Snooping配置 | 0 | COMMAND 手册未收录 ND Snooping 命令，原用例已删除 |
 
 ## 2. UG 功能点清单
 

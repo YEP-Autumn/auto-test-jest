@@ -9,10 +9,12 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
-test("当前接口不支持 group-speed，接口组信息可查询", async () => {
+test("group-speed 1000 在当前接口返回 Unsupported CLI，接口组信息可查询", async () => {
   testHelper.ExecCustomDutA(async (dut: DutHandle) => {
     await dut.safeExec("configure terminal");
     await dut.safeExec(`interface ${Port.A}`);

@@ -18,8 +18,8 @@
 
 | # | 功能点 | 用例 | 状态 |
 | --- | --- | --- | --- |
-| 1 | `group-speed` 配置 | `0010-ETHERNET-INTERFACE_GROUP_RATE.test.ts` | Blocked（当前接口不支持） |
-| 2 | 接口组成员查询 | `0010-ETHERNET-INTERFACE_GROUP_RATE.test.ts` | 覆盖 |
+| 1 | `group-speed` 配置 | `neg/0010-ETHERNET-INTERFACE_GROUP_RATE_NEG.test.ts` | Blocked（当前接口返回 Unsupported CLI） |
+| 2 | 接口组成员查询 | `neg/0010-ETHERNET-INTERFACE_GROUP_RATE_NEG.test.ts` | 覆盖 |
 
 ## 3. 3.3 三层接口
 

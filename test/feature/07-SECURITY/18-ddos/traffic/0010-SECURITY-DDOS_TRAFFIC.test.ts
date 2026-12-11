@@ -70,12 +70,14 @@ test("ICMP 泛洪超过阈值后 DDoS 拦截统计增加", async () => {
     packet,
     transmit_param: { mode: TransmitMode.STEP, param: { step_count: 300 } },
   });
-  testHelper.sleep(3000);
-
   testHelper.ExecCustomDutA(async (dut: DutHandle) => {
-    const out = await dut.safeExec("show ip-intercept statistics");
-    const m = out.match(/Resist ICMP Flood packets number\s*:\s*(\d+)/i);
-    return !!m && parseInt(m[1], 10) > floodBefore;
+    for (let i = 0; i < 30; i++) {
+      const out = await dut.safeExec("show ip-intercept statistics");
+      const m = out.match(/Resist ICMP Flood packets number\s*:\s*(\d+)/i);
+      if (m && parseInt(m[1], 10) > floodBefore) return true;
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    }
+    return false;
   });
 
   testHelper.CleanConfigDutA([

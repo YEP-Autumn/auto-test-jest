@@ -45,7 +45,7 @@ test("VARP 虚拟 MAC 可被设备接收并将报文路由到其他三层接口"
     "Interface current state: UP",
     1000 * 15,
   );
-  testHelper.sleep(2000);
+  testHelper.ReadyCheckDutA("show ip arp", "10.10.21.10", 30_000);
 
   // 源主机把 VARP 虚拟 MAC 当作网关 MAC
   const packet = new PacketBuilder()

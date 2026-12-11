@@ -45,7 +45,7 @@ test("UDP Helper 将入接口 UDP 广播转发为到 Server 的单播", async ()
     "Interface current state: UP",
     1000 * 10,
   );
-  testHelper.sleep(2000);
+  testHelper.ReadyCheckDutA("show ip arp", "10.0.2.10", 30_000);
 
   // 目的端口 53（DNS）属于 udp-helper 默认端口
   const packet = new PacketBuilder()

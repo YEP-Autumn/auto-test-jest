@@ -68,12 +68,14 @@ test("CPU 流量统计记录上送 CPU 的 ARP 报文", async () => {
     packet: arp,
     transmit_param: { mode: TransmitMode.STEP, param: { step_count: 100 } },
   });
-  testHelper.sleep(2000);
-
   testHelper.ExecCustomDutA(async (dut: DutHandle) => {
-    const out = await dut.safeExec("show cpu traffic-statistics receive all");
-    const m = out.match(/\barp\s+(\d+)/i);
-    return !!m && parseInt(m[1], 10) > arpBefore;
+    for (let i = 0; i < 30; i++) {
+      const out = await dut.safeExec("show cpu traffic-statistics receive all");
+      const m = out.match(/\barp\s+(\d+)/i);
+      if (m && parseInt(m[1], 10) > arpBefore) return true;
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    }
+    return false;
   });
 
   testHelper.CleanConfigDutA([

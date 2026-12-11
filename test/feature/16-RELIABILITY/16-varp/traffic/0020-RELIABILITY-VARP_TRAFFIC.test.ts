@@ -40,7 +40,6 @@ test("VARP 虚拟 IP 的 ARP 请求返回虚拟 MAC", async () => {
     "Interface current state: UP",
     1000 * 15,
   );
-  testHelper.sleep(2000);
 
   const request = new PacketBuilder()
     .setEthernet({

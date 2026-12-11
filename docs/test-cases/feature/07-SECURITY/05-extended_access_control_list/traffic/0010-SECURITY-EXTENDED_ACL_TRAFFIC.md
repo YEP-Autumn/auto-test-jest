@@ -12,9 +12,9 @@
 
 - 用例编号：`0010`
 - 用例标题：扩展 ACL deny 规则命中后 IPv4 流量被丢弃
-- 所属特性 / 分组：`07-SECURITY` / `05-extended_access_control_list/cli`
+- 所属特性 / 分组：`07-SECURITY` / `05-extended_access_control_list/traffic`
 - 级别 / 类型：P1 / 功能
-- 关联功能点：`F-SEC-SECURITY_EXTENDED_ACCESS_CONTROL_LIST_CLI-0030`（07-SECURITY/05-extended_access_control_list/cli）
+- 关联功能点：扩展 ACL deny 规则数据面丢弃
 - 关联脚本：`0010-SECURITY-EXTENDED_ACL_TRAFFIC.test.ts`
 
 ### 1.1 标准依据
@@ -34,7 +34,14 @@
 
 ## 2. 组网与拓扑
 
-单设备 CLI 用例，无需额外拓扑；设备通过管理网或带内口登录。
+```text
+ *
+ *                          +--------+
+ *  StreamPort.A <=> PortA--|  DUTA  |--PortB <=> StreamPort.B
+ *                          +--------+
+```
+
+单设备流量用例：StreamPort.A 发流，StreamPort.B 抓包计数。
 
 ## 3. 预置条件
 
@@ -46,30 +53,59 @@
 
 ### 4.1 配置 / 操作
 
+1. 正向 baseline：ACL 生效前，从 StreamPort.A 发送 10 个 IPv4 报文，确认可正常转发。
+2. 下发扩展 ACL deny 规则：
+
+DUTA：
+
 ```text
 configure terminal
 ip access-list tc_ext_deny extend
 10 deny any any any
 exit
-interface PortA
+interface ${Port.A}
 access-group input tc_ext_deny
 end
 ```
 
 ### 4.2 观测与预期
 
-命令输出匹配用例断言中的预期结果。
+- 正向 baseline：ACL 生效前，StreamPort.B 必须捕获全部 10 个报文（`expected_count: 10`）。
+- ACL 生效后：同一报文再次发送 10 个，StreamPort.B 捕获数必须为 0。
+- 若正向 baseline 不是 10，则判定失败，不能把“未抓到包”当作 ACL 丢弃。
 
 ### 4.3 判定标准
 
-- 正向用例：命令被接受，查询/显示结果与预期一致。
-- 负向用例：非法参数被设备拒绝，且不产生残留配置。
-- 用例结束后按第 5 章清理现场。
+- 配置命令被接受，无 `% Invalid input`、`% Incomplete command` 等错误。
+- 正向 baseline 10/10，扩展 ACL deny 生效后为 0/0。
+- 清理完成后 ACL 与接口绑定均无残留。
 
 ## 5. 清理与恢复
 
-脚本在 `CleanConfig` / `safeExec` 中删除本用例创建的配置；如异常中断，按 4.1 中的命令逐条 `no` 删除。
+DUTA：
+
+```text
+configure terminal
+interface ${Port.A}
+no access-group input
+exit
+no ip access-list tc_ext_deny extend
+end
+```
 
 ## 6. 备注
 
 - 本用例为自有功能点体系中的场景，不绑定外部清单编号。
+
+## 7. 执行结果
+
+| 项 | 内容 |
+| --- | --- |
+| 执行时间 / 执行人 | 2026-12-11 |
+| 结论 | `Pass` |
+| 实际观测 | 扩展 ACL 生效前捕获 10/10；deny 生效后捕获 0/0。 |
+| 证据 | `/tmp/opencode/test-runs/ext-acl-0010.log` |
+
+| 用例编号 | 结论 | 实际观测 | 证据 |
+| --- | --- | --- | --- |
+| `0010` | `Pass` | 正向 10/10，deny 后 0/0 | `/tmp/opencode/test-runs/ext-acl-0010.log` |

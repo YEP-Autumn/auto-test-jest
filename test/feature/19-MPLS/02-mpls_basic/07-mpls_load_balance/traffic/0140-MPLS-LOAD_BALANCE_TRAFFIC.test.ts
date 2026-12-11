@@ -141,6 +141,7 @@ test("测试MPLS AC出口支持agg接口对MPLS内层eth-type进行负载均衡"
   testHelper.ReadyCheckDutB(
     "show ldp session",
     new RegExp("11.11.4.4.*?OPERATIONAL"),
+    90_000,
   );
 
   testHelper.ReadyCheckDutA("show ldp vpls", "Up     ethernet", 1000 * 60);

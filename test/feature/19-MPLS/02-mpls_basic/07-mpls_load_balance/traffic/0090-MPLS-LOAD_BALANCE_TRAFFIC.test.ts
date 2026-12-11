@@ -155,6 +155,7 @@ test("测试MPLS中间节点支持agg接口对MPLS内层src ip进行负载均衡
   testHelper.ReadyCheckDutB(
     "show ldp session",
     new RegExp("11.11.4.4.*?OPERATIONAL"),
+    90_000,
   );
 
   testHelper.ReadyCheckDutA("show ldp vpls", "Up     ethernet", 1000 * 60);

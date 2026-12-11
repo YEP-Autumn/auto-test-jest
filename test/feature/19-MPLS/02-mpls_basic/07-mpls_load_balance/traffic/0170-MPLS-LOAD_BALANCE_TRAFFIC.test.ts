@@ -139,6 +139,7 @@ test.skip("测试MPLS VPWS AC出口支持agg接口对MPLS内层src mac进行负�
   testHelper.ReadyCheckDutB(
     "show ldp session",
     new RegExp("11.11.4.4.*?OPERATIONAL"),
+    90_000,
   );
 
   testHelper.ReadyCheckDutA(

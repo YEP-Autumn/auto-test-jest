@@ -1,12 +1,10 @@
 import { LinkConstraint, Port, TestHelper } from "@/utils";
 
-jest.setTimeout(1000 * 60 * 10);
-
 let testHelper: TestHelper;
 
 beforeAll(async () => {
   testHelper = await new TestHelper(
-    LinkConstraint.two_devices_topo_links_type_1,
+    LinkConstraint.two_devices_topo_links_type_2,
   ).init();
 });
 
@@ -18,27 +16,27 @@ afterAll(async () => {
 
 /**
  *
- *                          +--------+                   +--------+
- *                          |        |--PortA <=> PortA--|        |
- *  StreamPort.A <=> PortD--|  DUTA  |                   |  DUTB  |--PortD <=> StreamPort.B
- *                          |        |--PortC <=> PortC--|        |
- *                          +--------+                   +--------+
+ *   +--------+                   +--------+
+ *   |        |--PortA <=> PortA--|        |
+ *   |  DUTA  |                   |  DUTB  |
+ *   |        |--PortB <=> PortB--|        |
+ *   +--------+                   +--------+
  *
  */
-test("测试BGP多实例配置BFD检测", async () => {
+test("测试BGP多实例配置 ipv4 地址族路由重分布", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
+    "router-id 1.1.1.1",
     `interface ${Port.A}`,
     "no switchport",
     "ip address 1.1.1.1/24",
     "exit",
-    `interface ${Port.C}`,
+    `interface ${Port.B}`,
     "no switchport",
     "ip address 2.2.2.1/24",
     "exit",
     "router bgp 100 view test1",
     "neighbor 1.1.1.2 remote-as 100",
-    "neighbor 1.1.1.2 fall-over bfd",
     "exit",
     "router bgp 200 view test2",
     "neighbor 2.2.2.2 remote-as 200",
@@ -47,98 +45,175 @@ test("测试BGP多实例配置BFD检测", async () => {
 
   testHelper.ExecConfigDutB([
     "configure terminal",
+    "router-id 2.2.2.2",
     `interface ${Port.A}`,
     "no switchport",
     "ip address 1.1.1.2/24",
     "exit",
-    `interface ${Port.C}`,
+    `interface ${Port.B}`,
     "no switchport",
     "ip address 2.2.2.2/24",
     "exit",
+    `interface ${Port.D}`,
+    "no switchport",
+    "ip address 10.10.10.1/24",
+    "exit",
+    "ip route 100.100.100.0/24 10.10.10.2",
     "router bgp 100 view test1",
     "neighbor 1.1.1.1 remote-as 100",
-    "neighbor 1.1.1.1 fall-over bfd",
+    "neighbor 1.1.1.1 as-origination-interval 1",
+    "neighbor 1.1.1.1 advertisement-interval 0",
     "exit",
     "router bgp 200 view test2",
     "neighbor 2.2.2.1 remote-as 200",
+    "neighbor 2.2.2.1 as-origination-interval 1",
+    "neighbor 2.2.2.1 advertisement-interval 0",
     "end",
   ]);
 
   testHelper.ReadyCheckDutA(
     `show interface ${Port.A}`,
-    `Interface current state: UP`,
-  );
-  testHelper.ReadyCheckDutA(
-    `show interface ${Port.C}`,
-    `Interface current state: UP`,
-  );
-  testHelper.ReadyCheckDutB(
-    `show interface ${Port.A}`,
-    `Interface current state: UP`,
-  );
-  testHelper.ReadyCheckDutB(
-    `show interface ${Port.C}`,
-    `Interface current state: UP`,
+    "Interface current state: UP",
   );
 
-  testHelper.ExecConfigDutA(["clear bgp view test1 *"]);
-  testHelper.ExecConfigDutA(["clear bgp view test2 *"]);
+  testHelper.ReadyCheckDutA(
+    `show interface ${Port.B}`,
+    "Interface current state: UP",
+  );
+
+  testHelper.ExecConfigDutA(["clear ip bgp view test1 *"]);
+  testHelper.ExecConfigDutA(["clear ip bgp view test2 *"]);
 
   testHelper.ReadyCheckDutA(
     "show ip bgp view test1 neighbors",
     "BGP state = Established",
-    1000 * 30,
+    60_000,
   );
 
   testHelper.ReadyCheckDutA(
     "show ip bgp view test2 neighbors",
     "BGP state = Established",
-    1000 * 30,
+    60_000,
+  );
+  testHelper.ExecConfigDutB([
+    "configure terminal",
+    "router bgp 100 view test1",
+    "redistribute connected",
+    "end",
+  ]);
+
+  testHelper.ReadyCheckDutA("show ip bgp view test1", "i1.1.1.0/24", 30_000);
+  testHelper.ReadyCheckDutA("show ip bgp view test1", "i2.2.2.0/24", 30_000);
+  testHelper.ReadyCheckDutA(
+    "show ip bgp view test2",
+    "i1.1.1.0/24",
+    30_000,
+    true,
+  );
+  testHelper.ReadyCheckDutA(
+    "show ip bgp view test2",
+    "i2.2.2.0/24",
+    30_000,
+    true,
   );
 
-  testHelper.ReadyCheckDutA("show bfd session detail", "Session State : Up");
-  testHelper.ReadyCheckDutB("show bfd session detail", "Session State : Up");
+  testHelper.ExecConfigDutB([
+    "configure terminal",
+    "router bgp 200 view test2",
+    "redistribute connected",
+    "end",
+  ]);
+
+  testHelper.ReadyCheckDutA("show ip bgp view test1", "i1.1.1.0/24", 30_000);
+  testHelper.ReadyCheckDutA("show ip bgp view test1", "i2.2.2.0/24", 30_000);
+  testHelper.ReadyCheckDutA("show ip bgp view test2", "i1.1.1.0/24", 30_000);
+  testHelper.ReadyCheckDutA("show ip bgp view test2", "i2.2.2.0/24", 30_000);
 
   testHelper.ExecConfigDutB([
     "configure terminal",
     "router bgp 100 view test1",
-    "no neighbor 1.1.1.1 fall-over bfd",
+    "no redistribute connected",
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    "show ip bgp neighbors 1.1.1.2",
-    "BGP state = Idle",
+  testHelper.ReadyCheckDutA(
+    "show ip bgp view test1",
+    "i1.1.1.0/24",
+    30_000,
+    true,
   );
-  testHelper.ExecRetMatchDutA(
-    "show ip bgp neighbors 2.2.2.2",
-    "BGP state = Established",
+  testHelper.ReadyCheckDutA(
+    "show ip bgp view test1",
+    "i2.2.2.0/24",
+    30_000,
+    true,
+  );
+  testHelper.ReadyCheckDutA("show ip bgp view test2", "i1.1.1.0/24", 30_000);
+  testHelper.ReadyCheckDutA("show ip bgp view test2", "i2.2.2.0/24", 30_000);
+
+  testHelper.ExecConfigDutB([
+    "configure terminal",
+    "router bgp 200 view test2",
+    "no redistribute connected",
+    "end",
+  ]);
+
+  testHelper.ReadyCheckDutA(
+    "show ip bgp view test1",
+    "i1.1.1.0/24",
+    30_000,
+    true,
+  );
+  testHelper.ReadyCheckDutA(
+    "show ip bgp view test1",
+    "i2.2.2.0/24",
+    30_000,
+    true,
+  );
+  testHelper.ReadyCheckDutA(
+    "show ip bgp view test2",
+    "i1.1.1.0/24",
+    30_000,
+    true,
+  );
+  testHelper.ReadyCheckDutA(
+    "show ip bgp view test2",
+    "i2.2.2.0/24",
+    30_000,
+    true,
   );
 
   testHelper.CleanConfigDutA([
     "configure terminal",
+    "no router bgp 100 view test1",
+    "no router bgp 200 view test2",
+    "no router-id",
     `interface ${Port.A}`,
+    "switchport",
+    "exit",
+    `interface ${Port.B}`,
     "switchport",
     "exit",
     `interface ${Port.C}`,
     "switchport",
     "exit",
-    "no router bgp 100 view test1",
-    "no router bgp 200 view test2",
-    "end",
   ]);
 
   testHelper.CleanConfigDutB([
     "configure terminal",
+    "no router bgp 100 view test1",
+    "no router bgp 200 view test2",
+    "no ip route 100.100.100.0/24",
+    "no router-id",
     `interface ${Port.A}`,
     "switchport",
     "exit",
-    `interface ${Port.C}`,
+    `interface ${Port.B}`,
     "switchport",
     "exit",
-    "no router bgp 100 view test1",
-    "no router bgp 200 view test2",
-    "end",
+    `interface ${Port.D}`,
+    "switchport",
+    "exit",
   ]);
 
   await testHelper.startTest();

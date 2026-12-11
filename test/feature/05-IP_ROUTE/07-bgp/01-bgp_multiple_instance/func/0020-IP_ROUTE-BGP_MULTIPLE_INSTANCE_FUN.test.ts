@@ -25,7 +25,7 @@ afterAll(async () => {
  *                          +--------+                   +--------+
  *
  */
-test("设备支持使用相同的AS号创建多个BGP实例", async () => {
+test("测试BGP多实例和同一设备建立连接", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
     `interface ${Port.A}`,
@@ -36,11 +36,11 @@ test("设备支持使用相同的AS号创建多个BGP实例", async () => {
     "no switchport",
     "ip address 2.2.2.1/24",
     "exit",
-    "router bgp 200 view test1",
-    "neighbor 1.1.1.2 remote-as 200",
+    "router bgp 100 view test1",
+    "neighbor 1.1.1.2 remote-as 100",
     "exit",
     "router bgp 200 view test2",
-    "neighbor 2.2.2.2 remote-as 200",
+    "neighbor 2.2.2.2 remote-as 100",
     "end",
   ]);
 
@@ -54,10 +54,8 @@ test("设备支持使用相同的AS号创建多个BGP实例", async () => {
     "no switchport",
     "ip address 2.2.2.2/24",
     "exit",
-    "router bgp 200 view test1",
-    "neighbor 1.1.1.1 remote-as 200",
-    "exit",
-    "router bgp 200 view test2",
+    "router bgp 100",
+    "neighbor 1.1.1.1 remote-as 100",
     "neighbor 2.2.2.1 remote-as 200",
     "end",
   ]);
@@ -102,7 +100,7 @@ test("设备支持使用相同的AS号创建多个BGP实例", async () => {
     `interface ${Port.C}`,
     "switchport",
     "exit",
-    "no router bgp 200 view test1",
+    "no router bgp 100 view test1",
     "no router bgp 200 view test2",
     "end",
   ]);
@@ -115,8 +113,7 @@ test("设备支持使用相同的AS号创建多个BGP实例", async () => {
     `interface ${Port.C}`,
     "switchport",
     "exit",
-    "no router bgp 200 view test1",
-    "no router bgp 200 view test2",
+    "no router bgp 100",
     "end",
   ]);
 

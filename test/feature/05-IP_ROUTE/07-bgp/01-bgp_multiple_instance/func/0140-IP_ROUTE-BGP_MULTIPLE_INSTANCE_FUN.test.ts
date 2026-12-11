@@ -6,7 +6,7 @@ let testHelper: TestHelper;
 
 beforeAll(async () => {
   testHelper = await new TestHelper(
-    LinkConstraint.three_devices_topo_links_type_1,
+    LinkConstraint.two_devices_topo_links_type_1,
   ).init();
 });
 
@@ -17,43 +17,29 @@ afterAll(async () => {
 });
 
 /**
+ *
  *                          +--------+                   +--------+
  *                          |        |--PortA <=> PortA--|        |
- *  StreamPort.A <=> PortD--|  DUTA  |                   |  DUTB  |--PortB
- *                          |        |--PortC <=> PortC--|        |    |
- *                          +--------+                   +--------+    |
- *                                                                     |
- *                                                       +--------+    |
- *                               StreamPort.B <=> PortD--|  DUTC  |--PortB
- *                                                       +--------+
+ *  StreamPort.A <=> PortD--|  DUTA  |                   |  DUTB  |--PortD <=> StreamPort.B
+ *                          |        |--PortC <=> PortC--|        |
+ *                          +--------+                   +--------+
+ *
  */
-test("测试BGP多实例配置邻居default-originate功能", async () => {
+test("测试BGP多实例IPv4 Unicast地址族", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
     `interface ${Port.A}`,
     "no switchport",
     "ip address 1.1.1.1/24",
     "exit",
-    `interface ${Port.B}`,
-    "no switchport",
-    "ip address 10.10.10.1/24",
-    "exit",
     `interface ${Port.C}`,
     "no switchport",
     "ip address 2.2.2.1/24",
     "exit",
-    `interface ${Port.D}`,
-    "no switchport",
-    "ip address 11.11.11.1/24",
-    "exit",
-    "arp 10.10.10.10 10.10.10",
-    "ip route 100.100.100.0/24 10.10.10.10",
     "router bgp 100 view test1",
     "neighbor 1.1.1.2 remote-as 100",
-    "redistribute static",
     "exit",
     "router bgp 200 view test2",
-    "network 11.11.11.0/24",
     "neighbor 2.2.2.2 remote-as 200",
     "end",
   ]);
@@ -64,10 +50,6 @@ test("测试BGP多实例配置邻居default-originate功能", async () => {
     "no switchport",
     "ip address 1.1.1.2/24",
     "exit",
-    `interface ${Port.B}`,
-    "no switchport",
-    "ip address 3.3.3.2/24",
-    "exit",
     `interface ${Port.C}`,
     "no switchport",
     "ip address 2.2.2.2/24",
@@ -77,25 +59,6 @@ test("测试BGP多实例配置邻居default-originate功能", async () => {
     "exit",
     "router bgp 200 view test2",
     "neighbor 2.2.2.1 remote-as 200",
-    "neighbor 2.2.2.1 default-originate",
-    "neighbor 3.3.3.1 remote-as 300",
-    "exit",
-    "end",
-  ]);
-
-  testHelper.ExecConfigDutC([
-    "configure terminal",
-    `interface ${Port.A}`,
-    "no switchport",
-    "ip address 1.2.3.4/24",
-    "exit",
-    `interface ${Port.B}`,
-    "no switchport",
-    "ip address 3.3.3.1/24",
-    "exit",
-    "router bgp 300 view test3",
-    "neighbor 3.3.3.2 remote-as 200",
-    "redistribute connected",
     "end",
   ]);
 
@@ -115,13 +78,21 @@ test("测试BGP多实例配置邻居default-originate功能", async () => {
     `show interface ${Port.C}`,
     `Interface current state: UP`,
   );
-  testHelper.ReadyCheckDutB(
-    `show interface ${Port.B}`,
-    `Interface current state: UP`,
+
+  testHelper.ExecConfigDutA(["clear bgp view test1 *"]);
+  testHelper.ExecConfigDutA(["clear bgp view test2 *"]);
+
+  testHelper.ReadyCheckDutA(
+    "show ip bgp view test1 neighbors",
+    "Established",
+    60 * 1000,
   );
 
-  testHelper.ExecConfigDutB(["clear bgp view test1 *"]);
-  testHelper.ExecConfigDutB(["clear bgp view test2 *"]);
+  testHelper.ReadyCheckDutA(
+    "show ip bgp view test2 neighbors",
+    "Established",
+    60 * 1000,
+  );
 
   testHelper.ReadyCheckDutB(
     "show ip bgp view test1 neighbors",
@@ -135,9 +106,22 @@ test("测试BGP多实例配置邻居default-originate功能", async () => {
     60 * 1000,
   );
 
-  testHelper.ReadyCheckDutA(
-    "show ip route",
-    new RegExp("B\\*.*?0.0.0.0\\/0 \\[200\\/0\\] via 2.2.2.2"),
+  testHelper.ExecConfigDutA([
+    "configure terminal",
+    "router bgp 100 view test1",
+    "no neighbor 1.1.1.2",
+    "end",
+  ]);
+
+  testHelper.ReadyCheckDutB(
+    "show ip bgp view test1 neighbors",
+    "Active",
+    60 * 1000,
+  );
+
+  testHelper.ReadyCheckDutB(
+    "show ip bgp view test2 neighbors",
+    "Established",
     60 * 1000,
   );
 
@@ -146,17 +130,9 @@ test("测试BGP多实例配置邻居default-originate功能", async () => {
     `interface ${Port.A}`,
     "switchport",
     "exit",
-    `interface ${Port.B}`,
-    "switchport",
-    "exit",
     `interface ${Port.C}`,
     "switchport",
     "exit",
-    `interface ${Port.D}`,
-    "switchport",
-    "exit",
-    "no arp 10.10.10.10",
-    "no ip route 100.100.100.0/24",
     "no router bgp 100 view test1",
     "no router bgp 200 view test2",
     "end",
@@ -167,26 +143,11 @@ test("测试BGP多实例配置邻居default-originate功能", async () => {
     `interface ${Port.A}`,
     "switchport",
     "exit",
-    `interface ${Port.B}`,
-    "switchport",
-    "exit",
     `interface ${Port.C}`,
     "switchport",
     "exit",
     "no router bgp 100 view test1",
     "no router bgp 200 view test2",
-    "end",
-  ]);
-
-  testHelper.CleanConfigDutC([
-    "configure terminal",
-    `interface ${Port.A}`,
-    "switchport",
-    "exit",
-    `interface ${Port.B}`,
-    "switchport",
-    "exit",
-    "no router bgp 300 view test3",
     "end",
   ]);
 

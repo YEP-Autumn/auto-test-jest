@@ -1,4 +1,4 @@
-# 测试BGP多实例配置BFD检测
+# 测试BGP多实例配置 ipv4 地址族路由重分布
 
 > 本文依据 `docs/spec/test-case-template.md` 编写，覆盖本脚本的测试用例；文档中的子用例与脚本中的 `test()` 一一对应。
 > 本脚本的测试用例共用公共拓扑、预置条件与判定口径；各子用例仅描述配置、触发、观测与清理差异。
@@ -7,12 +7,12 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0200 | 测试BGP多实例配置BFD检测 | `0200-IP_ROUTE-BGP_MULTIPLE_INSTANCE_FUN.test.ts` | P1 / 功能 | |
+| 0200 | 测试BGP多实例配置 ipv4 地址族路由重分布 | `0200-IP_ROUTE-BGP_MULTIPLE_INSTANCE_FUN.test.ts` | P1 / 功能 | |
 
 ## 1. 基本信息（用例）
 
 - 用例编号：`0200`
-- 用例标题：测试BGP多实例配置BFD检测
+- 用例标题：测试BGP多实例配置 ipv4 地址族路由重分布
 - 所属特性 / 分组：`05-IP_ROUTE` / `BGP配置` / `BGP多实例`
 - 级别 / 类型：P1 / 功能
 - 执行方式：手工 / 自动化脚本
@@ -46,17 +46,24 @@
 
 脚本注释中给出的拓扑如下。执行前按对应拓扑完成设备与测试仪连线。
 
-### 2.1 拓扑 1
+### 2.5 拓扑 5
 
 ```text
-                         +--------+                   +--------+
-                         |        |--PortA <=> PortA--|        |
- StreamPort.A <=> PortD--|  DUTA  |                   |  DUTB  |--PortD <=> StreamPort.B
-                         |        |--PortC <=> PortC--|        |
-                         +--------+                   +--------+
+  +--------+                   +--------+
+  |        |--PortA <=> PortA--|        |
+  |  DUTA  |                   |  DUTB  |
+  |        |--PortB <=> PortB--|        |
+  +--------+                   +--------+
 ```
 
-适用用例：0200
+适用用例：0240
+
+内置拓扑：`LinkConstraint.two_devices_topo_links_type_1`、`LinkConstraint.three_devices_topo_links_type_1`、`LinkConstraint.four_devices_topo_links_type_1`、`LinkConstraint.three_devices_topo_links_type_5`、`LinkConstraint.two_devices_topo_links_type_2`。
+
+| 设备 / 对象 | 端口占位符 | 说明 |
+| --- | --- | --- |
+| DUTA ~ DUTD | `<PortA>`、`<PortB>`、`<PortC>`、`<PortD>` | 被测设备端口，执行前替换为实际接口名 |
+| 测试仪 | `<StreamPortA>`、`<StreamPortB>` | 流量收发端口，按测试仪实际连接配置 |
 
 ## 3. 预置条件
 
@@ -97,7 +104,7 @@
 > 命令中的 `<PortA>` 至 `<PortD>` 为逻辑端口名，执行前替换为实际接口名。
 > 观测面说明见 `test-case-template.md` 附录 A；判定标准与常用定时器见附录 B。
 
-### 4.21 用例 0200：测试BGP多实例配置BFD检测
+### 4.24 用例 0200：测试BGP多实例配置 ipv4 地址族路由重分布
 
 - 级别 / 类型：P1 / 功能
 - 预估耗时：约 2 分钟
@@ -111,19 +118,37 @@
 | 2 | 配置 | DUTB |
 | 3 | 等待就绪 | DUTA |
 | 4 | 等待就绪 | DUTA |
-| 5 | 等待就绪 | DUTB |
-| 6 | 等待就绪 | DUTB |
-| 7 | 配置 | DUTA |
-| 8 | 配置 | DUTA |
+| 5 | 配置 | DUTA |
+| 6 | 配置 | DUTA |
+| 7 | 固定等待 | — |
+| 8 | 等待就绪 | DUTA |
 | 9 | 等待就绪 | DUTA |
-| 10 | 等待就绪 | DUTA |
-| 11 | 等待就绪 | DUTA |
-| 12 | 等待就绪 | DUTB |
-| 13 | 配置 | DUTB |
+| 10 | 配置 | DUTB |
+| 11 | 固定等待 | — |
+| 12 | 观测 | DUTA |
+| 13 | 观测 | DUTA |
 | 14 | 观测 | DUTA |
 | 15 | 观测 | DUTA |
-| 16 | 清理 | DUTA |
-| 17 | 清理 | DUTB |
+| 16 | 配置 | DUTB |
+| 17 | 固定等待 | — |
+| 18 | 观测 | DUTA |
+| 19 | 观测 | DUTA |
+| 20 | 观测 | DUTA |
+| 21 | 观测 | DUTA |
+| 22 | 配置 | DUTB |
+| 23 | 固定等待 | — |
+| 24 | 观测 | DUTA |
+| 25 | 观测 | DUTA |
+| 26 | 观测 | DUTA |
+| 27 | 观测 | DUTA |
+| 28 | 配置 | DUTB |
+| 29 | 固定等待 | — |
+| 30 | 观测 | DUTA |
+| 31 | 观测 | DUTA |
+| 32 | 观测 | DUTA |
+| 33 | 观测 | DUTA |
+| 34 | 清理 | DUTA |
+| 35 | 清理 | DUTB |
 
 **配置**
 
@@ -131,17 +156,17 @@ DUTA：
 
 ```text
 configure terminal
+router-id 1.1.1.1
 interface <PortA>
 no switchport
 ip address 1.1.1.1/24
 exit
-interface <PortC>
+interface <PortB>
 no switchport
 ip address 2.2.2.1/24
 exit
 router bgp 100 view test1
 neighbor 1.1.1.2 remote-as 100
-neighbor 1.1.1.2 fall-over bfd
 exit
 router bgp 200 view test2
 neighbor 2.2.2.2 remote-as 200
@@ -152,33 +177,42 @@ DUTB：
 
 ```text
 configure terminal
+router-id 2.2.2.2
 interface <PortA>
 no switchport
 ip address 1.1.1.2/24
 exit
-interface <PortC>
+interface <PortB>
 no switchport
 ip address 2.2.2.2/24
 exit
+interface <PortD>
+no switchport
+ip address 10.10.10.1/24
+exit
+ip route 100.100.100.0/24 10.10.10.2
 router bgp 100 view test1
 neighbor 1.1.1.1 remote-as 100
-neighbor 1.1.1.1 fall-over bfd
+neighbor 1.1.1.1 as-origination-interval 1
+neighbor 1.1.1.1 advertisement-interval 0
 exit
 router bgp 200 view test2
 neighbor 2.2.2.1 remote-as 200
+neighbor 2.2.2.1 as-origination-interval 1
+neighbor 2.2.2.1 advertisement-interval 0
 end
 ```
 
 DUTA：
 
 ```text
-clear bgp view test1 *
+clear ip bgp view test1 *
 ```
 
 DUTA：
 
 ```text
-clear bgp view test2 *
+clear ip bgp view test2 *
 ```
 
 DUTB：
@@ -186,24 +220,66 @@ DUTB：
 ```text
 configure terminal
 router bgp 100 view test1
-no neighbor 1.1.1.1 fall-over bfd
+redistribute connected
+end
+```
+
+DUTB：
+
+```text
+configure terminal
+router bgp 200 view test2
+redistribute connected
+end
+```
+
+DUTB：
+
+```text
+configure terminal
+router bgp 100 view test1
+no redistribute connected
+end
+```
+
+DUTB：
+
+```text
+configure terminal
+router bgp 200 view test2
+no redistribute connected
 end
 ```
 
 **触发与等待**
 
 - DUTA：轮询 `show interface <PortA>`，回显应包含 `Interface current state: UP`；超时 30 秒。
-- DUTA：轮询 `show interface <PortC>`，回显应包含 `Interface current state: UP`；超时 30 秒。
-- DUTB：轮询 `show interface <PortA>`，回显应包含 `Interface current state: UP`；超时 30 秒。
-- DUTB：轮询 `show interface <PortC>`，回显应包含 `Interface current state: UP`；超时 30 秒。
+- DUTA：轮询 `show interface <PortB>`，回显应包含 `Interface current state: UP`；超时 30 秒。
+- 固定等待 10 秒；等待依据见脚本注释。
 - DUTA：轮询 `show ip bgp view test1 neighbors`，回显应包含 `BGP state = Established`；超时 30 秒。
 - DUTA：轮询 `show ip bgp view test2 neighbors`，回显应包含 `BGP state = Established`；超时 30 秒。
-- DUTA：轮询 `show bfd session detail`，回显应包含 `Session State : Up`；超时 30 秒。
-- DUTB：轮询 `show bfd session detail`，回显应包含 `Session State : Up`；超时 30 秒。
+- 固定等待 2 秒；等待依据见脚本注释。
+- 固定等待 2 秒；等待依据见脚本注释。
+- 固定等待 2 秒；等待依据见脚本注释。
+- 固定等待 2 秒；等待依据见脚本注释。
 **观测与预期**
 
-- DUTA：执行 `show ip bgp neighbors 1.1.1.2`，回显应包含 `BGP state = Idle`。
-- DUTA：执行 `show ip bgp neighbors 2.2.2.2`，回显应包含 `BGP state = Established`。
+- DUTA：执行 `show ip bgp view test1`，回显应包含 `i1.1.1.0/24`。
+- DUTA：执行 `show ip bgp view test1`，回显应包含 `i2.2.2.0/24`。
+- DUTA：执行 `show ip bgp view test2`，回显应包含 `i1.1.1.0/24`。
+- DUTA：执行 `show ip bgp view test2`，回显应包含 `i2.2.2.0/24`。
+- DUTA：执行 `show ip bgp view test1`，回显应包含 `i1.1.1.0/24`。
+- DUTA：执行 `show ip bgp view test1`，回显应包含 `i2.2.2.0/24`。
+- DUTA：执行 `show ip bgp view test2`，回显应包含 `i1.1.1.0/24`。
+- DUTA：执行 `show ip bgp view test2`，回显应包含 `i2.2.2.0/24`。
+- DUTA：执行 `show ip bgp view test1`，回显应包含 `i1.1.1.0/24`。
+- DUTA：执行 `show ip bgp view test1`，回显应包含 `i2.2.2.0/24`。
+- DUTA：执行 `show ip bgp view test2`，回显应包含 `i1.1.1.0/24`。
+- DUTA：执行 `show ip bgp view test2`，回显应包含 `i2.2.2.0/24`。
+- DUTA：执行 `show ip bgp view test1`，回显应包含 `i1.1.1.0/24`。
+- DUTA：执行 `show ip bgp view test1`，回显应包含 `i2.2.2.0/24`。
+- DUTA：执行 `show ip bgp view test2`，回显应包含 `i1.1.1.0/24`。
+- DUTA：执行 `show ip bgp view test2`，回显应包含 `i2.2.2.0/24`。
 
 **清理**
 
@@ -211,30 +287,37 @@ DUTA：
 
 ```text
 configure terminal
+no router bgp 100 view test1
+no router bgp 200 view test2
+no router-id
 interface <PortA>
+switchport
+exit
+interface <PortB>
 switchport
 exit
 interface <PortC>
 switchport
 exit
-no router bgp 100 view test1
-no router bgp 200 view test2
-end
 ```
 
 DUTB：
 
 ```text
 configure terminal
+no router bgp 100 view test1
+no router bgp 200 view test2
+no ip route 100.100.100.0/24
+no router-id
 interface <PortA>
 switchport
 exit
-interface <PortC>
+interface <PortB>
 switchport
 exit
-no router bgp 100 view test1
-no router bgp 200 view test2
-end
+interface <PortD>
+switchport
+exit
 ```
 
 **判定**
@@ -275,4 +358,4 @@ show ip ospf neighbor
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0200` | | | |
+| `0240` | | | |

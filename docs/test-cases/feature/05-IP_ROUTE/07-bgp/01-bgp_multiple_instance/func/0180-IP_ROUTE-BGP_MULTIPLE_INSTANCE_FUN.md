@@ -1,4 +1,4 @@
-# 测试BGP多实例VPNv4地址族
+# 测试BGP多实例配置BFD检测
 
 > 本文依据 `docs/spec/test-case-template.md` 编写，覆盖本脚本的测试用例；文档中的子用例与脚本中的 `test()` 一一对应。
 > 本脚本的测试用例共用公共拓扑、预置条件与判定口径；各子用例仅描述配置、触发、观测与清理差异。
@@ -7,12 +7,12 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0180 | 测试BGP多实例VPNv4地址族 | `0180-IP_ROUTE-BGP_MULTIPLE_INSTANCE_FUN.test.ts` | P1 / 功能 | |
+| 0180 | 测试BGP多实例配置BFD检测 | `0180-IP_ROUTE-BGP_MULTIPLE_INSTANCE_FUN.test.ts` | P1 / 功能 | |
 
 ## 1. 基本信息（用例）
 
 - 用例编号：`0180`
-- 用例标题：测试BGP多实例VPNv4地址族
+- 用例标题：测试BGP多实例配置BFD检测
 - 所属特性 / 分组：`05-IP_ROUTE` / `BGP配置` / `BGP多实例`
 - 级别 / 类型：P1 / 功能
 - 执行方式：手工 / 自动化脚本
@@ -34,7 +34,7 @@
 
 | 项 | 要求 | 说明 |
 | --- | --- | --- |
-| 设备 profile | `mpls` | 确认特性可用范围 |
+| 设备 profile | `default` | 确认特性可用范围 |
 | License / 单板 | 支持BGP多实例相关命令 | 确认功能授权与端口能力 |
 | 端口形态 | 至少 4 个可配置接口 | 确认接口类型与数量 |
 | 测试仪端口 | StreamPort.A / StreamPort.B | 确认流量收发端口可用 |
@@ -46,16 +46,14 @@
 
 脚本注释中给出的拓扑如下。执行前按对应拓扑完成设备与测试仪连线。
 
-### 2.3 拓扑 3
+### 2.1 拓扑 1
 
 ```text
-   +--------+                   +--------+
-   |  DUTA  |--PortA <=> PortA--|  DUTB  |--PortB
-   +--------+                   +--------+    |
-                                              |
-   +--------+                   +--------+    |
-   |  DUTD  |--PortA <=> PortA--|  DUTC  |--PortB
-   +--------+                   +--------+
+                         +--------+                   +--------+
+                         |        |--PortA <=> PortA--|        |
+ StreamPort.A <=> PortD--|  DUTA  |                   |  DUTB  |--PortD <=> StreamPort.B
+                         |        |--PortC <=> PortC--|        |
+                         +--------+                   +--------+
 ```
 
 适用用例：0180
@@ -99,7 +97,7 @@
 > 命令中的 `<PortA>` 至 `<PortD>` 为逻辑端口名，执行前替换为实际接口名。
 > 观测面说明见 `test-case-template.md` 附录 A；判定标准与常用定时器见附录 B。
 
-### 4.19 用例 0180：测试BGP多实例VPNv4地址族
+### 4.21 用例 0180：测试BGP多实例配置BFD检测
 
 - 级别 / 类型：P1 / 功能
 - 预估耗时：约 2 分钟
@@ -111,25 +109,21 @@
 | --- | --- | --- |
 | 1 | 配置 | DUTA |
 | 2 | 配置 | DUTB |
-| 3 | 配置 | DUTC |
-| 4 | 配置 | DUTD |
-| 5 | 固定等待 | — |
+| 3 | 等待就绪 | DUTA |
+| 4 | 等待就绪 | DUTA |
+| 5 | 等待就绪 | DUTB |
 | 6 | 等待就绪 | DUTB |
-| 7 | 等待就绪 | DUTC |
-| 8 | 配置 | DUTB |
-| 9 | 配置 | DUTC |
-| 10 | 配置 | DUTB |
-| 11 | 配置 | DUTC |
-| 12 | 等待就绪 | DUTA |
-| 13 | 等待就绪 | DUTD |
-| 14 | 等待就绪 | DUTB |
-| 15 | 等待就绪 | DUTC |
-| 16 | 观测 | DUTA |
-| 17 | 观测 | DUTD |
-| 18 | 清理 | DUTA |
-| 19 | 清理 | DUTB |
-| 20 | 清理 | DUTC |
-| 21 | 清理 | DUTD |
+| 7 | 配置 | DUTA |
+| 8 | 配置 | DUTA |
+| 9 | 等待就绪 | DUTA |
+| 10 | 等待就绪 | DUTA |
+| 11 | 等待就绪 | DUTA |
+| 12 | 等待就绪 | DUTB |
+| 13 | 配置 | DUTB |
+| 14 | 观测 | DUTA |
+| 15 | 观测 | DUTA |
+| 16 | 清理 | DUTA |
+| 17 | 清理 | DUTB |
 
 **配置**
 
@@ -139,14 +133,18 @@ DUTA：
 configure terminal
 interface <PortA>
 no switchport
+ip address 1.1.1.1/24
+exit
+interface <PortC>
+no switchport
 ip address 2.2.2.1/24
 exit
-interface loopback0
-ip address 4.4.4.4/32
+router bgp 100 view test1
+neighbor 1.1.1.2 remote-as 100
+neighbor 1.1.1.2 fall-over bfd
 exit
-router rip
-network 2.2.2.0/24
-redistribute connected
+router bgp 200 view test2
+neighbor 2.2.2.2 remote-as 200
 end
 ```
 
@@ -154,158 +152,58 @@ DUTB：
 
 ```text
 configure terminal
-ip vrf vpn1
-rd 1:1
-route-target both 1:1
-exit
-interface <PortB>
-no switchport
-label-switching
-ip address 1.1.1.1/24
-enable-ldp
-exit
 interface <PortA>
 no switchport
-ip vrf forwarding vpn1
+ip address 1.1.1.2/24
+exit
+interface <PortC>
+no switchport
 ip address 2.2.2.2/24
 exit
-interface loopback0
-ip address 5.5.5.5/32
+router bgp 100 view test1
+neighbor 1.1.1.1 remote-as 100
+neighbor 1.1.1.1 fall-over bfd
 exit
-router ospf
-redistribute connected
-network 1.1.1.0/24 area 0
-exit
-router rip
-address-family ipv4 vrf vpn1
-network 2.2.2.0/24
-redistribute bgp
-exit-address-family
-exit
-router bgp 1
-exit
-router bgp 2 view test
-neighbor 6.6.6.6 remote-as 2
-neighbor 6.6.6.6 update-source loopback0
-address-family vpnv4 unicast
-neighbor 6.6.6.6 activate
-neighbor 6.6.6.6 send-community both
-exit-address-family
-address-family ipv4 vrf vpn1
-redistribute connected
-redistribute rip
-exit-address-family
-exit
-router ldp
-router-id 5.5.5.5
+router bgp 200 view test2
+neighbor 2.2.2.1 remote-as 200
 end
 ```
 
-DUTC：
+DUTA：
 
 ```text
-configure terminal
-ip vrf vpn1
-rd 1:1
-route-target both 1:1
-exit
-interface <PortB>
-no switchport
-label-switching
-ip address 1.1.1.2/24
-enable-ldp
-exit
-interface <PortA>
-no switchport
-ip vrf forwarding vpn1
-ip address 3.3.3.3/24
-exit
-interface loopback0
-ip address 6.6.6.6/32
-exit
-router ospf
-redistribute connected
-network 1.1.1.0/24 area 0
-exit
-router rip
-address-family ipv4 vrf vpn1
-network 3.3.3.0/24
-redistribute bgp
-exit-address-family
-exit
-router bgp 1
-exit
-router bgp 2 view test
-neighbor 5.5.5.5 remote-as 2
-neighbor 5.5.5.5 update-source loopback0
-address-family vpnv4 unicast
-neighbor 5.5.5.5 activate
-neighbor 5.5.5.5 send-community both
-exit-address-family
-address-family ipv4 vrf vpn1
-redistribute connected
-redistribute rip
-exit-address-family
-exit
-router ldp
-router-id 6.6.6.6
-end
+clear bgp view test1 *
 ```
 
-DUTD：
+DUTA：
 
 ```text
-configure terminal
-interface <PortA>
-no switchport
-ip address 3.3.3.4/24
-exit
-interface loopback0
-ip address 7.7.7.7/32
-exit
-router rip
-network 3.3.3.0/24
-redistribute connected
-end
+clear bgp view test2 *
 ```
 
 DUTB：
 
 ```text
-clear bgp view test *
-```
-
-DUTC：
-
-```text
-clear bgp view test *
-```
-
-DUTB：
-
-```text
-clear ldp session *
-```
-
-DUTC：
-
-```text
-clear ldp session *
+configure terminal
+router bgp 100 view test1
+no neighbor 1.1.1.1 fall-over bfd
+end
 ```
 
 **触发与等待**
 
-- 固定等待 30 秒；等待依据见脚本注释。
-- DUTB：轮询 `show ip route`，回显应包含 `O E2     6.6.6.6/32`；超时 60 秒。
-- DUTC：轮询 `show ip route`，回显应包含 `O E2     5.5.5.5/32`；超时 60 秒。
-- DUTA：轮询 `show ip route`，回显应匹配正则 `/R.*?7.7.7.7/32/`；超时 120 秒。
-- DUTD：轮询 `show ip route`，回显应匹配正则 `/R.*?4.4.4.4/32/`；超时 120 秒。
-- DUTB：轮询 `show ldp session`，回显应包含 `OPERATIONAL`；超时 120 秒。
-- DUTC：轮询 `show ldp session`，回显应包含 `OPERATIONAL`；超时 120 秒。
+- DUTA：轮询 `show interface <PortA>`，回显应包含 `Interface current state: UP`；超时 30 秒。
+- DUTA：轮询 `show interface <PortC>`，回显应包含 `Interface current state: UP`；超时 30 秒。
+- DUTB：轮询 `show interface <PortA>`，回显应包含 `Interface current state: UP`；超时 30 秒。
+- DUTB：轮询 `show interface <PortC>`，回显应包含 `Interface current state: UP`；超时 30 秒。
+- DUTA：轮询 `show ip bgp view test1 neighbors`，回显应包含 `BGP state = Established`；超时 30 秒。
+- DUTA：轮询 `show ip bgp view test2 neighbors`，回显应包含 `BGP state = Established`；超时 30 秒。
+- DUTA：轮询 `show bfd session detail`，回显应包含 `Session State : Up`；超时 30 秒。
+- DUTB：轮询 `show bfd session detail`，回显应包含 `Session State : Up`；超时 30 秒。
 **观测与预期**
 
-- DUTA：执行 `ping 7.7.7.7`，回显应包含 ` 0% packet loss`。
-- DUTD：执行 `ping 4.4.4.4`，回显应包含 ` 0% packet loss`。
+- DUTA：执行 `show ip bgp neighbors 1.1.1.2`，回显应包含 `BGP state = Idle`。
+- DUTA：执行 `show ip bgp neighbors 2.2.2.2`，回显应包含 `BGP state = Established`。
 
 **清理**
 
@@ -316,8 +214,11 @@ configure terminal
 interface <PortA>
 switchport
 exit
-no interface loopback0
-no router rip
+interface <PortC>
+switchport
+exit
+no router bgp 100 view test1
+no router bgp 200 view test2
 end
 ```
 
@@ -325,53 +226,14 @@ DUTB：
 
 ```text
 configure terminal
-no ip vrf vpn1
-interface <PortB>
-switchport
-disable-ldp
-exit
 interface <PortA>
 switchport
 exit
-no interface loopback 0
-no router ospf
-no router rip
-no router bgp 1
-no router bgp 2 view test
-no router ldp
-end
-```
-
-DUTC：
-
-```text
-configure terminal
-no ip vrf vpn1
-interface <PortB>
-switchport
-disable-ldp
-exit
-interface <PortA>
+interface <PortC>
 switchport
 exit
-no interface loopback 0
-no router ospf
-no router rip
-no router bgp 1
-no router bgp 2 view test
-no router ldp
-end
-```
-
-DUTD：
-
-```text
-configure terminal
-interface <PortA>
-switchport
-exit
-no interface loopback0
-no router rip
+no router bgp 100 view test1
+no router bgp 200 view test2
 end
 ```
 

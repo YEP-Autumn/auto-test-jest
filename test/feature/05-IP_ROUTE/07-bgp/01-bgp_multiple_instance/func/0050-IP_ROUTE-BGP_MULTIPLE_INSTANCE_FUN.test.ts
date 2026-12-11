@@ -25,12 +25,16 @@ afterAll(async () => {
  *                          +--------+                   +--------+
  *
  */
-test("测试BGP多实例状态相互独立", async () => {
+test("测试BGP多实例 接收的路由只出现在自身的路由表中", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
     `interface ${Port.A}`,
     "no switchport",
     "ip address 1.1.1.1/24",
+    "exit",
+    `interface ${Port.B}`,
+    "no switchport",
+    "ip address 10.10.10.1/24",
     "exit",
     `interface ${Port.C}`,
     "no switchport",
@@ -38,6 +42,7 @@ test("测试BGP多实例状态相互独立", async () => {
     "exit",
     "router bgp 100 view test1",
     "neighbor 1.1.1.2 remote-as 100",
+    "network 10.10.10.0/24",
     "exit",
     "router bgp 200 view test2",
     "neighbor 2.2.2.2 remote-as 200",
@@ -82,40 +87,36 @@ test("测试BGP多实例状态相互独立", async () => {
   testHelper.ExecConfigDutA(["clear bgp view test1 *"]);
   testHelper.ExecConfigDutA(["clear bgp view test2 *"]);
 
-  testHelper.ReadyCheckDutA(
+  testHelper.ReadyCheckDutB(
     "show ip bgp view test1 neighbors",
-    "BGP state = Established",
-    1000 * 30,
+    "Established",
+    60 * 1000,
   );
 
-  testHelper.ReadyCheckDutA(
+  testHelper.ReadyCheckDutB(
     "show ip bgp view test2 neighbors",
-    "BGP state = Established",
-    1000 * 30,
+    "Established",
+    60 * 1000,
   );
 
-  testHelper.ExecConfigDutB([
-    "configure terminal",
-    "router bgp 100 view test1",
-    "neighbor 1.1.1.1 shutdown",
-    "end",
-  ]);
-
-  testHelper.ReadyCheckDutA(
-    "show ip bgp view test1 neighbors",
-    "BGP state = Idle",
-    1000 * 10,
+  testHelper.ReadyCheckDutB(
+    "show ip bgp view test1",
+    new RegExp("\\*>i10.10.10.0\\/24"),
+    60 * 1000,
   );
 
-  testHelper.ReadyCheckDutA(
-    "show ip bgp view test2 neighbors",
-    "BGP state = Established",
-    1000 * 10,
+  testHelper.ExecRetMatchDutB(
+    "show ip bgp view test2",
+    new RegExp("\\*>i10.10.10.0\\/24"),
+    true,
   );
 
   testHelper.CleanConfigDutA([
     "configure terminal",
     `interface ${Port.A}`,
+    "switchport",
+    "exit",
+    `interface ${Port.B}`,
     "switchport",
     "exit",
     `interface ${Port.C}`,

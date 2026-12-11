@@ -1,10 +1,10 @@
-import { LinkConstraint, Port, TestHelper } from "@/utils";
+import { DeviceARouteMac, LinkConstraint, Port, TestHelper } from "@/utils";
 
 let testHelper: TestHelper;
 
 beforeAll(async () => {
   testHelper = await new TestHelper(
-    LinkConstraint.three_devices_topo_links_type_1,
+    LinkConstraint.four_devices_topo_links_type_1,
   ).init();
 });
 
@@ -15,220 +15,297 @@ afterAll(async () => {
 });
 
 /**
- *                          +--------+                   +--------+
- *                          |        |--PortA <=> PortA--|        |
- *  StreamPort.A <=> PortD--|  DUTA  |                   |  DUTB  |--PortB
- *                          |        |--PortC <=> PortC--|        |    |
- *                          +--------+                   +--------+    |
- *                                                                     |
- *                                                       +--------+    |
- *                               StreamPort.B <=> PortD--|  DUTC  |--PortB
- *                                                       +--------+
+ *
+ *    +--------+                   +--------+
+ *    |  DUTA  |--PortA <=> PortA--|  DUTB  |--PortB
+ *    +--------+                   +--------+    |
+ *                                               |
+ *    +--------+                   +--------+    |
+ *    |  DUTD  |--PortA <=> PortA--|  DUTC  |--PortB
+ *    +--------+                   +--------+
+ *
  */
-test("测试bgp多实例 ebgp underlay 叠加 ibgp evpn路由", async () => {
+test("测试BGP多实例配置 VXLAN L3 EVPN", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
-    "ip vrf v1",
-    "rd 1000:1",
-    "route-target both 100:1000 evpn",
-    "vxlan vni 1000",
+    "vlan database",
+    "vlan 10",
     "exit",
+    "interface vlan 10",
+    "ip address 192.168.10.100/24",
     `interface ${Port.A}`,
-    "no switchport",
-    "vxlan uplink enable",
-    "ip address 1.1.1.1/24",
-    "exit",
-    "interface loopback0",
-    "ip address 10.10.10.10/32",
-    "exit",
-    "interface loopback1",
-    "ip vrf forwarding v1",
-    "ip address 10.1.1.1/32",
-    "exit",
-    "interface nve0",
-    "source eth-0-1",
-    "member vni 1000 associate-vrf",
-    "exit",
-    "evpn",
-    "exit",
-    "router bgp 65001",
-    "neighbor 1.1.1.2 remote-as 65000",
-    "network 1.1.1.0 mask 255.255.255.0",
-    "network 10.10.10.10 mask 255.255.255.255",
-    "exit",
-    "router bgp 64512 view 64512",
-    "neighbor 11.11.11.11 remote-as 64512",
-    "neighbor 11.11.11.11 update-source loopback0",
-    "address-family l2vpn evpn",
-    "neighbor 11.11.11.11 activate",
-    "neighbor 11.11.11.11 send-community both",
-    "exit-address-family",
-    "address-family ipv4 vrf v1",
-    "advertise l2vpn evpn",
-    "redistribute connected",
-    "exit-address-family",
+    "switchport mode trunk",
+    "switchport trunk allowed vlan add 10",
     "end",
   ]);
 
   testHelper.ExecConfigDutB([
     "configure terminal",
-    `interface ${Port.A}`,
-    "no switchport",
-    "ip address 1.1.1.2/24",
+    "vlan database",
+    "vlan 10",
+    "vlan 10 overlay enable",
     "exit",
-    `interface ${Port.B}`,
-    "no switchport",
-    "ip address 2.2.2.2/24",
-    "exit",
-    "router bgp 65000",
-    "neighbor 1.1.1.1 remote-as 65001",
-    "neighbor 2.2.2.1 remote-as 65002",
-    "end",
-  ]);
-
-  testHelper.ExecConfigDutC([
-    "configure terminal",
-    "ip vrf v1",
-    "rd 1000:2",
-    "route-target both 100:1000 evpn",
+    "ip vrf evpn",
+    "rd 1000:1",
+    "route-target import 1000:1000 evpn",
     "vxlan vni 1000",
     "exit",
     `interface ${Port.B}`,
     "no switchport",
     "vxlan uplink enable",
-    "ip address 2.2.2.1/24",
+    "ip address 192.168.1.1/24",
+    "exit",
+    `interface ${Port.A}`,
+    "switchport mode trunk",
+    "switchport trunk allowed vlan add 10",
+    "exit",
+    "interface vlan10",
+    "ip vrf forwarding evpn",
+    "overlay distributed-gateway enable",
+    "overlay host-collect enable",
+    "ip address 192.168.10.1/24",
     "exit",
     "interface loopback0",
-    "ip address 11.11.11.11/32",
-    "exit",
-    "interface loopback1",
-    "ip vrf forwarding v1",
-    "ip address 11.1.1.1/32",
+    "ip address 10.1.1.1/32",
     "exit",
     "interface nve0",
-    "source eth-0-2",
+    "source loopback0",
+    "member vni 10",
     "member vni 1000 associate-vrf",
     "exit",
+    "overlay",
+    "vlan 10 vni 10",
+    "exit",
     "evpn",
+    "vni 10",
+    "rd 10:1",
+    "route-target both 10:10",
+    "route-target export 1000:1000",
     "exit",
-    "router bgp 65002",
-    "neighbor 2.2.2.2 remote-as 65000",
-    "network 2.2.2.0 mask 255.255.255.0",
-    "network 11.11.11.11 mask 255.255.255.255",
     "exit",
-    "router bgp 64512 view 64512",
-    "neighbor 10.10.10.10 remote-as 64512",
-    "neighbor 10.10.10.10 update-source loopback0",
-    "address-family l2vpn evpn",
-    "neighbor 10.10.10.10 activate",
-    "neighbor 10.10.10.10 send-community both",
+    "router bgp 100 view test1",
+    "bgp router-id 10.1.1.1",
+    "neighbor 10.2.2.2 remote-as 100",
+    "neighbor 10.2.2.2 update-source loopback0",
+    "address-family ipv4",
+    "neighbor 10.2.2.2 activate",
     "exit-address-family",
-    "address-family ipv4 vrf v1",
-    "advertise l2vpn evpn",
-    "redistribute connected",
+    "address-family l2vpn evpn",
+    "neighbor 10.2.2.2 activate",
+    "neighbor 10.2.2.2 send-community both",
+    "exit-address-family",
+    "exit",
+    "ip route 10.2.2.2/32 192.168.1.2",
+    "ip route 10.3.3.3/32 192.168.1.2",
     "end",
   ]);
 
-  testHelper.ReadyCheckDutA(
-    `show interface ${Port.A}`,
-    `Interface current state: UP`,
-  );
-  testHelper.ReadyCheckDutA(
-    `show interface ${Port.C}`,
-    `Interface current state: UP`,
-  );
+  testHelper.ExecConfigDutC([
+    "configure terminal",
+    `interface ${Port.B}`,
+    "no switchport",
+    "vxlan uplink enable",
+    "ip address 192.168.1.2/24",
+    "exit",
+    `interface ${Port.A}`,
+    "no switchport",
+    "vxlan uplink enable",
+    "ip address 192.168.2.1/24",
+    "exit",
+    "interface loopback0",
+    "ip address 10.2.2.2/32",
+    "exit",
+    "evpn",
+    "exit",
+    "router bgp 100 view test1",
+    "bgp router-id 10.2.2.2",
+    "neighbor 10.1.1.1 remote-as 100",
+    "neighbor 10.1.1.1 update-source loopback0",
+    "neighbor 10.3.3.3 remote-as 100",
+    "neighbor 10.3.3.3 update-source loopback0",
+    "address-family ipv4",
+    "neighbor 10.1.1.1 activate",
+    "neighbor 10.3.3.3 activate",
+    "exit-address-family",
+    "address-family l2vpn evpn",
+    "retain route-target all",
+    "neighbor 10.1.1.1 activate",
+    "neighbor 10.1.1.1 route-reflector-client",
+    "neighbor 10.1.1.1 send-community both",
+    "neighbor 10.3.3.3 activate",
+    "neighbor 10.3.3.3 route-reflector-client",
+    "neighbor 10.3.3.3 send-community both",
+    "exit-address-family",
+    "exit",
+    "ip route 10.1.1.1/32 192.168.1.1",
+    "ip route 10.3.3.3/32 192.168.2.2",
+    "end",
+  ]);
+
+  testHelper.ExecConfigDutD([
+    "configure terminal",
+    "vlan database",
+    "vlan 10,20",
+    "vlan 10 overlay enable",
+    "vlan 20 overlay enable",
+    "exit",
+    "ip vrf evpn",
+    "rd 1000:3",
+    "route-target import 1000:1000 evpn",
+    "vxlan vni 1000",
+    "exit",
+    `interface ${Port.A}`,
+    "no switchport",
+    "vxlan uplink enable",
+    "ip address 192.168.2.2/24",
+    "exit",
+    `interface ${Port.D}`,
+    "switchport mode trunk",
+    "switchport trunk allowed vlan add 10,20",
+    "exit",
+    "interface vlan10",
+    "ip vrf forwarding evpn",
+    "overlay distributed-gateway enable",
+    "overlay host-collect enable",
+    "ip address 192.168.10.1/24",
+    "exit",
+    "interface vlan20",
+    "ip vrf forwarding evpn",
+    "overlay distributed-gateway enable",
+    "overlay host-collect enable",
+    "ip address 192.168.20.1/24",
+    "exit",
+    "interface loopback0",
+    "ip address 10.3.3.3/32",
+    "exit",
+    "interface nve0",
+    "source loopback0",
+    "member vni 10",
+    "member vni 20",
+    "member vni 1000 associate-vrf",
+    "exit",
+    "overlay",
+    "vlan 10 vni 10",
+    "vlan 20 vni 20",
+    "exit",
+    "evpn",
+    "vni 10",
+    "rd 10:3",
+    "route-target both 10:10",
+    "route-target export 1000:1000",
+    "vni 20",
+    "rd 20:3",
+    "route-target both 20:20",
+    "route-target export 1000:1000",
+    "exit",
+    "exit",
+    "router bgp 100 view test1",
+    "bgp router-id 10.3.3.3",
+    "neighbor 10.2.2.2 remote-as 100",
+    "neighbor 10.2.2.2 update-source loopback0",
+    "address-family ipv4",
+    "neighbor 10.2.2.2 activate",
+    "exit-address-family",
+    "address-family l2vpn evpn",
+    "neighbor 10.2.2.2 activate",
+    "neighbor 10.2.2.2 send-community both",
+    "exit-address-family",
+    "exit",
+    "ip route 10.1.1.1/32 192.168.2.1",
+    "ip route 10.2.2.2/32 192.168.2.1",
+    "end",
+  ]);
+
+  testHelper.ExecConfigDutB(["clear bgp view test1 *"]);
+
+  testHelper.ReadyCheckDutA("ping 192.168.10.1", " 0% packet loss", 60_000);
+
   testHelper.ReadyCheckDutB(
-    `show interface ${Port.A}`,
-    `Interface current state: UP`,
-  );
-  testHelper.ReadyCheckDutB(
-    `show interface ${Port.C}`,
-    `Interface current state: UP`,
-  );
-  testHelper.ReadyCheckDutB(
-    `show interface ${Port.B}`,
-    `Interface current state: UP`,
-  );
-  testHelper.ReadyCheckDutC(
-    `show interface ${Port.B}`,
-    `Interface current state: UP`,
+    "show ip arp vrf evpn",
+    new RegExp(`192.168.10.100.*?${DeviceARouteMac}`),
+    30_000,
   );
 
-  testHelper.ExecConfigDutA(["clear ip bgp *"]);
-  testHelper.ExecConfigDutB(["clear ip bgp *"]);
-  testHelper.ExecConfigDutC(["clear ip bgp *"]);
-
-  testHelper.ReadyCheckDutA(
-    "show ip route",
-    new RegExp("B.*?11.11.11.11/32"),
-    60 * 1000,
+  testHelper.ReadyCheckDutD(
+    "show ip route vrf evpn",
+    new RegExp("B.*?192.168.10.100/32"),
+    1000 * 60,
   );
-  testHelper.ReadyCheckDutB(
-    "show ip route",
-    new RegExp("B.*?10.10.10.10/32"),
-    60 * 1000,
-  );
-
-  testHelper.ExecConfigDutA(["clear bgp view 64512 *"]);
-  testHelper.ExecConfigDutC(["clear bgp view 64512 *"]);
-
-  testHelper.ReadyCheckDutA(
-    "show ip route vrf v1",
-    new RegExp("B.*?11.1.1.1/32"),
-    60 * 1000,
-  );
-  testHelper.ReadyCheckDutC(
-    "show ip route vrf v1",
-    new RegExp("B.*?10.1.1.1/32"),
-    60 * 1000,
-  );
-
-  testHelper.sleep(3 * 1000);
-
-  testHelper.ExecRetMatchDutA("ping vrf v1 11.1.1.1", " 0% packet loss");
-  testHelper.ExecRetMatchDutC("ping vrf v1 10.1.1.1", " 0% packet loss");
 
   testHelper.CleanConfigDutA([
     "configure terminal",
-    "no ip vrf v1",
-    `interface ${Port.A}`,
-    "switchport",
-    "vxlan uplink disable",
+    "vlan database",
+    "no vlan 10",
     "exit",
-    "no evpn",
-    "no interface nve 0",
-    "no interface loopback 0",
-    "no interface loopback 1",
-    "no router bgp 65001",
-    "no router bgp 64512 view 64512",
+    `interface ${Port.A}`,
+    "switchport mode access",
     "end",
   ]);
 
   testHelper.CleanConfigDutB([
     "configure terminal",
-    `interface ${Port.A}`,
-    "switchport",
+    "no router bgp 100 view test1",
+    "no evpn",
+    "no ip vrf evpn",
+    "no ip route 10.2.2.2/32",
+    "no ip route 10.3.3.3/32",
+    "no interface loopback0",
+    "no interface nve0",
+    "overlay",
+    "no vlan 10 vni",
+    "exit",
+    "vlan database",
+    "no vlan 10",
     "exit",
     `interface ${Port.B}`,
     "switchport",
+    "vxlan uplink disable",
     "exit",
-    "no router bgp 65000",
+    `interface ${Port.A}`,
+    "switchport mode access",
+    "exit",
     "end",
   ]);
 
   testHelper.CleanConfigDutC([
     "configure terminal",
-    "no ip vrf v1",
+    "no router bgp 100 view test1",
+    "no evpn",
+    "no interface loopback0",
     `interface ${Port.B}`,
     "switchport",
     "vxlan uplink disable",
     "exit",
+    `interface ${Port.A}`,
+    "switchport",
+    "vxlan uplink disable",
+    "exit",
+    "no ip route 10.1.1.1/32",
+    "no ip route 10.3.3.3/32",
+    "end",
+  ]);
+
+  testHelper.CleanConfigDutD([
+    "configure terminal",
+    "no router bgp 100 view test1",
     "no evpn",
-    "no interface nve 0",
-    "no interface loopback 0",
-    "no interface loopback 1",
-    "no router bgp 65002",
-    "no router bgp 64512 view 64512",
+    "no ip vrf evpn",
+    "no interface loopback0",
+    "no interface nve0",
+    "no ip route 10.1.1.1/32",
+    "no ip route 10.2.2.2/32",
+    "overlay",
+    "no vlan 10 vni",
+    "no vlan 20 vni",
+    "vlan database",
+    "no vlan 10,20",
+    "exit",
+    `interface ${Port.A}`,
+    "switchport",
+    "vxlan uplink disable",
+    "exit",
+    `interface ${Port.D}`,
+    "switchport mode access",
     "end",
   ]);
 

@@ -25,12 +25,16 @@ afterAll(async () => {
  *                          +--------+                   +--------+
  *
  */
-test("测试BGP多实例和同一设备建立连接", async () => {
+test("测试BGP多实例 Network 通告路由 只在自身实例中生效", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
     `interface ${Port.A}`,
     "no switchport",
     "ip address 1.1.1.1/24",
+    "exit",
+    `interface ${Port.B}`,
+    "no switchport",
+    "ip address 10.10.10.1/24",
     "exit",
     `interface ${Port.C}`,
     "no switchport",
@@ -38,9 +42,10 @@ test("测试BGP多实例和同一设备建立连接", async () => {
     "exit",
     "router bgp 100 view test1",
     "neighbor 1.1.1.2 remote-as 100",
+    "network 10.10.10.0/24",
     "exit",
     "router bgp 200 view test2",
-    "neighbor 2.2.2.2 remote-as 100",
+    "neighbor 2.2.2.2 remote-as 200",
     "end",
   ]);
 
@@ -54,8 +59,10 @@ test("测试BGP多实例和同一设备建立连接", async () => {
     "no switchport",
     "ip address 2.2.2.2/24",
     "exit",
-    "router bgp 100",
+    "router bgp 100 view test1",
     "neighbor 1.1.1.1 remote-as 100",
+    "exit",
+    "router bgp 200 view test2",
     "neighbor 2.2.2.1 remote-as 200",
     "end",
   ]);
@@ -80,21 +87,36 @@ test("测试BGP多实例和同一设备建立连接", async () => {
   testHelper.ExecConfigDutA(["clear bgp view test1 *"]);
   testHelper.ExecConfigDutA(["clear bgp view test2 *"]);
 
-  testHelper.ReadyCheckDutA(
+  testHelper.ReadyCheckDutB(
     "show ip bgp view test1 neighbors",
-    "BGP state = Established",
-    1000 * 30,
+    "Established",
+    60 * 1000,
+  );
+
+  testHelper.ReadyCheckDutB(
+    "show ip bgp view test2 neighbors",
+    "Established",
+    60 * 1000,
   );
 
   testHelper.ReadyCheckDutA(
-    "show ip bgp view test2 neighbors",
-    "BGP state = Established",
-    1000 * 30,
+    "show ip bgp view test1",
+    new RegExp("\\*> 10.10.10.0\\/24"),
+    60 * 1000,
+  );
+
+  testHelper.ExecRetMatchDutA(
+    "show ip bgp view test2",
+    new RegExp("\\*> 10.10.10.0\\/24"),
+    true,
   );
 
   testHelper.CleanConfigDutA([
     "configure terminal",
     `interface ${Port.A}`,
+    "switchport",
+    "exit",
+    `interface ${Port.B}`,
     "switchport",
     "exit",
     `interface ${Port.C}`,
@@ -113,7 +135,8 @@ test("测试BGP多实例和同一设备建立连接", async () => {
     `interface ${Port.C}`,
     "switchport",
     "exit",
-    "no router bgp 100",
+    "no router bgp 100 view test1",
+    "no router bgp 200 view test2",
     "end",
   ]);
 

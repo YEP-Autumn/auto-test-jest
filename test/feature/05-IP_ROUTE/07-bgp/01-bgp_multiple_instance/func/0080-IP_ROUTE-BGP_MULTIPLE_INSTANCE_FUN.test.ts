@@ -25,7 +25,7 @@ afterAll(async () => {
  *                          +--------+                   +--------+
  *
  */
-test("测试BGP多实例路由引入功能只在自身实例生效", async () => {
+test("测试BGP多实例路由同步到主路由表", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
     `interface ${Port.A}`,
@@ -40,6 +40,10 @@ test("测试BGP多实例路由引入功能只在自身实例生效", async () =>
     "no switchport",
     "ip address 2.2.2.1/24",
     "exit",
+    `interface ${Port.D}`,
+    "no switchport",
+    "ip address 11.11.11.1/24",
+    "exit",
     "arp 10.10.10.10 10.10.10",
     "ip route 100.100.100.0/24 10.10.10.10",
     "router bgp 100 view test1",
@@ -47,6 +51,7 @@ test("测试BGP多实例路由引入功能只在自身实例生效", async () =>
     "redistribute static",
     "exit",
     "router bgp 200 view test2",
+    "network 11.11.11.0/24",
     "neighbor 2.2.2.2 remote-as 200",
     "end",
   ]);
@@ -101,29 +106,24 @@ test("测试BGP多实例路由引入功能只在自身实例生效", async () =>
     60 * 1000,
   );
 
-  testHelper.ReadyCheckDutA(
-    "show ip bgp view test1",
-    new RegExp("\\*> 100.100.100.0\\/24"),
-    60 * 1000,
-  );
+  testHelper.ReadyCheckDutB("show ip route", "100.100.100.0/24", 120 * 1000);
+  testHelper.ReadyCheckDutB("show ip route", "11.11.11.0/24", 30 * 1000);
 
-  testHelper.ExecRetMatchDutA(
-    "show ip bgp view test2",
-    new RegExp("\\*> 100.100.100.0\\/24"),
-    true,
-  );
+  testHelper.ExecConfigDutA([
+    "configure terminal",
+    "router bgp 100 view test1",
+    "no redistribute static",
+    "end",
+  ]);
 
   testHelper.ReadyCheckDutB(
-    "show ip bgp view test1",
-    new RegExp("\\*>i100.100.100.0\\/24"),
+    "show ip route",
+    "100.100.100.0/24",
     60 * 1000,
-  );
-
-  testHelper.ExecRetMatchDutB(
-    "show ip bgp view test2",
-    new RegExp("\\*>i100.100.100.0\\/24"),
     true,
   );
+
+  testHelper.ReadyCheckDutB("show ip route", "11.11.11.0/24", 30 * 1000);
 
   testHelper.CleanConfigDutA([
     "configure terminal",
@@ -134,6 +134,9 @@ test("测试BGP多实例路由引入功能只在自身实例生效", async () =>
     "switchport",
     "exit",
     `interface ${Port.C}`,
+    "switchport",
+    "exit",
+    `interface ${Port.D}`,
     "switchport",
     "exit",
     "no arp 10.10.10.10",

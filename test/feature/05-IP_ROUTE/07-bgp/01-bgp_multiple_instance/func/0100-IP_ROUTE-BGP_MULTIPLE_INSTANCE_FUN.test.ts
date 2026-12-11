@@ -25,7 +25,7 @@ afterAll(async () => {
  *                          +--------+                   +--------+
  *
  */
-test("测试BGP多实例路由同步到主路由表", async () => {
+test("测试BGP多实例Local-Preference功能", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
     `interface ${Port.A}`,
@@ -48,9 +48,11 @@ test("测试BGP多实例路由同步到主路由表", async () => {
     "ip route 100.100.100.0/24 10.10.10.10",
     "router bgp 100 view test1",
     "neighbor 1.1.1.2 remote-as 100",
+    "bgp default local-preference 33333",
     "redistribute static",
     "exit",
     "router bgp 200 view test2",
+    "bgp default local-preference 44444",
     "network 11.11.11.0/24",
     "neighbor 2.2.2.2 remote-as 200",
     "end",
@@ -106,24 +108,8 @@ test("测试BGP多实例路由同步到主路由表", async () => {
     60 * 1000,
   );
 
-  testHelper.ReadyCheckDutB("show ip route", "100.100.100.0/24", 120 * 1000);
-  testHelper.ReadyCheckDutB("show ip route", "11.11.11.0/24", 30 * 1000);
-
-  testHelper.ExecConfigDutA([
-    "configure terminal",
-    "router bgp 100 view test1",
-    "no redistribute static",
-    "end",
-  ]);
-
-  testHelper.ReadyCheckDutB(
-    "show ip route",
-    "100.100.100.0/24",
-    60 * 1000,
-    true,
-  );
-
-  testHelper.ReadyCheckDutB("show ip route", "11.11.11.0/24", 30 * 1000);
+  testHelper.ReadyCheckDutB("show ip bgp view test1", "33333", 60 * 1000);
+  testHelper.ReadyCheckDutB("show ip bgp view test2", "44444", 60 * 1000);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

@@ -1,4 +1,4 @@
-# 测试BGP多实例和同一设备建立连接
+# 测试BGP多实例 Network 通告路由 只在自身实例中生效
 
 > 本文依据 `docs/spec/test-case-template.md` 编写，覆盖本脚本的测试用例；文档中的子用例与脚本中的 `test()` 一一对应。
 > 本脚本的测试用例共用公共拓扑、预置条件与判定口径；各子用例仅描述配置、触发、观测与清理差异。
@@ -7,12 +7,12 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0040 | 测试BGP多实例和同一设备建立连接 | `0040-IP_ROUTE-BGP_MULTIPLE_INSTANCE_FUN.test.ts` | P1 / 功能 | |
+| 0040 | 测试BGP多实例 Network 通告路由 只在自身实例中生效 | `0040-IP_ROUTE-BGP_MULTIPLE_INSTANCE_FUN.test.ts` | P1 / 功能 | |
 
 ## 1. 基本信息（用例）
 
 - 用例编号：`0040`
-- 用例标题：测试BGP多实例和同一设备建立连接
+- 用例标题：测试BGP多实例 Network 通告路由 只在自身实例中生效
 - 所属特性 / 分组：`05-IP_ROUTE` / `BGP配置` / `BGP多实例`
 - 级别 / 类型：P1 / 功能
 - 执行方式：手工 / 自动化脚本
@@ -97,7 +97,7 @@
 > 命令中的 `<PortA>` 至 `<PortD>` 为逻辑端口名，执行前替换为实际接口名。
 > 观测面说明见 `test-case-template.md` 附录 A；判定标准与常用定时器见附录 B。
 
-### 4.5 用例 0040：测试BGP多实例和同一设备建立连接
+### 4.7 用例 0040：测试BGP多实例 Network 通告路由 只在自身实例中生效
 
 - 级别 / 类型：P1 / 功能
 - 预估耗时：约 2 分钟
@@ -115,10 +115,13 @@
 | 6 | 等待就绪 | DUTB |
 | 7 | 配置 | DUTA |
 | 8 | 配置 | DUTA |
-| 9 | 等待就绪 | DUTA |
-| 10 | 等待就绪 | DUTA |
-| 11 | 清理 | DUTA |
-| 12 | 清理 | DUTB |
+| 9 | 等待就绪 | DUTB |
+| 10 | 等待就绪 | DUTB |
+| 11 | 固定等待 | — |
+| 12 | 等待就绪 | DUTA |
+| 13 | 观测 | DUTA |
+| 14 | 清理 | DUTA |
+| 15 | 清理 | DUTB |
 
 **配置**
 
@@ -130,15 +133,20 @@ interface <PortA>
 no switchport
 ip address 1.1.1.1/24
 exit
+interface <PortB>
+no switchport
+ip address 10.10.10.1/24
+exit
 interface <PortC>
 no switchport
 ip address 2.2.2.1/24
 exit
 router bgp 100 view test1
 neighbor 1.1.1.2 remote-as 100
+network 10.10.10.0/24
 exit
 router bgp 200 view test2
-neighbor 2.2.2.2 remote-as 100
+neighbor 2.2.2.2 remote-as 200
 end
 ```
 
@@ -154,8 +162,10 @@ interface <PortC>
 no switchport
 ip address 2.2.2.2/24
 exit
-router bgp 100
+router bgp 100 view test1
 neighbor 1.1.1.1 remote-as 100
+exit
+router bgp 200 view test2
 neighbor 2.2.2.1 remote-as 200
 end
 ```
@@ -178,8 +188,14 @@ clear bgp view test2 *
 - DUTA：轮询 `show interface <PortC>`，回显应包含 `Interface current state: UP`；超时 30 秒。
 - DUTB：轮询 `show interface <PortA>`，回显应包含 `Interface current state: UP`；超时 30 秒。
 - DUTB：轮询 `show interface <PortC>`，回显应包含 `Interface current state: UP`；超时 30 秒。
-- DUTA：轮询 `show ip bgp view test1 neighbors`，回显应包含 `BGP state = Established`；超时 30 秒。
-- DUTA：轮询 `show ip bgp view test2 neighbors`，回显应包含 `BGP state = Established`；超时 30 秒。
+- DUTB：轮询 `show ip bgp view test1 neighbors`，回显应包含 `Established`；超时 60 秒。
+- DUTB：轮询 `show ip bgp view test2 neighbors`，回显应包含 `Established`；超时 60 秒。
+- 固定等待 10 秒；等待依据见脚本注释。
+- DUTA：轮询 `show ip bgp view test1`，回显应匹配正则 `/\*> 10.10.10.0\/24/`；超时 30 秒。
+**观测与预期**
+
+- DUTA：执行 `show ip bgp view test2`，回显应匹配正则 `/\*> 10.10.10.0\/24/`。
+
 **清理**
 
 DUTA：
@@ -187,6 +203,9 @@ DUTA：
 ```text
 configure terminal
 interface <PortA>
+switchport
+exit
+interface <PortB>
 switchport
 exit
 interface <PortC>
@@ -207,7 +226,8 @@ exit
 interface <PortC>
 switchport
 exit
-no router bgp 100
+no router bgp 100 view test1
+no router bgp 200 view test2
 end
 ```
 

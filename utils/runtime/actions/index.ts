@@ -82,9 +82,11 @@ export class ExecConfig implements Actuator {
 export class CleanConfig implements Actuator {
   private conn: Dut;
   private config: string[];
-  constructor(conn: Dut, config: string[]) {
+  private ignoreError: boolean;
+  constructor(conn: Dut, config: string[], ignoreError: boolean = false) {
     this.conn = conn;
     this.config = config;
+    this.ignoreError = ignoreError;
   }
   async start(): Promise<boolean> {
     let result = true;
@@ -93,6 +95,16 @@ export class CleanConfig implements Actuator {
         await this.conn.exec(this.config[i]);
       } catch (error) {
         const message = String(error);
+        /**
+         * ignoreError 用于兜底清理：配置可能因前置条件不满足而未生效，
+         * 此时清理命令报错不应影响用例结果。
+         */
+        if (this.ignoreError) {
+          console.warn(
+            `[CleanConfig] 忽略清理错误：${this.config[i]} -> ${message}`,
+          );
+          continue;
+        }
         /**
          * 清理阶段对“本来就没有配置”的 `no ...` 做容错：
          * 设备返回 not configured / not found 时说明目标状态已满足，
@@ -449,7 +461,9 @@ export class PacketChecker implements Actuator {
     if (!this.param.exact_layer_types?.length) return true;
 
     for (const type of this.param.exact_layer_types) {
-      const expectedCount = expectedFields.filter((l) => l.type === type).length;
+      const expectedCount = expectedFields.filter(
+        (l) => l.type === type,
+      ).length;
       const actualCount = actualFields.filter((l) => l.type === type).length;
       if (expectedCount !== actualCount) {
         console.log(

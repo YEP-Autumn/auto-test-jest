@@ -38,16 +38,18 @@ test("VPLS raw 模式 PW 先配置时，stacking AC 应被拒绝", async () => {
     return hasError(rawAc) && /tagged/.test(rawAc);
   });
 
-  testHelper.ExecCustomDutA(async (dut: DutHandle) => {
-    await dut.safeExec("configure terminal");
-    await dut.safeExec(`interface ${Port.A}`);
-    await dut.safeExec("no mpls-vpls v1 vlan 100 stacking-vlan 200");
-    await dut.safeExec("switchport mode access");
-    await dut.safeExec("exit");
-    await dut.safeExec("no mpls vpls v1");
-    await dut.safeExec("end");
-    return true;
-  }, true);
+  testHelper.CleanConfigDutA(
+    [
+      "configure terminal",
+      `interface ${Port.A}`,
+      "no mpls-vpls v1 vlan 100 stacking-vlan 200",
+      "switchport mode access",
+      "exit",
+      "no mpls vpls v1",
+      "end",
+    ],
+    true,
+  );
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

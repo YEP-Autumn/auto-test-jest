@@ -108,7 +108,7 @@ test("配置 LDP 后邻居进入 OPERATIONAL", async () => {
 | 分类 | 方法 | 说明 |
 |---|---|---|
 | 配置 | `ExecConfigDutX(cmds: string[])` | 下发配置命令；失败后自动 `end` 并标记失败 |
-| 清理 | `CleanConfigDutX(cmds: string[])` | 逐条下发，**失败继续**，用于恢复现场 |
+| 清理 | `CleanConfigDutX(cmds: string[], ignoreError: boolean = false)` | 逐条下发，**失败继续**，用于恢复现场；`ignoreError=true` 时忽略所有清理错误 |
 | 回显校验 | `ExecRetMatchDutX(cmd, expect, notMatch?)` | 执行命令并校验回显 |
 | 就绪等待 | `ReadyCheckDutX(cmd, expect, timeout?, notMatch?)` | 轮询直到命中或超时（默认 30s） |
 | 自定义 | `ExecCustomDutX(cb, exec_clean?)` | 回调内用 `DutHandle` 安全执行；`exec_clean=true` 时始终执行 |

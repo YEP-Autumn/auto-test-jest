@@ -334,7 +334,7 @@ t.addPktChecker({
 | | `destroy()` | 断开 DUT、释放流量收发端口、删除拓扑 |
 | | `startTest()` / `result()` | 执行全部动作 / 取值 |
 | 配置 | `ExecConfigDut(idx, cmds)`、`ExecConfigDutA..L` | 下发配置命令 |
-| 清理 | `CleanConfigDut(idx, cmds)`、`CleanConfigDutA..L` | 清理配置（失败也继续执行） |
+| 清理 | `CleanConfigDut(idx, cmds, ignoreError?)`、`CleanConfigDutA..L` | 清理配置（失败也继续执行）；`ignoreError=true` 时忽略所有清理错误 |
 | 回显校验 | `ExecRetMatchDut(idx, cmd, expect, notMatch?)`、`..A..L` | 执行命令并校验回显 |
 | 就绪等待 | `ReadyCheckDut(idx, cmd, expect, timeout?, notMatch?)`、`..A..L` | 轮询直到匹配或超时 |
 | 自定义 | `ExecCustomDut(idx, cb, exec_clean?)`、`..A..L` | 回调内通过 `DutHandle` 安全执行 |

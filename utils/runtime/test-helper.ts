@@ -323,59 +323,59 @@ export class TestHelper {
   }
 
   /** Clean Config */
-  CleanConfigDut(idx: DutIdx, config: string[]) {
+  CleanConfigDut(idx: DutIdx, config: string[], ignoreError: boolean = false) {
     const dut = this.getDut(idx);
     const cmds = replaceCmdTemplates([...config], dut);
-    this.pushStep(new CleanConfig(dut, cmds), "cleanup");
+    this.pushStep(new CleanConfig(dut, cmds, ignoreError), "cleanup");
     return this;
   }
 
-  CleanConfigDutA(config: string[]) {
-    return this.CleanConfigDut(DutIdx.A, config);
+  CleanConfigDutA(config: string[], ignoreError: boolean = false) {
+    return this.CleanConfigDut(DutIdx.A, config, ignoreError);
   }
 
-  CleanConfigDutB(config: string[]) {
-    return this.CleanConfigDut(DutIdx.B, config);
+  CleanConfigDutB(config: string[], ignoreError: boolean = false) {
+    return this.CleanConfigDut(DutIdx.B, config, ignoreError);
   }
 
-  CleanConfigDutC(config: string[]) {
-    return this.CleanConfigDut(DutIdx.C, config);
+  CleanConfigDutC(config: string[], ignoreError: boolean = false) {
+    return this.CleanConfigDut(DutIdx.C, config, ignoreError);
   }
 
-  CleanConfigDutD(config: string[]) {
-    return this.CleanConfigDut(DutIdx.D, config);
+  CleanConfigDutD(config: string[], ignoreError: boolean = false) {
+    return this.CleanConfigDut(DutIdx.D, config, ignoreError);
   }
 
-  CleanConfigDutE(config: string[]) {
-    return this.CleanConfigDut(DutIdx.E, config);
+  CleanConfigDutE(config: string[], ignoreError: boolean = false) {
+    return this.CleanConfigDut(DutIdx.E, config, ignoreError);
   }
 
-  CleanConfigDutF(config: string[]) {
-    return this.CleanConfigDut(DutIdx.F, config);
+  CleanConfigDutF(config: string[], ignoreError: boolean = false) {
+    return this.CleanConfigDut(DutIdx.F, config, ignoreError);
   }
 
-  CleanConfigDutG(config: string[]) {
-    return this.CleanConfigDut(DutIdx.G, config);
+  CleanConfigDutG(config: string[], ignoreError: boolean = false) {
+    return this.CleanConfigDut(DutIdx.G, config, ignoreError);
   }
 
-  CleanConfigDutH(config: string[]) {
-    return this.CleanConfigDut(DutIdx.H, config);
+  CleanConfigDutH(config: string[], ignoreError: boolean = false) {
+    return this.CleanConfigDut(DutIdx.H, config, ignoreError);
   }
 
-  CleanConfigDutI(config: string[]) {
-    return this.CleanConfigDut(DutIdx.I, config);
+  CleanConfigDutI(config: string[], ignoreError: boolean = false) {
+    return this.CleanConfigDut(DutIdx.I, config, ignoreError);
   }
 
-  CleanConfigDutJ(config: string[]) {
-    return this.CleanConfigDut(DutIdx.J, config);
+  CleanConfigDutJ(config: string[], ignoreError: boolean = false) {
+    return this.CleanConfigDut(DutIdx.J, config, ignoreError);
   }
 
-  CleanConfigDutK(config: string[]) {
-    return this.CleanConfigDut(DutIdx.K, config);
+  CleanConfigDutK(config: string[], ignoreError: boolean = false) {
+    return this.CleanConfigDut(DutIdx.K, config, ignoreError);
   }
 
-  CleanConfigDutL(config: string[]) {
-    return this.CleanConfigDut(DutIdx.L, config);
+  CleanConfigDutL(config: string[], ignoreError: boolean = false) {
+    return this.CleanConfigDut(DutIdx.L, config, ignoreError);
   }
 
   /** Exec Match */

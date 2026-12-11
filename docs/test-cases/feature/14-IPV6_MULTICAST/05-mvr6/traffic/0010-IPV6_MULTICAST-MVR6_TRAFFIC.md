@@ -6,7 +6,7 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0010 | MVR6 将源 VLAN 的 IPv6 组播流量复制到接收 VLAN 的静态组成员端口 | `0010-IPV6_MULTICAST-MVR6_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
+| 0010 | MVR6 将源 VLAN 的 IPv6 组播流量复制到接收 VLAN 的静态组成员端口 | `0010-IPV6_MULTICAST-MVR6_TRAFFIC.test.ts` | P1 / 功能 | `Blocked` |
 
 ## 1. 基本信息
 
@@ -67,14 +67,14 @@ ipv6 mld snooping vlan 10
 ipv6 mld snooping vlan 10 static-group ff3e::1 interface PortB
 mvr6
 mvr6 vlan 111
-mvr6 group ff3e::1 64
+mvr6 group ff3e::1 1
 mvr6 source-address fe80::1
 mvr6 type source
 mvr6 type receiver vlan 10
 end
 no mvr6 type
 no switchport access vlan
-no mvr6 group ff3e::1 64
+no mvr6 group ff3e::1 1
 no mvr6 source-address
 no mvr6
 no ipv6 mld snooping vlan 10 static-group ff3e::1 interface PortB
@@ -91,6 +91,10 @@ ipv6 multicast-routing
 ### 4.2 观测与预期
 
 命令输出匹配用例断言中的预期结果。
+
+> 执行状态：`Blocked`。当前设备/profile 下 `mvr6 group ff3e::1 1` 返回
+> `% Specify Groups number reached profile limitation`，组表无法配置；脚本中已标记 `test.skip`。
+> 待切换支持 MVR6 group 的 profile 或释放组表资源后恢复执行。
 
 ### 4.3 判定标准
 

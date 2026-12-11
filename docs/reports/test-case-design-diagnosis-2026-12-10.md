@@ -844,5 +844,6 @@
 | `19-MPLS/.../07-mpls_load_balance/traffic/0150` | `Blocked` | AC 入口 VPLS 内层 VLAN 哈希不生效。已实测静态/动态 LAG、单层/QinQ、`l2 vlan`/`vpls inner-layer2 vlan`，16 个 VLAN 流均只从 agg1 单成员发出；同拓扑 0130 的 eth-type 哈希可正常分担。 | 设备/镜像支持 AC 入口 VLAN 哈希，或确认正确的哈希命令。 |
 | `19-MPLS/.../07-mpls_load_balance/traffic/0170` | `Blocked` | `three_devices_topo_links_type_5` 只连接 DUTA PortD，PortC 未连线，agg1 只有一个可用成员。 | 补齐 DUTA PortC 链路或更换双成员拓扑。 |
 | `05-IP_ROUTE/03-ospf/02-ospf_lfa/func/0270` | `Blocked` | 当前设备/profile 下 `fast-reroute per-prefix enable` 返回 `% Invalid input`，setup 无法完成。 | 切换到支持 LFA 的 profile，或确认该镜像的 LFA 命令。 |
+| `14-IPV6_MULTICAST/05-mvr6/traffic/0010` | `Blocked` | 当前设备/profile 下 `mvr6 group ff3e::1 1` 返回 `% Specify Groups number reached profile limitation`，组表无法配置。 | 切换到支持 MVR6 group 的 profile 或释放组表资源。 |
 
 > 阻塞用例保留 `test.skip`，不计入有效通过覆盖；标题不附加环境状态备注。

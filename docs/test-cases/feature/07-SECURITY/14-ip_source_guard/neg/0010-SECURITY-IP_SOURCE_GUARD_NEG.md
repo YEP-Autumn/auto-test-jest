@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0010 | IP Source Guard 非法 MAC 与非法 IP 绑定被拒绝 | `0010-SECURITY-IP_SOURCE_GUARD_NEG.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | IP Source Guard 非法 MAC 与非法 IP 绑定被拒绝 | `0010-SECURITY-IP_SOURCE_GUARD_NEG.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0010`
 - 用例标题：IP Source Guard 非法 MAC 与非法 IP 绑定被拒绝
-- 所属特性 / 分组：`07-SECURITY` / `14-ip_source_guard`
+- 所属特性 / 分组：`07-SECURITY` / `14-ip_source_guard/neg`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0010-SECURITY-IP_SOURCE_GUARD_NEG.test.ts`
@@ -53,9 +53,16 @@
 
 ## 4. 测试步骤与预期结果
 
-### 4.1 配置
+### 4.1 配置 / 操作
 
-本用例为查询/探测型用例，无配置命令。
+DUTA：
+
+```text
+configure terminal
+ip source binding mac bad.mac vlan 1 ip 10.0.0.2 interface ${Port.A}
+ip source binding mac 0011.2233.4455 vlan 1 ip 300.1.1.1 interface ${Port.A}
+end
+```
 
 ### 4.2 等待
 
@@ -63,17 +70,18 @@
 
 ### 4.3 观测与预期
 
-- DUTA：执行脚本中的自定义回调断言，返回 true 表示通过。
+- 非法 MAC `bad.mac` 必须返回 `% Invalid MAC address.`。
+- 非法 IP `300.1.1.1` 必须返回 `% Invalid input detected at '^' marker.`。
+- 两个非法绑定均不产生表项。
 
 ### 4.4 判定标准
 
-- 所有配置命令被接受，无 `% Invalid input`、`% Incomplete command` 等错误。
-- 所有观测项均满足预期，脚本 `testHelper.result()` 为 true。
-- 清理完成后无本用例残留配置。
+- 非法 MAC 与非法 IP 绑定均被设备拒绝。
+- `show ip source binding` 中不出现对应条目。
 
 ## 5. 清理与恢复
 
-本用例无配置，无需清理。
+本用例只下发非法命令，设备拒绝后不产生配置，无需清理。
 
 ## 6. 备注
 
@@ -84,13 +92,13 @@
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-11 |
+| 结论 | `Pass` |
+| 实际观测 | 非法 MAC 返回 `% Invalid MAC address.`；非法 IP 返回 `% Invalid input detected at '^' marker.`。 |
+| 证据 | `/tmp/opencode/test-runs/ipsg-neg-0010.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0040` | | | |
+| `0010` | `Pass` | 非法 MAC 与非法 IP 均被拒绝 | `/tmp/opencode/test-runs/ipsg-neg-0010.log` |
 

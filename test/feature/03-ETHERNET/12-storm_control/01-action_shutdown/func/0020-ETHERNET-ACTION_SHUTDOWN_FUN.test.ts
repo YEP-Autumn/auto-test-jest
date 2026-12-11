@@ -30,12 +30,12 @@ afterAll(async () => {
  *                          +--------+
  *
  */
-test("接口配置 Storm Control shutdown action后，multicast level 到达限速将导致接口errdisable", async () => {
+test("开启storm control action shutdown时，如果接口已经处于风暴控制状态，则直接将接口errdisable", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
+    "storm-control event timer interval 8000",
     `interface ${Port.A}`,
-    "storm-control multicast level 0.01",
-    "storm-control action shutdown",
+    "storm-control unicast level 0.01",
     "end",
   ]);
 
@@ -44,7 +44,7 @@ test("接口配置 Storm Control shutdown action后，multicast level 到达限�
     `Interface current state: UP`,
   );
 
-  // 先发送非限速类型报文(unicast), 校验不会导致接口errdisable
+  // 再发送限速类型报文(unicast), 校验接口errdisable
   testHelper.addPktSender({
     port: StreamPort.A,
     packet: new PacketBuilder()
@@ -64,38 +64,28 @@ test("接口配置 Storm Control shutdown action后，multicast level 到达限�
     },
   });
 
+  testHelper.ExecRetMatchDutA("show storm-control", "OCCUR");
+
   testHelper.ExecRetMatchDutA(
     `show interface ${Port.A}`,
     "Error Disabled",
     true,
   );
 
-  // 再发送限速类型报文(multicast), 校验接口errdisable
-  testHelper.addPktSender({
-    port: StreamPort.A,
-    packet: new PacketBuilder()
-      .setEthernet({ src: "0.0.1", dst: "01:00:5e:00:00:01" })
-      .setIPv4({ src: "1.1.1.1", dst: "224.0.0.1" }),
-    transmit_param: {
-      mode: TransmitMode.BURST,
-      param: {
-        burst_count: 1000000,
-        burst_size: 1,
-        gap: 1,
-        gap_unit: BurstGapUnit.NS,
-        step_count: 1,
-        rate: 100,
-        rate_unit: BurstRateUnit.PERCENT,
-      },
-    },
-  });
+  testHelper.ExecConfigDutA([
+    "configure terminal",
+    `interface ${Port.A}`,
+    "storm-control action shutdown",
+    "end",
+  ]);
 
   testHelper.ExecRetMatchDutA(`show interface ${Port.A}`, "Error Disabled");
 
   testHelper.CleanConfigDutA([
     "configure terminal",
+    "no storm-control event timer interval",
     `interface ${Port.A}`,
-    "no storm-control multicast",
+    "no storm-control unicast",
     "no storm-control action",
     // 清除 errdisable 状态：仅删除 storm-control 不会自动恢复接口
     "shutdown",

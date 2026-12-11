@@ -1,22 +1,27 @@
-# 接口配置 Storm Control shutdown action后, unicast level 到达限速将导致接口errdisable
+# Storm Control shutdown action 字段矩阵（type × mode）
 
-> 本文依据 `docs/spec/test-case-template.md` 编写，覆盖本脚本的测试用例；文档中的子用例与脚本中的 `test()` 一一对应。
-> 本脚本的测试用例共用公共拓扑、预置条件与判定口径；各子用例仅描述配置、触发、观测与清理差异。
+> 本文依据 `docs/spec/test-case-template.md` 编写，覆盖本脚本的测试用例；文档中的子用例与脚本中的 `test.each()` 一一对应。
+> 本脚本用 `test.each` 覆盖 unicast/multicast/broadcast × level/pps 共 6 个场景，公共拓扑、预置条件与判定口径一致。
 
 ## 0. 用例清单
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0010 | 接口配置 Storm Control shutdown action后, unicast level 到达限速将导致接口errdisable | `0010-ETHERNET-ACTION_SHUTDOWN_FUN.test.ts` | P1 / 功能 | |
+| 0010.1 | 接口配置 Storm Control shutdown action后，unicast level 到达限速将导致接口errdisable | `0010-ETHERNET-ACTION_SHUTDOWN_FUN.test.ts` | P1 / 功能 | |
+| 0010.2 | 接口配置 Storm Control shutdown action后，multicast level 到达限速将导致接口errdisable | `0010-ETHERNET-ACTION_SHUTDOWN_FUN.test.ts` | P1 / 功能 | |
+| 0010.3 | 接口配置 Storm Control shutdown action后，broadcast level 到达限速将导致接口errdisable | `0010-ETHERNET-ACTION_SHUTDOWN_FUN.test.ts` | P1 / 功能 | |
+| 0010.4 | 接口配置 Storm Control shutdown action后，unicast pps 到达限速将导致接口errdisable | `0010-ETHERNET-ACTION_SHUTDOWN_FUN.test.ts` | P1 / 功能 | |
+| 0010.5 | 接口配置 Storm Control shutdown action后，multicast pps 到达限速将导致接口errdisable | `0010-ETHERNET-ACTION_SHUTDOWN_FUN.test.ts` | P1 / 功能 | |
+| 0010.6 | 接口配置 Storm Control shutdown action后，broadcast pps 到达限速将导致接口errdisable | `0010-ETHERNET-ACTION_SHUTDOWN_FUN.test.ts` | P1 / 功能 | |
 
 ## 1. 基本信息（用例）
 
 - 用例编号：`0010`
-- 用例标题：接口配置 Storm Control shutdown action后, unicast level 到达限速将导致接口errdisable
+- 用例标题：Storm Control shutdown action 字段矩阵（type × mode）
 - 所属特性 / 分组：`03-ETHERNET` / `风暴控制配置` / `shutdown 动作`
 - 级别 / 类型：P1 / 功能
 - 执行方式：手工 / 自动化脚本
-- 预估耗时：约 24 分钟（按每条用例 2 至 3 分钟估算）
+- 预估耗时：约 18 分钟（6 个场景，每场景约 3 分钟）
 - 关联：`test/feature/03-ETHERNET/12-storm_control/01-action_shutdown/func/`；设计模板见 [test-case-template.md](../../../../../spec/test-case-template.md)
 
 ### 1.1 标准依据

@@ -1,4 +1,4 @@
-# 接口配置 Storm Control shutdown action后，multicast level 到达限速将导致接口errdisable
+# 开启storm control action shutdown时，如果接口已经处于风暴控制状态，则直接将接口errdisable
 
 > 本文依据 `docs/spec/test-case-template.md` 编写，覆盖本脚本的测试用例；文档中的子用例与脚本中的 `test()` 一一对应。
 > 本脚本的测试用例共用公共拓扑、预置条件与判定口径；各子用例仅描述配置、触发、观测与清理差异。
@@ -7,12 +7,12 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0020 | 接口配置 Storm Control shutdown action后，multicast level 到达限速将导致接口errdisable | `0020-ETHERNET-ACTION_SHUTDOWN_FUN.test.ts` | P1 / 功能 | |
+| 0020 | 开启storm control action shutdown时，如果接口已经处于风暴控制状态，则直接将接口errdisable | `0020-ETHERNET-ACTION_SHUTDOWN_FUN.test.ts` | P1 / 功能 | |
 
 ## 1. 基本信息（用例）
 
 - 用例编号：`0020`
-- 用例标题：接口配置 Storm Control shutdown action后，multicast level 到达限速将导致接口errdisable
+- 用例标题：开启storm control action shutdown时，如果接口已经处于风暴控制状态，则直接将接口errdisable
 - 所属特性 / 分组：`03-ETHERNET` / `风暴控制配置` / `shutdown 动作`
 - 级别 / 类型：P1 / 功能
 - 执行方式：手工 / 自动化脚本
@@ -94,7 +94,7 @@
 > 命令中的 `<PortA>` 至 `<PortD>` 为逻辑端口名，执行前替换为实际接口名。
 > 观测面说明见 `test-case-template.md` 附录 A；判定标准与常用定时器见附录 B。
 
-### 4.2 用例 0020：接口配置 Storm Control shutdown action后，multicast level 到达限速将导致接口errdisable
+### 4.7 用例 0020：开启storm control action shutdown时，如果接口已经处于风暴控制状态，则直接将接口errdisable
 
 - 级别 / 类型：P1 / 功能
 - 预估耗时：约 3 分钟
@@ -108,9 +108,10 @@
 | 2 | 等待就绪 | DUTA |
 | 3 | 流量发送 | StreamPort.A |
 | 4 | 观测 | DUTA |
-| 5 | 流量发送 | StreamPort.A |
-| 6 | 观测 | DUTA |
-| 7 | 清理 | DUTA |
+| 5 | 观测 | DUTA |
+| 6 | 配置 | DUTA |
+| 7 | 观测 | DUTA |
+| 8 | 清理 | DUTA |
 
 **配置**
 
@@ -118,8 +119,17 @@ DUTA：
 
 ```text
 configure terminal
+storm-control event timer interval 8000
 interface <PortA>
-storm-control multicast level 0.01
+storm-control unicast level 0.01
+end
+```
+
+DUTA：
+
+```text
+configure terminal
+interface <PortA>
 storm-control action shutdown
 end
 ```
@@ -155,36 +165,9 @@ testHelper.addPktSender({
 
 </details>
 
-- 从 `StreamPort.A` 发送报文，报文层包括 Ethernet、IPv4，目的 MAC `01:00:5e:00:00:01`，目的 IP `224.0.0.1`，发送模式为 `BURST`，步数为 1，突发计数为 1000000。
-
-<details>
-<summary>脚本片段（仅追溯）</summary>
-
-```ts
-testHelper.addPktSender({
-    port: StreamPort.A,
-    packet: new PacketBuilder()
-      .setEthernet({ src: "0.0.1", dst: "01:00:5e:00:00:01" })
-      .setIPv4({ src: "1.1.1.1", dst: "224.0.0.1" }),
-    transmit_param: {
-      mode: TransmitMode.BURST,
-      param: {
-        burst_count: 1000000,
-        burst_size: 1,
-        gap: 1,
-        gap_unit: BurstGapUnit.NS,
-        step_count: 1,
-        rate: 100,
-        rate_unit: BurstRateUnit.PERCENT,
-      },
-    },
-  })
-```
-
-</details>
-
 **观测与预期**
 
+- DUTA：执行 `show storm-control`，回显应包含 `OCCUR`。
 - DUTA：执行 `show interface <PortA>`，回显应包含 `Error Disabled`。
 - DUTA：执行 `show interface <PortA>`，回显应包含 `Error Disabled`。
 
@@ -194,8 +177,9 @@ DUTA：
 
 ```text
 configure terminal
+no storm-control event timer interval
 interface <PortA>
-no storm-control multicast
+no storm-control unicast
 no storm-control action
 end
 ```

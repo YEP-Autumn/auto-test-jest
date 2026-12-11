@@ -875,3 +875,4 @@
 - `script/check-test-design.js` 的规则 4 已从“同文件存在正向 baseline”收紧为“同一个 `test()` 内存在正向 baseline（`>0`/`GreaterThan`/`Between`）”。
 - 对全部含 `expected_count: 0` 的 feature 文件按顶层 `test()` 分块审计，当前 0 条违规。
 - 用临时零 baseline 用例验证门禁可拦截：脚本输出 `[expectedZeroWithoutPositive] test/feature/__tmp_zero_only.test.ts`，删除临时文件后恢复通过。
+- 抽检 `03-ETHERNET/06-vlan/traffic/0020`：正向 `GreaterThan 0`、丢弃 0，实机通过。证据：`/tmp/opencode/test-runs/vlan-drop-audit.log`。

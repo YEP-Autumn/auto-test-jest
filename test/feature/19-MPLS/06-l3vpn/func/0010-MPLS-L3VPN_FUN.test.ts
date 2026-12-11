@@ -156,7 +156,7 @@ test("配置MPLS L3VPN", async () => {
   testHelper.ReadyCheckDutB("show ip ospf neighbor", "Full", 80_000);
 
   /** 等待bgp建立连接 */
-  testHelper.sleep(5_000);
+  testHelper.ReadyCheckDutB("show ip route 6.6.6.6/32", "6.6.6.6", 30_000);
   testHelper.CleanConfigDutB(["clear ip bgp *"]);
   testHelper.ReadyCheckDutB(
     "show ip bgp neighbors",

@@ -229,7 +229,7 @@ ping vrf vpn1 -a 2.2.2.2 3.3.3.100
 
 - 固定等待 20 秒；等待依据见脚本注释。
 - DUTA：轮询 `show ip ospf neighbor`，回显应包含 `Full`；超时 80 秒。
-- 固定等待 5 秒；等待依据见脚本注释。
+- DUTA：轮询 `show ip route 6.6.6.6/32`，回显应包含 `6.6.6.6`；超时 30 秒。
 - 固定等待 10 秒；等待依据见脚本注释。
 - DUTA：轮询 `show ip bgp neighbors`，回显应包含 `BGP state = Established`；超时 60 秒。
 - 固定等待 10 秒；等待依据见脚本注释。

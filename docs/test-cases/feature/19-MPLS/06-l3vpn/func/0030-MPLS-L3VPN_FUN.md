@@ -274,7 +274,8 @@ clear ldp session *
 - 固定等待 20 秒；等待依据见脚本注释。
 - DUTB：轮询 `show ip ospf neighbor`，回显应匹配正则 `/5.5.5.5.*?Full/`；超时 80 秒。
 - DUTB：轮询 `show ip ospf neighbor`，回显应匹配正则 `/7.7.7.7.*?Full/`；超时 60 秒。
-- 固定等待 5 秒；等待依据见脚本注释。
+- DUTB：轮询 `show ip route 5.5.5.5/32`，回显应包含 `5.5.5.5`；超时 30 秒。
+- DUTB：轮询 `show ip route 7.7.7.7/32`，回显应包含 `7.7.7.7`；超时 30 秒。
 - 固定等待 10 秒；等待依据见脚本注释。
 - DUTB：轮询 `show ip bgp neighbors 5.5.5.5`，回显应包含 `BGP state = Established`；超时 60 秒。
 - DUTB：轮询 `show ip bgp neighbors 7.7.7.7`，回显应包含 `BGP state = Established`；超时 60 秒。

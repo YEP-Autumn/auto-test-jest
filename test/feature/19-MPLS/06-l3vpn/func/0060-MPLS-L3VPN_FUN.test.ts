@@ -115,7 +115,7 @@ test("测试MPLS vlan subif L3VPN PING功能", async () => {
   testHelper.ReadyCheckDutA("show ip ospf neighbor", "Full", 80_000);
 
   /** 等待bgp建立连接 */
-  testHelper.sleep(5_000);
+  testHelper.ReadyCheckDutA("show ip route 6.6.6.6/32", "6.6.6.6", 30_000);
   testHelper.CleanConfigDutA(["clear ip bgp *"]);
   testHelper.ReadyCheckDutA(
     "show ip bgp neighbors",

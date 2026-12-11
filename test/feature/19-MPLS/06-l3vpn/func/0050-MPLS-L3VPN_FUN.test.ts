@@ -165,7 +165,8 @@ test("测试MPLS L3VPN 多跳 PING功能 (explicit-null)", async () => {
   );
 
   /** 等待bgp建立连接 */
-  testHelper.sleep(5_000);
+  testHelper.ReadyCheckDutB("show ip route 5.5.5.5/32", "5.5.5.5", 30_000);
+  testHelper.ReadyCheckDutB("show ip route 7.7.7.7/32", "7.7.7.7", 30_000);
   testHelper.CleanConfigDutB(["clear ip bgp *"]);
   testHelper.ReadyCheckDutB(
     "show ip bgp neighbors 5.5.5.5",

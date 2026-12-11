@@ -12,9 +12,9 @@
 
 - 用例编号：`0010`
 - 用例标题：ACL 规则按序号匹配，deny 后继续命中 permit 的流量转发
-- 所属特性 / 分组：`07-SECURITY` / `04-access_control_list/cli`
+- 所属特性 / 分组：`07-SECURITY` / `04-access_control_list/traffic`
 - 级别 / 类型：P1 / 功能
-- 关联功能点：`F-SEC-SECURITY_ACCESS_CONTROL_LIST_CLI-0130`（07-SECURITY/04-access_control_list/cli）
+- 关联功能点：ACL 规则序号匹配与 deny/permit 数据面行为
 - 关联脚本：`0010-SECURITY-IPV4_ACL_TRAFFIC.test.ts`
 
 ### 1.1 标准依据
@@ -34,7 +34,14 @@
 
 ## 2. 组网与拓扑
 
-单设备 CLI 用例，无需额外拓扑；设备通过管理网或带内口登录。
+```text
+ *
+ *                          +--------+
+ *  StreamPort.A <=> PortA--|  DUTA  |--PortB <=> StreamPort.B
+ *                          +--------+
+```
+
+单设备流量用例：StreamPort.A 发流，StreamPort.B 抓包计数；无需额外设备。
 
 ## 3. 预置条件
 
@@ -46,31 +53,60 @@
 
 ### 4.1 配置 / 操作
 
+1. 正向 baseline：不配置 ACL，先发送 UDP 目的端口 2000 的报文，确认基线路径可转发。
+2. 下发按序号匹配的 ACL：
+
+DUTA：
+
 ```text
 configure terminal
 ip access-list acl_order
 10 deny udp any any dst-port eq 2000
 20 permit any any any
 exit
-interface PortA
+interface ${Port.A}
 access-group input acl_order
 end
 ```
 
 ### 4.2 观测与预期
 
-命令输出匹配用例断言中的预期结果。
+- 正向 baseline：ACL 生效前，UDP 目的端口 2000 的 10 个报文必须全部从 StreamPort.B 捕获到（`expected_count: 10`）。
+- ACL 生效后：同一 UDP 2000 报文捕获数必须为 0；UDP 目的端口 3000 的报文继续命中 `permit any any any`，捕获数必须为 10。
+- 若正向 baseline 不是 10，则判定失败，不能把“未抓到包”当作 ACL 丢弃。
 
 ### 4.3 判定标准
 
-- 正向用例：命令被接受，查询/显示结果与预期一致。
-- 负向用例：非法参数被设备拒绝，且不产生残留配置。
-- 用例结束后按第 5 章清理现场。
+- 配置命令被接受，无 `% Invalid input`、`% Incomplete command` 等错误。
+- 正向 baseline 10/10，deny 后 0/0，permit 流量保持 10/10。
+- 清理完成后 ACL 与接口绑定均无残留。
 
 ## 5. 清理与恢复
 
-脚本在 `CleanConfig` / `safeExec` 中删除本用例创建的配置；如异常中断，按 4.1 中的命令逐条 `no` 删除。
+DUTA：
+
+```text
+configure terminal
+interface ${Port.A}
+no access-group input
+exit
+no ip access-list acl_order
+end
+```
 
 ## 6. 备注
 
 - 本用例为自有功能点体系中的场景，不绑定外部清单编号。
+
+## 7. 执行结果
+
+| 项 | 内容 |
+| --- | --- |
+| 执行时间 / 执行人 | 2026-12-11 |
+| 结论 | `Pass` |
+| 实际观测 | ACL 生效前 UDP 2000 捕获 10/10；ACL 生效后 UDP 2000 为 0/0，UDP 3000 为 10/10。 |
+| 证据 | `/tmp/opencode/test-runs/acl-ipv4-0010.log` |
+
+| 用例编号 | 结论 | 实际观测 | 证据 |
+| --- | --- | --- | --- |
+| `0010` | `Pass` | 正向 10/10，deny 后 0/0，permit 10/10 | `/tmp/opencode/test-runs/acl-ipv4-0010.log` |

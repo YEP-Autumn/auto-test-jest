@@ -882,3 +882,4 @@
 - `07-SECURITY/04-access_control_list/traffic/0020` 文档原先写“脚本无显式回显断言”，与脚本中的正向 baseline + deny 后 0 包 checker 不一致。
 - 已按脚本修正配置/观测/清理/判定与执行结果：ACL 前 10/10，ACL 后 0/0，实机通过。
 - 证据：`/tmp/opencode/test-runs/acl-traffic-0020-doc.log`。
+- 另修正 `07-SECURITY/04-access_control_list/traffic/0010`：文档原先写“单设备 CLI、无需拓扑”，脚本实际使用 one-device 流量拓扑；已补正向 baseline（UDP 2000 为 10/10）、ACL 后 deny 0/0 与 permit 10/10 的观测，实机通过。证据：`/tmp/opencode/test-runs/acl-ipv4-0010.log`。

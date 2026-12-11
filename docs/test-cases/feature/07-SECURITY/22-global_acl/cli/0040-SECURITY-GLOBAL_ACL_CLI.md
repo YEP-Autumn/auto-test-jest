@@ -6,7 +6,7 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0040 | 全局 ACL 关闭操作提示需重载生效 | `0040-SECURITY-GLOBAL_ACL_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0040 | 全局 ACL 关闭操作提示需重载生效 | `0040-SECURITY-GLOBAL_ACL_CLI.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
@@ -55,7 +55,21 @@
 
 ### 4.1 配置
 
-本用例为查询/探测型用例，无配置命令。
+DUTA：
+
+```text
+configure terminal
+global-acl enable
+end
+```
+
+然后执行关闭操作：
+
+```text
+configure terminal
+no global-acl enable
+end
+```
 
 ### 4.2 等待
 
@@ -63,18 +77,18 @@
 
 ### 4.3 观测与预期
 
-- DUTA：执行脚本中的自定义回调断言，返回 true 表示通过。
-- DUTA：执行脚本中的自定义回调断言，返回 true 表示通过。
+- `no global-acl enable` 的回显必须包含 `cannot take effect until the next reload`，提示关闭操作需要重载后生效。
+- 未出现 `% Invalid input` 或其他命令错误。
 
 ### 4.4 判定标准
 
-- 所有配置命令被接受，无 `% Invalid input`、`% Incomplete command` 等错误。
-- 所有观测项均满足预期，脚本 `testHelper.result()` 为 true。
-- 清理完成后无本用例残留配置。
+- `global-acl enable` 与 `no global-acl enable` 均被设备接受。
+- 关闭操作返回需要重载的提示。
+- 用例执行后相关配置恢复为关闭状态。
 
 ## 5. 清理与恢复
 
-本用例无配置，无需清理。
+本用例在步骤内执行 `no global-acl enable` 恢复关闭状态，无需额外清理。
 
 ## 6. 备注
 
@@ -85,13 +99,13 @@
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-11 |
+| 结论 | `Pass` |
+| 实际观测 | `no global-acl enable` 返回 `cannot take effect until the next reload`，关闭操作被接受。 |
+| 证据 | `/tmp/opencode/test-runs/global-acl-cli-0040.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0030` | | | |
+| `0040` | `Pass` | 关闭操作返回需要重载提示 | `/tmp/opencode/test-runs/global-acl-cli-0040.log` |
 

@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0030 | Time-Range 支持多条周期规则并存 | `0030-SECURITY-TIME_RANGE_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0030 | Time-Range 支持多条周期规则并存 | `0030-SECURITY-TIME_RANGE_FUN.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0030`
 - 用例标题：Time-Range 支持多条周期规则并存
-- 所属特性 / 分组：`07-SECURITY` / `03-time_range`
+- 所属特性 / 分组：`07-SECURITY` / `03-time_range/func`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0030-SECURITY-TIME_RANGE_FUN.test.ts`
@@ -99,13 +99,13 @@ end
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-11 |
+| 结论 | `Pass` |
+| 实际观测 | `show time-range tr2` 同时显示 weekday 08:00–18:00 与 weekend 10:00–16:00 两条周期规则。 |
+| 证据 | `/tmp/opencode/test-runs/time-range-func-0030.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0030` | | | |
+| `0030` | `Pass` | 两条周期规则并存且显示正确 | `/tmp/opencode/test-runs/time-range-func-0030.log` |
 

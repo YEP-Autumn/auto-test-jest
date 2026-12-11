@@ -93,8 +93,6 @@ test("PIM-SM 静态 RP 下组播流量跨设备经共享树转发到接收侧", 
     "RP: 10.0.12.1",
     1000 * 10,
   );
-  testHelper.sleep(5000);
-
   const packet = new PacketBuilder()
     .setEthernet({
       dst: "01:00:5e:01:01:01",
@@ -115,7 +113,11 @@ test("PIM-SM 静态 RP 下组播流量跨设备经共享树转发到接收侧", 
     packet,
     transmit_param: { mode: TransmitMode.STEP, param: { step_count: 5 } },
   });
-  testHelper.sleep(3000);
+  testHelper.ReadyCheckDutB(
+    "show ip mroute",
+    new RegExp("239\\.1\\.1\\.1"),
+    30_000,
+  );
 
   testHelper.startCapture(StreamPort.B);
   testHelper.addPktSender({

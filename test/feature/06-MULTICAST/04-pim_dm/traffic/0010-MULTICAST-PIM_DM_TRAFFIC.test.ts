@@ -75,8 +75,6 @@ test("PIM-DM 将组播流量跨设备泛洪到接收侧端口", async () => {
     "Interface current state: UP",
     1000 * 10,
   );
-  testHelper.sleep(5000);
-
   testHelper.ReadyCheckDutA(
     "show ip pim dense-mode neighbor",
     "10.0.12.2",
@@ -107,7 +105,11 @@ test("PIM-DM 将组播流量跨设备泛洪到接收侧端口", async () => {
     packet,
     transmit_param: { mode: TransmitMode.STEP, param: { step_count: 5 } },
   });
-  testHelper.sleep(2000);
+  testHelper.ReadyCheckDutB(
+    "show ip mroute",
+    new RegExp("239\\.1\\.1\\.1"),
+    30_000,
+  );
 
   testHelper.startCapture(StreamPort.B);
   testHelper.addPktSender({

@@ -2,15 +2,15 @@
 
 - 脚本目录：`test/feature/10-TRAFFIC_MANAGEMENT/`
 - 用例文档目录：`docs/test-cases/feature/10-TRAFFIC_MANAGEMENT/`
-- 脚本数量：55
-- 用例文档数量：55
+- 脚本数量：52
+- 用例文档数量：52
 - 上级索引：[README.md](../README.md)
 
 ## 子目录索引
 
 | 子目录 | 目录索引 | 脚本数量 | 用例文档数量 |
 | --- | --- | --- | --- |
-| `01-qos/` | [`01-qos/README.md`](01-qos/README.md) | 55 | 55 |
+| `01-qos/` | [`01-qos/README.md`](01-qos/README.md) | 52 | 52 |
 
 ## 脚本
 

@@ -906,3 +906,4 @@
 - `07-SECURITY/14-ip_source_guard/cli/0020` 实机通过，文档从待执行更新为 Pass，运行配置包含 `ip verify source ip-mac-vlan`。证据：`/tmp/opencode/test-runs/ipsg-cli-0020.log`。
 - `07-SECURITY/22-global_acl/cli/0010` 实机通过；文档原先写“查询/探测型、无配置”，实际脚本会下发并删除 `global-acl enable`，已补配置、观测、清理与执行结果。证据：`/tmp/opencode/test-runs/global-acl-cli-0010.log`。
 - `07-SECURITY/22-global_acl/cli/0020` 实机通过；文档同样补充 `global-acl enable` 配置、观测、删除与执行结果。证据：`/tmp/opencode/test-runs/global-acl-cli-0020.log`。
+- `07-SECURITY/22-global_acl/cli/0030` 实机通过；文档原先写“查询/探测型、无配置”，实际脚本会下发 `global-acl enable` 并校验重载提示，已补配置、观测、清理与执行结果。证据：`/tmp/opencode/test-runs/global-acl-cli-0030.log`。

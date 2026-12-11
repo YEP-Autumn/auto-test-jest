@@ -6,7 +6,7 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0030 | 全局 ACL 使能后提示需要重载才能生效 | `0030-SECURITY-GLOBAL_ACL_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0030 | 全局 ACL 使能后提示需要重载才能生效 | `0030-SECURITY-GLOBAL_ACL_CLI.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
@@ -55,7 +55,13 @@
 
 ### 4.1 配置
 
-本用例为查询/探测型用例，无配置命令。
+DUTA：
+
+```text
+configure terminal
+global-acl enable
+end
+```
 
 ### 4.2 等待
 
@@ -63,20 +69,25 @@
 
 ### 4.3 观测与预期
 
-- DUTA：执行 `show running-config | include global-acl`，回显应匹配 `global-acl enable`。
-
-- DUTA：执行脚本中的自定义回调断言，返回 true 表示通过。
-- DUTA：执行脚本中的自定义回调断言，返回 true 表示通过。
+- `global-acl enable` 的回显必须包含 `cannot take effect until the next reload`，提示需要重载后生效。
+- DUTA：执行 `show running-config | include global-acl`，回显应包含 `global-acl enable`。
+- 未出现 `% Invalid input` 或其他命令错误。
 
 ### 4.4 判定标准
 
-- 所有配置命令被接受，无 `% Invalid input`、`% Incomplete command` 等错误。
-- 所有观测项均满足预期，脚本 `testHelper.result()` 为 true。
-- 清理完成后无本用例残留配置。
+- `global-acl enable` 被设备接受，并返回需要重载的提示。
+- 运行配置包含 `global-acl enable`。
+- 清理后运行配置不再包含该条目。
 
 ## 5. 清理与恢复
 
-本用例无配置，无需清理。
+DUTA：
+
+```text
+configure terminal
+no global-acl enable
+end
+```
 
 ## 6. 备注
 
@@ -87,13 +98,13 @@
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-11 |
+| 结论 | `Pass` |
+| 实际观测 | `global-acl enable` 返回需要重载的提示，运行配置包含该条目；删除后无残留。 |
+| 证据 | `/tmp/opencode/test-runs/global-acl-cli-0030.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0020` | | | |
+| `0030` | `Pass` | 返回重载提示且运行配置包含 global-acl enable | `/tmp/opencode/test-runs/global-acl-cli-0030.log` |
 

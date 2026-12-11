@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0020 | 端口安全支持 restrict 违规动作与静态安全 MAC | `0020-SECURITY-PORT_SECURITY_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0020 | 端口安全支持 restrict 违规动作与静态安全 MAC | `0020-SECURITY-PORT_SECURITY_CLI.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0020`
 - 用例标题：端口安全支持 restrict 违规动作与静态安全 MAC
-- 所属特性 / 分组：`07-SECURITY` / `01-port_security`
+- 所属特性 / 分组：`07-SECURITY` / `01-port_security/cli`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0020-SECURITY-PORT_SECURITY_CLI.test.ts`
@@ -102,13 +102,13 @@ end
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-11 |
+| 结论 | `Pass` |
+| 实际观测 | 运行配置包含端口安全、`violation restrict` 与静态安全 MAC `0011.2233.4455 vlan 1`。 |
+| 证据 | `/tmp/opencode/test-runs/port-security-cli-0020.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0020` | | | |
+| `0020` | `Pass` | restrict 动作与静态安全 MAC 均生效 | `/tmp/opencode/test-runs/port-security-cli-0020.log` |
 

@@ -132,8 +132,6 @@ test("MLAG 成员链路将流量从 A 侧转发到下游 C", async () => {
     "MLAG state = Established",
     1000 * 60,
   );
-  testHelper.sleep(3000);
-
   const packet = new PacketBuilder()
     .setEthernet({
       dst: "0011.2233.4466",

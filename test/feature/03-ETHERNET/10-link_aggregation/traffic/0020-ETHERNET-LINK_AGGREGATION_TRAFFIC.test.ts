@@ -72,8 +72,6 @@ test("聚合成员故障后剩余成员继续转发流量", async () => {
     new RegExp(`${Port.B}\\s+.+\\s+bndl`),
     1000 * 60,
   );
-  testHelper.sleep(3000);
-
   const packet = new PacketBuilder()
     .setEthernet({
       dst: "0011.2233.4466",

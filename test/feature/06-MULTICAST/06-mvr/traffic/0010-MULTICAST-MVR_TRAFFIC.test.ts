@@ -59,8 +59,11 @@ test("MVR 将源 VLAN 组播流量复制到接收 VLAN 的静态组成员端口"
     "end",
   ]);
 
-  testHelper.ReadyCheckDutA("show mvr", "MVR Running: TRUE", 1000 * 20);
-  testHelper.sleep(2000);
+  testHelper.ReadyCheckDutA(
+    "show mvr",
+    "MVR Current Multicast Groups: 1",
+    1000 * 30,
+  );
 
   const packet = new PacketBuilder()
     .setEthernet({

@@ -36,7 +36,8 @@ test("MSTP 链路故障后流量切换到备用链路继续转发", async () => 
     "spanning-tree mode mstp",
     "end",
   ]);
-  testHelper.sleep(20000);
+  testHelper.ReadyCheckDutA("show spanning-tree", "Forwarding", 60_000);
+  testHelper.ReadyCheckDutB("show spanning-tree", "Forwarding", 60_000);
 
   const packet = new PacketBuilder()
     .setEthernet({

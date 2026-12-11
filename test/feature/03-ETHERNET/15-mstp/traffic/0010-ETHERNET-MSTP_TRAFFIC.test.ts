@@ -36,7 +36,8 @@ test("MSTP 健康双链路环境中阻塞冗余链路并正常转发", async () 
     "spanning-tree enable",
     "end",
   ]);
-  testHelper.sleep(35000);
+  testHelper.ReadyCheckDutA("show spanning-tree", "Forwarding", 60_000);
+  testHelper.ReadyCheckDutB("show spanning-tree", "Forwarding", 60_000);
 
   testHelper.ExecRetMatchDutA("show spanning-tree", "Spanning Tree Enabled");
 

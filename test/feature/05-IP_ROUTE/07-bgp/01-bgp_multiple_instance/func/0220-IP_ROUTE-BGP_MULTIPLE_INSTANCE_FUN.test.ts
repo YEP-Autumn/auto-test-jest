@@ -84,16 +84,16 @@ test("测试BGP多实例配置 ipv4 地址族路由重分布", async () => {
   testHelper.ExecConfigDutA(["clear ip bgp view test1 *"]);
   testHelper.ExecConfigDutA(["clear ip bgp view test2 *"]);
 
-  testHelper.sleep(10 * 1000);
-
   testHelper.ReadyCheckDutA(
     "show ip bgp view test1 neighbors",
     "BGP state = Established",
+    60_000,
   );
 
   testHelper.ReadyCheckDutA(
     "show ip bgp view test2 neighbors",
     "BGP state = Established",
+    60_000,
   );
   testHelper.ExecConfigDutB([
     "configure terminal",
@@ -102,11 +102,20 @@ test("测试BGP多实例配置 ipv4 地址族路由重分布", async () => {
     "end",
   ]);
 
-  testHelper.sleep(2000);
-  testHelper.ExecRetMatchDutA("show ip bgp view test1", "i1.1.1.0/24");
-  testHelper.ExecRetMatchDutA("show ip bgp view test1", "i2.2.2.0/24");
-  testHelper.ExecRetMatchDutA("show ip bgp view test2", "i1.1.1.0/24", true);
-  testHelper.ExecRetMatchDutA("show ip bgp view test2", "i2.2.2.0/24", true);
+  testHelper.ReadyCheckDutA("show ip bgp view test1", "i1.1.1.0/24", 30_000);
+  testHelper.ReadyCheckDutA("show ip bgp view test1", "i2.2.2.0/24", 30_000);
+  testHelper.ReadyCheckDutA(
+    "show ip bgp view test2",
+    "i1.1.1.0/24",
+    30_000,
+    true,
+  );
+  testHelper.ReadyCheckDutA(
+    "show ip bgp view test2",
+    "i2.2.2.0/24",
+    30_000,
+    true,
+  );
 
   testHelper.ExecConfigDutB([
     "configure terminal",
@@ -115,11 +124,10 @@ test("测试BGP多实例配置 ipv4 地址族路由重分布", async () => {
     "end",
   ]);
 
-  testHelper.sleep(2000);
-  testHelper.ExecRetMatchDutA("show ip bgp view test1", "i1.1.1.0/24");
-  testHelper.ExecRetMatchDutA("show ip bgp view test1", "i2.2.2.0/24");
-  testHelper.ExecRetMatchDutA("show ip bgp view test2", "i1.1.1.0/24");
-  testHelper.ExecRetMatchDutA("show ip bgp view test2", "i2.2.2.0/24");
+  testHelper.ReadyCheckDutA("show ip bgp view test1", "i1.1.1.0/24", 30_000);
+  testHelper.ReadyCheckDutA("show ip bgp view test1", "i2.2.2.0/24", 30_000);
+  testHelper.ReadyCheckDutA("show ip bgp view test2", "i1.1.1.0/24", 30_000);
+  testHelper.ReadyCheckDutA("show ip bgp view test2", "i2.2.2.0/24", 30_000);
 
   testHelper.ExecConfigDutB([
     "configure terminal",
@@ -128,11 +136,20 @@ test("测试BGP多实例配置 ipv4 地址族路由重分布", async () => {
     "end",
   ]);
 
-  testHelper.sleep(2000);
-  testHelper.ExecRetMatchDutA("show ip bgp view test1", "i1.1.1.0/24", true);
-  testHelper.ExecRetMatchDutA("show ip bgp view test1", "i2.2.2.0/24", true);
-  testHelper.ExecRetMatchDutA("show ip bgp view test2", "i1.1.1.0/24");
-  testHelper.ExecRetMatchDutA("show ip bgp view test2", "i2.2.2.0/24");
+  testHelper.ReadyCheckDutA(
+    "show ip bgp view test1",
+    "i1.1.1.0/24",
+    30_000,
+    true,
+  );
+  testHelper.ReadyCheckDutA(
+    "show ip bgp view test1",
+    "i2.2.2.0/24",
+    30_000,
+    true,
+  );
+  testHelper.ReadyCheckDutA("show ip bgp view test2", "i1.1.1.0/24", 30_000);
+  testHelper.ReadyCheckDutA("show ip bgp view test2", "i2.2.2.0/24", 30_000);
 
   testHelper.ExecConfigDutB([
     "configure terminal",
@@ -141,11 +158,30 @@ test("测试BGP多实例配置 ipv4 地址族路由重分布", async () => {
     "end",
   ]);
 
-  testHelper.sleep(2000);
-  testHelper.ExecRetMatchDutA("show ip bgp view test1", "i1.1.1.0/24", true);
-  testHelper.ExecRetMatchDutA("show ip bgp view test1", "i2.2.2.0/24", true);
-  testHelper.ExecRetMatchDutA("show ip bgp view test2", "i1.1.1.0/24", true);
-  testHelper.ExecRetMatchDutA("show ip bgp view test2", "i2.2.2.0/24", true);
+  testHelper.ReadyCheckDutA(
+    "show ip bgp view test1",
+    "i1.1.1.0/24",
+    30_000,
+    true,
+  );
+  testHelper.ReadyCheckDutA(
+    "show ip bgp view test1",
+    "i2.2.2.0/24",
+    30_000,
+    true,
+  );
+  testHelper.ReadyCheckDutA(
+    "show ip bgp view test2",
+    "i1.1.1.0/24",
+    30_000,
+    true,
+  );
+  testHelper.ReadyCheckDutA(
+    "show ip bgp view test2",
+    "i2.2.2.0/24",
+    30_000,
+    true,
+  );
 
   testHelper.CleanConfigDutA([
     "configure terminal",

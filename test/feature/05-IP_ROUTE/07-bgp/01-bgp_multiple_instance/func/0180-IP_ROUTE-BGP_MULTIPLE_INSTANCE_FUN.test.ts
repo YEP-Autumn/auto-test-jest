@@ -155,8 +155,6 @@ test("测试BGP多实例VPNv4地址族", async () => {
     "end",
   ]);
 
-  testHelper.sleep(1000 * 30);
-
   testHelper.ReadyCheckDutB("show ip route", "O E2     6.6.6.6\/32", 60 * 1000);
   testHelper.ReadyCheckDutC("show ip route", "O E2     5.5.5.5\/32", 60 * 1000);
 

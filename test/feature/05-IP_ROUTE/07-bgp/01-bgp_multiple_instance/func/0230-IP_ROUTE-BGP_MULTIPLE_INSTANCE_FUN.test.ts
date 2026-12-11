@@ -83,24 +83,22 @@ test("测试BGP多实例配置 ipv6 地址族路由重分布", async () => {
     "Interface current state: UP",
   );
 
-  testHelper.sleep(5 * 1000);
-
-  testHelper.ExecRetMatchDutA("ping ipv6 1::2", " 0% packet loss");
-  testHelper.ExecRetMatchDutA("ping ipv6 2::2", " 0% packet loss");
+  testHelper.ReadyCheckDutA("ping ipv6 1::2", " 0% packet loss", 60_000);
+  testHelper.ReadyCheckDutA("ping ipv6 2::2", " 0% packet loss", 60_000);
 
   testHelper.ExecConfigDutA(["clear bgp ipv6 view test1 *"]);
   testHelper.ExecConfigDutA(["clear bgp ipv6 view test2 *"]);
 
-  testHelper.sleep(10 * 1000);
-
   testHelper.ReadyCheckDutA(
     "show bgp ipv6 neighbors 1::2",
     "BGP state = Established",
+    60_000,
   );
 
   testHelper.ReadyCheckDutA(
     "show bgp ipv6 neighbors 2::2",
     "BGP state = Established",
+    60_000,
   );
 
   testHelper.ExecConfigDutB([
@@ -111,11 +109,20 @@ test("测试BGP多实例配置 ipv6 地址族路由重分布", async () => {
     "end",
   ]);
 
-  testHelper.sleep(2000);
-  testHelper.ExecRetMatchDutA("show bgp ipv6 view test1", "i1::/64");
-  testHelper.ExecRetMatchDutA("show bgp ipv6 view test1", "i2::/64");
-  testHelper.ExecRetMatchDutA("show bgp ipv6 view test2", "i1::/64", true);
-  testHelper.ExecRetMatchDutA("show bgp ipv6 view test2", "i2::/64", true);
+  testHelper.ReadyCheckDutA("show bgp ipv6 view test1", "i1::/64", 30_000);
+  testHelper.ReadyCheckDutA("show bgp ipv6 view test1", "i2::/64", 30_000);
+  testHelper.ReadyCheckDutA(
+    "show bgp ipv6 view test2",
+    "i1::/64",
+    30_000,
+    true,
+  );
+  testHelper.ReadyCheckDutA(
+    "show bgp ipv6 view test2",
+    "i2::/64",
+    30_000,
+    true,
+  );
 
   testHelper.ExecConfigDutB([
     "configure terminal",
@@ -125,11 +132,10 @@ test("测试BGP多实例配置 ipv6 地址族路由重分布", async () => {
     "end",
   ]);
 
-  testHelper.sleep(2000);
-  testHelper.ExecRetMatchDutA("show bgp ipv6 view test1", "i1::/64");
-  testHelper.ExecRetMatchDutA("show bgp ipv6 view test1", "i2::/64");
-  testHelper.ExecRetMatchDutA("show bgp ipv6 view test2", "i1::/64");
-  testHelper.ExecRetMatchDutA("show bgp ipv6 view test2", "i2::/64");
+  testHelper.ReadyCheckDutA("show bgp ipv6 view test1", "i1::/64", 30_000);
+  testHelper.ReadyCheckDutA("show bgp ipv6 view test1", "i2::/64", 30_000);
+  testHelper.ReadyCheckDutA("show bgp ipv6 view test2", "i1::/64", 30_000);
+  testHelper.ReadyCheckDutA("show bgp ipv6 view test2", "i2::/64", 30_000);
 
   testHelper.ExecConfigDutB([
     "configure terminal",
@@ -139,11 +145,20 @@ test("测试BGP多实例配置 ipv6 地址族路由重分布", async () => {
     "end",
   ]);
 
-  testHelper.sleep(2000);
-  testHelper.ExecRetMatchDutA("show bgp ipv6 view test1", "i1::/64", true);
-  testHelper.ExecRetMatchDutA("show bgp ipv6 view test1", "i2::/64", true);
-  testHelper.ExecRetMatchDutA("show bgp ipv6 view test2", "i1::/64");
-  testHelper.ExecRetMatchDutA("show bgp ipv6 view test2", "i2::/64");
+  testHelper.ReadyCheckDutA(
+    "show bgp ipv6 view test1",
+    "i1::/64",
+    30_000,
+    true,
+  );
+  testHelper.ReadyCheckDutA(
+    "show bgp ipv6 view test1",
+    "i2::/64",
+    30_000,
+    true,
+  );
+  testHelper.ReadyCheckDutA("show bgp ipv6 view test2", "i1::/64", 30_000);
+  testHelper.ReadyCheckDutA("show bgp ipv6 view test2", "i2::/64", 30_000);
 
   testHelper.ExecConfigDutB([
     "configure terminal",
@@ -153,11 +168,30 @@ test("测试BGP多实例配置 ipv6 地址族路由重分布", async () => {
     "end",
   ]);
 
-  testHelper.sleep(2000);
-  testHelper.ExecRetMatchDutA("show bgp ipv6 view test1", "i1::/64", true);
-  testHelper.ExecRetMatchDutA("show bgp ipv6 view test1", "i2::/64", true);
-  testHelper.ExecRetMatchDutA("show bgp ipv6 view test2", "i1::/64", true);
-  testHelper.ExecRetMatchDutA("show bgp ipv6 view test2", "i2::/64", true);
+  testHelper.ReadyCheckDutA(
+    "show bgp ipv6 view test1",
+    "i1::/64",
+    30_000,
+    true,
+  );
+  testHelper.ReadyCheckDutA(
+    "show bgp ipv6 view test1",
+    "i2::/64",
+    30_000,
+    true,
+  );
+  testHelper.ReadyCheckDutA(
+    "show bgp ipv6 view test2",
+    "i1::/64",
+    30_000,
+    true,
+  );
+  testHelper.ReadyCheckDutA(
+    "show bgp ipv6 view test2",
+    "i2::/64",
+    30_000,
+    true,
+  );
 
   testHelper.CleanConfigDutA([
     "configure terminal",

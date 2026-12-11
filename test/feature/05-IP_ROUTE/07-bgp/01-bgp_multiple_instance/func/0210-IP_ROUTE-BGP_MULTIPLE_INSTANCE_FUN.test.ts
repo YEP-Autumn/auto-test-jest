@@ -218,15 +218,12 @@ test("测试BGP多实例配置 VXLAN L3 EVPN", async () => {
 
   testHelper.ExecConfigDutB(["clear bgp view test1 *"]);
 
-  testHelper.sleep(25000);
+  testHelper.ReadyCheckDutA("ping 192.168.10.1", " 0% packet loss", 60_000);
 
-  testHelper.ExecRetMatchDutA("ping 192.168.10.1", " 0% packet loss");
-
-  testHelper.sleep(1000 * 5);
-
-  testHelper.ExecRetMatchDutB(
+  testHelper.ReadyCheckDutB(
     "show ip arp vrf evpn",
     new RegExp(`192.168.10.100.*?${DeviceARouteMac}`),
+    30_000,
   );
 
   testHelper.ReadyCheckDutD(

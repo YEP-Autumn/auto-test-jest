@@ -49,20 +49,17 @@ test("端口收到报文后动态学习源 MAC 并可由 clear 清除", async ()
     packet,
     expected_count: 5,
   });
-  testHelper.sleep(1000);
-
-  testHelper.ExecRetMatchDutA("show mac address-table address 0011.2233.4455", [
-    "0011.2233.4455",
-    new RegExp("dynamic", "i"),
-    Port.A,
-  ]);
+  testHelper.ReadyCheckDutA(
+    "show mac address-table address 0011.2233.4455",
+    new RegExp(`0011\\.2233\\.4455[\\s\\S]*dynamic[\\s\\S]*${Port.A}`),
+    30_000,
+  );
 
   testHelper.ExecConfigDutA(["clear mac address-table dynamic"]);
-  testHelper.sleep(1000);
-
-  testHelper.ExecRetMatchDutA(
+  testHelper.ReadyCheckDutA(
     "show mac address-table address 0011.2233.4455",
     "0011.2233.4455",
+    30_000,
     true,
   );
 

@@ -170,43 +170,39 @@ test("设备支持通过VLAN子接口配置MPLS L3VPN", async () => {
     "end",
   ]);
 
-  testHelper.sleep(1000 * 40);
-
   testHelper.ReadyCheckDutB(
     "show ip ospf neighbor",
     new RegExp("6.6.6.6.*?Full"),
-    1000 * 30,
+    1000 * 90,
   );
 
   testHelper.ReadyCheckDutC(
     "show ip ospf neighbor",
     new RegExp("5.5.5.5.*?Full"),
-    1000 * 30,
+    1000 * 90,
   );
-
-  testHelper.sleep(1000 * 45);
 
   testHelper.ReadyCheckDutA(
     "show ip route",
     new RegExp("R.*?7.7.7.7/32"),
-    1000 * 60,
+    1000 * 90,
   );
   testHelper.ReadyCheckDutD(
     "show ip route",
     new RegExp("R.*?4.4.4.4/32"),
-    1000 * 60,
+    1000 * 90,
   );
 
   testHelper.ReadyCheckDutB(
     "show ldp session",
     new RegExp("6.6.6.6.*?OPERATIONAL"),
-    1000 * 45,
+    1000 * 90,
   );
 
   testHelper.ReadyCheckDutC(
     "show ldp session",
     new RegExp("5.5.5.5.*?OPERATIONAL"),
-    1000 * 45,
+    1000 * 90,
   );
 
   testHelper.ExecRetMatchDutA("ping 7.7.7.7", " 0% packet loss");

@@ -490,6 +490,9 @@ export class PacketChecker implements Actuator {
       }
     }
 
+    // 先把实际匹配数回传给调用方，再做阈值判定
+    this.param.onCount?.(matchCount);
+
     // 判断匹配数量是否满足预期
     const expectedCountStr =
       typeof this.param.expected_count === "number"
@@ -677,4 +680,9 @@ export interface PacketCheckParam {
   port: StreamPort;
   expected_count: NumberCompare | number;
   packet: PacketBuilder;
+  /**
+   * 可选：把实际匹配到的报文数回传给调用方。
+   * 用于“setup 只要求抓到报文，性能阈值由独立断言判定”的场景。
+   */
+  onCount?: (count: number) => void;
 }

@@ -148,9 +148,19 @@ for (const file of files) {
   }
 
   if (name.startsWith("test/feature/") && /test\.failing\s*\(/.test(text)) {
-    warnings.push(
-      `${name} -> 使用 test.failing；请确认只包住已测量的性能断言，setup/连接失败必须真实失败`,
+    const blocks = [
+      ...text.matchAll(
+        /test\.failing\s*\(\s*["`][\s\S]*?=>\s*\{([\s\S]*?)\n\s*\},?\s*\);/g,
+      ),
+    ];
+    const swallowsSetup = blocks.some((m) =>
+      /testHelper\.|ExecConfig|ReadyCheck|addPkt|startTest/.test(m[1]),
     );
+    if (swallowsSetup || blocks.length === 0) {
+      warnings.push(
+        `${name} -> test.failing 包住了 setup/连接/流量步骤；请只包住已测量的性能断言`,
+      );
+    }
   }
 }
 

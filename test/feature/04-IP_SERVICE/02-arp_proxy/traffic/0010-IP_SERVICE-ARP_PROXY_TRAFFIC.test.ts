@@ -52,7 +52,7 @@ test("Proxy ARP 为远端网段地址返回代理 ARP 应答", async () => {
     "Interface current state: UP",
     1000 * 10,
   );
-  testHelper.sleep(2000);
+  testHelper.ReadyCheckDutA("show ip arp", "10.0.2.2", 30_000);
 
   const request = new PacketBuilder()
     .setEthernet({

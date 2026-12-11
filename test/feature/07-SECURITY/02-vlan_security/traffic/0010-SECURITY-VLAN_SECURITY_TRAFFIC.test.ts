@@ -75,7 +75,11 @@ test("VLAN MAC 数量达到上限后丢弃后续报文", async () => {
     packet: first,
     expected_count: GreaterThan(0),
   });
-  testHelper.sleep(1000);
+  testHelper.ReadyCheckDutA(
+    "show mac address-table address 0011.2233.4401",
+    "0011.2233.4401",
+    30_000,
+  );
 
   testHelper.addPktSender({
     port: StreamPort.A,

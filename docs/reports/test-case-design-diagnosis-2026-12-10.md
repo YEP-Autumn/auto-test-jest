@@ -902,3 +902,4 @@
 - `07-SECURITY/14-ip_source_guard/func/0020` 实机执行发现 IPv6 source binding 容量为 0，命令被拒绝；已标记 `test.skip`/`Blocked` 并记录恢复条件。证据：`/tmp/opencode/test-runs/ipsg-func-0020.log`。
 - `07-SECURITY/17-port_isolation/func/0010` 实机通过，文档从待执行更新为 Pass，并修正结果表编号。证据：`/tmp/opencode/test-runs/port-isolation-func-0010.log`。
 - `07-SECURITY/17-port_isolation/func/0020` 实机通过，文档从待执行更新为 Pass，并修正结果表编号。证据：`/tmp/opencode/test-runs/port-isolation-func-0020.log`。
+- `07-SECURITY/14-ip_source_guard/cli/0010` 实机通过，文档从待执行更新为 Pass，运行配置包含 `ip verify source ip-mac`。证据：`/tmp/opencode/test-runs/ipsg-cli-0010.log`。

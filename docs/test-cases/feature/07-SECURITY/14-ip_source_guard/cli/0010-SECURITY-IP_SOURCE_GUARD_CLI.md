@@ -6,7 +6,7 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0010 | 接口使能 IP Source Guard 检查后运行配置包含对应条目 | `0010-SECURITY-IP_SOURCE_GUARD_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | 接口使能 IP Source Guard 检查后运行配置包含对应条目 | `0010-SECURITY-IP_SOURCE_GUARD_CLI.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
@@ -98,13 +98,13 @@ end
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-11 |
+| 结论 | `Pass` |
+| 实际观测 | `show running-config interface PortA` 包含 `ip verify source ip-mac`。 |
+| 证据 | `/tmp/opencode/test-runs/ipsg-cli-0010.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0010` | | | |
+| `0010` | `Pass` | 运行配置包含 ip verify source ip-mac | `/tmp/opencode/test-runs/ipsg-cli-0010.log` |
 

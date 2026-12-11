@@ -13,7 +13,7 @@
  *   1. feature/misc/examples 下禁止 .only；
  *   2. afterAll 中调用 destroy() 必须有 testHelper 空值保护；
  *   3. traffic/ 必须有 addPktChecker；
- *   4. expected_count: 0 必须同文件存在正向 baseline（>0 / GreaterThan / Between）；
+ *   4. expected_count: 0 必须同一个 test() 内存在正向 baseline（>0 / GreaterThan / Between）；
  *   5. neg/ 不能只匹配 /Invalid input/，至少要有残留检查或具体错误原因。
  *
  * 已有违规记录在 config/test-design-allowlist.json；修复后应从清单删除，
@@ -127,13 +127,31 @@ for (const file of files) {
     violations.trafficWithoutChecker.push(name);
   }
 
-  if (/expected_count\s*:\s*0\b/.test(text)) {
+  /**
+   * expected_count: 0 必须与正向 baseline 在同一个 test() 内。
+   *
+   * 只检查整个文件会漏掉“文件里另一个用例有正向 baseline、当前 drop 用例仍然
+   * 空捕获也通过”的情况；这里按顶层 test()/it() 分块检查。skip 用例不执行，
+   * 不纳入该规则。
+   */
+  const testStarts = [
+    ...text.matchAll(
+      /^(?:test|it)(?:\.(?:skip|failing|each|concurrent))?\s*\(/gm,
+    ),
+  ].map((m) => m.index);
+  testStarts.push(text.length);
+  for (let i = 0; i < testStarts.length - 1; i += 1) {
+    const block = text.slice(testStarts[i], testStarts[i + 1]);
+    if (!/expected_count\s*:\s*0\b/.test(block)) continue;
+    if (/^(?:test|it)\.skip\s*\(/.test(block)) continue;
+
     const hasPositiveBaseline =
       /expected_count\s*:\s*(?:[1-9]\d*|GreaterThan\s*\(|Between\s*\()/.test(
-        text,
-      ) || /expected_count\s*:\s*EqualTo\s*\(\s*[1-9]/.test(text);
+        block,
+      ) || /expected_count\s*:\s*EqualTo\s*\(\s*[1-9]/.test(block);
     if (!hasPositiveBaseline) {
       violations.expectedZeroWithoutPositive.push(name);
+      break;
     }
   }
 

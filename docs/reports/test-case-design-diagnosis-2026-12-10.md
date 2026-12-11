@@ -869,3 +869,9 @@
 - ARP Inspection 用例补充静态 ARP ACL（`ip arp inspection filter ... static`），避免依赖当前设备不支持的 `ip dhcp snooping`；先验证 10/10 正向转发，再验证 0/0 丢弃。
 - 实机复核：4 个用例全部通过，日志中每个用例均出现 `Found 10 ... expected: 10` 与 `Found 0 ... expected: 0`。
 - 证据：`/tmp/opencode/test-runs/drop-baseline-final.log`、`/tmp/opencode/test-runs/acl-log-check.log`。
+
+### 3. `expected_count: 0` 同用例 baseline 门禁
+
+- `script/check-test-design.js` 的规则 4 已从“同文件存在正向 baseline”收紧为“同一个 `test()` 内存在正向 baseline（`>0`/`GreaterThan`/`Between`）”。
+- 对全部含 `expected_count: 0` 的 feature 文件按顶层 `test()` 分块审计，当前 0 条违规。
+- 用临时零 baseline 用例验证门禁可拦截：脚本输出 `[expectedZeroWithoutPositive] test/feature/__tmp_zero_only.test.ts`，删除临时文件后恢复通过。

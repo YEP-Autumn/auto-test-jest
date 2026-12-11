@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0020 | 非法周期时间 25:00 被设备拒绝 | `0020-SECURITY-TIME_RANGE_NEG.test.ts` | P1 / 功能 | 待执行 |
+| 0020 | 非法周期时间 25:00 被设备拒绝 | `0020-SECURITY-TIME_RANGE_NEG.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0020`
 - 用例标题：非法周期时间 25:00 被设备拒绝
-- 所属特性 / 分组：`07-SECURITY` / `03-time_range`
+- 所属特性 / 分组：`07-SECURITY` / `03-time_range/neg`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0020-SECURITY-TIME_RANGE_NEG.test.ts`
@@ -53,9 +53,18 @@
 
 ## 4. 测试步骤与预期结果
 
-### 4.1 配置
+### 4.1 配置 / 操作
 
-本用例为查询/探测型用例，无配置命令。
+DUTA：
+
+```text
+configure terminal
+time-range tr_bad
+periodic 25:00 daily to 26:00
+exit
+no time-range tr_bad
+end
+```
 
 ### 4.2 等待
 
@@ -63,17 +72,18 @@
 
 ### 4.3 观测与预期
 
-- DUTA：执行脚本中的自定义回调断言，返回 true 表示通过。
+- `periodic 25:00 daily to 26:00` 必须返回 `Invalid input`。
+- 非法时间不会写入 `tr_bad` 的周期规则。
+- 清理时 `no time-range tr_bad` 删除临时时间段。
 
 ### 4.4 判定标准
 
-- 所有配置命令被接受，无 `% Invalid input`、`% Incomplete command` 等错误。
-- 所有观测项均满足预期，脚本 `testHelper.result()` 为 true。
-- 清理完成后无本用例残留配置。
+- 25:00/26:00 超出 00:00–23:59 范围，被设备拒绝。
+- 运行配置不产生对应 periodic 条目。
 
 ## 5. 清理与恢复
 
-本用例无配置，无需清理。
+脚本在步骤内执行 `no time-range tr_bad` 删除临时时间段；非法命令本身不产生配置。
 
 ## 6. 备注
 
@@ -84,13 +94,13 @@
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-11 |
+| 结论 | `Pass` |
+| 实际观测 | `periodic 25:00 daily to 26:00` 返回 `% Invalid input detected at '^' marker.`。 |
+| 证据 | `/tmp/opencode/test-runs/time-range-neg-0020.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0040` | | | |
+| `0020` | `Pass` | 非法周期时间被拒绝 | `/tmp/opencode/test-runs/time-range-neg-0020.log` |
 

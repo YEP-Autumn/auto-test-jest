@@ -6,7 +6,7 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0020 | 端口隔离 L2 模式显示默认隔离模式 | `0020-SECURITY-PORT_ISOLATION_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0020 | 端口隔离 L2 模式显示默认隔离模式 | `0020-SECURITY-PORT_ISOLATION_FUN.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
@@ -96,13 +96,13 @@ end
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-11 |
+| 结论 | `Pass` |
+| 实际观测 | `show port-isolate` 显示 `Port Isolate Mode  : L2`，并包含 `Port Isolate Groups:`。 |
+| 证据 | `/tmp/opencode/test-runs/port-isolation-func-0020.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0050` | | | |
+| `0020` | `Pass` | L2 模式与隔离组显示符合预期 | `/tmp/opencode/test-runs/port-isolation-func-0020.log` |
 

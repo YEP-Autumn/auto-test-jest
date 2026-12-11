@@ -901,3 +901,4 @@
 - 安全 traffic 文档已完成一轮扫描：20 份 traffic 文档均不再出现“无显式断言/无需拓扑/查询型”等泛化描述。另抽检 `07-SECURITY/14-ip_source_guard/func/0010` 的待执行状态并实机运行，文档结果更新为 Pass。证据：`/tmp/opencode/test-runs/ipsg-func-0010.log`。
 - `07-SECURITY/14-ip_source_guard/func/0020` 实机执行发现 IPv6 source binding 容量为 0，命令被拒绝；已标记 `test.skip`/`Blocked` 并记录恢复条件。证据：`/tmp/opencode/test-runs/ipsg-func-0020.log`。
 - `07-SECURITY/17-port_isolation/func/0010` 实机通过，文档从待执行更新为 Pass，并修正结果表编号。证据：`/tmp/opencode/test-runs/port-isolation-func-0010.log`。
+- `07-SECURITY/17-port_isolation/func/0020` 实机通过，文档从待执行更新为 Pass，并修正结果表编号。证据：`/tmp/opencode/test-runs/port-isolation-func-0020.log`。

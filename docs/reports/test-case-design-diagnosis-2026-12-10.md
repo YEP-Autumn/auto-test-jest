@@ -890,3 +890,4 @@
 - `07-SECURITY/14-ip_source_guard/traffic/0010` 文档原先写“单设备 CLI、无需拓扑”，脚本实际使用 one-device 流量拓扑；已将 baseline 收紧为 10/10，并补 IPSG 后 0/0、清理命令与执行结果，实机通过。证据：`/tmp/opencode/test-runs/ipsg-0010.log`。
 - `07-SECURITY/20-port_block/traffic/0010` 文档原先写“单设备 CLI、查询/操作型”，脚本实际发送广播并做 10/10 捕获；已补拓扑、报文构造、观测、无需清理说明与执行结果，实机通过。证据：`/tmp/opencode/test-runs/port-block-0010.log`。
 - `07-SECURITY/14-ip_source_guard/traffic/0020` 文档原先写“单设备 CLI、无需拓扑”，脚本实际使用 one-device 流量拓扑；已补 IPSG 匹配绑定报文 10/10 正向观测、清理命令与执行结果，实机通过。证据：`/tmp/opencode/test-runs/ipsg-0020.log`。
+- `07-SECURITY/20-port_block/traffic/0020` 文档原先写“单设备 CLI、无需拓扑”，脚本实际使用 one-device 流量拓扑；已将 baseline 收紧为 10/10，并补 port-block 后 0/0、清理命令与执行结果，实机通过。证据：`/tmp/opencode/test-runs/port-block-0020.log`。

@@ -105,19 +105,6 @@ export class CleanConfig implements Actuator {
           );
           continue;
         }
-        /**
-         * 清理阶段对“本来就没有配置”的 `no ...` 做容错：
-         * 设备返回 not configured / not found 时说明目标状态已满足，
-         * 不应把整条用例判失败；其它错误仍然失败，避免掩盖真实残留。
-         */
-        if (
-          /not configured|not found|does not exist|no such|不存在|未配置|未找到/i.test(
-            message,
-          )
-        ) {
-          console.warn(`[CleanConfig] 忽略“目标未配置”错误：${this.config[i]}`);
-          continue;
-        }
         console.error(error);
         result = false;
       }

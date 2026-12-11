@@ -60,8 +60,7 @@ test("设备支持查看和清除子接口统计信息", async () => {
     1000 * 10,
   );
 
-  /** For wait route install */
-  testHelper.sleep(2000);
+  testHelper.ReadyCheckDutA("show ip arp", "2.2.2.2", 30_000);
 
   testHelper.startCapture(StreamPort.B);
 

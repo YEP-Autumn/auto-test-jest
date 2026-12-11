@@ -83,8 +83,6 @@ test("支持通过VLAN子接口建立RIP邻居连接", async () => {
 
   testHelper.ReadyCheckDutA("show ip route", `10.10.10.0\/24`, 1000 * 60);
 
-  testHelper.sleep(3000);
-
   testHelper.startCapture(StreamPort.B);
 
   testHelper.addPktSender({

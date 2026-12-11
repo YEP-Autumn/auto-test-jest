@@ -83,15 +83,13 @@ test("支持通过VLAN子接口建立OSPFv3邻居连接", async () => {
     "end",
   ]);
 
-  testHelper.sleep(1000 * 40);
-
   testHelper.ReadyCheckDutA(
     "show ipv6 ospf neighbor",
     new RegExp(`2.2.2.2.*?Full`),
-    1000 * 30,
+    1000 * 90,
   );
 
-  testHelper.ReadyCheckDutA("show ipv6 route", `O E2    4000::\/64`, 1000 * 30);
+  testHelper.ReadyCheckDutA("show ipv6 route", `O E2    4000::\/64`, 1000 * 90);
 
   testHelper.startCapture(StreamPort.B);
 

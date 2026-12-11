@@ -81,9 +81,7 @@ test("支持通过VLAN子接口建立RIPng邻居连接", async () => {
     "end",
   ]);
 
-  testHelper.sleep(1000 * 15);
-
-  testHelper.ReadyCheckDutA("show ipv6 route", `R       4000::\/64`, 1000 * 30);
+  testHelper.ReadyCheckDutA("show ipv6 route", `R       4000::\/64`, 1000 * 60);
 
   testHelper.startCapture(StreamPort.B);
 

@@ -77,7 +77,7 @@ test("测试设备支持配置VLAN子接口MTU", async () => {
     "The maximum transmit unit (MTU) is 500 bytes",
   ]);
 
-  testHelper.sleep(3000);
+  testHelper.ReadyCheckDutA("show ip route", "10.10.10.0/24", 60_000);
 
   function routePacket(fixedLen: number, expected: number) {
     testHelper.startCapture(StreamPort.B);

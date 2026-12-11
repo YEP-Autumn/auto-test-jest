@@ -74,7 +74,7 @@ test("支持配置IPv6静态路由指定下一跳为VLAN子接口邻居", async 
     1000 * 10,
   );
 
-  testHelper.sleep(3000);
+  testHelper.ReadyCheckDutA("show ipv6 route", "4000::/64", 60_000);
 
   testHelper.startCapture(StreamPort.B);
 

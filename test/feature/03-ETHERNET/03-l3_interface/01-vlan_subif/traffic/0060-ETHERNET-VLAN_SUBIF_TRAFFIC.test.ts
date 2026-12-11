@@ -85,16 +85,12 @@ test("支持通过VLAN子接口建立BGP邻居连接", async () => {
     "end",
   ]);
 
-  testHelper.sleep(1000 * 40);
-
   testHelper.ReadyCheckDutA(
     "show ip bgp neighbors",
     `BGP state = Established`,
-    1000 * 30,
+    1000 * 90,
   );
   testHelper.ReadyCheckDutA("show ip route", `10.10.10.0\/24`, 1000 * 30);
-
-  testHelper.sleep(3000);
 
   testHelper.startCapture(StreamPort.B);
 

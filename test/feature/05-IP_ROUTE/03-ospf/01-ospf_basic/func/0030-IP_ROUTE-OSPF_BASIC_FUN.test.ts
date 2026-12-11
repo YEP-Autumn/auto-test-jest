@@ -71,10 +71,8 @@ test("OSPF 邻居在接口故障后撤销并在恢复后重新收敛", async () 
     "shutdown",
     "end",
   ]);
-  testHelper.sleep(8000);
-
-  testHelper.ExecRetMatchDutA("show ip ospf neighbor", "10.0.12.2", true);
-  testHelper.ExecRetMatchDutB("show ip ospf neighbor", "10.0.12.1", true);
+  testHelper.ReadyCheckDutA("show ip ospf neighbor", "10.0.12.2", 30_000, true);
+  testHelper.ReadyCheckDutB("show ip ospf neighbor", "10.0.12.1", 30_000, true);
 
   testHelper.ExecConfigDutA([
     "configure terminal",

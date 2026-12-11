@@ -183,10 +183,8 @@ test("测试bgp多实例 ebgp underlay 叠加 ibgp evpn路由", async () => {
     60 * 1000,
   );
 
-  testHelper.sleep(3 * 1000);
-
-  testHelper.ExecRetMatchDutA("ping vrf v1 11.1.1.1", " 0% packet loss");
-  testHelper.ExecRetMatchDutC("ping vrf v1 10.1.1.1", " 0% packet loss");
+  testHelper.ReadyCheckDutA("ping vrf v1 11.1.1.1", " 0% packet loss", 30_000);
+  testHelper.ReadyCheckDutC("ping vrf v1 10.1.1.1", " 0% packet loss", 30_000);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

@@ -63,11 +63,8 @@ test("支持在VLAN子接口上配置VRF", async () => {
     1000 * 10,
   );
 
-  /** For wait route install */
-  testHelper.sleep(2000);
-
-  testHelper.ExecRetMatchDutA("ping vrf test 1.1.1.2", ` 0% packet loss`);
-  testHelper.ExecRetMatchDutB("ping 1.1.1.1", ` 0% packet loss`);
+  testHelper.ReadyCheckDutA("ping vrf test 1.1.1.2", ` 0% packet loss`, 30_000);
+  testHelper.ReadyCheckDutB("ping 1.1.1.1", ` 0% packet loss`, 30_000);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

@@ -27,6 +27,7 @@ test("支持在VLAN子接口上配置PIMv6-SM", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
     "ipv6 enable",
+    "ipv6 multicast-routing",
     `interface ${Port.A}`,
     "no switchport",
     "exit",
@@ -51,6 +52,7 @@ test("支持在VLAN子接口上配置PIMv6-SM", async () => {
   testHelper.ExecConfigDutB([
     "configure terminal",
     "ipv6 enable",
+    "ipv6 multicast-routing",
     `interface ${Port.A}`,
     "no switchport",
     "exit",
@@ -78,14 +80,15 @@ test("支持在VLAN子接口上配置PIMv6-SM", async () => {
     1000 * 10,
   );
 
-  testHelper.sleep(1000 * 5);
-  testHelper.ExecRetMatchDutA(
+  testHelper.ReadyCheckDutA(
     "show ipv6 pim sparse-mode rp mapping",
     "RP: 2001:1::1",
+    30_000,
   );
-  testHelper.ExecRetMatchDutB(
+  testHelper.ReadyCheckDutB(
     "show ipv6 pim sparse-mode rp mapping",
     "RP: 2001:1::1",
+    30_000,
   );
   testHelper.ExecRetMatchDutA(
     "show ipv6 pim sparse-mode interface",

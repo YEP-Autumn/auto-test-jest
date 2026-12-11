@@ -62,15 +62,15 @@ test("支持在VLAN子接口上配置IPv6地址", async () => {
     1000 * 10,
   );
 
-  testHelper.sleep(1000 * 3);
-
-  testHelper.ExecRetMatchDutA(
+  testHelper.ReadyCheckDutA(
     "ping ipv6 2001::2",
     `5 packets transmitted, 5 received, 0% packet loss`,
+    30_000,
   );
-  testHelper.ExecRetMatchDutB(
+  testHelper.ReadyCheckDutB(
     "ping ipv6 2001::1",
     `5 packets transmitted, 5 received, 0% packet loss`,
+    30_000,
   );
 
   testHelper.CleanConfigDutA([

@@ -1,4 +1,4 @@
-# 测试BGP多实例 Network 通告路由 只在自身实例中生效
+# 测试BGP多实例 接收的路由只出现在自身的路由表中
 
 > 本文依据 `docs/spec/test-case-template.md` 编写，覆盖本脚本的测试用例；文档中的子用例与脚本中的 `test()` 一一对应。
 > 本脚本的测试用例共用公共拓扑、预置条件与判定口径；各子用例仅描述配置、触发、观测与清理差异。
@@ -7,12 +7,12 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0070 | 测试BGP多实例 Network 通告路由 只在自身实例中生效 | `0070-IP_ROUTE-BGP_MULTIPLE_INSTANCE_FUN.test.ts` | P1 / 功能 | |
+| 0070 | 测试BGP多实例 接收的路由只出现在自身的路由表中 | `0070-IP_ROUTE-BGP_MULTIPLE_INSTANCE_FUN.test.ts` | P1 / 功能 | |
 
 ## 1. 基本信息（用例）
 
 - 用例编号：`0070`
-- 用例标题：测试BGP多实例 Network 通告路由 只在自身实例中生效
+- 用例标题：测试BGP多实例 接收的路由只出现在自身的路由表中
 - 所属特性 / 分组：`05-IP_ROUTE` / `BGP配置` / `BGP多实例`
 - 级别 / 类型：P1 / 功能
 - 执行方式：手工 / 自动化脚本
@@ -97,7 +97,7 @@
 > 命令中的 `<PortA>` 至 `<PortD>` 为逻辑端口名，执行前替换为实际接口名。
 > 观测面说明见 `test-case-template.md` 附录 A；判定标准与常用定时器见附录 B。
 
-### 4.7 用例 0070：测试BGP多实例 Network 通告路由 只在自身实例中生效
+### 4.8 用例 0070：测试BGP多实例 接收的路由只出现在自身的路由表中
 
 - 级别 / 类型：P1 / 功能
 - 预估耗时：约 2 分钟
@@ -118,8 +118,8 @@
 | 9 | 等待就绪 | DUTB |
 | 10 | 等待就绪 | DUTB |
 | 11 | 固定等待 | — |
-| 12 | 等待就绪 | DUTA |
-| 13 | 观测 | DUTA |
+| 12 | 等待就绪 | DUTB |
+| 13 | 观测 | DUTB |
 | 14 | 清理 | DUTA |
 | 15 | 清理 | DUTB |
 
@@ -191,10 +191,10 @@ clear bgp view test2 *
 - DUTB：轮询 `show ip bgp view test1 neighbors`，回显应包含 `Established`；超时 60 秒。
 - DUTB：轮询 `show ip bgp view test2 neighbors`，回显应包含 `Established`；超时 60 秒。
 - 固定等待 10 秒；等待依据见脚本注释。
-- DUTA：轮询 `show ip bgp view test1`，回显应匹配正则 `/\*> 10.10.10.0\/24/`；超时 30 秒。
+- DUTB：轮询 `show ip bgp view test1`，回显应匹配正则 `/\*>i10.10.10.0\/24/`；超时 30 秒。
 **观测与预期**
 
-- DUTA：执行 `show ip bgp view test2`，回显应匹配正则 `/\*> 10.10.10.0\/24/`。
+- DUTB：执行 `show ip bgp view test2`，回显应匹配正则 `/\*>i10.10.10.0\/24/`。
 
 **清理**
 

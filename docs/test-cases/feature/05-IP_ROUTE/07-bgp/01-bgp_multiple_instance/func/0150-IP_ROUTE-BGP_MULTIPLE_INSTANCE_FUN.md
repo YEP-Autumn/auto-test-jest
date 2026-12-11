@@ -1,4 +1,4 @@
-# 测试BGP多实例配置邻居default-originate功能
+# 测试BGP多实例绑定VRF
 
 > 本文依据 `docs/spec/test-case-template.md` 编写，覆盖本脚本的测试用例；文档中的子用例与脚本中的 `test()` 一一对应。
 > 本脚本的测试用例共用公共拓扑、预置条件与判定口径；各子用例仅描述配置、触发、观测与清理差异。
@@ -7,12 +7,12 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0150 | 测试BGP多实例配置邻居default-originate功能 | `0150-IP_ROUTE-BGP_MULTIPLE_INSTANCE_FUN.test.ts` | P1 / 功能 | |
+| 0150 | 测试BGP多实例绑定VRF | `0150-IP_ROUTE-BGP_MULTIPLE_INSTANCE_FUN.test.ts` | P1 / 功能 | |
 
 ## 1. 基本信息（用例）
 
 - 用例编号：`0150`
-- 用例标题：测试BGP多实例配置邻居default-originate功能
+- 用例标题：测试BGP多实例绑定VRF
 - 所属特性 / 分组：`05-IP_ROUTE` / `BGP配置` / `BGP多实例`
 - 级别 / 类型：P1 / 功能
 - 执行方式：手工 / 自动化脚本
@@ -46,18 +46,14 @@
 
 脚本注释中给出的拓扑如下。执行前按对应拓扑完成设备与测试仪连线。
 
-### 2.2 拓扑 2
+### 2.1 拓扑 1
 
 ```text
                          +--------+                   +--------+
                          |        |--PortA <=> PortA--|        |
- StreamPort.A <=> PortD--|  DUTA  |                   |  DUTB  |--PortB
-                         |        |--PortC <=> PortC--|        |    |
-                         +--------+                   +--------+    |
-                                                                    |
-                                                      +--------+    |
-                              StreamPort.B <=> PortD--|  DUTC  |--PortB
-                                                      +--------+
+ StreamPort.A <=> PortD--|  DUTA  |                   |  DUTB  |--PortD <=> StreamPort.B
+                         |        |--PortC <=> PortC--|        |
+                         +--------+                   +--------+
 ```
 
 适用用例：0150
@@ -101,7 +97,7 @@
 > 命令中的 `<PortA>` 至 `<PortD>` 为逻辑端口名，执行前替换为实际接口名。
 > 观测面说明见 `test-case-template.md` 附录 A；判定标准与常用定时器见附录 B。
 
-### 4.15 用例 0150：测试BGP多实例配置邻居default-originate功能
+### 4.16 用例 0150：测试BGP多实例绑定VRF
 
 - 级别 / 类型：P1 / 功能
 - 预估耗时：约 2 分钟
@@ -113,21 +109,22 @@
 | --- | --- | --- |
 | 1 | 配置 | DUTA |
 | 2 | 配置 | DUTB |
-| 3 | 配置 | DUTC |
+| 3 | 等待就绪 | DUTA |
 | 4 | 等待就绪 | DUTA |
-| 5 | 等待就绪 | DUTA |
+| 5 | 等待就绪 | DUTB |
 | 6 | 等待就绪 | DUTB |
-| 7 | 等待就绪 | DUTB |
-| 8 | 等待就绪 | DUTB |
-| 9 | 配置 | DUTB |
-| 10 | 配置 | DUTB |
+| 7 | 配置 | DUTA |
+| 8 | 配置 | DUTA |
+| 9 | 等待就绪 | DUTA |
+| 10 | 等待就绪 | DUTA |
 | 11 | 等待就绪 | DUTB |
 | 12 | 等待就绪 | DUTB |
-| 13 | 固定等待 | — |
-| 14 | 等待就绪 | DUTA |
-| 15 | 清理 | DUTA |
-| 16 | 清理 | DUTB |
-| 17 | 清理 | DUTC |
+| 13 | 配置 | DUTA |
+| 14 | 固定等待 | — |
+| 15 | 等待就绪 | DUTB |
+| 16 | 等待就绪 | DUTB |
+| 17 | 清理 | DUTA |
+| 18 | 清理 | DUTB |
 
 **配置**
 
@@ -135,30 +132,28 @@ DUTA：
 
 ```text
 configure terminal
+ip vrf vpn1
+rd 1:1
+exit
+ip vrf vpn2
+rd 2:2
+exit
 interface <PortA>
 no switchport
+ip vrf forwarding vpn1
 ip address 1.1.1.1/24
-exit
-interface <PortB>
-no switchport
-ip address 10.10.10.1/24
 exit
 interface <PortC>
 no switchport
+ip vrf forwarding vpn2
 ip address 2.2.2.1/24
 exit
-interface <PortD>
-no switchport
-ip address 11.11.11.1/24
-exit
-arp 10.10.10.10 10.10.10
-ip route 100.100.100.0/24 10.10.10.10
 router bgp 100 view test1
+address-family ipv4 vrf vpn1
 neighbor 1.1.1.2 remote-as 100
-redistribute static
 exit
 router bgp 200 view test2
-network 11.11.11.0/24
+address-family ipv4 vrf vpn2
 neighbor 2.2.2.2 remote-as 200
 end
 ```
@@ -171,10 +166,6 @@ interface <PortA>
 no switchport
 ip address 1.1.1.2/24
 exit
-interface <PortB>
-no switchport
-ip address 3.3.3.2/24
-exit
 interface <PortC>
 no switchport
 ip address 2.2.2.2/24
@@ -184,40 +175,28 @@ neighbor 1.1.1.1 remote-as 100
 exit
 router bgp 200 view test2
 neighbor 2.2.2.1 remote-as 200
-neighbor 2.2.2.1 default-originate
-neighbor 3.3.3.1 remote-as 300
-exit
 end
 ```
 
-DUTC：
-
-```text
-configure terminal
-interface <PortA>
-no switchport
-ip address 1.2.3.4/24
-exit
-interface <PortB>
-no switchport
-ip address 3.3.3.1/24
-exit
-router bgp 300 view test3
-neighbor 3.3.3.2 remote-as 200
-redistribute connected
-end
-```
-
-DUTB：
+DUTA：
 
 ```text
 clear bgp view test1 *
 ```
 
-DUTB：
+DUTA：
 
 ```text
 clear bgp view test2 *
+```
+
+DUTA：
+
+```text
+configure terminal
+router bgp 100 view test1
+no address-family ipv4 vrf vpn1
+end
 ```
 
 **触发与等待**
@@ -226,11 +205,13 @@ clear bgp view test2 *
 - DUTA：轮询 `show interface <PortC>`，回显应包含 `Interface current state: UP`；超时 30 秒。
 - DUTB：轮询 `show interface <PortA>`，回显应包含 `Interface current state: UP`；超时 30 秒。
 - DUTB：轮询 `show interface <PortC>`，回显应包含 `Interface current state: UP`；超时 30 秒。
-- DUTB：轮询 `show interface <PortB>`，回显应包含 `Interface current state: UP`；超时 30 秒。
-- DUTB：轮询 `show ip bgp view test1 neighbors`，回显应包含 `Established`；超时 60 秒。
-- DUTB：轮询 `show ip bgp view test2 neighbors`，回显应包含 `Established`；超时 60 秒。
+- DUTA：轮询 `show ip bgp vpnv4 vrf vpn1 neighbors`，回显应包含 `BGP state = Established`；超时 30 秒。
+- DUTA：轮询 `show ip bgp vpnv4 vrf vpn2 neighbors`，回显应包含 `BGP state = Established`；超时 30 秒。
+- DUTB：轮询 `show ip bgp view test1 neighbors`，回显应包含 `Established`；超时 30 秒。
+- DUTB：轮询 `show ip bgp view test2 neighbors`，回显应包含 `Established`；超时 30 秒。
 - 固定等待 10 秒；等待依据见脚本注释。
-- DUTA：轮询 `show ip route`，回显应匹配正则 `/B\*.*?0.0.0.0\/0 \[200\/0\] via 2.2.2.2/`；超时 60 秒。
+- DUTB：轮询 `show ip bgp view test1 neighbors`，回显应包含 `Active`；超时 30 秒。
+- DUTB：轮询 `show ip bgp view test2 neighbors`，回显应包含 `Established`；超时 30 秒。
 **清理**
 
 DUTA：
@@ -238,21 +219,19 @@ DUTA：
 ```text
 configure terminal
 interface <PortA>
-switchport
-exit
-interface <PortB>
+no ip address
+no ip vrf forwarding
 switchport
 exit
 interface <PortC>
+no ip address
+no ip vrf forwarding
 switchport
 exit
-interface <PortD>
-switchport
-exit
-no arp 10.10.10.10
-no ip route 100.100.100.0/24
 no router bgp 100 view test1
 no router bgp 200 view test2
+no ip vrf vpn1
+no ip vrf vpn2
 end
 ```
 
@@ -263,28 +242,11 @@ configure terminal
 interface <PortA>
 switchport
 exit
-interface <PortB>
-switchport
-exit
 interface <PortC>
 switchport
 exit
 no router bgp 100 view test1
 no router bgp 200 view test2
-end
-```
-
-DUTC：
-
-```text
-configure terminal
-interface <PortA>
-switchport
-exit
-interface <PortB>
-switchport
-exit
-no router bgp 300 view test3
 end
 ```
 

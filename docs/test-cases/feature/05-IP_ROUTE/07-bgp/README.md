@@ -2,15 +2,15 @@
 
 - 脚本目录：`test/feature/05-IP_ROUTE/07-bgp/`
 - 用例文档目录：`docs/test-cases/feature/05-IP_ROUTE/07-bgp/`
-- 脚本数量：30
-- 用例文档数量：30
+- 脚本数量：29
+- 用例文档数量：29
 - 上级索引：[README.md](../README.md)
 
 ## 子目录索引
 
 | 子目录 | 目录索引 | 脚本数量 | 用例文档数量 |
 | --- | --- | --- | --- |
-| `01-bgp_multiple_instance/` | [`01-bgp_multiple_instance/README.md`](01-bgp_multiple_instance/README.md) | 30 | 30 |
+| `01-bgp_multiple_instance/` | [`01-bgp_multiple_instance/README.md`](01-bgp_multiple_instance/README.md) | 29 | 29 |
 
 ## 脚本
 

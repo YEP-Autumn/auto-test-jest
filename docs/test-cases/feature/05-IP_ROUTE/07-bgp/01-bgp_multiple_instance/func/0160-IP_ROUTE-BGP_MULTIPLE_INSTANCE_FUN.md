@@ -1,4 +1,4 @@
-# 测试BGP多实例绑定VRF
+# 测试BGP多实例IPv4 Unicast地址族
 
 > 本文依据 `docs/spec/test-case-template.md` 编写，覆盖本脚本的测试用例；文档中的子用例与脚本中的 `test()` 一一对应。
 > 本脚本的测试用例共用公共拓扑、预置条件与判定口径；各子用例仅描述配置、触发、观测与清理差异。
@@ -7,12 +7,12 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0160 | 测试BGP多实例绑定VRF | `0160-IP_ROUTE-BGP_MULTIPLE_INSTANCE_FUN.test.ts` | P1 / 功能 | |
+| 0160 | 测试BGP多实例IPv4 Unicast地址族 | `0160-IP_ROUTE-BGP_MULTIPLE_INSTANCE_FUN.test.ts` | P1 / 功能 | |
 
 ## 1. 基本信息（用例）
 
 - 用例编号：`0160`
-- 用例标题：测试BGP多实例绑定VRF
+- 用例标题：测试BGP多实例IPv4 Unicast地址族
 - 所属特性 / 分组：`05-IP_ROUTE` / `BGP配置` / `BGP多实例`
 - 级别 / 类型：P1 / 功能
 - 执行方式：手工 / 自动化脚本
@@ -97,7 +97,7 @@
 > 命令中的 `<PortA>` 至 `<PortD>` 为逻辑端口名，执行前替换为实际接口名。
 > 观测面说明见 `test-case-template.md` 附录 A；判定标准与常用定时器见附录 B。
 
-### 4.16 用例 0160：测试BGP多实例绑定VRF
+### 4.17 用例 0160：测试BGP多实例IPv4 Unicast地址族
 
 - 级别 / 类型：P1 / 功能
 - 预估耗时：约 2 分钟
@@ -132,28 +132,18 @@ DUTA：
 
 ```text
 configure terminal
-ip vrf vpn1
-rd 1:1
-exit
-ip vrf vpn2
-rd 2:2
-exit
 interface <PortA>
 no switchport
-ip vrf forwarding vpn1
 ip address 1.1.1.1/24
 exit
 interface <PortC>
 no switchport
-ip vrf forwarding vpn2
 ip address 2.2.2.1/24
 exit
 router bgp 100 view test1
-address-family ipv4 vrf vpn1
 neighbor 1.1.1.2 remote-as 100
 exit
 router bgp 200 view test2
-address-family ipv4 vrf vpn2
 neighbor 2.2.2.2 remote-as 200
 end
 ```
@@ -195,7 +185,7 @@ DUTA：
 ```text
 configure terminal
 router bgp 100 view test1
-no address-family ipv4 vrf vpn1
+no neighbor 1.1.1.2
 end
 ```
 
@@ -205,8 +195,8 @@ end
 - DUTA：轮询 `show interface <PortC>`，回显应包含 `Interface current state: UP`；超时 30 秒。
 - DUTB：轮询 `show interface <PortA>`，回显应包含 `Interface current state: UP`；超时 30 秒。
 - DUTB：轮询 `show interface <PortC>`，回显应包含 `Interface current state: UP`；超时 30 秒。
-- DUTA：轮询 `show ip bgp vpnv4 vrf vpn1 neighbors`，回显应包含 `BGP state = Established`；超时 30 秒。
-- DUTA：轮询 `show ip bgp vpnv4 vrf vpn2 neighbors`，回显应包含 `BGP state = Established`；超时 30 秒。
+- DUTA：轮询 `show ip bgp view test1 neighbors`，回显应包含 `Established`；超时 30 秒。
+- DUTA：轮询 `show ip bgp view test2 neighbors`，回显应包含 `Established`；超时 30 秒。
 - DUTB：轮询 `show ip bgp view test1 neighbors`，回显应包含 `Established`；超时 30 秒。
 - DUTB：轮询 `show ip bgp view test2 neighbors`，回显应包含 `Established`；超时 30 秒。
 - 固定等待 10 秒；等待依据见脚本注释。
@@ -219,19 +209,13 @@ DUTA：
 ```text
 configure terminal
 interface <PortA>
-no ip address
-no ip vrf forwarding
 switchport
 exit
 interface <PortC>
-no ip address
-no ip vrf forwarding
 switchport
 exit
 no router bgp 100 view test1
 no router bgp 200 view test2
-no ip vrf vpn1
-no ip vrf vpn2
 end
 ```
 

@@ -25,14 +25,9 @@ afterAll(async () => {
  *                          +--------+                   +--------+
  *
  */
-test("测试BGP多实例配置邻居route-map功能", async () => {
+test("测试BGP多实例Local-Preference功能", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
-    "ip prefix-list ipprefix seq 5 permit any",
-    "route-map rm permit 10",
-    "match ip address prefix-list ipprefix",
-    "set ip next-hop 1.2.3.4",
-    "exit",
     `interface ${Port.A}`,
     "no switchport",
     "ip address 1.1.1.1/24",
@@ -53,10 +48,11 @@ test("测试BGP多实例配置邻居route-map功能", async () => {
     "ip route 100.100.100.0/24 10.10.10.10",
     "router bgp 100 view test1",
     "neighbor 1.1.1.2 remote-as 100",
-    "neighbor 1.1.1.2 route-map rm out",
+    "bgp default local-preference 33333",
     "redistribute static",
     "exit",
     "router bgp 200 view test2",
+    "bgp default local-preference 44444",
     "network 11.11.11.0/24",
     "neighbor 2.2.2.2 remote-as 200",
     "end",
@@ -114,17 +110,8 @@ test("测试BGP多实例配置邻居route-map功能", async () => {
 
   testHelper.sleep(10 * 1000);
 
-  testHelper.ReadyCheckDutB(
-    "show ip route",
-    new RegExp("B.*?11.11.11.0\\/24"),
-    60 * 1000,
-  );
-
-  testHelper.ReadyCheckDutB(
-    "show ip bgp view test1",
-    new RegExp("i100.100.100.0\\/24 1.2.3.4"),
-    60 * 1000,
-  );
+  testHelper.ReadyCheckDutB("show ip bgp view test1", "33333", 60 * 1000);
+  testHelper.ReadyCheckDutB("show ip bgp view test2", "44444", 60 * 1000);
 
   testHelper.CleanConfigDutA([
     "configure terminal",
@@ -144,8 +131,6 @@ test("测试BGP多实例配置邻居route-map功能", async () => {
     "no ip route 100.100.100.0/24",
     "no router bgp 100 view test1",
     "no router bgp 200 view test2",
-    "no route-map rm",
-    "no ip prefix-list ipprefix",
     "end",
   ]);
 

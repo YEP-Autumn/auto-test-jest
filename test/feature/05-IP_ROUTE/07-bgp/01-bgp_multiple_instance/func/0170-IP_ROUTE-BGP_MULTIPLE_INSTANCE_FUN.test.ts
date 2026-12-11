@@ -25,40 +25,46 @@ afterAll(async () => {
  *                          +--------+                   +--------+
  *
  */
-test("测试BGP多实例IPv4 Unicast地址族", async () => {
+test("测试BGP多实例IPv6 Unicast地址族", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
+    "ipv6 enable",
     `interface ${Port.A}`,
     "no switchport",
-    "ip address 1.1.1.1/24",
+    "ipv6 address 1000::1/64",
     "exit",
     `interface ${Port.C}`,
     "no switchport",
-    "ip address 2.2.2.1/24",
+    "ipv6 address 2000::1/64",
     "exit",
     "router bgp 100 view test1",
-    "neighbor 1.1.1.2 remote-as 100",
+    "bgp router-id 1.2.3.4",
+    "neighbor 1000::2 remote-as 100",
     "exit",
     "router bgp 200 view test2",
-    "neighbor 2.2.2.2 remote-as 200",
+    "bgp router-id 4.3.2.1",
+    "neighbor 2000::2 remote-as 200",
     "end",
   ]);
 
   testHelper.ExecConfigDutB([
     "configure terminal",
+    "ipv6 enable",
     `interface ${Port.A}`,
     "no switchport",
-    "ip address 1.1.1.2/24",
+    "ipv6 address 1000::2/24",
     "exit",
     `interface ${Port.C}`,
     "no switchport",
-    "ip address 2.2.2.2/24",
+    "ipv6 address 2000::2/24",
     "exit",
     "router bgp 100 view test1",
-    "neighbor 1.1.1.1 remote-as 100",
+    "bgp router-id 2.3.4.5",
+    "neighbor 1000::1 remote-as 100",
     "exit",
     "router bgp 200 view test2",
-    "neighbor 2.2.2.1 remote-as 200",
+    "bgp router-id 5.4.3.2",
+    "neighbor 2000::1 remote-as 200",
     "end",
   ]);
 
@@ -79,56 +85,43 @@ test("测试BGP多实例IPv4 Unicast地址族", async () => {
     `Interface current state: UP`,
   );
 
-  testHelper.ExecConfigDutA(["clear bgp view test1 *"]);
-  testHelper.ExecConfigDutA(["clear bgp view test2 *"]);
+  testHelper.ExecConfigDutA(["clear bgp ipv6 view test1 *"]);
+  testHelper.ExecConfigDutA(["clear bgp ipv6 view test2 *"]);
 
   testHelper.ReadyCheckDutA(
-    "show ip bgp view test1 neighbors",
+    "show bgp ipv6 neighbors 1000::2",
     "Established",
-    30 * 1000,
+    60 * 1000,
   );
+  testHelper.ReadyCheckDutA("show bgp ipv6 neighbors 2000::2", "Established");
 
-  testHelper.ReadyCheckDutA(
-    "show ip bgp view test2 neighbors",
-    "Established",
-    30 * 1000,
-  );
-
-  testHelper.ReadyCheckDutB(
-    "show ip bgp view test1 neighbors",
-    "Established",
-    30 * 1000,
-  );
-
-  testHelper.ReadyCheckDutB(
-    "show ip bgp view test2 neighbors",
-    "Established",
-    30 * 1000,
-  );
+  testHelper.ReadyCheckDutB("show bgp ipv6 neighbors 1000::1", "Established");
+  testHelper.ReadyCheckDutB("show bgp ipv6 neighbors 2000::1", "Established");
 
   testHelper.ExecConfigDutA([
     "configure terminal",
     "router bgp 100 view test1",
-    "no neighbor 1.1.1.2",
+    "no neighbor 1000::2",
     "end",
   ]);
 
   testHelper.sleep(10 * 1000);
 
   testHelper.ReadyCheckDutB(
-    "show ip bgp view test1 neighbors",
+    "show bgp ipv6 neighbors 1000::1",
     "Active",
     30 * 1000,
   );
 
   testHelper.ReadyCheckDutB(
-    "show ip bgp view test2 neighbors",
+    "show bgp ipv6 neighbors 2000::1",
     "Established",
     30 * 1000,
   );
 
   testHelper.CleanConfigDutA([
     "configure terminal",
+    "no ipv6 enable",
     `interface ${Port.A}`,
     "switchport",
     "exit",
@@ -142,6 +135,7 @@ test("测试BGP多实例IPv4 Unicast地址族", async () => {
 
   testHelper.CleanConfigDutB([
     "configure terminal",
+    "no ipv6 enable",
     `interface ${Port.A}`,
     "switchport",
     "exit",

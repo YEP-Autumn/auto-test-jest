@@ -1,4 +1,4 @@
-# 测试BGP多实例路由同步到主路由表
+# 测试BGP多实例配置邻居route-map功能
 
 > 本文依据 `docs/spec/test-case-template.md` 编写，覆盖本脚本的测试用例；文档中的子用例与脚本中的 `test()` 一一对应。
 > 本脚本的测试用例共用公共拓扑、预置条件与判定口径；各子用例仅描述配置、触发、观测与清理差异。
@@ -7,12 +7,12 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0110 | 测试BGP多实例路由同步到主路由表 | `0110-IP_ROUTE-BGP_MULTIPLE_INSTANCE_FUN.test.ts` | P1 / 功能 | |
+| 0110 | 测试BGP多实例配置邻居route-map功能 | `0110-IP_ROUTE-BGP_MULTIPLE_INSTANCE_FUN.test.ts` | P1 / 功能 | |
 
 ## 1. 基本信息（用例）
 
 - 用例编号：`0110`
-- 用例标题：测试BGP多实例路由同步到主路由表
+- 用例标题：测试BGP多实例配置邻居route-map功能
 - 所属特性 / 分组：`05-IP_ROUTE` / `BGP配置` / `BGP多实例`
 - 级别 / 类型：P1 / 功能
 - 执行方式：手工 / 自动化脚本
@@ -97,7 +97,7 @@
 > 命令中的 `<PortA>` 至 `<PortD>` 为逻辑端口名，执行前替换为实际接口名。
 > 观测面说明见 `test-case-template.md` 附录 A；判定标准与常用定时器见附录 B。
 
-### 4.11 用例 0110：测试BGP多实例路由同步到主路由表
+### 4.12 用例 0110：测试BGP多实例配置邻居route-map功能
 
 - 级别 / 类型：P1 / 功能
 - 预估耗时：约 2 分钟
@@ -120,11 +120,8 @@
 | 11 | 固定等待 | — |
 | 12 | 等待就绪 | DUTB |
 | 13 | 等待就绪 | DUTB |
-| 14 | 配置 | DUTA |
-| 15 | 等待就绪 | DUTB |
-| 16 | 等待就绪 | DUTB |
-| 17 | 清理 | DUTA |
-| 18 | 清理 | DUTB |
+| 14 | 清理 | DUTA |
+| 15 | 清理 | DUTB |
 
 **配置**
 
@@ -132,6 +129,11 @@ DUTA：
 
 ```text
 configure terminal
+ip prefix-list ipprefix seq 5 permit any
+route-map rm permit 10
+match ip address prefix-list ipprefix
+set ip next-hop 1.2.3.4
+exit
 interface <PortA>
 no switchport
 ip address 1.1.1.1/24
@@ -152,6 +154,7 @@ arp 10.10.10.10 10.10.10
 ip route 100.100.100.0/24 10.10.10.10
 router bgp 100 view test1
 neighbor 1.1.1.2 remote-as 100
+neighbor 1.1.1.2 route-map rm out
 redistribute static
 exit
 router bgp 200 view test2
@@ -192,15 +195,6 @@ DUTA：
 clear bgp view test2 *
 ```
 
-DUTA：
-
-```text
-configure terminal
-router bgp 100 view test1
-no redistribute static
-end
-```
-
 **触发与等待**
 
 - DUTA：轮询 `show interface <PortA>`，回显应包含 `Interface current state: UP`；超时 30 秒。
@@ -210,10 +204,8 @@ end
 - DUTB：轮询 `show ip bgp view test1 neighbors`，回显应包含 `Established`；超时 60 秒。
 - DUTB：轮询 `show ip bgp view test2 neighbors`，回显应包含 `Established`；超时 60 秒。
 - 固定等待 10 秒；等待依据见脚本注释。
-- DUTB：轮询 `show ip route`，回显应包含 `100.100.100.0/24`；超时 120 秒。
-- DUTB：轮询 `show ip route`，回显应包含 `11.11.11.0/24`；超时 30 秒。
-- DUTB：轮询 `show ip route`，回显应包含 `100.100.100.0/24`；超时 30 秒。
-- DUTB：轮询 `show ip route`，回显应包含 `11.11.11.0/24`；超时 30 秒。
+- DUTB：轮询 `show ip route`，回显应匹配正则 `/B.*?11.11.11.0\/24/`；超时 60 秒。
+- DUTB：轮询 `show ip bgp view test1`，回显应匹配正则 `/i100.100.100.0\/24 1.2.3.4/`；超时 60 秒。
 **清理**
 
 DUTA：
@@ -236,6 +228,8 @@ no arp 10.10.10.10
 no ip route 100.100.100.0/24
 no router bgp 100 view test1
 no router bgp 200 view test2
+no route-map rm
+no ip prefix-list ipprefix
 end
 ```
 

@@ -4,7 +4,7 @@ let testHelper: TestHelper;
 
 beforeAll(async () => {
   testHelper = await new TestHelper(
-    LinkConstraint.four_devices_topo_links_type_1,
+    LinkConstraint.three_devices_topo_links_type_1,
   ).init();
 });
 
@@ -15,229 +15,220 @@ afterAll(async () => {
 });
 
 /**
- *
- *    +--------+                   +--------+
- *    |  DUTA  |--PortA <=> PortA--|  DUTB  |--PortB
- *    +--------+                   +--------+    |
- *                                               |
- *    +--------+                   +--------+    |
- *    |  DUTD  |--PortA <=> PortA--|  DUTC  |--PortB
- *    +--------+                   +--------+
- *
+ *                          +--------+                   +--------+
+ *                          |        |--PortA <=> PortA--|        |
+ *  StreamPort.A <=> PortD--|  DUTA  |                   |  DUTB  |--PortB
+ *                          |        |--PortC <=> PortC--|        |    |
+ *                          +--------+                   +--------+    |
+ *                                                                     |
+ *                                                       +--------+    |
+ *                               StreamPort.B <=> PortD--|  DUTC  |--PortB
+ *                                                       +--------+
  */
-
-test("测试BGP多实例VPNv4地址族", async () => {
+test("测试bgp多实例 ebgp underlay 叠加 ibgp evpn路由", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
+    "ip vrf v1",
+    "rd 1000:1",
+    "route-target both 100:1000 evpn",
+    "vxlan vni 1000",
+    "exit",
     `interface ${Port.A}`,
     "no switchport",
-    "ip address 2.2.2.1/24",
+    "vxlan uplink enable",
+    "ip address 1.1.1.1/24",
     "exit",
     "interface loopback0",
-    "ip address 4.4.4.4/32",
+    "ip address 10.10.10.10/32",
     "exit",
-    "router rip",
-    "network 2.2.2.0/24",
+    "interface loopback1",
+    "ip vrf forwarding v1",
+    "ip address 10.1.1.1/32",
+    "exit",
+    "interface nve0",
+    "source eth-0-1",
+    "member vni 1000 associate-vrf",
+    "exit",
+    "evpn",
+    "exit",
+    "router bgp 65001",
+    "neighbor 1.1.1.2 remote-as 65000",
+    "network 1.1.1.0 mask 255.255.255.0",
+    "network 10.10.10.10 mask 255.255.255.255",
+    "exit",
+    "router bgp 64512 view 64512",
+    "neighbor 11.11.11.11 remote-as 64512",
+    "neighbor 11.11.11.11 update-source loopback0",
+    "address-family l2vpn evpn",
+    "neighbor 11.11.11.11 activate",
+    "neighbor 11.11.11.11 send-community both",
+    "exit-address-family",
+    "address-family ipv4 vrf v1",
+    "advertise l2vpn evpn",
     "redistribute connected",
+    "exit-address-family",
     "end",
   ]);
 
   testHelper.ExecConfigDutB([
     "configure terminal",
-    "ip vrf vpn1",
-    "rd 1:1",
-    "route-target both 1:1",
+    `interface ${Port.A}`,
+    "no switchport",
+    "ip address 1.1.1.2/24",
     "exit",
     `interface ${Port.B}`,
     "no switchport",
-    "label-switching",
-    "ip address 1.1.1.1/24",
-    "enable-ldp",
-    "exit",
-    `interface ${Port.A}`,
-    "no switchport",
-    "ip vrf forwarding vpn1",
     "ip address 2.2.2.2/24",
     "exit",
-    "interface loopback0",
-    "ip address 5.5.5.5/32",
-    "exit",
-    "router ospf",
-    "redistribute connected",
-    "network 1.1.1.0/24 area 0",
-    "exit",
-    "router rip",
-    "address-family ipv4 vrf vpn1",
-    "network 2.2.2.0/24",
-    "redistribute bgp",
-    "exit-address-family",
-    "exit",
-    "router bgp 1",
-    "exit",
-    "router bgp 2 view test",
-    "neighbor 6.6.6.6 remote-as 2",
-    "neighbor 6.6.6.6 update-source loopback0",
-    "address-family vpnv4 unicast",
-    "neighbor 6.6.6.6 activate",
-    "neighbor 6.6.6.6 send-community both",
-    "exit-address-family",
-    "address-family ipv4 vrf vpn1",
-    "redistribute connected",
-    "redistribute rip",
-    "exit-address-family",
-    "exit",
-    "router ldp",
-    "router-id 5.5.5.5",
+    "router bgp 65000",
+    "neighbor 1.1.1.1 remote-as 65001",
+    "neighbor 2.2.2.1 remote-as 65002",
     "end",
   ]);
 
   testHelper.ExecConfigDutC([
     "configure terminal",
-    "ip vrf vpn1",
-    "rd 1:1",
-    "route-target both 1:1",
+    "ip vrf v1",
+    "rd 1000:2",
+    "route-target both 100:1000 evpn",
+    "vxlan vni 1000",
     "exit",
     `interface ${Port.B}`,
     "no switchport",
-    "label-switching",
-    "ip address 1.1.1.2/24",
-    "enable-ldp",
-    "exit",
-    `interface ${Port.A}`,
-    "no switchport",
-    "ip vrf forwarding vpn1",
-    "ip address 3.3.3.3/24",
+    "vxlan uplink enable",
+    "ip address 2.2.2.1/24",
     "exit",
     "interface loopback0",
-    "ip address 6.6.6.6/32",
+    "ip address 11.11.11.11/32",
     "exit",
-    "router ospf",
-    "redistribute connected",
-    "network 1.1.1.0/24 area 0",
+    "interface loopback1",
+    "ip vrf forwarding v1",
+    "ip address 11.1.1.1/32",
     "exit",
-    "router rip",
-    "address-family ipv4 vrf vpn1",
-    "network 3.3.3.0/24",
-    "redistribute bgp",
+    "interface nve0",
+    "source eth-0-2",
+    "member vni 1000 associate-vrf",
+    "exit",
+    "evpn",
+    "exit",
+    "router bgp 65002",
+    "neighbor 2.2.2.2 remote-as 65000",
+    "network 2.2.2.0 mask 255.255.255.0",
+    "network 11.11.11.11 mask 255.255.255.255",
+    "exit",
+    "router bgp 64512 view 64512",
+    "neighbor 10.10.10.10 remote-as 64512",
+    "neighbor 10.10.10.10 update-source loopback0",
+    "address-family l2vpn evpn",
+    "neighbor 10.10.10.10 activate",
+    "neighbor 10.10.10.10 send-community both",
     "exit-address-family",
-    "exit",
-    "router bgp 1",
-    "exit",
-    "router bgp 2 view test",
-    "neighbor 5.5.5.5 remote-as 2",
-    "neighbor 5.5.5.5 update-source loopback0",
-    "address-family vpnv4 unicast",
-    "neighbor 5.5.5.5 activate",
-    "neighbor 5.5.5.5 send-community both",
-    "exit-address-family",
-    "address-family ipv4 vrf vpn1",
-    "redistribute connected",
-    "redistribute rip",
-    "exit-address-family",
-    "exit",
-    "router ldp",
-    "router-id 6.6.6.6",
-    "end",
-  ]);
-
-  testHelper.ExecConfigDutD([
-    "configure terminal",
-    `interface ${Port.A}`,
-    "no switchport",
-    "ip address 3.3.3.4/24",
-    "exit",
-    "interface loopback0",
-    "ip address 7.7.7.7/32",
-    "exit",
-    "router rip",
-    "network 3.3.3.0/24",
+    "address-family ipv4 vrf v1",
+    "advertise l2vpn evpn",
     "redistribute connected",
     "end",
   ]);
 
-  testHelper.sleep(1000 * 30);
+  testHelper.ReadyCheckDutA(
+    `show interface ${Port.A}`,
+    `Interface current state: UP`,
+  );
+  testHelper.ReadyCheckDutA(
+    `show interface ${Port.C}`,
+    `Interface current state: UP`,
+  );
+  testHelper.ReadyCheckDutB(
+    `show interface ${Port.A}`,
+    `Interface current state: UP`,
+  );
+  testHelper.ReadyCheckDutB(
+    `show interface ${Port.C}`,
+    `Interface current state: UP`,
+  );
+  testHelper.ReadyCheckDutB(
+    `show interface ${Port.B}`,
+    `Interface current state: UP`,
+  );
+  testHelper.ReadyCheckDutC(
+    `show interface ${Port.B}`,
+    `Interface current state: UP`,
+  );
 
-  testHelper.ReadyCheckDutB("show ip route", "O E2     6.6.6.6\/32", 60 * 1000);
-  testHelper.ReadyCheckDutC("show ip route", "O E2     5.5.5.5\/32", 60 * 1000);
-
-  testHelper.ExecConfigDutB(["clear bgp view test *"]);
-  testHelper.ExecConfigDutC(["clear bgp view test *"]);
-
-  testHelper.ExecConfigDutB(["clear ldp session *"]);
-  testHelper.ExecConfigDutC(["clear ldp session *"]);
+  testHelper.ExecConfigDutA(["clear ip bgp *"]);
+  testHelper.ExecConfigDutB(["clear ip bgp *"]);
+  testHelper.ExecConfigDutC(["clear ip bgp *"]);
 
   testHelper.ReadyCheckDutA(
     "show ip route",
-    new RegExp(`R.*?7.7.7.7\/32`),
-    120 * 1000,
+    new RegExp("B.*?11.11.11.11/32"),
+    60 * 1000,
   );
-  testHelper.ReadyCheckDutD(
+  testHelper.ReadyCheckDutB(
     "show ip route",
-    new RegExp(`R.*?4.4.4.4\/32`),
-    120 * 1000,
+    new RegExp("B.*?10.10.10.10/32"),
+    60 * 1000,
   );
 
-  testHelper.ReadyCheckDutB("show ldp session", "OPERATIONAL", 120 * 1000);
-  testHelper.ReadyCheckDutC("show ldp session", "OPERATIONAL", 120 * 1000);
+  testHelper.ExecConfigDutA(["clear bgp view 64512 *"]);
+  testHelper.ExecConfigDutC(["clear bgp view 64512 *"]);
 
-  testHelper.ExecRetMatchDutA("ping 7.7.7.7", " 0% packet loss");
-  testHelper.ExecRetMatchDutD("ping 4.4.4.4", " 0% packet loss");
+  testHelper.ReadyCheckDutA(
+    "show ip route vrf v1",
+    new RegExp("B.*?11.1.1.1/32"),
+    60 * 1000,
+  );
+  testHelper.ReadyCheckDutC(
+    "show ip route vrf v1",
+    new RegExp("B.*?10.1.1.1/32"),
+    60 * 1000,
+  );
+
+  testHelper.sleep(3 * 1000);
+
+  testHelper.ExecRetMatchDutA("ping vrf v1 11.1.1.1", " 0% packet loss");
+  testHelper.ExecRetMatchDutC("ping vrf v1 10.1.1.1", " 0% packet loss");
 
   testHelper.CleanConfigDutA([
     "configure terminal",
+    "no ip vrf v1",
     `interface ${Port.A}`,
     "switchport",
+    "vxlan uplink disable",
     "exit",
-    "no interface loopback0",
-    "no router rip",
+    "no evpn",
+    "no interface nve 0",
+    "no interface loopback 0",
+    "no interface loopback 1",
+    "no router bgp 65001",
+    "no router bgp 64512 view 64512",
     "end",
   ]);
 
   testHelper.CleanConfigDutB([
     "configure terminal",
-    "no ip vrf vpn1",
-    `interface ${Port.B}`,
-    "switchport",
-    "disable-ldp",
-    "exit",
     `interface ${Port.A}`,
     "switchport",
     "exit",
-    "no interface loopback 0",
-    "no router ospf",
-    "no router rip",
-    "no router bgp 1",
-    "no router bgp 2 view test",
-    "no router ldp",
+    `interface ${Port.B}`,
+    "switchport",
+    "exit",
+    "no router bgp 65000",
     "end",
   ]);
 
   testHelper.CleanConfigDutC([
     "configure terminal",
-    "no ip vrf vpn1",
+    "no ip vrf v1",
     `interface ${Port.B}`,
     "switchport",
-    "disable-ldp",
+    "vxlan uplink disable",
     "exit",
-    `interface ${Port.A}`,
-    "switchport",
-    "exit",
+    "no evpn",
+    "no interface nve 0",
     "no interface loopback 0",
-    "no router ospf",
-    "no router rip",
-    "no router bgp 1",
-    "no router bgp 2 view test",
-    "no router ldp",
-    "end",
-  ]);
-
-  testHelper.CleanConfigDutD([
-    "configure terminal",
-    `interface ${Port.A}`,
-    "switchport",
-    "exit",
-    "no interface loopback0",
-    "no router rip",
+    "no interface loopback 1",
+    "no router bgp 65002",
+    "no router bgp 64512 view 64512",
     "end",
   ]);
 

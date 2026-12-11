@@ -1,4 +1,4 @@
-# 测试BGP多实例Next-hop功能
+# 测试BGP多实例配置邻居default-originate功能
 
 > 本文依据 `docs/spec/test-case-template.md` 编写，覆盖本脚本的测试用例；文档中的子用例与脚本中的 `test()` 一一对应。
 > 本脚本的测试用例共用公共拓扑、预置条件与判定口径；各子用例仅描述配置、触发、观测与清理差异。
@@ -7,12 +7,12 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0140 | 测试BGP多实例Next-hop功能 | `0140-IP_ROUTE-BGP_MULTIPLE_INSTANCE_FUN.test.ts` | P1 / 功能 | |
+| 0140 | 测试BGP多实例配置邻居default-originate功能 | `0140-IP_ROUTE-BGP_MULTIPLE_INSTANCE_FUN.test.ts` | P1 / 功能 | |
 
 ## 1. 基本信息（用例）
 
 - 用例编号：`0140`
-- 用例标题：测试BGP多实例Next-hop功能
+- 用例标题：测试BGP多实例配置邻居default-originate功能
 - 所属特性 / 分组：`05-IP_ROUTE` / `BGP配置` / `BGP多实例`
 - 级别 / 类型：P1 / 功能
 - 执行方式：手工 / 自动化脚本
@@ -101,7 +101,7 @@
 > 命令中的 `<PortA>` 至 `<PortD>` 为逻辑端口名，执行前替换为实际接口名。
 > 观测面说明见 `test-case-template.md` 附录 A；判定标准与常用定时器见附录 B。
 
-### 4.14 用例 0140：测试BGP多实例Next-hop功能
+### 4.15 用例 0140：测试BGP多实例配置邻居default-originate功能
 
 - 级别 / 类型：P1 / 功能
 - 预估耗时：约 2 分钟
@@ -184,7 +184,7 @@ neighbor 1.1.1.1 remote-as 100
 exit
 router bgp 200 view test2
 neighbor 2.2.2.1 remote-as 200
-neighbor 2.2.2.1 next-hop-self
+neighbor 2.2.2.1 default-originate
 neighbor 3.3.3.1 remote-as 300
 exit
 end
@@ -230,7 +230,7 @@ clear bgp view test2 *
 - DUTB：轮询 `show ip bgp view test1 neighbors`，回显应包含 `Established`；超时 60 秒。
 - DUTB：轮询 `show ip bgp view test2 neighbors`，回显应包含 `Established`；超时 60 秒。
 - 固定等待 10 秒；等待依据见脚本注释。
-- DUTA：轮询 `show ip route`，回显应匹配正则 `/B.*?1.2.3.0\/24 \[200\/0\] via 2.2.2.2/`；超时 60 秒。
+- DUTA：轮询 `show ip route`，回显应匹配正则 `/B\*.*?0.0.0.0\/0 \[200\/0\] via 2.2.2.2/`；超时 60 秒。
 **清理**
 
 DUTA：

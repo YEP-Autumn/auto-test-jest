@@ -1,4 +1,4 @@
-# 测试BGP多实例配置BFD检测
+# 测试BGP多实例配置 VXLAN L3 EVPN
 
 > 本文依据 `docs/spec/test-case-template.md` 编写，覆盖本脚本的测试用例；文档中的子用例与脚本中的 `test()` 一一对应。
 > 本脚本的测试用例共用公共拓扑、预置条件与判定口径；各子用例仅描述配置、触发、观测与清理差异。
@@ -7,12 +7,12 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0210 | 测试BGP多实例配置BFD检测 | `0210-IP_ROUTE-BGP_MULTIPLE_INSTANCE_FUN.test.ts` | P1 / 功能 | |
+| 0210 | 测试BGP多实例配置 VXLAN L3 EVPN | `0210-IP_ROUTE-BGP_MULTIPLE_INSTANCE_FUN.test.ts` | P1 / 功能 | |
 
 ## 1. 基本信息（用例）
 
 - 用例编号：`0210`
-- 用例标题：测试BGP多实例配置BFD检测
+- 用例标题：测试BGP多实例配置 VXLAN L3 EVPN
 - 所属特性 / 分组：`05-IP_ROUTE` / `BGP配置` / `BGP多实例`
 - 级别 / 类型：P1 / 功能
 - 执行方式：手工 / 自动化脚本
@@ -46,17 +46,19 @@
 
 脚本注释中给出的拓扑如下。执行前按对应拓扑完成设备与测试仪连线。
 
-### 2.1 拓扑 1
+### 2.3 拓扑 3
 
 ```text
-                         +--------+                   +--------+
-                         |        |--PortA <=> PortA--|        |
- StreamPort.A <=> PortD--|  DUTA  |                   |  DUTB  |--PortD <=> StreamPort.B
-                         |        |--PortC <=> PortC--|        |
-                         +--------+                   +--------+
+   +--------+                   +--------+
+   |  DUTA  |--PortA <=> PortA--|  DUTB  |--PortB
+   +--------+                   +--------+    |
+                                              |
+   +--------+                   +--------+    |
+   |  DUTD  |--PortA <=> PortA--|  DUTC  |--PortB
+   +--------+                   +--------+
 ```
 
-适用用例：0210
+适用用例：0230
 
 ## 3. 预置条件
 
@@ -97,7 +99,7 @@
 > 命令中的 `<PortA>` 至 `<PortD>` 为逻辑端口名，执行前替换为实际接口名。
 > 观测面说明见 `test-case-template.md` 附录 A；判定标准与常用定时器见附录 B。
 
-### 4.21 用例 0210：测试BGP多实例配置BFD检测
+### 4.23 用例 0210：测试BGP多实例配置 VXLAN L3 EVPN
 
 - 级别 / 类型：P1 / 功能
 - 预估耗时：约 2 分钟
@@ -109,21 +111,18 @@
 | --- | --- | --- |
 | 1 | 配置 | DUTA |
 | 2 | 配置 | DUTB |
-| 3 | 等待就绪 | DUTA |
-| 4 | 等待就绪 | DUTA |
-| 5 | 等待就绪 | DUTB |
-| 6 | 等待就绪 | DUTB |
-| 7 | 配置 | DUTA |
-| 8 | 配置 | DUTA |
-| 9 | 等待就绪 | DUTA |
-| 10 | 等待就绪 | DUTA |
-| 11 | 等待就绪 | DUTA |
-| 12 | 等待就绪 | DUTB |
-| 13 | 配置 | DUTB |
-| 14 | 观测 | DUTA |
-| 15 | 观测 | DUTA |
-| 16 | 清理 | DUTA |
-| 17 | 清理 | DUTB |
+| 3 | 配置 | DUTC |
+| 4 | 配置 | DUTD |
+| 5 | 配置 | DUTB |
+| 6 | 固定等待 | — |
+| 7 | 观测 | DUTA |
+| 8 | 固定等待 | — |
+| 9 | 观测 | DUTB |
+| 10 | 等待就绪 | DUTD |
+| 11 | 清理 | DUTA |
+| 12 | 清理 | DUTB |
+| 13 | 清理 | DUTC |
+| 14 | 清理 | DUTD |
 
 **配置**
 
@@ -131,20 +130,14 @@ DUTA：
 
 ```text
 configure terminal
+vlan database
+vlan 10
+exit
+interface vlan 10
+ip address 192.168.10.100/24
 interface <PortA>
-no switchport
-ip address 1.1.1.1/24
-exit
-interface <PortC>
-no switchport
-ip address 2.2.2.1/24
-exit
-router bgp 100 view test1
-neighbor 1.1.1.2 remote-as 100
-neighbor 1.1.1.2 fall-over bfd
-exit
-router bgp 200 view test2
-neighbor 2.2.2.2 remote-as 200
+switchport mode trunk
+switchport trunk allowed vlan add 10
 end
 ```
 
@@ -152,58 +145,200 @@ DUTB：
 
 ```text
 configure terminal
-interface <PortA>
-no switchport
-ip address 1.1.1.2/24
+vlan database
+vlan 10
+vlan 10 overlay enable
 exit
-interface <PortC>
+ip vrf evpn
+rd 1000:1
+route-target import 1000:1000 evpn
+vxlan vni 1000
+exit
+interface <PortB>
 no switchport
-ip address 2.2.2.2/24
+vxlan uplink enable
+ip address 192.168.1.1/24
+exit
+interface <PortA>
+switchport mode trunk
+switchport trunk allowed vlan add 10
+exit
+interface vlan10
+ip vrf forwarding evpn
+overlay distributed-gateway enable
+overlay host-collect enable
+ip address 192.168.10.1/24
+exit
+interface loopback0
+ip address 10.1.1.1/32
+exit
+interface nve0
+source loopback0
+member vni 10
+member vni 1000 associate-vrf
+exit
+overlay
+vlan 10 vni 10
+exit
+evpn
+vni 10
+rd 10:1
+route-target both 10:10
+route-target export 1000:1000
+exit
 exit
 router bgp 100 view test1
-neighbor 1.1.1.1 remote-as 100
-neighbor 1.1.1.1 fall-over bfd
+bgp router-id 10.1.1.1
+neighbor 10.2.2.2 remote-as 100
+neighbor 10.2.2.2 update-source loopback0
+address-family ipv4
+neighbor 10.2.2.2 activate
+exit-address-family
+address-family l2vpn evpn
+neighbor 10.2.2.2 activate
+neighbor 10.2.2.2 send-community both
+exit-address-family
 exit
-router bgp 200 view test2
-neighbor 2.2.2.1 remote-as 200
+ip route 10.2.2.2/32 192.168.1.2
+ip route 10.3.3.3/32 192.168.1.2
 end
 ```
 
-DUTA：
+DUTC：
+
+```text
+configure terminal
+interface <PortB>
+no switchport
+vxlan uplink enable
+ip address 192.168.1.2/24
+exit
+interface <PortA>
+no switchport
+vxlan uplink enable
+ip address 192.168.2.1/24
+exit
+interface loopback0
+ip address 10.2.2.2/32
+exit
+evpn
+exit
+router bgp 100 view test1
+bgp router-id 10.2.2.2
+neighbor 10.1.1.1 remote-as 100
+neighbor 10.1.1.1 update-source loopback0
+neighbor 10.3.3.3 remote-as 100
+neighbor 10.3.3.3 update-source loopback0
+address-family ipv4
+neighbor 10.1.1.1 activate
+neighbor 10.3.3.3 activate
+exit-address-family
+address-family l2vpn evpn
+retain route-target all
+neighbor 10.1.1.1 activate
+neighbor 10.1.1.1 route-reflector-client
+neighbor 10.1.1.1 send-community both
+neighbor 10.3.3.3 activate
+neighbor 10.3.3.3 route-reflector-client
+neighbor 10.3.3.3 send-community both
+exit-address-family
+exit
+ip route 10.1.1.1/32 192.168.1.1
+ip route 10.3.3.3/32 192.168.2.2
+end
+```
+
+DUTD：
+
+```text
+configure terminal
+vlan database
+vlan 10,20
+vlan 10 overlay enable
+vlan 20 overlay enable
+exit
+ip vrf evpn
+rd 1000:3
+route-target import 1000:1000 evpn
+vxlan vni 1000
+exit
+interface <PortA>
+no switchport
+vxlan uplink enable
+ip address 192.168.2.2/24
+exit
+interface <PortD>
+switchport mode trunk
+switchport trunk allowed vlan add 10,20
+exit
+interface vlan10
+ip vrf forwarding evpn
+overlay distributed-gateway enable
+overlay host-collect enable
+ip address 192.168.10.1/24
+exit
+interface vlan20
+ip vrf forwarding evpn
+overlay distributed-gateway enable
+overlay host-collect enable
+ip address 192.168.20.1/24
+exit
+interface loopback0
+ip address 10.3.3.3/32
+exit
+interface nve0
+source loopback0
+member vni 10
+member vni 20
+member vni 1000 associate-vrf
+exit
+overlay
+vlan 10 vni 10
+vlan 20 vni 20
+exit
+evpn
+vni 10
+rd 10:3
+route-target both 10:10
+route-target export 1000:1000
+vni 20
+rd 20:3
+route-target both 20:20
+route-target export 1000:1000
+exit
+exit
+router bgp 100 view test1
+bgp router-id 10.3.3.3
+neighbor 10.2.2.2 remote-as 100
+neighbor 10.2.2.2 update-source loopback0
+address-family ipv4
+neighbor 10.2.2.2 activate
+exit-address-family
+address-family l2vpn evpn
+neighbor 10.2.2.2 activate
+neighbor 10.2.2.2 send-community both
+exit-address-family
+exit
+ip route 10.1.1.1/32 192.168.2.1
+ip route 10.2.2.2/32 192.168.2.1
+end
+```
+
+DUTB：
 
 ```text
 clear bgp view test1 *
 ```
 
-DUTA：
-
-```text
-clear bgp view test2 *
-```
-
-DUTB：
-
-```text
-configure terminal
-router bgp 100 view test1
-no neighbor 1.1.1.1 fall-over bfd
-end
-```
-
 **触发与等待**
 
-- DUTA：轮询 `show interface <PortA>`，回显应包含 `Interface current state: UP`；超时 30 秒。
-- DUTA：轮询 `show interface <PortC>`，回显应包含 `Interface current state: UP`；超时 30 秒。
-- DUTB：轮询 `show interface <PortA>`，回显应包含 `Interface current state: UP`；超时 30 秒。
-- DUTB：轮询 `show interface <PortC>`，回显应包含 `Interface current state: UP`；超时 30 秒。
-- DUTA：轮询 `show ip bgp view test1 neighbors`，回显应包含 `BGP state = Established`；超时 30 秒。
-- DUTA：轮询 `show ip bgp view test2 neighbors`，回显应包含 `BGP state = Established`；超时 30 秒。
-- DUTA：轮询 `show bfd session detail`，回显应包含 `Session State : Up`；超时 30 秒。
-- DUTB：轮询 `show bfd session detail`，回显应包含 `Session State : Up`；超时 30 秒。
+- 固定等待 25 秒；等待依据见脚本注释。
+- 固定等待 5 秒；等待依据见脚本注释。
+- DUTD：轮询 `show ip route vrf evpn`，回显应匹配正则 `/B.*?192.168.10.100/32/`；超时 60 秒。
 **观测与预期**
 
-- DUTA：执行 `show ip bgp neighbors 1.1.1.2`，回显应包含 `BGP state = Idle`。
-- DUTA：执行 `show ip bgp neighbors 2.2.2.2`，回显应包含 `BGP state = Established`。
+- DUTA：执行 `ping 192.168.10.1`，回显应包含 ` 0% packet loss`。
+- DUTB：执行 `show ip arp vrf evpn`，回显应匹配正则 `/192.168.10.100.*?<DeviceARouteMac>/`。
 
 **清理**
 
@@ -211,14 +346,11 @@ DUTA：
 
 ```text
 configure terminal
+vlan database
+no vlan 10
+exit
 interface <PortA>
-switchport
-exit
-interface <PortC>
-switchport
-exit
-no router bgp 100 view test1
-no router bgp 200 view test2
+switchport mode access
 end
 ```
 
@@ -226,14 +358,72 @@ DUTB：
 
 ```text
 configure terminal
+no router bgp 100 view test1
+no evpn
+no ip vrf evpn
+no ip route 10.2.2.2/32
+no ip route 10.3.3.3/32
+no interface loopback0
+no interface nve0
+overlay
+no vlan 10 vni
+exit
+vlan database
+no vlan 10
+exit
+interface <PortB>
+switchport
+vxlan uplink disable
+exit
+interface <PortA>
+switchport mode access
+exit
+end
+```
+
+DUTC：
+
+```text
+configure terminal
+no router bgp 100 view test1
+no evpn
+no interface loopback0
+interface <PortB>
+switchport
+vxlan uplink disable
+exit
 interface <PortA>
 switchport
+vxlan uplink disable
 exit
-interface <PortC>
-switchport
-exit
+no ip route 10.1.1.1/32
+no ip route 10.3.3.3/32
+end
+```
+
+DUTD：
+
+```text
+configure terminal
 no router bgp 100 view test1
-no router bgp 200 view test2
+no evpn
+no ip vrf evpn
+no interface loopback0
+no interface nve0
+no ip route 10.1.1.1/32
+no ip route 10.2.2.2/32
+overlay
+no vlan 10 vni
+no vlan 20 vni
+vlan database
+no vlan 10,20
+exit
+interface <PortA>
+switchport
+vxlan uplink disable
+exit
+interface <PortD>
+switchport mode access
 end
 ```
 
@@ -275,4 +465,4 @@ show ip ospf neighbor
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0210` | | | |
+| `0230` | | | |

@@ -25,7 +25,7 @@ afterAll(async () => {
  *                          +--------+                   +--------+
  *
  */
-test("测试BGP多实例 Network 通告路由 只在自身实例中生效", async () => {
+test("测试BGP多实例 接收的路由只出现在自身的路由表中", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
     `interface ${Port.A}`,
@@ -101,15 +101,15 @@ test("测试BGP多实例 Network 通告路由 只在自身实例中生效", asyn
 
   testHelper.sleep(10 * 1000);
 
-  testHelper.ReadyCheckDutA(
+  testHelper.ReadyCheckDutB(
     "show ip bgp view test1",
-    new RegExp("\\*> 10.10.10.0\\/24"),
+    new RegExp("\\*>i10.10.10.0\\/24"),
     30 * 1000,
   );
 
-  testHelper.ExecRetMatchDutA(
+  testHelper.ExecRetMatchDutB(
     "show ip bgp view test2",
-    new RegExp("\\*> 10.10.10.0\\/24"),
+    new RegExp("\\*>i10.10.10.0\\/24"),
     true,
   );
 

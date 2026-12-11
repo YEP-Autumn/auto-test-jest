@@ -27,7 +27,7 @@ afterAll(async () => {
  *                               StreamPort.B <=> PortD--|  DUTC  |--PortB
  *                                                       +--------+
  */
-test("测试BGP多实例Next-hop功能", async () => {
+test("测试BGP多实例配置邻居default-originate功能", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
     `interface ${Port.A}`,
@@ -77,7 +77,7 @@ test("测试BGP多实例Next-hop功能", async () => {
     "exit",
     "router bgp 200 view test2",
     "neighbor 2.2.2.1 remote-as 200",
-    "neighbor 2.2.2.1 next-hop-self",
+    "neighbor 2.2.2.1 default-originate",
     "neighbor 3.3.3.1 remote-as 300",
     "exit",
     "end",
@@ -139,7 +139,7 @@ test("测试BGP多实例Next-hop功能", async () => {
 
   testHelper.ReadyCheckDutA(
     "show ip route",
-    new RegExp("B.*?1.2.3.0\\/24 \\[200\\/0\\] via 2.2.2.2"),
+    new RegExp("B\\*.*?0.0.0.0\\/0 \\[200\\/0\\] via 2.2.2.2"),
     60 * 1000,
   );
 

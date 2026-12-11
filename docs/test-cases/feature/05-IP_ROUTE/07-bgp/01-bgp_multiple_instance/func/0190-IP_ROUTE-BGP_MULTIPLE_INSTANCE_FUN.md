@@ -1,4 +1,4 @@
-# 测试BGP多实例VPNv4地址族
+# 测试bgp多实例 ebgp underlay 叠加 ibgp evpn路由
 
 > 本文依据 `docs/spec/test-case-template.md` 编写，覆盖本脚本的测试用例；文档中的子用例与脚本中的 `test()` 一一对应。
 > 本脚本的测试用例共用公共拓扑、预置条件与判定口径；各子用例仅描述配置、触发、观测与清理差异。
@@ -7,12 +7,12 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0190 | 测试BGP多实例VPNv4地址族 | `0190-IP_ROUTE-BGP_MULTIPLE_INSTANCE_FUN.test.ts` | P1 / 功能 | |
+| 0190 | 测试bgp多实例 ebgp underlay 叠加 ibgp evpn路由 | `0190-IP_ROUTE-BGP_MULTIPLE_INSTANCE_FUN.test.ts` | P1 / 功能 | |
 
 ## 1. 基本信息（用例）
 
 - 用例编号：`0190`
-- 用例标题：测试BGP多实例VPNv4地址族
+- 用例标题：测试bgp多实例 ebgp underlay 叠加 ibgp evpn路由
 - 所属特性 / 分组：`05-IP_ROUTE` / `BGP配置` / `BGP多实例`
 - 级别 / 类型：P1 / 功能
 - 执行方式：手工 / 自动化脚本
@@ -34,7 +34,7 @@
 
 | 项 | 要求 | 说明 |
 | --- | --- | --- |
-| 设备 profile | `mpls` | 确认特性可用范围 |
+| 设备 profile | `default` | 确认特性可用范围 |
 | License / 单板 | 支持BGP多实例相关命令 | 确认功能授权与端口能力 |
 | 端口形态 | 至少 4 个可配置接口 | 确认接口类型与数量 |
 | 测试仪端口 | StreamPort.A / StreamPort.B | 确认流量收发端口可用 |
@@ -46,16 +46,18 @@
 
 脚本注释中给出的拓扑如下。执行前按对应拓扑完成设备与测试仪连线。
 
-### 2.3 拓扑 3
+### 2.2 拓扑 2
 
 ```text
-   +--------+                   +--------+
-   |  DUTA  |--PortA <=> PortA--|  DUTB  |--PortB
-   +--------+                   +--------+    |
-                                              |
-   +--------+                   +--------+    |
-   |  DUTD  |--PortA <=> PortA--|  DUTC  |--PortB
-   +--------+                   +--------+
+                         +--------+                   +--------+
+                         |        |--PortA <=> PortA--|        |
+ StreamPort.A <=> PortD--|  DUTA  |                   |  DUTB  |--PortB
+                         |        |--PortC <=> PortC--|        |    |
+                         +--------+                   +--------+    |
+                                                                    |
+                                                      +--------+    |
+                              StreamPort.B <=> PortD--|  DUTC  |--PortB
+                                                      +--------+
 ```
 
 适用用例：0190
@@ -99,7 +101,7 @@
 > 命令中的 `<PortA>` 至 `<PortD>` 为逻辑端口名，执行前替换为实际接口名。
 > 观测面说明见 `test-case-template.md` 附录 A；判定标准与常用定时器见附录 B。
 
-### 4.19 用例 0190：测试BGP多实例VPNv4地址族
+### 4.20 用例 0190：测试bgp多实例 ebgp underlay 叠加 ibgp evpn路由
 
 - 级别 / 类型：P1 / 功能
 - 预估耗时：约 2 分钟
@@ -112,24 +114,27 @@
 | 1 | 配置 | DUTA |
 | 2 | 配置 | DUTB |
 | 3 | 配置 | DUTC |
-| 4 | 配置 | DUTD |
-| 5 | 固定等待 | — |
+| 4 | 等待就绪 | DUTA |
+| 5 | 等待就绪 | DUTA |
 | 6 | 等待就绪 | DUTB |
-| 7 | 等待就绪 | DUTC |
-| 8 | 配置 | DUTB |
-| 9 | 配置 | DUTC |
-| 10 | 配置 | DUTB |
-| 11 | 配置 | DUTC |
-| 12 | 等待就绪 | DUTA |
-| 13 | 等待就绪 | DUTD |
+| 7 | 等待就绪 | DUTB |
+| 8 | 等待就绪 | DUTB |
+| 9 | 等待就绪 | DUTC |
+| 10 | 配置 | DUTA |
+| 11 | 配置 | DUTB |
+| 12 | 配置 | DUTC |
+| 13 | 等待就绪 | DUTA |
 | 14 | 等待就绪 | DUTB |
-| 15 | 等待就绪 | DUTC |
-| 16 | 观测 | DUTA |
-| 17 | 观测 | DUTD |
-| 18 | 清理 | DUTA |
-| 19 | 清理 | DUTB |
-| 20 | 清理 | DUTC |
-| 21 | 清理 | DUTD |
+| 15 | 配置 | DUTA |
+| 16 | 配置 | DUTC |
+| 17 | 等待就绪 | DUTA |
+| 18 | 等待就绪 | DUTC |
+| 19 | 固定等待 | — |
+| 20 | 观测 | DUTA |
+| 21 | 观测 | DUTC |
+| 22 | 清理 | DUTA |
+| 23 | 清理 | DUTB |
+| 24 | 清理 | DUTC |
 
 **配置**
 
@@ -137,175 +142,158 @@ DUTA：
 
 ```text
 configure terminal
+ip vrf v1
+rd 1000:1
+route-target both 100:1000 evpn
+vxlan vni 1000
+exit
 interface <PortA>
 no switchport
+vxlan uplink enable
+ip address 1.1.1.1/24
+exit
+interface loopback0
+ip address 10.10.10.10/32
+exit
+interface loopback1
+ip vrf forwarding v1
+ip address 10.1.1.1/32
+exit
+interface nve0
+source eth-0-1
+member vni 1000 associate-vrf
+exit
+evpn
+exit
+router bgp 65001
+neighbor 1.1.1.2 remote-as 65000
+network 1.1.1.0 mask 255.255.255.0
+network 10.10.10.10 mask 255.255.255.255
+exit
+router bgp 64512 view 64512
+neighbor 11.11.11.11 remote-as 64512
+neighbor 11.11.11.11 update-source loopback0
+address-family l2vpn evpn
+neighbor 11.11.11.11 activate
+neighbor 11.11.11.11 send-community both
+exit-address-family
+address-family ipv4 vrf v1
+advertise l2vpn evpn
+redistribute connected
+exit-address-family
+end
+```
+
+DUTB：
+
+```text
+configure terminal
+interface <PortA>
+no switchport
+ip address 1.1.1.2/24
+exit
+interface <PortB>
+no switchport
+ip address 2.2.2.2/24
+exit
+router bgp 65000
+neighbor 1.1.1.1 remote-as 65001
+neighbor 2.2.2.1 remote-as 65002
+end
+```
+
+DUTC：
+
+```text
+configure terminal
+ip vrf v1
+rd 1000:2
+route-target both 100:1000 evpn
+vxlan vni 1000
+exit
+interface <PortB>
+no switchport
+vxlan uplink enable
 ip address 2.2.2.1/24
 exit
 interface loopback0
-ip address 4.4.4.4/32
+ip address 11.11.11.11/32
 exit
-router rip
-network 2.2.2.0/24
+interface loopback1
+ip vrf forwarding v1
+ip address 11.1.1.1/32
+exit
+interface nve0
+source eth-0-2
+member vni 1000 associate-vrf
+exit
+evpn
+exit
+router bgp 65002
+neighbor 2.2.2.2 remote-as 65000
+network 2.2.2.0 mask 255.255.255.0
+network 11.11.11.11 mask 255.255.255.255
+exit
+router bgp 64512 view 64512
+neighbor 10.10.10.10 remote-as 64512
+neighbor 10.10.10.10 update-source loopback0
+address-family l2vpn evpn
+neighbor 10.10.10.10 activate
+neighbor 10.10.10.10 send-community both
+exit-address-family
+address-family ipv4 vrf v1
+advertise l2vpn evpn
 redistribute connected
 end
+```
+
+DUTA：
+
+```text
+clear ip bgp *
 ```
 
 DUTB：
 
 ```text
-configure terminal
-ip vrf vpn1
-rd 1:1
-route-target both 1:1
-exit
-interface <PortB>
-no switchport
-label-switching
-ip address 1.1.1.1/24
-enable-ldp
-exit
-interface <PortA>
-no switchport
-ip vrf forwarding vpn1
-ip address 2.2.2.2/24
-exit
-interface loopback0
-ip address 5.5.5.5/32
-exit
-router ospf
-redistribute connected
-network 1.1.1.0/24 area 0
-exit
-router rip
-address-family ipv4 vrf vpn1
-network 2.2.2.0/24
-redistribute bgp
-exit-address-family
-exit
-router bgp 1
-exit
-router bgp 2 view test
-neighbor 6.6.6.6 remote-as 2
-neighbor 6.6.6.6 update-source loopback0
-address-family vpnv4 unicast
-neighbor 6.6.6.6 activate
-neighbor 6.6.6.6 send-community both
-exit-address-family
-address-family ipv4 vrf vpn1
-redistribute connected
-redistribute rip
-exit-address-family
-exit
-router ldp
-router-id 5.5.5.5
-end
+clear ip bgp *
 ```
 
 DUTC：
 
 ```text
-configure terminal
-ip vrf vpn1
-rd 1:1
-route-target both 1:1
-exit
-interface <PortB>
-no switchport
-label-switching
-ip address 1.1.1.2/24
-enable-ldp
-exit
-interface <PortA>
-no switchport
-ip vrf forwarding vpn1
-ip address 3.3.3.3/24
-exit
-interface loopback0
-ip address 6.6.6.6/32
-exit
-router ospf
-redistribute connected
-network 1.1.1.0/24 area 0
-exit
-router rip
-address-family ipv4 vrf vpn1
-network 3.3.3.0/24
-redistribute bgp
-exit-address-family
-exit
-router bgp 1
-exit
-router bgp 2 view test
-neighbor 5.5.5.5 remote-as 2
-neighbor 5.5.5.5 update-source loopback0
-address-family vpnv4 unicast
-neighbor 5.5.5.5 activate
-neighbor 5.5.5.5 send-community both
-exit-address-family
-address-family ipv4 vrf vpn1
-redistribute connected
-redistribute rip
-exit-address-family
-exit
-router ldp
-router-id 6.6.6.6
-end
+clear ip bgp *
 ```
 
-DUTD：
+DUTA：
 
 ```text
-configure terminal
-interface <PortA>
-no switchport
-ip address 3.3.3.4/24
-exit
-interface loopback0
-ip address 7.7.7.7/32
-exit
-router rip
-network 3.3.3.0/24
-redistribute connected
-end
-```
-
-DUTB：
-
-```text
-clear bgp view test *
+clear bgp view 64512 *
 ```
 
 DUTC：
 
 ```text
-clear bgp view test *
-```
-
-DUTB：
-
-```text
-clear ldp session *
-```
-
-DUTC：
-
-```text
-clear ldp session *
+clear bgp view 64512 *
 ```
 
 **触发与等待**
 
-- 固定等待 30 秒；等待依据见脚本注释。
-- DUTB：轮询 `show ip route`，回显应包含 `O E2     6.6.6.6/32`；超时 60 秒。
-- DUTC：轮询 `show ip route`，回显应包含 `O E2     5.5.5.5/32`；超时 60 秒。
-- DUTA：轮询 `show ip route`，回显应匹配正则 `/R.*?7.7.7.7/32/`；超时 120 秒。
-- DUTD：轮询 `show ip route`，回显应匹配正则 `/R.*?4.4.4.4/32/`；超时 120 秒。
-- DUTB：轮询 `show ldp session`，回显应包含 `OPERATIONAL`；超时 120 秒。
-- DUTC：轮询 `show ldp session`，回显应包含 `OPERATIONAL`；超时 120 秒。
+- DUTA：轮询 `show interface <PortA>`，回显应包含 `Interface current state: UP`；超时 30 秒。
+- DUTA：轮询 `show interface <PortC>`，回显应包含 `Interface current state: UP`；超时 30 秒。
+- DUTB：轮询 `show interface <PortA>`，回显应包含 `Interface current state: UP`；超时 30 秒。
+- DUTB：轮询 `show interface <PortC>`，回显应包含 `Interface current state: UP`；超时 30 秒。
+- DUTB：轮询 `show interface <PortB>`，回显应包含 `Interface current state: UP`；超时 30 秒。
+- DUTC：轮询 `show interface <PortB>`，回显应包含 `Interface current state: UP`；超时 30 秒。
+- DUTA：轮询 `show ip route`，回显应匹配正则 `/B.*?11.11.11.11/32/`；超时 60 秒。
+- DUTB：轮询 `show ip route`，回显应匹配正则 `/B.*?10.10.10.10/32/`；超时 60 秒。
+- DUTA：轮询 `show ip route vrf v1`，回显应匹配正则 `/B.*?11.1.1.1/32/`；超时 60 秒。
+- DUTC：轮询 `show ip route vrf v1`，回显应匹配正则 `/B.*?10.1.1.1/32/`；超时 60 秒。
+- 固定等待 3 秒；等待依据见脚本注释。
 **观测与预期**
 
-- DUTA：执行 `ping 7.7.7.7`，回显应包含 ` 0% packet loss`。
-- DUTD：执行 `ping 4.4.4.4`，回显应包含 ` 0% packet loss`。
+- DUTA：执行 `ping vrf v1 11.1.1.1`，回显应包含 ` 0% packet loss`。
+- DUTC：执行 `ping vrf v1 10.1.1.1`，回显应包含 ` 0% packet loss`。
 
 **清理**
 
@@ -313,11 +301,17 @@ DUTA：
 
 ```text
 configure terminal
+no ip vrf v1
 interface <PortA>
 switchport
+vxlan uplink disable
 exit
-no interface loopback0
-no router rip
+no evpn
+no interface nve 0
+no interface loopback 0
+no interface loopback 1
+no router bgp 65001
+no router bgp 64512 view 64512
 end
 ```
 
@@ -325,20 +319,13 @@ DUTB：
 
 ```text
 configure terminal
-no ip vrf vpn1
-interface <PortB>
-switchport
-disable-ldp
-exit
 interface <PortA>
 switchport
 exit
-no interface loopback 0
-no router ospf
-no router rip
-no router bgp 1
-no router bgp 2 view test
-no router ldp
+interface <PortB>
+switchport
+exit
+no router bgp 65000
 end
 ```
 
@@ -346,32 +333,17 @@ DUTC：
 
 ```text
 configure terminal
-no ip vrf vpn1
+no ip vrf v1
 interface <PortB>
 switchport
-disable-ldp
+vxlan uplink disable
 exit
-interface <PortA>
-switchport
-exit
+no evpn
+no interface nve 0
 no interface loopback 0
-no router ospf
-no router rip
-no router bgp 1
-no router bgp 2 view test
-no router ldp
-end
-```
-
-DUTD：
-
-```text
-configure terminal
-interface <PortA>
-switchport
-exit
-no interface loopback0
-no router rip
+no interface loopback 1
+no router bgp 65002
+no router bgp 64512 view 64512
 end
 ```
 

@@ -25,31 +25,21 @@ afterAll(async () => {
  *                          +--------+                   +--------+
  *
  */
-test("测试BGP多实例绑定VRF", async () => {
+test("测试BGP多实例IPv4 Unicast地址族", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
-    "ip vrf vpn1",
-    "rd 1:1",
-    "exit",
-    "ip vrf vpn2",
-    "rd 2:2",
-    "exit",
     `interface ${Port.A}`,
     "no switchport",
-    "ip vrf forwarding vpn1",
     "ip address 1.1.1.1/24",
     "exit",
     `interface ${Port.C}`,
     "no switchport",
-    "ip vrf forwarding vpn2",
     "ip address 2.2.2.1/24",
     "exit",
     "router bgp 100 view test1",
-    "address-family ipv4 vrf vpn1",
     "neighbor 1.1.1.2 remote-as 100",
     "exit",
     "router bgp 200 view test2",
-    "address-family ipv4 vrf vpn2",
     "neighbor 2.2.2.2 remote-as 200",
     "end",
   ]);
@@ -93,15 +83,15 @@ test("测试BGP多实例绑定VRF", async () => {
   testHelper.ExecConfigDutA(["clear bgp view test2 *"]);
 
   testHelper.ReadyCheckDutA(
-    "show ip bgp vpnv4 vrf vpn1 neighbors",
-    "BGP state = Established",
-    1000 * 30,
+    "show ip bgp view test1 neighbors",
+    "Established",
+    30 * 1000,
   );
 
   testHelper.ReadyCheckDutA(
-    "show ip bgp vpnv4 vrf vpn2 neighbors",
-    "BGP state = Established",
-    1000 * 30,
+    "show ip bgp view test2 neighbors",
+    "Established",
+    30 * 1000,
   );
 
   testHelper.ReadyCheckDutB(
@@ -119,7 +109,7 @@ test("测试BGP多实例绑定VRF", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
     "router bgp 100 view test1",
-    "no address-family ipv4 vrf vpn1",
+    "no neighbor 1.1.1.2",
     "end",
   ]);
 
@@ -140,19 +130,13 @@ test("测试BGP多实例绑定VRF", async () => {
   testHelper.CleanConfigDutA([
     "configure terminal",
     `interface ${Port.A}`,
-    "no ip address",
-    "no ip vrf forwarding",
     "switchport",
     "exit",
     `interface ${Port.C}`,
-    "no ip address",
-    "no ip vrf forwarding",
     "switchport",
     "exit",
     "no router bgp 100 view test1",
     "no router bgp 200 view test2",
-    "no ip vrf vpn1",
-    "no ip vrf vpn2",
     "end",
   ]);
 

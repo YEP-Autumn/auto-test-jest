@@ -25,7 +25,7 @@ afterAll(async () => {
  *                          +--------+                   +--------+
  *
  */
-test("测试BGP多实例和同一设备建立连接", async () => {
+test("测试BGP多实例状态相互独立", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
     `interface ${Port.A}`,
@@ -40,7 +40,7 @@ test("测试BGP多实例和同一设备建立连接", async () => {
     "neighbor 1.1.1.2 remote-as 100",
     "exit",
     "router bgp 200 view test2",
-    "neighbor 2.2.2.2 remote-as 100",
+    "neighbor 2.2.2.2 remote-as 200",
     "end",
   ]);
 
@@ -54,8 +54,10 @@ test("测试BGP多实例和同一设备建立连接", async () => {
     "no switchport",
     "ip address 2.2.2.2/24",
     "exit",
-    "router bgp 100",
+    "router bgp 100 view test1",
     "neighbor 1.1.1.1 remote-as 100",
+    "exit",
+    "router bgp 200 view test2",
     "neighbor 2.2.2.1 remote-as 200",
     "end",
   ]);
@@ -92,6 +94,25 @@ test("测试BGP多实例和同一设备建立连接", async () => {
     1000 * 30,
   );
 
+  testHelper.ExecConfigDutB([
+    "configure terminal",
+    "router bgp 100 view test1",
+    "neighbor 1.1.1.1 shutdown",
+    "end",
+  ]);
+
+  testHelper.ReadyCheckDutA(
+    "show ip bgp view test1 neighbors",
+    "BGP state = Idle",
+    1000 * 10,
+  );
+
+  testHelper.ReadyCheckDutA(
+    "show ip bgp view test2 neighbors",
+    "BGP state = Established",
+    1000 * 10,
+  );
+
   testHelper.CleanConfigDutA([
     "configure terminal",
     `interface ${Port.A}`,
@@ -113,7 +134,8 @@ test("测试BGP多实例和同一设备建立连接", async () => {
     `interface ${Port.C}`,
     "switchport",
     "exit",
-    "no router bgp 100",
+    "no router bgp 100 view test1",
+    "no router bgp 200 view test2",
     "end",
   ]);
 

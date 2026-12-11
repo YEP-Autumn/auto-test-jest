@@ -25,7 +25,7 @@ afterAll(async () => {
  *                          +--------+                   +--------+
  *
  */
-test("测试BGP多实例 接收的路由只出现在自身的路由表中", async () => {
+test("测试BGP多实例路由引入功能只在自身实例生效", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
     `interface ${Port.A}`,
@@ -40,9 +40,11 @@ test("测试BGP多实例 接收的路由只出现在自身的路由表中", asyn
     "no switchport",
     "ip address 2.2.2.1/24",
     "exit",
+    "arp 10.10.10.10 10.10.10",
+    "ip route 100.100.100.0/24 10.10.10.10",
     "router bgp 100 view test1",
     "neighbor 1.1.1.2 remote-as 100",
-    "network 10.10.10.0/24",
+    "redistribute static",
     "exit",
     "router bgp 200 view test2",
     "neighbor 2.2.2.2 remote-as 200",
@@ -101,15 +103,27 @@ test("测试BGP多实例 接收的路由只出现在自身的路由表中", asyn
 
   testHelper.sleep(10 * 1000);
 
+  testHelper.ReadyCheckDutA(
+    "show ip bgp view test1",
+    new RegExp("\\*> 100.100.100.0\\/24"),
+    30 * 1000,
+  );
+
+  testHelper.ExecRetMatchDutA(
+    "show ip bgp view test2",
+    new RegExp("\\*> 100.100.100.0\\/24"),
+    true,
+  );
+
   testHelper.ReadyCheckDutB(
     "show ip bgp view test1",
-    new RegExp("\\*>i10.10.10.0\\/24"),
+    new RegExp("\\*>i100.100.100.0\\/24"),
     30 * 1000,
   );
 
   testHelper.ExecRetMatchDutB(
     "show ip bgp view test2",
-    new RegExp("\\*>i10.10.10.0\\/24"),
+    new RegExp("\\*>i100.100.100.0\\/24"),
     true,
   );
 
@@ -124,6 +138,8 @@ test("测试BGP多实例 接收的路由只出现在自身的路由表中", asyn
     `interface ${Port.C}`,
     "switchport",
     "exit",
+    "no arp 10.10.10.10",
+    "no ip route 100.100.100.0/24",
     "no router bgp 100 view test1",
     "no router bgp 200 view test2",
     "end",

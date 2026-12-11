@@ -876,3 +876,9 @@
 - 对全部含 `expected_count: 0` 的 feature 文件按顶层 `test()` 分块审计，当前 0 条违规。
 - 用临时零 baseline 用例验证门禁可拦截：脚本输出 `[expectedZeroWithoutPositive] test/feature/__tmp_zero_only.test.ts`，删除临时文件后恢复通过。
 - 抽检 `03-ETHERNET/06-vlan/traffic/0020`：正向 `GreaterThan 0`、丢弃 0，实机通过。证据：`/tmp/opencode/test-runs/vlan-drop-audit.log`。
+
+### 4. 文档/脚本一致性抽检
+
+- `07-SECURITY/04-access_control_list/traffic/0020` 文档原先写“脚本无显式回显断言”，与脚本中的正向 baseline + deny 后 0 包 checker 不一致。
+- 已按脚本修正配置/观测/清理/判定与执行结果：ACL 前 10/10，ACL 后 0/0，实机通过。
+- 证据：`/tmp/opencode/test-runs/acl-traffic-0020-doc.log`。

@@ -52,7 +52,11 @@ test("支持配置 1 to 1 vlan translate", async () => {
     "end",
   ]);
 
-  testHelper.sleep(1000 * 3);
+  testHelper.ReadyCheckDutA(
+    "show vlan mapping table",
+    "raw-vlan-translate 10",
+    30_000,
+  );
 
   /**
    * StreamPort.A 发送vlan 10的报文，StreamPort.B 能够收到vlan 200的报文

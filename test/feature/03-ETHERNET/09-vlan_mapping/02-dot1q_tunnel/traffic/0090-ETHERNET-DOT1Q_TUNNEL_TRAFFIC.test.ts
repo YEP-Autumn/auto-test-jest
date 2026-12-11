@@ -49,7 +49,7 @@ test("支持Egress为指定双层VLAN ID的报文替换为单层VLAN Tag", async
     "end",
   ]);
 
-  testHelper.sleep(5000);
+  testHelper.ReadyCheckDutA("show vlan mapping table", "raw-vlan 100", 30_000);
 
   /**
    * StreamPort.B 发送vlan [100/200]报文，StreamPort.A 能够收到带vlan 111的报文

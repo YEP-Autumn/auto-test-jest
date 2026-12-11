@@ -845,6 +845,7 @@
 | `19-MPLS/.../07-mpls_load_balance/traffic/0170` | `Blocked` | `three_devices_topo_links_type_5` 只连接 DUTA PortD，PortC 未连线，agg1 只有一个可用成员。 | 补齐 DUTA PortC 链路或更换双成员拓扑。 |
 | `05-IP_ROUTE/03-ospf/02-ospf_lfa/func/0270` | `Blocked` | 当前设备/profile 下 `fast-reroute per-prefix enable` 返回 `% Invalid input`，setup 无法完成。 | 切换到支持 LFA 的 profile，或确认该镜像的 LFA 命令。 |
 | `14-IPV6_MULTICAST/05-mvr6/traffic/0010` | `Blocked` | 当前设备/profile 下 `mvr6 group ff3e::1 1` 返回 `% Specify Groups number reached profile limitation`，组表无法配置。 | 切换到支持 MVR6 group 的 profile 或释放组表资源。 |
+| `07-SECURITY/14-ip_source_guard/func/0020` | `Blocked` | 当前设备/profile 下 IPv6 source binding 容量为 0，`ip source binding ... ipv6 ...` 返回 `% The total ip source binding item is reach maximal number: 0`。 | 切换到支持 IPv6 binding 的 profile（如 `ipv6`）并重启后复测。 |
 
 > 阻塞用例保留 `test.skip`，不计入有效通过覆盖；标题不附加环境状态备注。
 
@@ -898,3 +899,5 @@
 - `07-SECURITY/13-dhcp_snooping/traffic/0020` 文档原先写“单设备 CLI、无需拓扑”，脚本实际使用 one-device 流量拓扑；已将 baseline 收紧为 10/10，并补 Snooping 后 0/0、清理命令与执行结果，实机通过。证据：`/tmp/opencode/test-runs/dhcp-snooping-0020b.log`。
 - `07-SECURITY/18-ddos/traffic/0010` 文档原先写“单设备 CLI、无需拓扑”，脚本实际使用 one-device 流量拓扑与 `show ip-intercept statistics` 计数器增量；已补拓扑、配置、发送 300 个 ICMP 后的计数增量观测、清理命令与执行结果，实机通过。证据：`/tmp/opencode/test-runs/ddos-0010.log`。
 - 安全 traffic 文档已完成一轮扫描：20 份 traffic 文档均不再出现“无显式断言/无需拓扑/查询型”等泛化描述。另抽检 `07-SECURITY/14-ip_source_guard/func/0010` 的待执行状态并实机运行，文档结果更新为 Pass。证据：`/tmp/opencode/test-runs/ipsg-func-0010.log`。
+- `07-SECURITY/14-ip_source_guard/func/0020` 实机执行发现 IPv6 source binding 容量为 0，命令被拒绝；已标记 `test.skip`/`Blocked` 并记录恢复条件。证据：`/tmp/opencode/test-runs/ipsg-func-0020.log`。
+- `07-SECURITY/17-port_isolation/func/0010` 实机通过，文档从待执行更新为 Pass，并修正结果表编号。证据：`/tmp/opencode/test-runs/port-isolation-func-0010.log`。

@@ -6,7 +6,7 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0020 | IP Source Guard 支持 IPv6 绑定表项 | `0020-SECURITY-IP_SOURCE_GUARD_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0020 | IP Source Guard 支持 IPv6 绑定表项 | `0020-SECURITY-IP_SOURCE_GUARD_FUN.test.ts` | P1 / 功能 | `Blocked` |
 
 ## 1. 基本信息
 
@@ -80,6 +80,10 @@ end
 - 所有观测项均满足预期，脚本 `testHelper.result()` 为 true。
 - 清理完成后无本用例残留配置。
 
+> 执行状态：`Blocked`。当前设备/profile 下 IPv6 source binding 容量为 0，
+> `ip source binding ... ipv6 ...` 返回 `% The total ip source binding item is reach maximal number: 0`。
+> 脚本中已标记 `test.skip`，待切换支持 IPv6 binding 的 profile 并重启后复测。
+
 ## 5. 清理与恢复
 
 DUTA：
@@ -102,13 +106,13 @@ end
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-11 |
+| 结论 | `Blocked` |
+| 实际观测 | `ip source binding ... ipv6 ...` 返回 `% The total ip source binding item is reach maximal number: 0`，IPv6 绑定表容量为 0。 |
+| 证据 | `/tmp/opencode/test-runs/ipsg-func-0020.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0030` | | | |
+| `0020` | `Blocked` | IPv6 绑定表容量为 0，命令被拒绝 | `/tmp/opencode/test-runs/ipsg-func-0020.log` |
 

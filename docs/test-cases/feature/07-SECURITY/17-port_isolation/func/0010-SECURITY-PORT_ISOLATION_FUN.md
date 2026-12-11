@@ -6,7 +6,7 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0010 | 端口隔离支持 all 模式与隔离组划分 | `0010-SECURITY-PORT_ISOLATION_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | 端口隔离支持 all 模式与隔离组划分 | `0010-SECURITY-PORT_ISOLATION_FUN.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
@@ -102,13 +102,13 @@ end
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-11 |
+| 结论 | `Pass` |
+| 实际观测 | all 模式与隔离组划分配置成功，运行配置符合预期。 |
+| 证据 | `/tmp/opencode/test-runs/port-isolation-func-0010.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0030` | | | |
+| `0010` | `Pass` | all 模式与隔离组划分配置成功 | `/tmp/opencode/test-runs/port-isolation-func-0010.log` |
 

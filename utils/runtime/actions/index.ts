@@ -30,7 +30,7 @@ import {
   type PacketModifierParam,
   type PacketTransmitModeParam,
 } from "../../domain/packet/types";
-import { PacketBuilder } from "../../domain/packet";
+import { FieldType, PacketBuilder } from "../../domain/packet";
 import type { StreamPort } from "../../domain/traffic/stream-port";
 import { Dut } from "../../adapters/device/dut";
 
@@ -435,6 +435,32 @@ export class PacketChecker implements Actuator {
     return false;
   }
 
+  /**
+   * 校验指定协议层的数量是否与期望报文一致。
+   * 未配置 exact_layer_types 时恒为 true，保持原有的子序列匹配语义。
+   *
+   * 用于区分“只有一层 VLAN”和 QinQ：默认子序列匹配会忽略多余的 VLAN 层，
+   * 配置 [FieldType.VLAN] 后，期望报文写几层 VLAN，实际报文就必须有几层。
+   */
+  private layerCountsMatch(
+    expectedFields: any[],
+    actualFields: any[],
+  ): boolean {
+    if (!this.param.exact_layer_types?.length) return true;
+
+    for (const type of this.param.exact_layer_types) {
+      const expectedCount = expectedFields.filter((l) => l.type === type).length;
+      const actualCount = actualFields.filter((l) => l.type === type).length;
+      if (expectedCount !== actualCount) {
+        console.log(
+          `[mismatch] layer count ${FieldType[type]}: expected=${expectedCount}, actual=${actualCount}`,
+        );
+        return false;
+      }
+    }
+    return true;
+  }
+
   async start(session: TrafficSession): Promise<boolean> {
     let result;
     const captureStarted = session.wasCaptureStarted(this.param.port);
@@ -478,6 +504,7 @@ export class PacketChecker implements Actuator {
       const packet = result[i];
       if (
         packet.layers &&
+        this.layerCountsMatch(expectedFields, packet.layers) &&
         this.fieldListMatches(expectedFields, packet.layers)
       ) {
         matchCount++;
@@ -685,4 +712,11 @@ export interface PacketCheckParam {
    * 用于“setup 只要求抓到报文，性能阈值由独立断言判定”的场景。
    */
   onCount?: (count: number) => void;
+  /**
+   * 可选：对这些协议层做“数量严格相等”校验。
+   * 默认不校验，仍按有序子序列匹配（实际报文允许有额外层）。
+   * 例：[FieldType.VLAN] 表示期望报文和抓包报文的 VLAN 层数必须一致，
+   * 期望只写一层 VLAN 时，QinQ 报文不再命中。
+   */
+  exact_layer_types?: FieldType[];
 }

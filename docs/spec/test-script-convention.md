@@ -199,7 +199,7 @@ testHelper.ReadyCheckDutB(
 **`addPktChecker` 会自动执行 `startCapture`/`stopCapture`**，通常由该动作完成抓包起止。
 
 ```ts
-import { PacketBuilder, StreamPort, TransmitMode } from "@/utils";
+import { FieldType, PacketBuilder, StreamPort, TransmitMode } from "@/utils";
 
 testHelper.startCapture(StreamPort.B);
 
@@ -231,6 +231,9 @@ testHelper.addPktChecker({
   用 `BurstGapUnit` / `BurstRateUnit` 枚举。
 - 计数用数字精确值，或 `GreaterThan(n)` / `LessThan(n)` / `EqualTo(n)`。
 - 先 `startCapture` 再 `addPktSender` 再 `addPktChecker`，顺序即抓包/发包的实际时序。
+- `addPktChecker` 默认按“有序子序列”匹配：实际报文可以比期望多出协议层，例如单层 VLAN
+  期望也会命中 QinQ。需要严格限制某类层的数量时传 `exact_layer_types`，例如
+  `exact_layer_types: [FieldType.VLAN]` 表示实际 VLAN 层数必须与期望报文一致。
 - 需要在发包之间用回显确认时，可在两条流量发送动作之间插入 `ExecRetMatchDutX` / `ReadyCheckDutX`。
 
 ---

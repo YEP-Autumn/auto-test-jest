@@ -22,6 +22,7 @@ export * from "./runtime/test-helper";
 export { StreamPort } from "./domain/traffic/stream-port";
 export type { TrafficPortId } from "./domain/traffic/stream-port";
 export { PacketBuilder } from "./domain/packet/model";
+export { FieldType } from "./domain/packet/model";
 export type { PacketLayer, PacketSpec } from "./domain/packet/model";
 export { TransmitMode } from "./domain/packet/types";
 export type { TransmitHandle } from "./contracts/traffic-backend";

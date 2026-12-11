@@ -306,6 +306,23 @@ test("DUTA 配置 VLAN 100 后，DUTB 能收到带 VLAN 100 的报文", async ()
 });
 ```
 
+**报文匹配语义**：`addPktChecker` 默认按“有序子序列”匹配——期望的层按顺序出现在实际报文中即可，实际报文可以多出层。因此只写一层 VLAN 的 checker 也会命中 QinQ 报文（多出的 VLAN 会被跳过）。如需严格限制某类层的数量，可传 `exact_layer_types`：
+
+```ts
+import { FieldType, PacketBuilder } from "@/utils";
+
+t.addPktChecker({
+  port: StreamPort.B,
+  packet: new PacketBuilder()
+    .setEthernet({ type: 0x8100 })
+    .setVLAN({ vlan: 100, type: 0x0800 })
+    .setIPv4({ src: "2.2.2.2", dst: "1.1.1.1" }),
+  expected_count: 10,
+  // 期望报文和实际报文的 VLAN 层数必须一致：单层 VLAN 期望不再命中 QinQ
+  exact_layer_types: [FieldType.VLAN],
+});
+```
+
 ### TestHelper API
 
 所有动作方法都返回 `this`，可链式调用，最后统一 `await t.startTest()`。

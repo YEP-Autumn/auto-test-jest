@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0010 | 配置周期时间段后 show time-range 显示周期规则 | `0010-SECURITY-TIME_RANGE_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | 配置周期时间段后 show time-range 显示周期规则 | `0010-SECURITY-TIME_RANGE_FUN.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0010`
 - 用例标题：配置周期时间段后 show time-range 显示周期规则
-- 所属特性 / 分组：`07-SECURITY` / `03-time_range`
+- 所属特性 / 分组：`07-SECURITY` / `03-time_range/func`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0010-SECURITY-TIME_RANGE_FUN.test.ts`
@@ -98,13 +98,13 @@ end
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-11 |
+| 结论 | `Pass` |
+| 实际观测 | `show time-range` 包含 `time-range tr1` 与 `periodic 08:00 daily to 18:00`。 |
+| 证据 | `/tmp/opencode/test-runs/time-range-func-0010.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0010` | | | |
+| `0010` | `Pass` | 周期时间段显示正确 | `/tmp/opencode/test-runs/time-range-func-0010.log` |
 

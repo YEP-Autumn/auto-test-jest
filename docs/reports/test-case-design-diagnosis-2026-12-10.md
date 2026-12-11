@@ -897,3 +897,4 @@
 - `07-SECURITY/05-extended_access_control_list/traffic/0010` 文档原先写“单设备 CLI、无需拓扑”，脚本实际使用 one-device 流量拓扑；已补 ACL 前 10/10、deny 后 0/0 观测、清理命令与执行结果，实机通过。证据：`/tmp/opencode/test-runs/ext-acl-0010.log`。
 - `07-SECURITY/13-dhcp_snooping/traffic/0020` 文档原先写“单设备 CLI、无需拓扑”，脚本实际使用 one-device 流量拓扑；已将 baseline 收紧为 10/10，并补 Snooping 后 0/0、清理命令与执行结果，实机通过。证据：`/tmp/opencode/test-runs/dhcp-snooping-0020b.log`。
 - `07-SECURITY/18-ddos/traffic/0010` 文档原先写“单设备 CLI、无需拓扑”，脚本实际使用 one-device 流量拓扑与 `show ip-intercept statistics` 计数器增量；已补拓扑、配置、发送 300 个 ICMP 后的计数增量观测、清理命令与执行结果，实机通过。证据：`/tmp/opencode/test-runs/ddos-0010.log`。
+- 安全 traffic 文档已完成一轮扫描：20 份 traffic 文档均不再出现“无显式断言/无需拓扑/查询型”等泛化描述。另抽检 `07-SECURITY/14-ip_source_guard/func/0010` 的待执行状态并实机运行，文档结果更新为 Pass。证据：`/tmp/opencode/test-runs/ipsg-func-0010.log`。

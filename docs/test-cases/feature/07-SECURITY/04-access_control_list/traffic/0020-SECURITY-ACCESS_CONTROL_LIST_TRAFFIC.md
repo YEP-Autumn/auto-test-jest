@@ -6,7 +6,7 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0020 | ACL deny 规则命中后 IPv4 流量被丢弃 | `0020-SECURITY-ACCESS_CONTROL_LIST_TRAFFIC.test.ts` | P1 / 功能 | 待执行 |
+| 0020 | ACL deny 规则命中后 IPv4 流量被丢弃 | `0020-SECURITY-ACCESS_CONTROL_LIST_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
@@ -58,7 +58,10 @@
 
 ## 4. 测试步骤与预期结果
 
-### 4.1 配置
+### 4.1 配置 / 操作
+
+1. 正向 baseline：不配置 ACL，先让 `StreamPort.A -> PortA -> DUTA -> PortB -> StreamPort.B` 的二层路径转发同一报文。
+2. 再下发 deny ACL：
 
 DUTA：
 
@@ -74,16 +77,18 @@ end
 
 ### 4.2 等待
 
-无显式等待，命令返回后直接观测。
+无固定等待；报文以 `STEP` 模式发送 10 个，发送完成后由 checker 停止抓包并计数。
 
 ### 4.3 观测与预期
 
-- 脚本无显式回显断言，以命令执行成功为判定。
+- 正向 baseline：`StreamPort.B` 必须捕获到全部 10 个报文（`expected_count: 10`）。
+- 下发 deny ACL 后：同一报文再次发送 10 个，`StreamPort.B` 捕获数必须为 0。
+- 若正向 baseline 不是 10，则判定失败，不能把“未抓到包”当作 ACL 丢弃。
 
 ### 4.4 判定标准
 
 - 所有配置命令被接受，无 `% Invalid input`、`% Incomplete command` 等错误。
-- 所有观测项均满足预期，脚本 `testHelper.result()` 为 true。
+- 正向 baseline 为 10、ACL 生效后为 0，脚本 `testHelper.result()` 为 true。
 - 清理完成后无本用例残留配置。
 
 ## 5. 清理与恢复
@@ -108,13 +113,13 @@ end
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-11 |
+| 结论 | `Pass` |
+| 实际观测 | ACL 生效前捕获 10/10；ACL 生效后捕获 0/0。 |
+| 证据 | `/tmp/opencode/test-runs/acl-traffic-0020-doc.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0020` | | | |
+| `0020` | `Pass` | 正向 10/10，deny 后 0/0 | `/tmp/opencode/test-runs/acl-traffic-0020-doc.log` |
 

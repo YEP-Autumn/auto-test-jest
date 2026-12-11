@@ -36,6 +36,7 @@ afterAll(async () => {
 test("ERPS 主链路故障后保护端口放开并继续转发流量", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
+    "no ip igmp snooping",
     "vlan database",
     "vlan 100",
     "exit",

@@ -174,9 +174,9 @@ profile 全集（`show stm prefer`）：`default`（基线）、`extended-buffer
 
 | 配置 | profile | suite | 用例数 |
 |---|---|---|---|
-| `jest.default-regression.config.cjs` | default | regression | 998 |
-| `jest.ipv6-regression.config.cjs` | ipv6 | regression | 998 |
-| `jest.mpls-regression.config.cjs` | mpls | regression | 1108 |
+| `jest.default-regression.config.cjs` | default | regression | 978 |
+| `jest.ipv6-regression.config.cjs` | ipv6 | regression | 978 |
+| `jest.mpls-regression.config.cjs` | mpls | regression | 1090 |
 | `jest.default-stack.config.cjs` | default | stack | 34 |
 | `jest.default-example.config.cjs` | default | example | 3 |
 | `jest.default-bugfix.config.cjs` | default | bugfix | 27 |

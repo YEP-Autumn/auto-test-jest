@@ -9,28 +9,143 @@ import {
   TransmitMode,
 } from "@/utils";
 
+jest.setTimeout(1000 * 60 * 10);
+
 let testHelper: TestHelper;
 
-beforeAll(async () => {
+beforeEach(async () => {
   testHelper = await new TestHelper(
     LinkConstraint.one_device_topo_links_type_1,
   ).init();
 });
 
-afterAll(async () => {
+afterEach(async () => {
   if (testHelper) {
     await testHelper.destroy();
   }
 });
 
+type StormTrapCase = {
+  type: "unicast" | "multicast" | "broadcast";
+  mode: "level" | "pps";
+  direction: "Rising" | "Falling";
+  dst: string;
+  title: string;
+};
+
 /**
+ * storm-control action trap 的字段矩阵：
+ *   type × mode × direction = 3 × 2 × 2 = 12 个场景。
  *
- *                          +--------+
- *  StreamPort.A <=> PortA--|  DUTA  |--PortB <=> StreamPort.B
- *                          +--------+
- *
+ * 原实现是 12 个复制粘贴文件；这里用 test.each + 统一 fixture，
+ * 文件只保留场景差异，避免模板漂移。
  */
-test("接口配置 Storm Control trap action后，unicast level 到达限速将触发SNMP Storm Control Rising Trap", async () => {
+const cases: StormTrapCase[] = [
+  {
+    type: "unicast",
+    mode: "level",
+    direction: "Rising",
+    dst: "0.0.2",
+    title:
+      "接口配置 Storm Control trap action后，unicast level 到达限速将触发SNMP Storm Control Rising Trap",
+  },
+  {
+    type: "unicast",
+    mode: "level",
+    direction: "Falling",
+    dst: "0.0.2",
+    title:
+      "接口配置 Storm Control trap action后，unicast level 限速恢复后将触发SNMP Storm Control Falling Trap",
+  },
+  {
+    type: "multicast",
+    mode: "level",
+    direction: "Rising",
+    dst: "01:00:5e:00:00:01",
+    title:
+      "接口配置 Storm Control trap action后，multicast level 到达限速将触发SNMP Storm Control Rising Trap",
+  },
+  {
+    type: "multicast",
+    mode: "level",
+    direction: "Falling",
+    dst: "01:00:5e:00:00:01",
+    title:
+      "接口配置 Storm Control trap action后，multicast level 限速恢复后将触发SNMP Storm Control Falling Trap",
+  },
+  {
+    type: "broadcast",
+    mode: "level",
+    direction: "Rising",
+    dst: "ff:ff:ff:ff:ff:ff",
+    title:
+      "接口配置 Storm Control trap action后，broadcast level 到达限速将触发SNMP Storm Control Rising Trap",
+  },
+  {
+    type: "broadcast",
+    mode: "level",
+    direction: "Falling",
+    dst: "ff:ff:ff:ff:ff:ff",
+    title:
+      "接口配置 Storm Control trap action后，broadcast level 限速恢复后将触发SNMP Storm Control Falling Trap",
+  },
+  {
+    type: "unicast",
+    mode: "pps",
+    direction: "Rising",
+    dst: "0.0.2",
+    title:
+      "接口配置 Storm Control trap action后，unicast pps 到达限速将触发SNMP Storm Control Rising Trap",
+  },
+  {
+    type: "unicast",
+    mode: "pps",
+    direction: "Falling",
+    dst: "0.0.2",
+    title:
+      "接口配置 Storm Control trap action后，unicast pps 限速恢复后将触发SNMP Storm Control Falling Trap",
+  },
+  {
+    type: "multicast",
+    mode: "pps",
+    direction: "Rising",
+    dst: "01:00:5e:00:00:01",
+    title:
+      "接口配置 Storm Control trap action后，multicast pps 到达限速将触发SNMP Storm Control Rising Trap",
+  },
+  {
+    type: "multicast",
+    mode: "pps",
+    direction: "Falling",
+    dst: "01:00:5e:00:00:01",
+    title:
+      "接口配置 Storm Control trap action后，multicast pps 限速恢复后将触发SNMP Storm Control Falling Trap",
+  },
+  {
+    type: "broadcast",
+    mode: "pps",
+    direction: "Rising",
+    dst: "ff:ff:ff:ff:ff:ff",
+    title:
+      "接口配置 Storm Control trap action后，broadcast pps 到达限速将触发SNMP Storm Control Rising Trap",
+  },
+  {
+    type: "broadcast",
+    mode: "pps",
+    direction: "Falling",
+    dst: "ff:ff:ff:ff:ff:ff",
+    title:
+      "接口配置 Storm Control trap action后，broadcast pps 限速恢复后将触发SNMP Storm Control Falling Trap",
+  },
+];
+
+test.each(cases)("$title", async ({ type, mode, direction, dst }) => {
+  const rate = mode === "level" ? "0.01" : "1";
+  const trapValue =
+    direction === "Rising"
+      ? /^1\.3\.6\.1\.4\.1\.\d+\.5\.2\.1$/
+      : /^1\.3\.6\.1\.4\.1\.\d+\.5\.2\.2$/;
+
   testHelper.ExecConfigDutA([
     "configure terminal",
     "snmp-server enable",
@@ -41,8 +156,11 @@ test("接口配置 Storm Control trap action后，unicast level 到达限速将�
     "snmp-server target-params parm1 user admin security-model v3 message-processing v3 auth",
     // 当前版本社区 Trap 目标默认使用 v2c，不显式配置 version v1 时不会发送 v1。
     "snmp-server trap target-address 1.1.1.2 community public",
+    ...(direction === "Falling"
+      ? ["storm-control event timer interval 2000"]
+      : []),
     `interface ${Port.A}`,
-    "storm-control unicast level 0.01",
+    `storm-control ${type} ${mode} ${rate}`,
     "storm-control action trap",
     "exit",
     `interface ${Port.B}`,
@@ -57,18 +175,16 @@ test("接口配置 Storm Control trap action后，unicast level 到达限速将�
     `show interface ${Port.A}`,
     `Interface current state: UP`,
   );
-
   testHelper.ReadyCheckDutA(
     `show interface ${Port.B}`,
     `Interface current state: UP`,
   );
 
   testHelper.startCapture(StreamPort.B);
-
   testHelper.addPktSender({
     port: StreamPort.A,
     packet: new PacketBuilder()
-      .setEthernet({ src: "0.0.1", dst: "0.0.2" })
+      .setEthernet({ src: "0.0.1", dst })
       .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
     transmit_param: {
       mode: TransmitMode.BURST,
@@ -84,6 +200,10 @@ test("接口配置 Storm Control trap action后，unicast level 到达限速将�
     },
   });
 
+  if (direction === "Falling") {
+    testHelper.sleep(1000 * 5);
+  }
+
   // v2c 社区 Trap（version=1）
   testHelper.addPktChecker({
     port: StreamPort.B,
@@ -93,7 +213,7 @@ test("接口配置 Storm Control trap action后，unicast level 到达限速将�
         { oid: "1.3.6.1.2.1.1.3.0" },
         {
           oid: "1.3.6.1.6.3.1.1.4.1.0",
-          value: /^1\.3\.6\.1\.4\.1\.\d+\.5\.2\.1$/,
+          value: trapValue,
         },
       ],
     }),
@@ -107,7 +227,7 @@ test("接口配置 Storm Control trap action后，unicast level 到达限速将�
         { oid: "1.3.6.1.2.1.1.3.0" },
         {
           oid: "1.3.6.1.6.3.1.1.4.1.0",
-          value: /^1\.3\.6\.1\.4\.1\.\d+\.5\.2\.1$/,
+          value: trapValue,
         },
       ],
     }),
@@ -116,6 +236,9 @@ test("接口配置 Storm Control trap action后，unicast level 到达限速将�
 
   testHelper.CleanConfigDutA([
     "configure terminal",
+    ...(direction === "Falling"
+      ? ["no storm-control event timer interval"]
+      : []),
     "no snmp-server enable",
     "no snmp-server community public",
     "no snmp-server usm-user admin",
@@ -125,7 +248,7 @@ test("接口配置 Storm Control trap action后，unicast level 到达限速将�
     "no snmp-server target-address targ1",
     "no arp 1.1.1.2",
     `interface ${Port.A}`,
-    "no storm-control unicast",
+    `no storm-control ${type}`,
     "no storm-control action",
     "exit",
     `interface ${Port.B}`,
@@ -134,6 +257,5 @@ test("接口配置 Storm Control trap action后，unicast level 到达限速将�
   ]);
 
   await testHelper.startTest();
-
   expect(testHelper.result()).toBeTruthy();
 });

@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0020 | 扩展 ACL deny 规则命中后 IPv4 流量被丢弃 | `0020-SECURITY-EXTENDED_ACCESS_CONTROL_LIST_TRAFFIC.test.ts` | P1 / 功能 | 待执行 |
+| 0020 | 扩展 ACL deny 规则命中后 IPv4 流量被丢弃 | `0020-SECURITY-EXTENDED_ACCESS_CONTROL_LIST_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0020`
 - 用例标题：扩展 ACL deny 规则命中后 IPv4 流量被丢弃
-- 所属特性 / 分组：`07-SECURITY` / `05-extended_access_control_list`
+- 所属特性 / 分组：`07-SECURITY` / `05-extended_access_control_list/traffic`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0020-SECURITY-EXTENDED_ACCESS_CONTROL_LIST_TRAFFIC.test.ts`
@@ -58,7 +58,10 @@
 
 ## 4. 测试步骤与预期结果
 
-### 4.1 配置
+### 4.1 配置 / 操作
+
+1. 正向 baseline：ACL 生效前，从 StreamPort.A 发送 10 个 IPv4 报文，确认可正常转发。
+2. 下发扩展 ACL deny 规则：
 
 DUTA：
 
@@ -72,19 +75,21 @@ access-group input tc_ext_deny
 end
 ```
 
-### 4.2 等待
+### 4.2 观测与预期
 
-无显式等待，命令返回后直接观测。
+- 正向 baseline：ACL 生效前，StreamPort.B 必须捕获全部 10 个报文（`expected_count: 10`）。
+- ACL 生效后：同一报文再次发送 10 个，StreamPort.B 捕获数必须为 0。
+- 若正向 baseline 不是 10，则判定失败，不能把“未抓到包”当作 ACL 丢弃。
 
-### 4.3 观测与预期
-
-- 脚本无显式回显断言，以命令执行成功为判定。
-
-### 4.4 判定标准
+### 4.3 判定标准
 
 - 所有配置命令被接受，无 `% Invalid input`、`% Incomplete command` 等错误。
-- 所有观测项均满足预期，脚本 `testHelper.result()` 为 true。
-- 清理完成后无本用例残留配置。
+- 正向 baseline 10/10，扩展 ACL deny 生效后为 0/0。
+- 清理完成后 ACL 与接口绑定均无残留。
+
+### 4.4 补充说明
+
+- 本用例是 deny 数据面行为验证，不等同于 CLI 配置回显检查。
 
 ## 5. 清理与恢复
 
@@ -108,13 +113,13 @@ end
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-11 |
+| 结论 | `Pass` |
+| 实际观测 | 扩展 ACL 生效前捕获 10/10；deny 生效后捕获 0/0。 |
+| 证据 | `/tmp/opencode/test-runs/ext-acl-0020.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0020` | | | |
+| `0020` | `Pass` | 正向 10/10，deny 后 0/0 | `/tmp/opencode/test-runs/ext-acl-0020.log` |
 

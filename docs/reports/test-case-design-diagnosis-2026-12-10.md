@@ -893,3 +893,4 @@
 - `07-SECURITY/20-port_block/traffic/0020` 文档原先写“单设备 CLI、无需拓扑”，脚本实际使用 one-device 流量拓扑；已将 baseline 收紧为 10/10，并补 port-block 后 0/0、清理命令与执行结果，实机通过。证据：`/tmp/opencode/test-runs/port-block-0020.log`。
 - `07-SECURITY/04-access_control_list/traffic/0030` 文档原先写“脚本无显式回显断言”，实际脚本有 permit 后 10/10 报文 checker；已修正观测、判定与执行结果，实机通过。证据：`/tmp/opencode/test-runs/acl-0030.log`。
 - `07-SECURITY/05-extended_access_control_list/traffic/0030` 文档存在同样问题；已补扩展 ACL permit 后 10/10 报文观测、判定与执行结果，实机通过。证据：`/tmp/opencode/test-runs/ext-acl-0030.log`。
+- `07-SECURITY/05-extended_access_control_list/traffic/0020` 文档原先写“脚本无显式回显断言”，实际脚本有 ACL 前 10/10、deny 后 0/0 checker；已收紧 baseline 并修正观测、判定与执行结果，实机通过。证据：`/tmp/opencode/test-runs/ext-acl-0020.log`。

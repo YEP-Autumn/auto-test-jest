@@ -1,5 +1,4 @@
 import {
-  GreaterThan,
   LinkConstraint,
   PacketBuilder,
   Port,
@@ -49,7 +48,8 @@ test("扩展 ACL deny 规则命中后 IPv4 流量被丢弃", async () => {
   testHelper.addPktChecker({
     port: StreamPort.B,
     packet,
-    expected_count: GreaterThan(0),
+    // 正向 baseline 必须收到全部 10 个报文，避免“未抓到包”被误判为 ACL 丢弃。
+    expected_count: 10,
   });
 
   testHelper.ExecConfigDutA([

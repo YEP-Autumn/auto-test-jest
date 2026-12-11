@@ -12,9 +12,9 @@
 
 - 用例编号：`0010`
 - 用例标题：time-range + ACL + QoS 组合命中后重标记并转发
-- 所属特性 / 分组：`07-SECURITY` / `03-time_range/cli`
+- 所属特性 / 分组：`07-SECURITY` / `03-time_range/traffic`
 - 级别 / 类型：P1 / 功能
-- 关联功能点：`F-SEC-SECURITY_TIME_RANGE_CLI-0030`（07-SECURITY/03-time_range/cli）
+- 关联功能点：time-range + ACL + QoS 组合重标记与转发
 - 关联脚本：`0010-SECURITY-TIME_RANGE_TRAFFIC.test.ts`
 
 ### 1.1 标准依据
@@ -34,7 +34,14 @@
 
 ## 2. 组网与拓扑
 
-单设备 CLI 用例，无需额外拓扑；设备通过管理网或带内口登录。
+```text
+ *
+ *                          +--------+
+ *  StreamPort.A <=> PortA--|  DUTA  |--PortB <=> StreamPort.B
+ *                          +--------+
+```
+
+单设备流量用例：StreamPort.A 发流，StreamPort.B 抓包并校验 DSCP 重标记。
 
 ## 3. 预置条件
 
@@ -46,6 +53,8 @@
 
 ### 4.1 配置 / 操作
 
+DUTA：
+
 ```text
 configure terminal
 time-range tr_traffic
@@ -53,35 +62,77 @@ periodic 00:00 daily to 23:59
 exit
 ip access-list acl_traffic
 10 permit udp any any time-range tr_traffic
+exit
 class-map type qos cm_traffic
 match access-group acl_traffic
+exit
 policy-map type qos pm_traffic
 class type qos cm_traffic
 set dscp cs3
-interface PortA
+exit
+exit
+interface ${Port.A}
 no switchport
 ip address 10.0.1.1/24
 service-policy type qos input pm_traffic
-interface PortB
+exit
+interface ${Port.B}
+no switchport
 ip address 10.0.2.1/24
+exit
 arp 10.0.2.10 2.2.2
 end
 ```
 
-### 4.2 观测与预期
+### 4.2 等待与观测
 
-命令输出匹配用例断言中的预期结果。
+- DUTA：轮询 `show interface PortA` / `show interface PortB`，状态应为 `UP`（超时 10 秒）。
+- DUTA：轮询 `show ip arp`，应包含静态 ARP `10.0.2.10`（超时 30 秒）。
+- 从 StreamPort.A 发送 10 个 UDP 报文，原始 DSCP 为 40；StreamPort.B 必须捕获 10 个 DSCP 为 CS3（ToS 96）的报文。
+- 若捕获数为 0 或 DSCP 未重标记，则判定失败。
 
 ### 4.3 判定标准
 
-- 正向用例：命令被接受，查询/显示结果与预期一致。
-- 负向用例：非法参数被设备拒绝，且不产生残留配置。
-- 用例结束后按第 5 章清理现场。
+- 配置命令被接受，无 `% Invalid input`、`% Incomplete command` 等错误。
+- 接口 UP、ARP 就绪，10/10 报文命中 time-range + ACL + QoS 并重标记为 CS3。
+- 清理完成后 time-range、ACL、class-map、policy-map、接口策略和 ARP 均无残留。
 
 ## 5. 清理与恢复
 
-脚本在 `CleanConfig` / `safeExec` 中删除本用例创建的配置；如异常中断，按 4.1 中的命令逐条 `no` 删除。
+DUTA：
+
+```text
+configure terminal
+interface ${Port.A}
+no service-policy type qos input
+no ip address
+switchport
+exit
+interface ${Port.B}
+no ip address
+switchport
+exit
+no arp 10.0.2.10
+no policy-map pm_traffic
+no class-map cm_traffic
+no ip access-list acl_traffic
+no time-range tr_traffic
+end
+```
 
 ## 6. 备注
 
 - 本用例为自有功能点体系中的场景，不绑定外部清单编号。
+
+## 7. 执行结果
+
+| 项 | 内容 |
+| --- | --- |
+| 执行时间 / 执行人 | 2026-12-11 |
+| 结论 | `Pass` |
+| 实际观测 | 接口 UP、ARP 就绪；10 个 UDP 报文全部重标记为 CS3 并从 StreamPort.B 捕获。 |
+| 证据 | `/tmp/opencode/test-runs/time-range-0010.log` |
+
+| 用例编号 | 结论 | 实际观测 | 证据 |
+| --- | --- | --- | --- |
+| `0010` | `Pass` | 10/10 报文 DSCP 重标记为 CS3 | `/tmp/opencode/test-runs/time-range-0010.log` |

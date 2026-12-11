@@ -7,9 +7,9 @@
 
 | 二级子模块 | 当前用例数 | 当前用例 |
 | --- | --- | --- |
-| 01-stacking_boot Stacking启动配置 | 3 | 当前测试环境无法组建堆叠，Stacking 启动配置标记 Blocked；stack enable 在当前环境被拒绝；stack slot 与 priority 在当前环境无法验证 |
-| 02-line_card_removal 删除线卡配置 | 2 | 当前测试环境无法验证线卡移除，删除线卡配置标记 Blocked；stack release slot 在当前环境无法验证 |
-| 03-stacking_dual_master_detection Stacking双主检测配置 | 2 | 当前测试环境无法形成双主，双主检测配置标记 Blocked；stack dual-active 检测在当前环境无法验证 |
+| 01-stacking_boot Stacking启动配置 | 0 | 目录保留，暂无执行用例 |
+| 02-line_card_removal 删除线卡配置 | 0 | 目录保留，暂无执行用例 |
+| 03-stacking_dual_master_detection Stacking双主检测配置 | 0 | 目录保留，暂无执行用例 |
 
 ## 2. UG 功能点清单
 

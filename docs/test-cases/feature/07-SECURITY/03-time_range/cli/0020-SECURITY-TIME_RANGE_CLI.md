@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0020 | ACL 规则可绑定 Time-Range | `0020-SECURITY-TIME_RANGE_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0020 | ACL 规则可绑定 Time-Range | `0020-SECURITY-TIME_RANGE_CLI.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0020`
 - 用例标题：ACL 规则可绑定 Time-Range
-- 所属特性 / 分组：`07-SECURITY` / `03-time_range`
+- 所属特性 / 分组：`07-SECURITY` / `03-time_range/cli`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0020-SECURITY-TIME_RANGE_CLI.test.ts`
@@ -102,13 +102,13 @@ end
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-11 |
+| 结论 | `Pass` |
+| 实际观测 | `show running-config` 同时包含 `time-range tr3` 与 `permit tcp any any time-range tr3`。 |
+| 证据 | `/tmp/opencode/test-runs/time-range-cli-0020.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0050` | | | |
+| `0020` | `Pass` | ACL 规则成功绑定 Time-Range | `/tmp/opencode/test-runs/time-range-cli-0020.log` |
 

@@ -548,6 +548,13 @@
                 "neg",
                 "traffic"
               ]
+            },
+            {
+              "id": "02-bgp_best_path",
+              "title": "BGP 最优路径与状态机",
+              "types": [
+                "func"
+              ]
             }
           ]
         },

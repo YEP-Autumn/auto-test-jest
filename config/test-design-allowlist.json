@@ -1,28 +1,7 @@
 {
-  "trafficWithoutChecker": [
-    "test/feature/19-MPLS/02-mpls_basic/07-mpls_load_balance/traffic/0010-MPLS-LOAD_BALANCE_TRAFFIC.test.ts",
-    "test/feature/19-MPLS/02-mpls_basic/07-mpls_load_balance/traffic/0020-MPLS-LOAD_BALANCE_TRAFFIC.test.ts",
-    "test/feature/19-MPLS/02-mpls_basic/07-mpls_load_balance/traffic/0030-MPLS-LOAD_BALANCE_TRAFFIC.test.ts",
-    "test/feature/19-MPLS/02-mpls_basic/07-mpls_load_balance/traffic/0040-MPLS-LOAD_BALANCE_TRAFFIC.test.ts",
-    "test/feature/19-MPLS/02-mpls_basic/07-mpls_load_balance/traffic/0050-MPLS-LOAD_BALANCE_TRAFFIC.test.ts",
-    "test/feature/19-MPLS/02-mpls_basic/07-mpls_load_balance/traffic/0060-MPLS-LOAD_BALANCE_TRAFFIC.test.ts",
-    "test/feature/19-MPLS/02-mpls_basic/07-mpls_load_balance/traffic/0070-MPLS-LOAD_BALANCE_TRAFFIC.test.ts",
-    "test/feature/19-MPLS/02-mpls_basic/07-mpls_load_balance/traffic/0080-MPLS-LOAD_BALANCE_TRAFFIC.test.ts",
-    "test/feature/19-MPLS/02-mpls_basic/07-mpls_load_balance/traffic/0090-MPLS-LOAD_BALANCE_TRAFFIC.test.ts",
-    "test/feature/19-MPLS/02-mpls_basic/07-mpls_load_balance/traffic/0100-MPLS-LOAD_BALANCE_TRAFFIC.test.ts",
-    "test/feature/19-MPLS/02-mpls_basic/07-mpls_load_balance/traffic/0110-MPLS-LOAD_BALANCE_TRAFFIC.test.ts",
-    "test/feature/19-MPLS/02-mpls_basic/07-mpls_load_balance/traffic/0120-MPLS-LOAD_BALANCE_TRAFFIC.test.ts",
-    "test/feature/19-MPLS/02-mpls_basic/07-mpls_load_balance/traffic/0130-MPLS-LOAD_BALANCE_TRAFFIC.test.ts",
-    "test/feature/19-MPLS/02-mpls_basic/07-mpls_load_balance/traffic/0140-MPLS-LOAD_BALANCE_TRAFFIC.test.ts",
-    "test/feature/19-MPLS/02-mpls_basic/07-mpls_load_balance/traffic/0150-MPLS-LOAD_BALANCE_TRAFFIC.test.ts",
-    "test/feature/19-MPLS/02-mpls_basic/07-mpls_load_balance/traffic/0160-MPLS-LOAD_BALANCE_TRAFFIC.test.ts"
-  ],
   "docTitleMismatch": [
     "docs/test-cases/feature/03-ETHERNET/09-vlan_mapping/02-dot1q_tunnel/traffic/0010-ETHERNET-DOT1Q_TUNNEL_TRAFFIC.md",
-    "docs/test-cases/feature/03-ETHERNET/12-storm_control/03-recovery_errdisable/func/0010-ETHERNET-RECOVERY_ERRDISABLE_FUN.md",
     "docs/test-cases/feature/05-IP_ROUTE/01-ip_unicast_route/02-ip_route_rnh/traffic/0080-IP_ROUTE-RNH_TRAFFIC.md",
-    "docs/test-cases/feature/17-NETWORK_VIRTUALIZATION/06-evpn/func/0010-NETWORK_VIRTUALIZATION-EVPN_FUN.md",
-    "docs/test-cases/feature/19-MPLS/02-mpls_basic/04-mpls_ac_vlan_range/neg/0010-MPLS-AC_VLAN_RANGE_NEG.md",
-    "docs/test-cases/feature/19-MPLS/02-mpls_basic/05-mpls_bpdu_ac/spec/0010-MPLS-BPDU_AC_SPEC.md"
+    "docs/test-cases/feature/19-MPLS/02-mpls_basic/04-mpls_ac_vlan_range/neg/0010-MPLS-AC_VLAN_RANGE_NEG.md"
   ]
 }

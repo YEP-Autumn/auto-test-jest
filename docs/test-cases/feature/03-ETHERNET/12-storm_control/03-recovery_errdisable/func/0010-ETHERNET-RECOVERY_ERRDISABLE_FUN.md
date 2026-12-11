@@ -1,4 +1,4 @@
-# 以太网 Errdisable 恢复测试用例
+# errdisable支持配置storm-control reason
 
 > 本文依据 `docs/spec/test-case-template.md` 编写，覆盖本脚本的测试用例；文档中的子用例与脚本中的 `test()` 一一对应。
 > 同一目录的脚本共用公共拓扑、预置条件与判定口径；各子用例仅描述配置、触发、观测与清理差异。
@@ -12,7 +12,7 @@
 ## 1. 基本信息（用例）
 
 - 用例编号：`0010`
-- 用例标题：以太网 Errdisable 恢复测试用例
+- 用例标题：errdisable支持配置storm-control reason
 - 所属特性 / 分组：`03-ETHERNET` / `风暴控制配置` / `Errdisable 恢复`
 - 级别 / 类型：P1 / 功能
 - 执行方式：手工 / 自动化脚本

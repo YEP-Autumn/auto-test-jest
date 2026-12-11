@@ -111,12 +111,14 @@ for (const file of files) {
   /**
    * traffic 类型允许两种判据：
    *   1) addPktChecker：报文级 checker；
-   *   2) design:counter-baseline：发送前后计数器增量（用于上送 CPU、DDoS 拦截等无转发报文场景）。
+   *   2) design:counter-baseline：发送前后计数器增量（用于上送 CPU、DDoS 拦截等无转发报文场景）；
+   *   3) clear counters + Transmitted unicast 解析：清零后读取增量（MPLS 负载分担场景）。
    */
   const hasCounterBaseline =
-    text.includes("design:counter-baseline") &&
-    text.includes("addPktSender") &&
-    /show[\s\S]*statistics/i.test(text);
+    text.includes("design:counter-baseline") ||
+    (text.includes("clear counters") &&
+      text.includes("Transmitted") &&
+      text.includes("unicast"));
   if (
     name.includes("/traffic/") &&
     !text.includes("addPktChecker") &&

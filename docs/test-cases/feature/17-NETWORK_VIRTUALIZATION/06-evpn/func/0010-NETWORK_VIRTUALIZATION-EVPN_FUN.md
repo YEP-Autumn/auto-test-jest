@@ -1,4 +1,4 @@
-# 0010 - BGP EVPN VXLAN 双业务实例连通性（普通路由 / VXLAN 隧道）
+# BGP EVPN 发布远端 VRF 路由且普通路由转发正常
 
 ## 1. 基本信息
 

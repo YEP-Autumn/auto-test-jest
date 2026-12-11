@@ -86,7 +86,7 @@ test("GRE 隧道承载的 IPv4 流量可跨设备转发", async () => {
     "Interface current state: UP",
     1000 * 20,
   );
-  testHelper.sleep(2000);
+  testHelper.ReadyCheckDutB("show ip arp", "192.168.20.10", 30_000);
 
   const packet = new PacketBuilder()
     .setEthernet({

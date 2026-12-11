@@ -66,7 +66,7 @@ test("VLAN 三层接口支持跨 VLAN 路由转发并统计报文", async () => 
     "Interface current state: UP",
     1000 * 10,
   );
-  testHelper.sleep(2000);
+  testHelper.ReadyCheckDutA("show ip arp", "2.2.2.2", 30_000);
 
   testHelper.startCapture(StreamPort.B);
   testHelper.addPktSender({

@@ -70,7 +70,7 @@ test("time-range + ACL + QoS 组合命中后重标记并转发", async () => {
     "Interface current state: UP",
     1000 * 10,
   );
-  testHelper.sleep(2000);
+  testHelper.ReadyCheckDutA("show ip arp", "10.0.2.10", 30_000);
 
   const packet = new PacketBuilder()
     .setEthernet({

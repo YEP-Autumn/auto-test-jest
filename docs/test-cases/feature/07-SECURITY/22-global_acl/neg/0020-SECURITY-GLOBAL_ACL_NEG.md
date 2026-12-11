@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0020 | 全局 ACL 未重载时 access-group global input 不可应用 | `0020-SECURITY-GLOBAL_ACL_NEG.test.ts` | P1 / 功能 | 待执行 |
+| 0020 | 全局 ACL 未重载时 access-group global input 不可应用 | `0020-SECURITY-GLOBAL_ACL_NEG.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0020`
 - 用例标题：全局 ACL 未重载时 access-group global input 不可应用
-- 所属特性 / 分组：`07-SECURITY` / `22-global_acl`
+- 所属特性 / 分组：`07-SECURITY` / `22-global_acl/neg`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0020-SECURITY-GLOBAL_ACL_NEG.test.ts`
@@ -53,9 +53,19 @@
 
 ## 4. 测试步骤与预期结果
 
-### 4.1 配置
+### 4.1 配置 / 操作
 
-本用例为查询/探测型用例，无配置命令。
+DUTA：
+
+```text
+configure terminal
+ip access-list gacl
+permit tcp any any
+exit
+global-acl enable
+access-group global input gacl
+end
+```
 
 ### 4.2 等待
 
@@ -63,17 +73,24 @@
 
 ### 4.3 观测与预期
 
-- DUTA：执行脚本中的自定义回调断言，返回 true 表示通过。
+- `global-acl enable` 只写入下次启动配置，未重启前 `access-group global input gacl` 必须返回 `Invalid input`。
+- 未出现其他命令错误。
 
 ### 4.4 判定标准
 
-- 所有配置命令被接受，无 `% Invalid input`、`% Incomplete command` 等错误。
-- 所有观测项均满足预期，脚本 `testHelper.result()` 为 true。
-- 清理完成后无本用例残留配置。
+- 未重载时全局 ACL 绑定命令被拒绝。
+- 清理后 `ip access-list gacl` 与 `global-acl enable` 均被删除。
 
 ## 5. 清理与恢复
 
-本用例无配置，无需清理。
+DUTA：
+
+```text
+configure terminal
+no ip access-list gacl
+no global-acl enable
+end
+```
 
 ## 6. 备注
 
@@ -84,13 +101,13 @@
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-11 |
+| 结论 | `Pass` |
+| 实际观测 | 未重载时 `access-group global input gacl` 返回 `% Invalid input detected at '^' marker.`。 |
+| 证据 | `/tmp/opencode/test-runs/global-acl-neg-0020.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0040` | | | |
+| `0020` | `Pass` | 未重载时绑定命令被拒绝 | `/tmp/opencode/test-runs/global-acl-neg-0020.log` |
 

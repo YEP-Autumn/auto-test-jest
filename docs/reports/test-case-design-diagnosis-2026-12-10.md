@@ -911,3 +911,4 @@
 - `07-SECURITY/22-global_acl/neg/0010` 实机通过；文档补充非法命令执行结果与证据，并将清理说明改为“非法命令不产生配置，无需清理”。证据：`/tmp/opencode/test-runs/global-acl-neg-0010.log`。
 - `07-SECURITY/17-port_isolation/neg/0010` 实机通过；文档从待执行更新为 Pass，补边界组 16 生效与非法组 31 被拒绝的实际观测。证据：`/tmp/opencode/test-runs/port-isolation-neg-0010.log`。
 - `07-SECURITY/17-port_isolation/neg/0020` 实机通过；文档从待执行更新为 Pass，补非法组 0 与 17 均被拒绝、无需清理的实际观测。证据：`/tmp/opencode/test-runs/port-isolation-neg-0020.log`。
+- `07-SECURITY/22-global_acl/neg/0020` 实机通过；文档从待执行更新为 Pass，补“未重载时 access-group global input 返回 Invalid input”的配置、观测与清理说明。证据：`/tmp/opencode/test-runs/global-acl-neg-0020.log`。

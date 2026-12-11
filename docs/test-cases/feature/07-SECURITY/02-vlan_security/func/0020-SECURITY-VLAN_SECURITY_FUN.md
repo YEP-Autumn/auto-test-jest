@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0020 | VLAN 安全支持 forward 动作 | `0020-SECURITY-VLAN_SECURITY_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0020 | VLAN 安全支持 forward 动作 | `0020-SECURITY-VLAN_SECURITY_FUN.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0020`
 - 用例标题：VLAN 安全支持 forward 动作
-- 所属特性 / 分组：`07-SECURITY` / `02-vlan_security`
+- 所属特性 / 分组：`07-SECURITY` / `02-vlan_security/func`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0020-SECURITY-VLAN_SECURITY_FUN.test.ts`
@@ -104,13 +104,13 @@ end
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-11 |
+| 结论 | `Pass` |
+| 实际观测 | `show vlan-security vlan 3` 显示 learning-en=Enable、max-mac-count=50、cur-mac-count=0、action=Forward。 |
+| 证据 | `/tmp/opencode/test-runs/vlan-security-func-0020.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0040` | | | |
+| `0020` | `Pass` | forward 动作与最大 MAC 数 50 均生效 | `/tmp/opencode/test-runs/vlan-security-func-0020.log` |
 

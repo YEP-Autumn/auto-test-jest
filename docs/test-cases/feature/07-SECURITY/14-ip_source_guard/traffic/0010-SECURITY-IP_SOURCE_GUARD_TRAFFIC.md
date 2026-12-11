@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0060 | IP Source Guard 丢弃源 MAC 与静态绑定不匹配的报文 | `0010-SECURITY-IP_SOURCE_GUARD_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
+| 0010 | IP Source Guard 丢弃源 MAC 与静态绑定不匹配的报文 | `0010-SECURITY-IP_SOURCE_GUARD_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0060`
+- 用例编号：`0010`
 - 用例标题：IP Source Guard 丢弃源 MAC 与静态绑定不匹配的报文
 - 所属特性 / 分组：`07-SECURITY` / `14-ip_source_guard`
 - 级别 / 类型：P1 / 功能

@@ -7,11 +7,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0070 | mpls ac支持配置vlan range + cvid | `0030-MPLS-AC_VLAN_RANGE_TRAFFIC.test.ts` | P1 / 功能 | |
+| 0030 | mpls ac支持配置vlan range + cvid | `0030-MPLS-AC_VLAN_RANGE_TRAFFIC.test.ts` | P1 / 功能 | |
 
 ## 1. 基本信息（用例）
 
-- 用例编号：`0070`
+- 用例编号：`0030`
 - 用例标题：mpls ac支持配置vlan range + cvid
 - 所属特性 / 分组：`19-MPLS` / `MPLS配置` / `AC VLAN 范围`
 - 级别 / 类型：P1 / 功能
@@ -93,7 +93,7 @@
 > 命令中的 `<PortA>` 至 `<PortD>` 为逻辑端口名，执行前替换为实际接口名。
 > 观测面说明见 `test-case-template.md` 附录 A；判定标准与常用定时器见附录 B。
 
-### 4.9 用例 0070：mpls ac支持配置vlan range + cvid
+### 4.9 用例 0030：mpls ac支持配置vlan range + cvid
 
 - 级别 / 类型：P1 / 功能
 - 预估耗时：约 3 分钟

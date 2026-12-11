@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0020 | time-range 周期时间小时 25 非法被拒绝 | `0010-SECURITY-TIME_RANGE_NEG.test.ts` | P1 / 功能 | 通过 |
+| 0010 | time-range 周期时间小时 25 非法被拒绝 | `0010-SECURITY-TIME_RANGE_NEG.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0020`
+- 用例编号：`0010`
 - 用例标题：time-range 周期时间小时 25 非法被拒绝
 - 所属特性 / 分组：`07-SECURITY` / `03-time_range/cli`
 - 级别 / 类型：P1 / 功能

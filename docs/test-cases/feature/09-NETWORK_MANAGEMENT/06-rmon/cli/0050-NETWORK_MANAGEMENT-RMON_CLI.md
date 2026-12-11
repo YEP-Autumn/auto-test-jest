@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0060 | RMON 统计组 owner 与接口计数可查询 | `0050-NETWORK_MANAGEMENT-RMON_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0050 | RMON 统计组 owner 与接口计数可查询 | `0050-NETWORK_MANAGEMENT-RMON_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0060`
+- 用例编号：`0050`
 - 用例标题：RMON 统计组 owner 与接口计数可查询
 - 所属特性 / 分组：`09-NETWORK_MANAGEMENT` / `06-rmon`
 - 级别 / 类型：P1 / 功能

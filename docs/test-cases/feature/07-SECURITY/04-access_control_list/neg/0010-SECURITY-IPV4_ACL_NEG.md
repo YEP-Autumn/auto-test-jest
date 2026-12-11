@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0120 | 接口绑定不存在的 IPv4 ACL 被拒绝（CLI） | `0010-SECURITY-IPV4_ACL_NEG.test.ts` | P1 / 功能 | 通过 |
+| 0010 | 接口绑定不存在的 IPv4 ACL 被拒绝（CLI） | `0010-SECURITY-IPV4_ACL_NEG.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0120`
+- 用例编号：`0010`
 - 用例标题：接口绑定不存在的 IPv4 ACL 被拒绝（CLI）
 - 所属特性 / 分组：`07-SECURITY` / `04-access_control_list/cli`
 - 级别 / 类型：P1 / 功能

@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0030 | traffic-class policy-map 支持随机早丢弃 random-detect | `0090-TRAFFIC_MANAGEMENT-POLICY_MAP_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0090 | traffic-class policy-map 支持随机早丢弃 random-detect | `0090-TRAFFIC_MANAGEMENT-POLICY_MAP_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0030`
+- 用例编号：`0090`
 - 用例标题：traffic-class policy-map 支持随机早丢弃 random-detect
 - 所属特性 / 分组：`10-TRAFFIC_MANAGEMENT` / `01-qos`
 - 级别 / 类型：P1 / 功能

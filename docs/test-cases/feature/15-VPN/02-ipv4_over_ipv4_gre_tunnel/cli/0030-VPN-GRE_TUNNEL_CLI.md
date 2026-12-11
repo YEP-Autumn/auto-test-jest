@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0070 | GRE 隧道支持 keepalive 10 5 配置 | `0030-VPN-GRE_TUNNEL_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0030 | GRE 隧道支持 keepalive 10 5 配置 | `0030-VPN-GRE_TUNNEL_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0070`
+- 用例编号：`0030`
 - 用例标题：GRE 隧道支持 keepalive 10 5 配置
 - 所属特性 / 分组：`15-VPN` / `02-ipv4_over_ipv4_gre_tunnel`
 - 级别 / 类型：P1 / 功能

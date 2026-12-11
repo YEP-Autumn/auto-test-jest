@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0060 | DHCP Snooping 指定 VLAN 5000 被拒绝 | `0020-SECURITY-DHCP_SNOOPING_NEG.test.ts` | P1 / 功能 | 通过 |
+| 0020 | DHCP Snooping 指定 VLAN 5000 被拒绝 | `0020-SECURITY-DHCP_SNOOPING_NEG.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0060`
+- 用例编号：`0020`
 - 用例标题：DHCP Snooping 指定 VLAN 5000 被拒绝
 - 所属特性 / 分组：`07-SECURITY` / `13-dhcp_snooping`
 - 级别 / 类型：P1 / 功能

@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0060 | 创建 VLAN 5000 三层接口超出合法 VLAN 范围被拒绝 | `0010-ETHERNET-VLAN_INTERFACE_NEG.test.ts` | P1 / 功能 | 通过 |
+| 0010 | 创建 VLAN 5000 三层接口超出合法 VLAN 范围被拒绝 | `0010-ETHERNET-VLAN_INTERFACE_NEG.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0060`
+- 用例编号：`0010`
 - 用例标题：创建 VLAN 5000 三层接口超出合法 VLAN 范围被拒绝
 - 所属特性 / 分组：`03-ETHERNET` / `03-vlan_interface`
 - 级别 / 类型：P1 / 功能

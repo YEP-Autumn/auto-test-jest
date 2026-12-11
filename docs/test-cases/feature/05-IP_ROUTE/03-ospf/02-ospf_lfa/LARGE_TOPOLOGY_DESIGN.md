@@ -23,16 +23,16 @@
 
 | 用例 | RFC 图示 | DUT 数 | 单节点最大端口数 | 备注 |
 | --- | --- | --- | --- | --- |
-| 0360 | RFC 6571 Figure 1 | 9 | 4 | 4 口即可 |
-| 0370 | RFC 6571 Figure 2 原图 | 4 | 3 | 4 口即可 |
-| 0380 | RFC 6571 Figure 3 原图 | 6 | 5 | A1/A2 需要 5 口；对应 DUTC/DUTD（6 口） |
-| 0390 | RFC 6571 Figure 4 Square | 9 | 5 | C2/A1/A2 需要 5 口；对应 DUTB/DUTC/DUTD（6 口） |
-| 0400 | RFC 6571 Figure 5 Extended U | 9 | 5 | C2/A1/A2 对应 DUTB/DUTC/DUTD（6 口）；另需隧道/virtual-link |
-| 0420 | RFC 8518 Figure 2 | 6 | 3 | 4 口即可 |
-| 0430 | RFC 8518 §4.2 | 5～6 | 4 | 双 ASBR 多归外部前缀 |
-| 0440 | RFC 8518 Figure 1 | 7 | 4 | 4 口即可 |
-| 0320 | RFC 8518 Figure 3 | 5 | 3 | MAX_METRIC 观测型 |
-| 0330 | RFC 5286 Figure 7 | 9～11 | 4～5 | 9 台做等价裁剪，11 台可一比一 |
+| LARGE_TOPOLOGY_DESIGN | RFC 6571 Figure 1 | 9 | 4 | 4 口即可 |
+| LARGE_TOPOLOGY_DESIGN | RFC 6571 Figure 2 原图 | 4 | 3 | 4 口即可 |
+| LARGE_TOPOLOGY_DESIGN | RFC 6571 Figure 3 原图 | 6 | 5 | A1/A2 需要 5 口；对应 DUTC/DUTD（6 口） |
+| LARGE_TOPOLOGY_DESIGN | RFC 6571 Figure 4 Square | 9 | 5 | C2/A1/A2 需要 5 口；对应 DUTB/DUTC/DUTD（6 口） |
+| LARGE_TOPOLOGY_DESIGN | RFC 6571 Figure 5 Extended U | 9 | 5 | C2/A1/A2 对应 DUTB/DUTC/DUTD（6 口）；另需隧道/virtual-link |
+| LARGE_TOPOLOGY_DESIGN | RFC 8518 Figure 2 | 6 | 3 | 4 口即可 |
+| LARGE_TOPOLOGY_DESIGN | RFC 8518 §4.2 | 5～6 | 4 | 双 ASBR 多归外部前缀 |
+| LARGE_TOPOLOGY_DESIGN | RFC 8518 Figure 1 | 7 | 4 | 4 口即可 |
+| LARGE_TOPOLOGY_DESIGN | RFC 8518 Figure 3 | 5 | 3 | MAX_METRIC 观测型 |
+| LARGE_TOPOLOGY_DESIGN | RFC 5286 Figure 7 | 9～11 | 4～5 | 9 台做等价裁剪，11 台可一比一 |
 
 > 结论：当前 e530 的 DUTA~DUTD 已具备 6 口，0380/0390/0400 的一比一拓扑在端口上已满足；0400 仍取决于隧道/virtual-link 能力。
 
@@ -446,16 +446,16 @@ A-B 100（backbone）
 
 | 用例 | 设备数 | 拓扑定义 | 状态 | 实测耗时 |
 | --- | --- | --- | --- | --- |
-| 0360 | 9 | `nine_devices_topo_links_type_1` | 通过 | 131.7 s |
-| 0370 | 4 | `four_devices_topo_links_type_5` | 通过 | 117.5 s |
-| 0380 | 6 | `six_devices_topo_links_type_4` | 通过 | 119.7 s |
-| 0390 | 9 | `nine_devices_topo_links_type_2` | 通过 | 145.9 s |
-| 0400 | 9 | `nine_devices_topo_links_type_3` + GRE | 通过 | 188.8 s |
-| 0420 | 6 | `six_devices_topo_links_type_3` | 通过 | 114.6 s |
-| 0430 | 6 | `six_devices_topo_links_type_3` | 通过 | 130.4 s |
-| 0440 | 7 | `seven_devices_topo_links_type_1` | 通过 | 110.6 s |
-| 0320 | 5 | `five_devices_topo_links_type_1` | 通过 | 115.9 s |
-| 0330 | 9 | `nine_devices_topo_links_type_4` | 通过 | 137.6 s |
+| LARGE_TOPOLOGY_DESIGN | 9 | `nine_devices_topo_links_type_1` | 通过 | 131.7 s |
+| LARGE_TOPOLOGY_DESIGN | 4 | `four_devices_topo_links_type_5` | 通过 | 117.5 s |
+| LARGE_TOPOLOGY_DESIGN | 6 | `six_devices_topo_links_type_4` | 通过 | 119.7 s |
+| LARGE_TOPOLOGY_DESIGN | 9 | `nine_devices_topo_links_type_2` | 通过 | 145.9 s |
+| LARGE_TOPOLOGY_DESIGN | 9 | `nine_devices_topo_links_type_3` + GRE | 通过 | 188.8 s |
+| LARGE_TOPOLOGY_DESIGN | 6 | `six_devices_topo_links_type_3` | 通过 | 114.6 s |
+| LARGE_TOPOLOGY_DESIGN | 6 | `six_devices_topo_links_type_3` | 通过 | 130.4 s |
+| LARGE_TOPOLOGY_DESIGN | 7 | `seven_devices_topo_links_type_1` | 通过 | 110.6 s |
+| LARGE_TOPOLOGY_DESIGN | 5 | `five_devices_topo_links_type_1` | 通过 | 115.9 s |
+| LARGE_TOPOLOGY_DESIGN | 9 | `nine_devices_topo_links_type_4` | 通过 | 137.6 s |
 
 > 0380 的远端 MHP 在 DUTE 上只安装单条最优路径，脚本已改为按可达性和下一跳切换判定，不强制 ECMP。
 > 0400 使用 GRE over Loopback 模拟 C1/C2 逻辑链路；`tunnel enable` 仅支持物理接口，tunnel 接口无需配置。

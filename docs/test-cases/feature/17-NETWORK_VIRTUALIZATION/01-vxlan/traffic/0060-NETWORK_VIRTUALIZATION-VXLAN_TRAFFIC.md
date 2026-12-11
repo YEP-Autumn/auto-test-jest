@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0130 | VXLAN 反向封装前 QoS 将 AF11 重标记为 CS3 后跨设备转发 | `0060-NETWORK_VIRTUALIZATION-VXLAN_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
+| 0060 | VXLAN 反向封装前 QoS 将 AF11 重标记为 CS3 后跨设备转发 | `0060-NETWORK_VIRTUALIZATION-VXLAN_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0130`
+- 用例编号：`0060`
 - 用例标题：VXLAN 反向封装前 QoS 将 AF11 重标记为 CS3 后跨设备转发
 - 所属特性 / 分组：`17-NETWORK_VIRTUALIZATION` / `01-vxlan`
 - 级别 / 类型：P1 / 功能

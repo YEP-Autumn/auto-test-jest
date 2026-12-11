@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0020 | MLAG 配置模式支持配置 peer-address 并可查询状态 | `0010-ETHERNET-MLAG_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | MLAG 配置模式支持配置 peer-address 并可查询状态 | `0010-ETHERNET-MLAG_FUN.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0020`
+- 用例编号：`0010`
 - 用例标题：MLAG 配置模式支持配置 peer-address 并可查询状态
 - 所属特性 / 分组：`03-ETHERNET` / `16-mlag`
 - 级别 / 类型：P1 / 功能

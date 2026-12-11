@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0080 | Proxy ARP 为远端网段地址返回代理 ARP 应答 | `0010-IP_SERVICE-ARP_PROXY_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
+| 0010 | Proxy ARP 为远端网段地址返回代理 ARP 应答 | `0010-IP_SERVICE-ARP_PROXY_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0080`
+- 用例编号：`0010`
 - 用例标题：Proxy ARP 为远端网段地址返回代理 ARP 应答
 - 所属特性 / 分组：`04-IP_SERVICE` / `02-arp_proxy`
 - 级别 / 类型：P1 / 功能

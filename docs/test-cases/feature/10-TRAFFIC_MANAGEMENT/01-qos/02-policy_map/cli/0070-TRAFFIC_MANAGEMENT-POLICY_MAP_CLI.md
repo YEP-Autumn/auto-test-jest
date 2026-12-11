@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0010 | 创建 QoS policy-map 并绑定 class 后运行配置包含对应条目 | `0070-TRAFFIC_MANAGEMENT-POLICY_MAP_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0070 | 创建 QoS policy-map 并绑定 class 后运行配置包含对应条目 | `0070-TRAFFIC_MANAGEMENT-POLICY_MAP_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0010`
+- 用例编号：`0070`
 - 用例标题：创建 QoS policy-map 并绑定 class 后运行配置包含对应条目
 - 所属特性 / 分组：`10-TRAFFIC_MANAGEMENT` / `01-qos`
 - 级别 / 类型：P1 / 功能

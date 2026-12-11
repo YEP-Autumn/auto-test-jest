@@ -1,4 +1,4 @@
-# mpls vpls-l3vpn-compatible 在当前环境不可用（Blocked）
+# mpls vpls-l3vpn-compatible 在当前环境不可用（Blocked：设备不支持，手册已定义）
 
 > 依据 `../../spec/test-case-template.md` 编写；本文档与脚本中的 `test()` 一一对应。
 

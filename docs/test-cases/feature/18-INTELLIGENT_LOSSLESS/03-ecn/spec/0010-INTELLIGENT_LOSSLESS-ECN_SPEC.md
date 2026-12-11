@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0020 | ECN 通过 random-detect 阈值配置生效 | `0010-INTELLIGENT_LOSSLESS-ECN_SPEC.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | ECN 通过 random-detect 阈值配置生效 | `0010-INTELLIGENT_LOSSLESS-ECN_SPEC.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0020`
+- 用例编号：`0010`
 - 用例标题：ECN 通过 random-detect 阈值配置生效
 - 所属特性 / 分组：`18-INTELLIGENT_LOSSLESS` / `03-ecn`
 - 级别 / 类型：P1 / 功能

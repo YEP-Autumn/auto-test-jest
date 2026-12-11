@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0050 | dns server 配置非法 IP 被拒绝 | `0010-IP_SERVICE-DNS_NEG.test.ts` | P1 / 功能 | 通过 |
+| 0010 | dns server 配置非法 IP 被拒绝 | `0010-IP_SERVICE-DNS_NEG.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0050`
+- 用例编号：`0010`
 - 用例标题：dns server 配置非法 IP 被拒绝
 - 所属特性 / 分组：`04-IP_SERVICE` / `07-dns`
 - 级别 / 类型：P1 / 功能

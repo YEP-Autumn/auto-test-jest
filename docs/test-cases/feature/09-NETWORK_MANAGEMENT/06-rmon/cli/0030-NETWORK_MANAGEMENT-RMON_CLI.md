@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0040 | RMON event 与 history 配置可查询 | `0030-NETWORK_MANAGEMENT-RMON_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0030 | RMON event 与 history 配置可查询 | `0030-NETWORK_MANAGEMENT-RMON_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0040`
+- 用例编号：`0030`
 - 用例标题：RMON event 与 history 配置可查询
 - 所属特性 / 分组：`09-NETWORK_MANAGEMENT` / `06-rmon`
 - 级别 / 类型：P1 / 功能

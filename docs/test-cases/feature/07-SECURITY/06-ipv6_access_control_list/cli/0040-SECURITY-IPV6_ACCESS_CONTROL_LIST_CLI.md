@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0030 | IPv6 ACL 支持按序号删除规则 | `0040-SECURITY-IPV6_ACCESS_CONTROL_LIST_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0040 | IPv6 ACL 支持按序号删除规则 | `0040-SECURITY-IPV6_ACCESS_CONTROL_LIST_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0030`
+- 用例编号：`0040`
 - 用例标题：IPv6 ACL 支持按序号删除规则
 - 所属特性 / 分组：`07-SECURITY` / `06-ipv6_access_control_list`
 - 级别 / 类型：P1 / 功能

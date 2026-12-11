@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0020 | MPLS QoS 支持 Pipe 模式与 EXP 值 | `0010-MPLS-QOS_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | MPLS QoS 支持 Pipe 模式与 EXP 值 | `0010-MPLS-QOS_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0020`
+- 用例编号：`0010`
 - 用例标题：MPLS QoS 支持 Pipe 模式与 EXP 值
 - 所属特性 / 分组：`19-MPLS` / `05-mpls_qos`
 - 级别 / 类型：P1 / 功能

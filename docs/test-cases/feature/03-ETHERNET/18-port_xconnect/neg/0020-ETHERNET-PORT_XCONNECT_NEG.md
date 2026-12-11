@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0050 | port-xconnect 目的接口不存在时被拒绝 | `0020-ETHERNET-PORT_XCONNECT_NEG.test.ts` | P1 / 功能 | 通过 |
+| 0020 | port-xconnect 目的接口不存在时被拒绝 | `0020-ETHERNET-PORT_XCONNECT_NEG.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0050`
+- 用例编号：`0020`
 - 用例标题：port-xconnect 目的接口不存在时被拒绝
 - 所属特性 / 分组：`03-ETHERNET` / `18-port_xconnect`
 - 级别 / 类型：P1 / 功能

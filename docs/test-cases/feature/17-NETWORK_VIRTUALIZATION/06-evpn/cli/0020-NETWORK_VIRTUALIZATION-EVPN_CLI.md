@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0070 | EVPN VXLAN VNI 映射支持 10000 并显示 | `0020-NETWORK_VIRTUALIZATION-EVPN_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0020 | EVPN VXLAN VNI 映射支持 10000 并显示 | `0020-NETWORK_VIRTUALIZATION-EVPN_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0070`
+- 用例编号：`0020`
 - 用例标题：EVPN VXLAN VNI 映射支持 10000 并显示
 - 所属特性 / 分组：`17-NETWORK_VIRTUALIZATION` / `06-evpn`
 - 级别 / 类型：P1 / 功能

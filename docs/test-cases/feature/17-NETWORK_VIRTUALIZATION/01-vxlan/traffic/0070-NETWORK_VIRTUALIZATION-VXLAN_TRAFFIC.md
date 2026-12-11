@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0140 | VXLAN 反向封装前 ACL 丢弃命中 UDP 2000 的流量 | `0070-NETWORK_VIRTUALIZATION-VXLAN_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
+| 0070 | VXLAN 反向封装前 ACL 丢弃命中 UDP 2000 的流量 | `0070-NETWORK_VIRTUALIZATION-VXLAN_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0140`
+- 用例编号：`0070`
 - 用例标题：VXLAN 反向封装前 ACL 丢弃命中 UDP 2000 的流量
 - 所属特性 / 分组：`17-NETWORK_VIRTUALIZATION` / `01-vxlan`
 - 级别 / 类型：P1 / 功能

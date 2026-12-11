@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0080 | LLDP tx-delay 超出间隔约束被拒绝，reinit-delay 可配置 | `0030-NETWORK_MANAGEMENT-LLDP_NEG.test.ts` | P1 / 功能 | 待执行 |
+| 0030 | LLDP tx-delay 超出间隔约束被拒绝，reinit-delay 可配置 | `0030-NETWORK_MANAGEMENT-LLDP_NEG.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0080`
+- 用例编号：`0030`
 - 用例标题：LLDP tx-delay 超出间隔约束被拒绝，reinit-delay 可配置
 - 所属特性 / 分组：`09-NETWORK_MANAGEMENT` / `09-lldp`
 - 级别 / 类型：P1 / 功能

@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0060 | QoS policy-map 支持多个 class 优先级顺序 | `0020-TRAFFIC_MANAGEMENT-POLICY_MAP_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0020 | QoS policy-map 支持多个 class 优先级顺序 | `0020-TRAFFIC_MANAGEMENT-POLICY_MAP_FUN.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0060`
+- 用例编号：`0020`
 - 用例标题：QoS policy-map 支持多个 class 优先级顺序
 - 所属特性 / 分组：`10-TRAFFIC_MANAGEMENT` / `01-qos`
 - 级别 / 类型：P1 / 功能

@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0040 | 端口镜像支持仅入方向与源 VLAN 配置 | `0010-DEVICE_MANAGEMENT-MIRROR_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | 端口镜像支持仅入方向与源 VLAN 配置 | `0010-DEVICE_MANAGEMENT-MIRROR_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0040`
+- 用例编号：`0010`
 - 用例标题：端口镜像支持仅入方向与源 VLAN 配置
 - 所属特性 / 分组：`08-DEVICE_MANAGEMENT` / `03-mirror`
 - 级别 / 类型：P1 / 功能

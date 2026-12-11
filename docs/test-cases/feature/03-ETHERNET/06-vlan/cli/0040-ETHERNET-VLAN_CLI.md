@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0070 | Trunk 端口 native VLAN 作为 PVID 显示为 untagged 成员 | `0040-ETHERNET-VLAN_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0040 | Trunk 端口 native VLAN 作为 PVID 显示为 untagged 成员 | `0040-ETHERNET-VLAN_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0070`
+- 用例编号：`0040`
 - 用例标题：Trunk 端口 native VLAN 作为 PVID 显示为 untagged 成员
 - 所属特性 / 分组：`03-ETHERNET` / `06-vlan`
 - 级别 / 类型：P1 / 功能

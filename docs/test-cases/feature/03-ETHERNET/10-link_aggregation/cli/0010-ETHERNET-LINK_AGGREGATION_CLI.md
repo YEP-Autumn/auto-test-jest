@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0030 | LACP 系统优先级可配置并在系统 ID 中生效 | `0010-ETHERNET-LINK_AGGREGATION_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | LACP 系统优先级可配置并在系统 ID 中生效 | `0010-ETHERNET-LINK_AGGREGATION_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0030`
+- 用例编号：`0010`
 - 用例标题：LACP 系统优先级可配置并在系统 ID 中生效
 - 所属特性 / 分组：`03-ETHERNET` / `10-link_aggregation`
 - 级别 / 类型：P1 / 功能

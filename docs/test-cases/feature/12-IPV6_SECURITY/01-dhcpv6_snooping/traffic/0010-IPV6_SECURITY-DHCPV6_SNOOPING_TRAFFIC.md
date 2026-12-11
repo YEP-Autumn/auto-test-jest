@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0080 | 未使能 DHCPv6 Snooping 时 ADVERTISE 正常从其他端口转发 | `0010-IPV6_SECURITY-DHCPV6_SNOOPING_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
+| 0010 | 未使能 DHCPv6 Snooping 时 ADVERTISE 正常从其他端口转发 | `0010-IPV6_SECURITY-DHCPV6_SNOOPING_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0080`
+- 用例编号：`0010`
 - 用例标题：未使能 DHCPv6 Snooping 时 ADVERTISE 正常从其他端口转发
 - 所属特性 / 分组：`12-IPV6_SECURITY` / `01-dhcpv6_snooping`
 - 级别 / 类型：P1 / 功能

@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0090 | RMON 统计计数随接口入流量增长 | `0010-NETWORK_MANAGEMENT-RMON_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
+| 0010 | RMON 统计计数随接口入流量增长 | `0010-NETWORK_MANAGEMENT-RMON_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0090`
+- 用例编号：`0010`
 - 用例标题：RMON 统计计数随接口入流量增长
 - 所属特性 / 分组：`09-NETWORK_MANAGEMENT` / `06-rmon`
 - 级别 / 类型：P1 / 功能

@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0040 | 二层接口配置 ip address dhcp 被设备拒绝 | `0010-IP_SERVICE-DHCP_CLIENT_NEG.test.ts` | P1 / 功能 | 通过 |
+| 0010 | 二层接口配置 ip address dhcp 被设备拒绝 | `0010-IP_SERVICE-DHCP_CLIENT_NEG.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0040`
+- 用例编号：`0010`
 - 用例标题：二层接口配置 ip address dhcp 被设备拒绝
 - 所属特性 / 分组：`04-IP_SERVICE` / `04-dhcp_client`
 - 级别 / 类型：P1 / 功能

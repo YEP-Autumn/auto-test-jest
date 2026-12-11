@@ -25,25 +25,25 @@
 
 | 用例 | 场景 | 发送 | 收到 | 丢包 | 倒换/中断时间 |
 |---|---|---:|---:|---:|---:|
-| 0110 | OSPF LFA + BFD 保护切换 | 5000 | 4977 | 23 | ≈23 ms |
-| 0270 | 预热（故障前） | 100 | 100 | 0 | 0 ms |
-| 0270 | BGP 递归到 OSPF LFA（已知失败） | 5000 | 3277 | 1723 | **≈1723 ms** ⚠️ |
-| 0120 | 节点保护 LFA，主下一跳节点下线 | 5000 | 4992 | 8 | ≈8 ms |
-| 0130 | 周期 1：链路故障（link+node LFA） | 5000 | 4983 | 17 | ≈17 ms |
-| 0130 | 周期 2：节点故障（link+node LFA） | 5000 | 4992 | 8 | ≈8 ms |
-| 0150 | 并行链路主链路故障 | 5000 | 4990 | 10 | ≈10 ms |
-| 0160 | 本地接口 shutdown（无 BFD） | 5000 | 4974 | 26 | ≈26 ms |
-| 0170 | 第 1 次故障 | 6000 | 5986 | 14 | ≈14 ms |
-| 0170 | 第 2 次故障 | 6000 | 5981 | 19 | ≈19 ms |
-| 0170 | 第 3 次故障 | 6000 | 5984 | 16 | ≈16 ms |
-| 0180 | 等开销 ECMP 单路径故障 | 5000 | 4990 | 10 | ≈10 ms |
-| 0190 | 周期 1：A-B 故障（B 成员切换） | 6000 | 5983 | 17 | ≈17 ms |
-| 0190 | 周期 2：A-D 故障（D 成员切换） | 6000 | 5986 | 14 | ≈14 ms |
-| 0200 | 周期 1：只关 A-B | 6000 | 5990 | 10 | ≈10 ms |
-| 0200 | 周期 2：只关 A-C | 6000 | 5981 | 19 | ≈19 ms |
-| 0200 | 周期 3：A-B、A-C 同时故障 | 6000 | 5974 | 26 | ≈26 ms |
-| 0250 | 周期 1：链路故障（link 保护可用） | 6000 | 5993 | 7 | ≈7 ms |
-| 0250 | 周期 2：主下一跳节点整体下线（无节点保护） | 12000 | 6102 | 5898 | **≈5898 ms（≈5.9 s）** |
+| OSPF_LFA_SWITCHOVER_TIME_ANALYSIS | OSPF LFA + BFD 保护切换 | 5000 | 4977 | 23 | ≈23 ms |
+| OSPF_LFA_SWITCHOVER_TIME_ANALYSIS | 预热（故障前） | 100 | 100 | 0 | 0 ms |
+| OSPF_LFA_SWITCHOVER_TIME_ANALYSIS | BGP 递归到 OSPF LFA（已知失败） | 5000 | 3277 | 1723 | **≈1723 ms** ⚠️ |
+| OSPF_LFA_SWITCHOVER_TIME_ANALYSIS | 节点保护 LFA，主下一跳节点下线 | 5000 | 4992 | 8 | ≈8 ms |
+| OSPF_LFA_SWITCHOVER_TIME_ANALYSIS | 周期 1：链路故障（link+node LFA） | 5000 | 4983 | 17 | ≈17 ms |
+| OSPF_LFA_SWITCHOVER_TIME_ANALYSIS | 周期 2：节点故障（link+node LFA） | 5000 | 4992 | 8 | ≈8 ms |
+| OSPF_LFA_SWITCHOVER_TIME_ANALYSIS | 并行链路主链路故障 | 5000 | 4990 | 10 | ≈10 ms |
+| OSPF_LFA_SWITCHOVER_TIME_ANALYSIS | 本地接口 shutdown（无 BFD） | 5000 | 4974 | 26 | ≈26 ms |
+| OSPF_LFA_SWITCHOVER_TIME_ANALYSIS | 第 1 次故障 | 6000 | 5986 | 14 | ≈14 ms |
+| OSPF_LFA_SWITCHOVER_TIME_ANALYSIS | 第 2 次故障 | 6000 | 5981 | 19 | ≈19 ms |
+| OSPF_LFA_SWITCHOVER_TIME_ANALYSIS | 第 3 次故障 | 6000 | 5984 | 16 | ≈16 ms |
+| OSPF_LFA_SWITCHOVER_TIME_ANALYSIS | 等开销 ECMP 单路径故障 | 5000 | 4990 | 10 | ≈10 ms |
+| OSPF_LFA_SWITCHOVER_TIME_ANALYSIS | 周期 1：A-B 故障（B 成员切换） | 6000 | 5983 | 17 | ≈17 ms |
+| OSPF_LFA_SWITCHOVER_TIME_ANALYSIS | 周期 2：A-D 故障（D 成员切换） | 6000 | 5986 | 14 | ≈14 ms |
+| OSPF_LFA_SWITCHOVER_TIME_ANALYSIS | 周期 1：只关 A-B | 6000 | 5990 | 10 | ≈10 ms |
+| OSPF_LFA_SWITCHOVER_TIME_ANALYSIS | 周期 2：只关 A-C | 6000 | 5981 | 19 | ≈19 ms |
+| OSPF_LFA_SWITCHOVER_TIME_ANALYSIS | 周期 3：A-B、A-C 同时故障 | 6000 | 5974 | 26 | ≈26 ms |
+| OSPF_LFA_SWITCHOVER_TIME_ANALYSIS | 周期 1：链路故障（link 保护可用） | 6000 | 5993 | 7 | ≈7 ms |
+| OSPF_LFA_SWITCHOVER_TIME_ANALYSIS | 周期 2：主下一跳节点整体下线（无节点保护） | 12000 | 6102 | 5898 | **≈5898 ms（≈5.9 s）** |
 
 ## 3. 汇总
 
@@ -63,7 +63,7 @@
 
 | 用例 | 实测 | 说明 |
 |---|---:|---|
-| 0270 | ≈1723 ms | `test.failing` 跟踪的已知缺陷：BGP 路由递归到 OSPF LFA 受保护前缀时，倒换时间远超 50 ms。Jest 统计为 PASS 是因为 `test.failing` 期望该用例失败，不能视为正常倒换性能。 |
+| OSPF_LFA_SWITCHOVER_TIME_ANALYSIS | ≈1723 ms | `test.failing` 跟踪的已知缺陷：BGP 路由递归到 OSPF LFA 受保护前缀时，倒换时间远超 50 ms。Jest 统计为 PASS 是因为 `test.failing` 期望该用例失败，不能视为正常倒换性能。 |
 | 0250 周期 2 | ≈5898 ms | 只有 link 保护时主下一跳设备整体下线，LFA 无法保护节点故障，需要等待 OSPF 重新收敛到 A-E-C。该值属于**重收敛时间**，不是 LFA 快速倒换时间；测试判据为接收数 >4500。 |
 
 ## 4. 结论
@@ -94,9 +94,9 @@ npx jest -i --config=config/jest.default-regression.config.cjs \
 
 | 用例 | 场景 | 发送 | 接收 | 丢包 | 时间 |
 | --- | --- | ---: | ---: | ---: | ---: |
-| 0210 | 并行链路主链路恢复后 LFA 回切 | 40000 | 40000 | 0 | **0 ms** |
-| 0220 | ECMP 单成员恢复后回切等价路径 | 40000 | 40000 | 0 | **0 ms** |
-| 0230 | 节点保护 LFA 节点恢复后回切 | 40000 | 40000 | 0 | **0 ms** |
+| OSPF_LFA_SWITCHOVER_TIME_ANALYSIS | 并行链路主链路恢复后 LFA 回切 | 40000 | 40000 | 0 | **0 ms** |
+| OSPF_LFA_SWITCHOVER_TIME_ANALYSIS | ECMP 单成员恢复后回切等价路径 | 40000 | 40000 | 0 | **0 ms** |
+| OSPF_LFA_SWITCHOVER_TIME_ANALYSIS | 节点保护 LFA 节点恢复后回切 | 40000 | 40000 | 0 | **0 ms** |
 
 说明：
 

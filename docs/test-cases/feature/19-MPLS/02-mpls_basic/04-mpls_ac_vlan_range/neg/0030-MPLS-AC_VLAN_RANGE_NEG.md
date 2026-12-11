@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0080 | mpls-vpls 引用不存在的 flex-vlan-range-group 被拒绝 | `0030-MPLS-AC_VLAN_RANGE_NEG.test.ts` | P1 / 功能 | 待执行 |
+| 0030 | mpls-vpls 引用不存在的 flex-vlan-range-group 被拒绝 | `0030-MPLS-AC_VLAN_RANGE_NEG.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0080`
+- 用例编号：`0030`
 - 用例标题：mpls-vpls 引用不存在的 flex-vlan-range-group 被拒绝
 - 所属特性 / 分组：`19-MPLS` / `MPLS配置`
 - 级别 / 类型：P1 / 功能

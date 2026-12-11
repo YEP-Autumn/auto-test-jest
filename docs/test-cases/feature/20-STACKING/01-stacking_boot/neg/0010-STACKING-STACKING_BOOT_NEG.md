@@ -1,4 +1,4 @@
-# 当前测试环境无法组建堆叠，stack enable 被拒绝（Blocked）
+# 当前测试环境无法组建堆叠，stack enable 被拒绝（Blocked：需堆叠设备）
 
 > 依据 `../../spec/test-case-template.md` 编写；本文档与脚本中的 `test()` 一一对应。
 

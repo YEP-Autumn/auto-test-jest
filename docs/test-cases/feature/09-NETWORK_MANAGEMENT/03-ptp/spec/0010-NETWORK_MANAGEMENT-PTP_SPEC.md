@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0070 | PTP priority1 边界 255 可配，256 被拒绝 | `0010-NETWORK_MANAGEMENT-PTP_SPEC.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | PTP priority1 边界 255 可配，256 被拒绝 | `0010-NETWORK_MANAGEMENT-PTP_SPEC.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0070`
+- 用例编号：`0010`
 - 用例标题：PTP priority1 边界 255 可配，256 被拒绝
 - 所属特性 / 分组：`09-NETWORK_MANAGEMENT` / `03-ptp`
 - 级别 / 类型：P1 / 功能

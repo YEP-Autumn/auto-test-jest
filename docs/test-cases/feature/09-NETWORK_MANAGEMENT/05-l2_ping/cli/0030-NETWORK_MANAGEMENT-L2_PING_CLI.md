@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0040 | 关闭 l2 ping response 后运行配置恢复默认 | `0030-NETWORK_MANAGEMENT-L2_PING_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0030 | 关闭 l2 ping response 后运行配置恢复默认 | `0030-NETWORK_MANAGEMENT-L2_PING_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0040`
+- 用例编号：`0030`
 - 用例标题：关闭 l2 ping response 后运行配置恢复默认
 - 所属特性 / 分组：`09-NETWORK_MANAGEMENT` / `05-l2_ping`
 - 级别 / 类型：P1 / 功能

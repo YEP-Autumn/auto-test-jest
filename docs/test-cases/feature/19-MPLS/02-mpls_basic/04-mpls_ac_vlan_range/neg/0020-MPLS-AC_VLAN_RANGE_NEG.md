@@ -7,11 +7,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0060 | vlan range ac在使用时，无法删除和修改raw vlan group | `0020-MPLS-AC_VLAN_RANGE_NEG.test.ts` | P1 / 功能 | |
+| 0020 | vlan range ac在使用时，无法删除和修改raw vlan group | `0020-MPLS-AC_VLAN_RANGE_NEG.test.ts` | P1 / 功能 | |
 
 ## 1. 基本信息（用例）
 
-- 用例编号：`0060`
+- 用例编号：`0020`
 - 用例标题：vlan range ac在使用时，无法删除和修改raw vlan group
 - 所属特性 / 分组：`19-MPLS` / `MPLS配置` / `AC VLAN 范围`
 - 级别 / 类型：P1 / 功能
@@ -79,7 +79,7 @@
 > 命令中的 `<PortA>` 至 `<PortD>` 为逻辑端口名，执行前替换为实际接口名。
 > 观测面说明见 `test-case-template.md` 附录 A；判定标准与常用定时器见附录 B。
 
-### 4.8 用例 0060：vlan range ac在使用时，无法删除和修改raw vlan group
+### 4.8 用例 0020：vlan range ac在使用时，无法删除和修改raw vlan group
 
 - 级别 / 类型：P1 / 功能
 - 预估耗时：约 2 分钟

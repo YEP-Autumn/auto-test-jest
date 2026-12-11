@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0030 | 使能组播路由后 show ip mroute 显示组播路由表 | `0010-MULTICAST-IP_MULTICAST_ROUTE_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | 使能组播路由后 show ip mroute 显示组播路由表 | `0010-MULTICAST-IP_MULTICAST_ROUTE_FUN.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0030`
+- 用例编号：`0010`
 - 用例标题：使能组播路由后 show ip mroute 显示组播路由表
 - 所属特性 / 分组：`06-MULTICAST` / `01-ip_multicast_route`
 - 级别 / 类型：P1 / 功能

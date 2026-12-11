@@ -1,4 +1,4 @@
-# vlan range ac bunlding可以和 vlan ac 同时使用
+# vlan range ac bundling可以和 vlan ac 同时使用
 
 > 本文依据 `docs/spec/test-case-template.md` 编写，覆盖本脚本的测试用例；文档中的子用例与脚本中的 `test()` 一一对应。
 > 本脚本的测试用例共用公共拓扑、预置条件与判定口径；各子用例仅描述配置、触发、观测与清理差异。

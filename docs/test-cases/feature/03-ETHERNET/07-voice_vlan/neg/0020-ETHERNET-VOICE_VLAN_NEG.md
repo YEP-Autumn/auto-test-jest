@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0050 | 非法 Voice OUI 与第二个 Voice VLAN 被拒绝 | `0020-ETHERNET-VOICE_VLAN_NEG.test.ts` | P1 / 功能 | 待执行 |
+| 0020 | 非法 Voice OUI 与第二个 Voice VLAN 被拒绝 | `0020-ETHERNET-VOICE_VLAN_NEG.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0050`
+- 用例编号：`0020`
 - 用例标题：非法 Voice OUI 与第二个 Voice VLAN 被拒绝
 - 所属特性 / 分组：`03-ETHERNET` / `07-voice_vlan`
 - 级别 / 类型：P1 / 功能

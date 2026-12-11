@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0040 | show ipv6 interface 显示链路本地、全球地址与 ND 参数 | `0030-IPV6_SERVICE-NDP_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0030 | show ipv6 interface 显示链路本地、全球地址与 ND 参数 | `0030-IPV6_SERVICE-NDP_FUN.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0040`
+- 用例编号：`0030`
 - 用例标题：show ipv6 interface 显示链路本地、全球地址与 ND 参数
 - 所属特性 / 分组：`11-IPV6_SERVICE` / `02-ndp`
 - 级别 / 类型：P1 / 功能

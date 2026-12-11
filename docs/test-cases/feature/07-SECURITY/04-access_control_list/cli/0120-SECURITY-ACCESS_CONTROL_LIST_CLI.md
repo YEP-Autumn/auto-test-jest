@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0040 | ACL 规则可按名称查询显示 | `0120-SECURITY-ACCESS_CONTROL_LIST_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0120 | ACL 规则可按名称查询显示 | `0120-SECURITY-ACCESS_CONTROL_LIST_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0040`
+- 用例编号：`0120`
 - 用例标题：ACL 规则可按名称查询显示
 - 所属特性 / 分组：`07-SECURITY` / `04-access_control_list`
 - 级别 / 类型：P1 / 功能

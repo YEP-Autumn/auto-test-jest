@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0060 | OSPF 邻居建立后学习对端 Loopback 路由并可 ping 通 | `0020-IP_ROUTE-OSPF_BASIC_FUN.test.ts` | P1 / 功能 | 通过 |
+| 0020 | OSPF 邻居建立后学习对端 Loopback 路由并可 ping 通 | `0020-IP_ROUTE-OSPF_BASIC_FUN.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0060`
+- 用例编号：`0020`
 - 用例标题：OSPF 邻居建立后学习对端 Loopback 路由并可 ping 通
 - 所属特性 / 分组：`05-IP_ROUTE` / `01-ospf_basic`
 - 级别 / 类型：P1 / 功能

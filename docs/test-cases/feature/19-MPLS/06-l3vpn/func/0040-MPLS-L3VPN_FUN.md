@@ -7,11 +7,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0100 | 测试MPLS L3VPN PING功能 (explicit-null) | `0040-MPLS-L3VPN_FUN.test.ts` | P1 / 功能 | |
+| 0040 | 测试MPLS L3VPN PING功能 (explicit-null) | `0040-MPLS-L3VPN_FUN.test.ts` | P1 / 功能 | |
 
 ## 1. 基本信息（用例）
 
-- 用例编号：`0100`
+- 用例编号：`0040`
 - 用例标题：测试MPLS L3VPN PING功能 (explicit-null)
 - 所属特性 / 分组：`19-MPLS` / `MPLS配置` / `MPLS 基础`
 - 级别 / 类型：P1 / 功能
@@ -96,7 +96,7 @@
 > 命令中的 `<PortA>` 至 `<PortD>` 为逻辑端口名，执行前替换为实际接口名。
 > 观测面说明见 `test-case-template.md` 附录 A；判定标准与常用定时器见附录 B。
 
-### 4.10 用例 0100：测试MPLS L3VPN PING功能 (explicit-null)
+### 4.10 用例 0040：测试MPLS L3VPN PING功能 (explicit-null)
 
 - 级别 / 类型：P1 / 功能
 - 预估耗时：约 2 分钟

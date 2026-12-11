@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0050 | IPFIX recorder 支持描述信息配置 | `0040-NETWORK_MANAGEMENT-IPFIX_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0040 | IPFIX recorder 支持描述信息配置 | `0040-NETWORK_MANAGEMENT-IPFIX_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0050`
+- 用例编号：`0040`
 - 用例标题：IPFIX recorder 支持描述信息配置
 - 所属特性 / 分组：`09-NETWORK_MANAGEMENT` / `10-ipfix`
 - 级别 / 类型：P1 / 功能

@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0030 | 扩展 ACL deny 规则命中后 IPv4 流量被丢弃 | `0010-SECURITY-EXTENDED_ACL_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
+| 0010 | 扩展 ACL deny 规则命中后 IPv4 流量被丢弃 | `0010-SECURITY-EXTENDED_ACL_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0030`
+- 用例编号：`0010`
 - 用例标题：扩展 ACL deny 规则命中后 IPv4 流量被丢弃
 - 所属特性 / 分组：`07-SECURITY` / `05-extended_access_control_list/cli`
 - 级别 / 类型：P1 / 功能

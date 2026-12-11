@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0090 | SNMP access 支持 read/write/notify 视图组合 | `0080-NETWORK_MANAGEMENT-SNMP_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0080 | SNMP access 支持 read/write/notify 视图组合 | `0080-NETWORK_MANAGEMENT-SNMP_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0090`
+- 用例编号：`0080`
 - 用例标题：SNMP access 支持 read/write/notify 视图组合
 - 所属特性 / 分组：`09-NETWORK_MANAGEMENT` / `07-snmp`
 - 级别 / 类型：P1 / 功能

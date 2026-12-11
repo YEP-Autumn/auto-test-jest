@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0030 | CFM 域服务与 trunk MEP 可配置并查询 | `0020-RELIABILITY-CFM_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0020 | CFM 域服务与 trunk MEP 可配置并查询 | `0020-RELIABILITY-CFM_FUN.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0030`
+- 用例编号：`0020`
 - 用例标题：CFM 域服务与 trunk MEP 可配置并查询
 - 所属特性 / 分组：`16-RELIABILITY` / `03-cfm`
 - 级别 / 类型：P1 / 功能

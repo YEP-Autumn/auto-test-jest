@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0060 | UDP Helper 将入接口 UDP 广播转发为到 Server 的单播 | `0010-RELIABILITY-UDP_HELPER_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
+| 0010 | UDP Helper 将入接口 UDP 广播转发为到 Server 的单播 | `0010-RELIABILITY-UDP_HELPER_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0060`
+- 用例编号：`0010`
 - 用例标题：UDP Helper 将入接口 UDP 广播转发为到 Server 的单播
 - 所属特性 / 分组：`16-RELIABILITY` / `17-udp_helper`
 - 级别 / 类型：P1 / 功能

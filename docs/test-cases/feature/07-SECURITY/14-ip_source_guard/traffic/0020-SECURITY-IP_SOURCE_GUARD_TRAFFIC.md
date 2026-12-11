@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0070 | IP Source Guard 放行与静态绑定匹配的报文 | `0020-SECURITY-IP_SOURCE_GUARD_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
+| 0020 | IP Source Guard 放行与静态绑定匹配的报文 | `0020-SECURITY-IP_SOURCE_GUARD_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0070`
+- 用例编号：`0020`
 - 用例标题：IP Source Guard 放行与静态绑定匹配的报文
 - 所属特性 / 分组：`07-SECURITY` / `14-ip_source_guard`
 - 级别 / 类型：P1 / 功能

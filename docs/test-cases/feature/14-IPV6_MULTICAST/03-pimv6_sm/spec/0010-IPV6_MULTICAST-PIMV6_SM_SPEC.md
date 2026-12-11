@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0030 | PIMv6-SM 支持 sparse-mode、静态 RP 与 SPT 阈值 | `0010-IPV6_MULTICAST-PIMV6_SM_SPEC.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | PIMv6-SM 支持 sparse-mode、静态 RP 与 SPT 阈值 | `0010-IPV6_MULTICAST-PIMV6_SM_SPEC.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0030`
+- 用例编号：`0010`
 - 用例标题：PIMv6-SM 支持 sparse-mode、静态 RP 与 SPT 阈值
 - 所属特性 / 分组：`14-IPV6_MULTICAST` / `03-pimv6_sm`
 - 级别 / 类型：P1 / 功能

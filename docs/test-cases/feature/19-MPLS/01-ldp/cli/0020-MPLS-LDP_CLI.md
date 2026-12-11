@@ -1,4 +1,4 @@
-# LDP 支持在三层接口 enable-ldp 与 disable-ldp
+# 三层接口 enable-ldp 可下发并在运行配置中显示，未启动 LDP 进程时状态为 not running
 
 > 依据 `../../spec/test-case-template.md` 编写；本文档与脚本中的 `test()` 一一对应。
 

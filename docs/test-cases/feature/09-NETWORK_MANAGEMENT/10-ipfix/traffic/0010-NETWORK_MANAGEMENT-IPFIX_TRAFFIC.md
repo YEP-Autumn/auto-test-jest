@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0080 | IPFIX 对入接口流量采样并向 Collector 发送流记录 | `0010-NETWORK_MANAGEMENT-IPFIX_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
+| 0010 | IPFIX 对入接口流量采样并向 Collector 发送流记录 | `0010-NETWORK_MANAGEMENT-IPFIX_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0080`
+- 用例编号：`0010`
 - 用例标题：IPFIX 对入接口流量采样并向 Collector 发送流记录
 - 所属特性 / 分组：`09-NETWORK_MANAGEMENT` / `10-ipfix`
 - 级别 / 类型：P1 / 功能

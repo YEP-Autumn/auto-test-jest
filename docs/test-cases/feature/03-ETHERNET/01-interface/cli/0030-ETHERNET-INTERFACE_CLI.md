@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0040 | 端口描述在 show interface 与 show interface status 中显示 | `0030-ETHERNET-INTERFACE_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0030 | 端口描述在 show interface 与 show interface status 中显示 | `0030-ETHERNET-INTERFACE_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0040`
+- 用例编号：`0030`
 - 用例标题：端口描述在 show interface 与 show interface status 中显示
 - 所属特性 / 分组：`03-ETHERNET` / `01-interface`
 - 级别 / 类型：P1 / 功能

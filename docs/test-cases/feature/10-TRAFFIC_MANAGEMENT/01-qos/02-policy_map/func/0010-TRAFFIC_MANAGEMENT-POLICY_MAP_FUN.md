@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0040 | QoS policy-map 支持重标记 COS 与 policer 限速 | `0010-TRAFFIC_MANAGEMENT-POLICY_MAP_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | QoS policy-map 支持重标记 COS 与 policer 限速 | `0010-TRAFFIC_MANAGEMENT-POLICY_MAP_FUN.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0040`
+- 用例编号：`0010`
 - 用例标题：QoS policy-map 支持重标记 COS 与 policer 限速
 - 所属特性 / 分组：`10-TRAFFIC_MANAGEMENT` / `01-qos`
 - 级别 / 类型：P1 / 功能

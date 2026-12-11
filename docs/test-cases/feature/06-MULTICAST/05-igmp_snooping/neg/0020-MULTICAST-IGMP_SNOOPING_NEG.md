@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0060 | IGMP Snooping 指定 VLAN 5000 越界被拒绝 | `0020-MULTICAST-IGMP_SNOOPING_NEG.test.ts` | P1 / 功能 | 通过 |
+| 0020 | IGMP Snooping 指定 VLAN 5000 越界被拒绝 | `0020-MULTICAST-IGMP_SNOOPING_NEG.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0060`
+- 用例编号：`0020`
 - 用例标题：IGMP Snooping 指定 VLAN 5000 越界被拒绝
 - 所属特性 / 分组：`06-MULTICAST` / `05-igmp_snooping`
 - 级别 / 类型：P1 / 功能

@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0050 | clear ip-intercept statistics 后统计归零 | `0010-SECURITY-DDOS_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | clear ip-intercept statistics 后统计归零 | `0010-SECURITY-DDOS_FUN.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0050`
+- 用例编号：`0010`
 - 用例标题：clear ip-intercept statistics 后统计归零
 - 所属特性 / 分组：`07-SECURITY` / `18-ddos`
 - 级别 / 类型：P1 / 功能

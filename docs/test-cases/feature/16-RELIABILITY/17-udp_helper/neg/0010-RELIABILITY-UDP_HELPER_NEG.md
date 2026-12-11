@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0050 | UDP Helper 服务器配置非法 IP 被拒绝 | `0010-RELIABILITY-UDP_HELPER_NEG.test.ts` | P1 / 功能 | 通过 |
+| 0010 | UDP Helper 服务器配置非法 IP 被拒绝 | `0010-RELIABILITY-UDP_HELPER_NEG.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0050`
+- 用例编号：`0010`
 - 用例标题：UDP Helper 服务器配置非法 IP 被拒绝
 - 所属特性 / 分组：`16-RELIABILITY` / `17-udp_helper`
 - 级别 / 类型：P1 / 功能

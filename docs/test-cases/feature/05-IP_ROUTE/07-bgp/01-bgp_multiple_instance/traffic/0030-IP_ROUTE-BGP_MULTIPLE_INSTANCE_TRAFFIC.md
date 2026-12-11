@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0280 | BGP 三角形拓扑形成 ECMP 且中间节点故障后仍可转发 | `0030-IP_ROUTE-BGP_MULTIPLE_INSTANCE_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
+| 0030 | BGP 三角形拓扑形成 ECMP 且中间节点故障后仍可转发 | `0030-IP_ROUTE-BGP_MULTIPLE_INSTANCE_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0280`
+- 用例编号：`0030`
 - 用例标题：BGP 三角形拓扑形成 ECMP 且中间节点故障后仍可转发
 - 所属特性 / 分组：`05-IP_ROUTE` / `01-bgp_multiple_instance`
 - 级别 / 类型：P1 / 功能

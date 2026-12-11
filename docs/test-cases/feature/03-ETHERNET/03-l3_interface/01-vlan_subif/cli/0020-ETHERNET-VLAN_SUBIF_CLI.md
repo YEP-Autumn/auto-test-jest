@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0210 | 支持在VLAN子接口上配置DHCPv6 Relay | `0020-ETHERNET-VLAN_SUBIF_CLI.test.ts` | P1 / 功能 |  |
+| 0020 | 支持在VLAN子接口上配置DHCPv6 Relay | `0020-ETHERNET-VLAN_SUBIF_CLI.test.ts` | P1 / 功能 |  |
 
 ## 1. 基本信息
 
-- 用例编号：`0210`
+- 用例编号：`0020`
 - 用例标题：支持在VLAN子接口上配置DHCPv6 Relay
 - 所属特性 / 分组：`03-ETHERNET` / `03-l3_interface/01-vlan_subif`
 - 级别 / 类型：P1 / 功能

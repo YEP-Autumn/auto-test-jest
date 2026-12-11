@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0050 | ARP Inspection 接口默认状态为 untrusted | `0020-SECURITY-ARP_INSPECTION_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0020 | ARP Inspection 接口默认状态为 untrusted | `0020-SECURITY-ARP_INSPECTION_FUN.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0050`
+- 用例编号：`0020`
 - 用例标题：ARP Inspection 接口默认状态为 untrusted
 - 所属特性 / 分组：`07-SECURITY` / `12-arp_inspection`
 - 级别 / 类型：P1 / 功能

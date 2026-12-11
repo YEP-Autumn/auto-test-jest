@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0030 | RMON etherStats 统计组可采集接口计数 | `0010-NETWORK_MANAGEMENT-RMON_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | RMON etherStats 统计组可采集接口计数 | `0010-NETWORK_MANAGEMENT-RMON_FUN.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0030`
+- 用例编号：`0010`
 - 用例标题：RMON etherStats 统计组可采集接口计数
 - 所属特性 / 分组：`09-NETWORK_MANAGEMENT` / `06-rmon`
 - 级别 / 类型：P1 / 功能

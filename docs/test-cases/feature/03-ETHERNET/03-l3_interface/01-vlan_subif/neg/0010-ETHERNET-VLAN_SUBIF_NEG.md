@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0350 | VLAN 子接口 dot1q termination vid 超出 1-4094 被拒绝 | `0010-ETHERNET-VLAN_SUBIF_NEG.test.ts` | P1 / 功能 | 通过 |
+| 0010 | VLAN 子接口 dot1q termination vid 超出 1-4094 被拒绝 | `0010-ETHERNET-VLAN_SUBIF_NEG.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0350`
+- 用例编号：`0010`
 - 用例标题：VLAN 子接口 dot1q termination vid 超出 1-4094 被拒绝
 - 所属特性 / 分组：`03-ETHERNET` / `01-vlan_subif`
 - 级别 / 类型：P1 / 功能

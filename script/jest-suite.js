@@ -195,6 +195,19 @@ function cmdCheck() {
     }
   }
 
+  // 1.1) profile 的 exclude 必须仍能匹配到文件，避免文件删除后留下陈旧排除项
+  const allTestFiles = expandGlob("test/**/*.test.ts");
+  for (const { name, data } of readDirJson(PROFILES_DIR)) {
+    for (const glob of data.exclude || []) {
+      const re = new RegExp(globToRegExp(glob, { absolute: true }));
+      if (!allTestFiles.some((file) => re.test(`/${file}`))) {
+        errors.push(
+          `config/profiles/${name}.json: exclude 未匹配任何文件（可能已过期）：${glob}`,
+        );
+      }
+    }
+  }
+
   // 2) 每个配置都能展开出用例
   const configs = listConfigs(profiles, suites);
   const covered = new Set();

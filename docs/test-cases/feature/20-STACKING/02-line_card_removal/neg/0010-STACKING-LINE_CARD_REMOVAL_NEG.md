@@ -1,4 +1,4 @@
-# 当前测试环境无法验证 stack release slot（Blocked）
+# 当前测试环境无法验证 stack release slot（Blocked：需多线卡设备）
 
 > 依据 `../../spec/test-case-template.md` 编写；本文档与脚本中的 `test()` 一一对应。
 

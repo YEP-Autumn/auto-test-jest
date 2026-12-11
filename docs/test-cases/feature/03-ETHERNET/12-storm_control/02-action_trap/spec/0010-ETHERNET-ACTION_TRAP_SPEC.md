@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0130 | Storm-Control pps 边界 0 与 trap action 配置可查询 | `0010-ETHERNET-ACTION_TRAP_SPEC.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | Storm-Control pps 边界 0 与 trap action 配置可查询 | `0010-ETHERNET-ACTION_TRAP_SPEC.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0130`
+- 用例编号：`0010`
 - 用例标题：Storm-Control pps 边界 0 与 trap action 配置可查询
 - 所属特性 / 分组：`03-ETHERNET` / `12-storm_control`
 - 级别 / 类型：P1 / 功能

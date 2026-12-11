@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0070 | Loopback 支持 IPv6 /128 地址配置 | `0020-NETWORK_MANAGEMENT-LOOPBACK_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0020 | Loopback 支持 IPv6 /128 地址配置 | `0020-NETWORK_MANAGEMENT-LOOPBACK_FUN.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0070`
+- 用例编号：`0020`
 - 用例标题：Loopback 支持 IPv6 /128 地址配置
 - 所属特性 / 分组：`09-NETWORK_MANAGEMENT` / `04-loopback`
 - 级别 / 类型：P1 / 功能

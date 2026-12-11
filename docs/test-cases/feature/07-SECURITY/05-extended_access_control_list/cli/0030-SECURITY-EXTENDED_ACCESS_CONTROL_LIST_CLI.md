@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0040 | 扩展 ACL 支持 TCP/UDP 端口匹配规则 | `0030-SECURITY-EXTENDED_ACCESS_CONTROL_LIST_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0030 | 扩展 ACL 支持 TCP/UDP 端口匹配规则 | `0030-SECURITY-EXTENDED_ACCESS_CONTROL_LIST_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0040`
+- 用例编号：`0030`
 - 用例标题：扩展 ACL 支持 TCP/UDP 端口匹配规则
 - 所属特性 / 分组：`07-SECURITY` / `05-extended_access_control_list`
 - 级别 / 类型：P1 / 功能

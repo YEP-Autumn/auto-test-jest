@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0060 | 路由口 ip address 前缀长度超过 32 被拒绝 | `0010-ETHERNET-ROUTED_PORT_NEG.test.ts` | P1 / 功能 | 通过 |
+| 0010 | 路由口 ip address 前缀长度超过 32 被拒绝 | `0010-ETHERNET-ROUTED_PORT_NEG.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0060`
+- 用例编号：`0010`
 - 用例标题：路由口 ip address 前缀长度超过 32 被拒绝
 - 所属特性 / 分组：`03-ETHERNET` / `02-routed_port`
 - 级别 / 类型：P1 / 功能

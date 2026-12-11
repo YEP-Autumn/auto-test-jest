@@ -7,11 +7,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0030 | 测试 bgp evpn vxlan loopback ping功能, L2集中式网关下设备通过vxlan隧道互通 | `0010-NETWORK_VIRTUALIZATION-EVPN_TRAFFIC.test.ts` | P1 / 功能 | |
+| 0010 | 测试 bgp evpn vxlan loopback ping功能, L2集中式网关下设备通过vxlan隧道互通 | `0010-NETWORK_VIRTUALIZATION-EVPN_TRAFFIC.test.ts` | P1 / 功能 | |
 
 ## 1. 基本信息（用例）
 
-- 用例编号：`0030`
+- 用例编号：`0010`
 - 用例标题：测试 bgp evpn vxlan loopback ping功能, L2集中式网关下设备通过vxlan隧道互通
 - 所属特性 / 分组：`17-NETWORK_VIRTUALIZATION` / `EVPN配置`
 - 级别 / 类型：P1 / 功能
@@ -97,7 +97,7 @@
 > 命令中的 `<PortA>` 至 `<PortD>` 为逻辑端口名，执行前替换为实际接口名。
 > 观测面说明见 `test-case-template.md` 附录 A；判定标准与常用定时器见附录 B。
 
-### 4.2 用例 0030：测试 bgp evpn vxlan loopback ping功能, L2集中式网关下设备通过vxlan隧道互通
+### 4.2 用例 0010：测试 bgp evpn vxlan loopback ping功能, L2集中式网关下设备通过vxlan隧道互通
 
 - 级别 / 类型：P1 / 功能
 - 预估耗时：约 3 分钟

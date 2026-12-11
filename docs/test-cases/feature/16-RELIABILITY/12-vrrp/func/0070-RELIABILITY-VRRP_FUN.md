@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0080 | VRRP Track 上行链路故障后 Master 降优先级并切换 | `0070-RELIABILITY-VRRP_FUN.test.ts` | P1 / 功能 | 通过 |
+| 0070 | VRRP Track 上行链路故障后 Master 降优先级并切换 | `0070-RELIABILITY-VRRP_FUN.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0080`
+- 用例编号：`0070`
 - 用例标题：VRRP Track 上行链路故障后 Master 降优先级并切换
 - 所属特性 / 分组：`16-RELIABILITY` / `12-vrrp`
 - 级别 / 类型：P1 / 功能

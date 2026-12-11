@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0070 | 跨设备路径上 QoS 将 AF11 流量重标记为 CS3 后转发 | `0030-TRAFFIC_MANAGEMENT-COMBINATION_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
+| 0030 | 跨设备路径上 QoS 将 AF11 流量重标记为 CS3 后转发 | `0030-TRAFFIC_MANAGEMENT-COMBINATION_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0070`
+- 用例编号：`0030`
 - 用例标题：跨设备路径上 QoS 将 AF11 流量重标记为 CS3 后转发
 - 所属特性 / 分组：`10-TRAFFIC_MANAGEMENT` / `04-combination`
 - 级别 / 类型：P1 / 功能

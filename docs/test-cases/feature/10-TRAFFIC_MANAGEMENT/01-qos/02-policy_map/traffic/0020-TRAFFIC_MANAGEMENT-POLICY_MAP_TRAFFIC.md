@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0070 | QoS policer 对超过 CIR 的流量执行丢弃 | `0020-TRAFFIC_MANAGEMENT-POLICY_MAP_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
+| 0020 | QoS policer 对超过 CIR 的流量执行丢弃 | `0020-TRAFFIC_MANAGEMENT-POLICY_MAP_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0070`
+- 用例编号：`0020`
 - 用例标题：QoS policer 对超过 CIR 的流量执行丢弃
 - 所属特性 / 分组：`10-TRAFFIC_MANAGEMENT` / `02-policy_map`
 - 级别 / 类型：P1 / 功能

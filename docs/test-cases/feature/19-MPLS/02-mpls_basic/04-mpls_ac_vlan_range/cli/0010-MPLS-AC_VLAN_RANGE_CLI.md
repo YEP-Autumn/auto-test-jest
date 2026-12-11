@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0100 | MPLS AC VLAN range 重叠配置后者覆盖前者 | `0010-MPLS-AC_VLAN_RANGE_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | MPLS AC VLAN range 重叠配置后者覆盖前者 | `0010-MPLS-AC_VLAN_RANGE_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0100`
+- 用例编号：`0010`
 - 用例标题：MPLS AC VLAN range 重叠配置后者覆盖前者
 - 所属特性 / 分组：`19-MPLS` / `MPLS配置`
 - 级别 / 类型：P1 / 功能

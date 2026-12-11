@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0040 | DHCP 地址池 network 前缀长度超过 32 被拒绝 | `0010-IP_SERVICE-DHCP_SERVER_NEG.test.ts` | P1 / 功能 | 通过 |
+| 0010 | DHCP 地址池 network 前缀长度超过 32 被拒绝 | `0010-IP_SERVICE-DHCP_SERVER_NEG.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0040`
+- 用例编号：`0010`
 - 用例标题：DHCP 地址池 network 前缀长度超过 32 被拒绝
 - 所属特性 / 分组：`04-IP_SERVICE` / `06-dhcp_server`
 - 级别 / 类型：P1 / 功能

@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0020 | IPv6 ACL 非法规则关键字被拒绝 | `0010-SECURITY-IPV6_ACCESS_CONTROL_LIST_NEG.test.ts` | P1 / 功能 | 通过 |
+| 0010 | IPv6 ACL 非法规则关键字被拒绝 | `0010-SECURITY-IPV6_ACCESS_CONTROL_LIST_NEG.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0020`
+- 用例编号：`0010`
 - 用例标题：IPv6 ACL 非法规则关键字被拒绝
 - 所属特性 / 分组：`07-SECURITY` / `06-ipv6_access_control_list/cli`
 - 级别 / 类型：P1 / 功能

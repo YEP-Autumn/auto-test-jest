@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0060 | L2 Ping 响应非法子命令被拒绝 | `0030-NETWORK_MANAGEMENT-L2_PING_NEG.test.ts` | P1 / 功能 | 通过 |
+| 0030 | L2 Ping 响应非法子命令被拒绝 | `0030-NETWORK_MANAGEMENT-L2_PING_NEG.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0060`
+- 用例编号：`0030`
 - 用例标题：L2 Ping 响应非法子命令被拒绝
 - 所属特性 / 分组：`09-NETWORK_MANAGEMENT` / `05-l2_ping`
 - 级别 / 类型：P1 / 功能

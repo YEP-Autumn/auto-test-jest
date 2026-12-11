@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0060 | 清空动态 MAC 表项与计数 | `0030-ETHERNET-MAC_TABLE_FUN.test.ts` | P1 / 功能 | 通过 |
+| 0030 | 清空动态 MAC 表项与计数 | `0030-ETHERNET-MAC_TABLE_FUN.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0060`
+- 用例编号：`0030`
 - 用例标题：`clear mac address-table dynamic` 清空动态表项与计数
 - 所属特性 / 分组：`03-ETHERNET` / `05-mac_table`
 - 级别 / 类型：P1 / 功能

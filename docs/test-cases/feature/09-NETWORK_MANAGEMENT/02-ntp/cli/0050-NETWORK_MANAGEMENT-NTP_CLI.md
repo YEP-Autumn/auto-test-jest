@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0070 | 配置 NTP server 后关联表显示远端地址 | `0050-NETWORK_MANAGEMENT-NTP_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0050 | 配置 NTP server 后关联表显示远端地址 | `0050-NETWORK_MANAGEMENT-NTP_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0070`
+- 用例编号：`0050`
 - 用例标题：配置 NTP server 后关联表显示远端地址
 - 所属特性 / 分组：`09-NETWORK_MANAGEMENT` / `02-ntp`
 - 级别 / 类型：P1 / 功能

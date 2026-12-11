@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0050 | RIPng 删除进程后运行配置不再包含 router ipv6 rip | `0010-IPV6_ROUTE-RIPNG_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | RIPng 删除进程后运行配置不再包含 router ipv6 rip | `0010-IPV6_ROUTE-RIPNG_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0050`
+- 用例编号：`0010`
 - 用例标题：RIPng 删除进程后运行配置不再包含 router ipv6 rip
 - 所属特性 / 分组：`13-IPV6_ROUTE` / `03-ripng`
 - 级别 / 类型：P1 / 功能

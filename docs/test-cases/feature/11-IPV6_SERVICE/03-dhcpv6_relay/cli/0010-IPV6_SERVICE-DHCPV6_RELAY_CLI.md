@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0030 | DHCPv6 Relay 支持 remote-id option 配置 | `0010-IPV6_SERVICE-DHCPV6_RELAY_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | DHCPv6 Relay 支持 remote-id option 配置 | `0010-IPV6_SERVICE-DHCPV6_RELAY_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0030`
+- 用例编号：`0010`
 - 用例标题：DHCPv6 Relay 支持 remote-id option 配置
 - 所属特性 / 分组：`11-IPV6_SERVICE` / `03-dhcpv6_relay`
 - 级别 / 类型：P1 / 功能

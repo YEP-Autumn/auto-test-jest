@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0020 | PORT-XCONNECT 将入口流量转发到目的接口 | `0010-ETHERNET-PORT_XCONNECT_TRAFFIC.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | PORT-XCONNECT 将入口流量转发到目的接口 | `0010-ETHERNET-PORT_XCONNECT_TRAFFIC.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0020`
+- 用例编号：`0010`
 - 用例标题：PORT-XCONNECT 将入口流量转发到目的接口
 - 所属特性 / 分组：`03-ETHERNET` / `18-port_xconnect`
 - 级别 / 类型：P1 / 功能

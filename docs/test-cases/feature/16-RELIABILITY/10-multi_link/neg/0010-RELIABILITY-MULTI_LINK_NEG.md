@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0050 | Multi-Link 非法成员优先级 5 被拒绝 | `0010-RELIABILITY-MULTI_LINK_NEG.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | Multi-Link 非法成员优先级 5 被拒绝 | `0010-RELIABILITY-MULTI_LINK_NEG.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0050`
+- 用例编号：`0010`
 - 用例标题：Multi-Link 非法成员优先级 5 被拒绝
 - 所属特性 / 分组：`16-RELIABILITY` / `10-multi_link`
 - 级别 / 类型：P1 / 功能

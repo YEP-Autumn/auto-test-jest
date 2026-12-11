@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0050 | VLAN-Group 成员 VLAN 5000 越界被拒绝 | `0020-SECURITY-VLAN_GROUP_NEG.test.ts` | P1 / 功能 | 通过 |
+| 0020 | VLAN-Group 成员 VLAN 5000 越界被拒绝 | `0020-SECURITY-VLAN_GROUP_NEG.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0050`
+- 用例编号：`0020`
 - 用例标题：VLAN-Group 成员 VLAN 5000 越界被拒绝
 - 所属特性 / 分组：`07-SECURITY` / `08-vlan_group`
 - 级别 / 类型：P1 / 功能

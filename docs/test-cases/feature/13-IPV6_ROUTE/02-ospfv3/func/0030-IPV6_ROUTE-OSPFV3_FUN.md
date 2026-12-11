@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0040 | show ipv6 ospf 显示进程 ID 与路由器 ID | `0030-IPV6_ROUTE-OSPFV3_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0030 | show ipv6 ospf 显示进程 ID 与路由器 ID | `0030-IPV6_ROUTE-OSPFV3_FUN.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0040`
+- 用例编号：`0030`
 - 用例标题：show ipv6 ospf 显示进程 ID 与路由器 ID
 - 所属特性 / 分组：`13-IPV6_ROUTE` / `02-ospfv3`
 - 级别 / 类型：P1 / 功能

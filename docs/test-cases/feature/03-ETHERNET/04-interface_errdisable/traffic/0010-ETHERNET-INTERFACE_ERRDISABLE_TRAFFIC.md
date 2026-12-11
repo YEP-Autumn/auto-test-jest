@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0070 | 风暴控制触发接口进入 Error Disabled 状态 | `0010-ETHERNET-INTERFACE_ERRDISABLE_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
+| 0010 | 风暴控制触发接口进入 Error Disabled 状态 | `0010-ETHERNET-INTERFACE_ERRDISABLE_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0070`
+- 用例编号：`0010`
 - 用例标题：风暴控制触发接口进入 Error Disabled 状态
 - 所属特性 / 分组：`03-ETHERNET` / `04-interface_errdisable`
 - 级别 / 类型：P1 / 功能

@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0110 | raw vlan group 支持多段范围列表 | `0030-MPLS-VLAN_MAPPING_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0030 | raw vlan group 支持多段范围列表 | `0030-MPLS-VLAN_MAPPING_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0110`
+- 用例编号：`0030`
 - 用例标题：raw vlan group 支持多段范围列表
 - 所属特性 / 分组：`19-MPLS` / `MPLS配置`
 - 级别 / 类型：P1 / 功能

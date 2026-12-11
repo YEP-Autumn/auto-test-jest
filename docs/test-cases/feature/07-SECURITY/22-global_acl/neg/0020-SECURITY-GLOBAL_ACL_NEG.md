@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0040 | 全局 ACL 未重载时 access-group global input 不可应用 | `0020-SECURITY-GLOBAL_ACL_NEG.test.ts` | P1 / 功能 | 待执行 |
+| 0020 | 全局 ACL 未重载时 access-group global input 不可应用 | `0020-SECURITY-GLOBAL_ACL_NEG.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0040`
+- 用例编号：`0020`
 - 用例标题：全局 ACL 未重载时 access-group global input 不可应用
 - 所属特性 / 分组：`07-SECURITY` / `22-global_acl`
 - 级别 / 类型：P1 / 功能

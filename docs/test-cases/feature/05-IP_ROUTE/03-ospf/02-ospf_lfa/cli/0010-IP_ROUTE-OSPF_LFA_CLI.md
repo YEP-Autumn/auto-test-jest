@@ -1,4 +1,4 @@
-# IP路由 OSPF LFA CLI 测试用例
+# OSPF LFA 的全局使能、接口角色配置与 L2 接口拒绝行为符合预期
 
 > 本文依据 `docs/spec/test-case-template.md` 编写。
 > 本用例只验证 CLI 配置与回显，不建立 OSPF 邻居，不依赖测试仪和拓扑后端。

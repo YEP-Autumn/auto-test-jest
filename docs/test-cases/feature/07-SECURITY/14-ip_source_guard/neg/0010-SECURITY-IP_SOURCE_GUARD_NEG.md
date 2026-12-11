@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0040 | IP Source Guard 非法 MAC 与非法 IP 绑定被拒绝 | `0010-SECURITY-IP_SOURCE_GUARD_NEG.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | IP Source Guard 非法 MAC 与非法 IP 绑定被拒绝 | `0010-SECURITY-IP_SOURCE_GUARD_NEG.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0040`
+- 用例编号：`0010`
 - 用例标题：IP Source Guard 非法 MAC 与非法 IP 绑定被拒绝
 - 所属特性 / 分组：`07-SECURITY` / `14-ip_source_guard`
 - 级别 / 类型：P1 / 功能

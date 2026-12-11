@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0050 | VLAN 三层接口支持配置 IPv6 地址 | `0020-ETHERNET-VLAN_INTERFACE_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0020 | VLAN 三层接口支持配置 IPv6 地址 | `0020-ETHERNET-VLAN_INTERFACE_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0050`
+- 用例编号：`0020`
 - 用例标题：VLAN 三层接口支持配置 IPv6 地址
 - 所属特性 / 分组：`03-ETHERNET` / `03-l3_interface`
 - 级别 / 类型：P1 / 功能

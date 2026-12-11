@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0070 | CPU 流量统计记录上送 CPU 的 ARP 报文 | `0010-RELIABILITY-CPU_TRAFFIC_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
+| 0010 | CPU 流量统计记录上送 CPU 的 ARP 报文 | `0010-RELIABILITY-CPU_TRAFFIC_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0070`
+- 用例编号：`0010`
 - 用例标题：CPU 流量统计记录上送 CPU 的 ARP 报文
 - 所属特性 / 分组：`16-RELIABILITY` / `04-cpu_traffic`
 - 级别 / 类型：P1 / 功能

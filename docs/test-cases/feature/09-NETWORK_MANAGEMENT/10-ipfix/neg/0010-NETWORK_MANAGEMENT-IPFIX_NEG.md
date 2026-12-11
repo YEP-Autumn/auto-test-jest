@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0040 | 超长 IPFIX exporter 名称被拒绝 | `0010-NETWORK_MANAGEMENT-IPFIX_NEG.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | 超长 IPFIX exporter 名称被拒绝 | `0010-NETWORK_MANAGEMENT-IPFIX_NEG.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0040`
+- 用例编号：`0010`
 - 用例标题：超长 IPFIX exporter 名称被拒绝
 - 所属特性 / 分组：`09-NETWORK_MANAGEMENT` / `10-ipfix`
 - 级别 / 类型：P1 / 功能

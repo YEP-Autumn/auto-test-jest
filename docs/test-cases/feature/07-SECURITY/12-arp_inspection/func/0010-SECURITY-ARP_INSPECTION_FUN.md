@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0040 | ARP Inspection 支持源/目的 MAC 与 IP 三重校验开关 | `0010-SECURITY-ARP_INSPECTION_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | ARP Inspection 支持源/目的 MAC 与 IP 三重校验开关 | `0010-SECURITY-ARP_INSPECTION_FUN.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0040`
+- 用例编号：`0010`
 - 用例标题：ARP Inspection 支持源/目的 MAC 与 IP 三重校验开关
 - 所属特性 / 分组：`07-SECURITY` / `12-arp_inspection`
 - 级别 / 类型：P1 / 功能

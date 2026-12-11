@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0070 | 匹配默认 OUI 的 Voice VLAN 报文被转发并打上 Voice VLAN 与 CoS | `0010-ETHERNET-VOICE_VLAN_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
+| 0010 | 匹配默认 OUI 的 Voice VLAN 报文被转发并打上 Voice VLAN 与 CoS | `0010-ETHERNET-VOICE_VLAN_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0070`
+- 用例编号：`0010`
 - 用例标题：匹配默认 OUI 的 Voice VLAN 报文被转发并打上 Voice VLAN 与 CoS
 - 所属特性 / 分组：`03-ETHERNET` / `07-voice_vlan`
 - 级别 / 类型：P1 / 功能

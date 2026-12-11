@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0020 | 接口应用 QoS service-policy 后状态显示 attached | `0010-TRAFFIC_MANAGEMENT-APPLICATION_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | 接口应用 QoS service-policy 后状态显示 attached | `0010-TRAFFIC_MANAGEMENT-APPLICATION_FUN.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0020`
+- 用例编号：`0010`
 - 用例标题：接口应用 QoS service-policy 后状态显示 attached
 - 所属特性 / 分组：`10-TRAFFIC_MANAGEMENT` / `01-qos`
 - 级别 / 类型：P1 / 功能

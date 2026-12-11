@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0020 | L3VPN 支持 VRF RD 与 route-target 配置 | `0010-MPLS-L3VPN_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | L3VPN 支持 VRF RD 与 route-target 配置 | `0010-MPLS-L3VPN_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0020`
+- 用例编号：`0010`
 - 用例标题：L3VPN 支持 VRF RD 与 route-target 配置
 - 所属特性 / 分组：`19-MPLS` / `06-l3vpn`
 - 级别 / 类型：P1 / 功能

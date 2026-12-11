@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0060 | clear ip mroute * 可清空组播路由统计 | `0030-MULTICAST-IP_MULTICAST_ROUTE_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0030 | clear ip mroute * 可清空组播路由统计 | `0030-MULTICAST-IP_MULTICAST_ROUTE_FUN.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0060`
+- 用例编号：`0030`
 - 用例标题：clear ip mroute * 可清空组播路由统计
 - 所属特性 / 分组：`06-MULTICAST` / `01-ip_multicast_route`
 - 级别 / 类型：P1 / 功能

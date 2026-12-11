@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0060 | ARP Inspection 支持仅开启目的 MAC 校验 | `0030-SECURITY-ARP_INSPECTION_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0030 | ARP Inspection 支持仅开启目的 MAC 校验 | `0030-SECURITY-ARP_INSPECTION_FUN.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0060`
+- 用例编号：`0030`
 - 用例标题：ARP Inspection 支持仅开启目的 MAC 校验
 - 所属特性 / 分组：`07-SECURITY` / `12-arp_inspection`
 - 级别 / 类型：P1 / 功能

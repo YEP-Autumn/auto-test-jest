@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0080 | SNMP target-address、notify 与 access 组合配置 | `0070-NETWORK_MANAGEMENT-SNMP_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0070 | SNMP target-address、notify 与 access 组合配置 | `0070-NETWORK_MANAGEMENT-SNMP_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0080`
+- 用例编号：`0070`
 - 用例标题：SNMP target-address、notify 与 access 组合配置
 - 所属特性 / 分组：`09-NETWORK_MANAGEMENT` / `07-snmp`
 - 级别 / 类型：P1 / 功能

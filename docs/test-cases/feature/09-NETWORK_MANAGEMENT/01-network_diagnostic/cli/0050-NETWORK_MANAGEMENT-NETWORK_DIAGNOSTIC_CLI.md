@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0070 | ping ipv6 本机回环地址返回统计 | `0050-NETWORK_MANAGEMENT-NETWORK_DIAGNOSTIC_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0050 | ping ipv6 本机回环地址返回统计 | `0050-NETWORK_MANAGEMENT-NETWORK_DIAGNOSTIC_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0070`
+- 用例编号：`0050`
 - 用例标题：ping ipv6 本机回环地址返回统计
 - 所属特性 / 分组：`09-NETWORK_MANAGEMENT` / `01-network_diagnostic`
 - 级别 / 类型：P1 / 功能

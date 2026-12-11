@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0040 | Hardware Monitor micro-burst 使能与默认阈值显示 | `0030-NETWORK_MANAGEMENT-HARDWARE_MONITOR_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0030 | Hardware Monitor micro-burst 使能与默认阈值显示 | `0030-NETWORK_MANAGEMENT-HARDWARE_MONITOR_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0040`
+- 用例编号：`0030`
 - 用例标题：Hardware Monitor micro-burst 使能与默认阈值显示
 - 所属特性 / 分组：`09-NETWORK_MANAGEMENT` / `11-hardware_monitor`
 - 级别 / 类型：P1 / 功能

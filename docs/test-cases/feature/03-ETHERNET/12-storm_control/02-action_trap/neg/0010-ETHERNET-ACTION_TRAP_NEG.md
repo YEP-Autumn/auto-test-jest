@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0140 | storm-control 单播 pps 超出 32 位范围被拒绝 | `0010-ETHERNET-ACTION_TRAP_NEG.test.ts` | P1 / 功能 | 通过 |
+| 0010 | storm-control 单播 pps 超出 32 位范围被拒绝 | `0010-ETHERNET-ACTION_TRAP_NEG.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0140`
+- 用例编号：`0010`
 - 用例标题：storm-control 单播 pps 超出 32 位范围被拒绝
 - 所属特性 / 分组：`03-ETHERNET` / `02-action_trap`
 - 级别 / 类型：P1 / 功能

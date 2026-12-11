@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0050 | DHCP Snooping 可为已创建 VLAN 使能 | `0020-SECURITY-DHCP_SNOOPING_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0020 | DHCP Snooping 可为已创建 VLAN 使能 | `0020-SECURITY-DHCP_SNOOPING_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0050`
+- 用例编号：`0020`
 - 用例标题：DHCP Snooping 可为已创建 VLAN 使能
 - 所属特性 / 分组：`07-SECURITY` / `13-dhcp_snooping`
 - 级别 / 类型：P1 / 功能

@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0030 | 同一 QoS 策略可分别应用到两个接口 | `0110-TRAFFIC_MANAGEMENT-APPLICATION_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0110 | 同一 QoS 策略可分别应用到两个接口 | `0110-TRAFFIC_MANAGEMENT-APPLICATION_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0030`
+- 用例编号：`0110`
 - 用例标题：同一 QoS 策略可分别应用到两个接口
 - 所属特性 / 分组：`10-TRAFFIC_MANAGEMENT` / `01-qos`
 - 级别 / 类型：P1 / 功能

@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0060 | Hardware Monitor 关闭后事件状态恢复 disable | `0010-NETWORK_MANAGEMENT-HARDWARE_MONITOR_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | Hardware Monitor 关闭后事件状态恢复 disable | `0010-NETWORK_MANAGEMENT-HARDWARE_MONITOR_FUN.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0060`
+- 用例编号：`0010`
 - 用例标题：Hardware Monitor 关闭后事件状态恢复 disable
 - 所属特性 / 分组：`09-NETWORK_MANAGEMENT` / `11-hardware_monitor`
 - 级别 / 类型：P1 / 功能

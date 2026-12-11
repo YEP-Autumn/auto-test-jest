@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0270 | BGP 邻居故障后路由重建并经备用链路转发到 C | `0020-IP_ROUTE-BGP_MULTIPLE_INSTANCE_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
+| 0020 | BGP 邻居故障后路由重建并经备用链路转发到 C | `0020-IP_ROUTE-BGP_MULTIPLE_INSTANCE_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0270`
+- 用例编号：`0020`
 - 用例标题：BGP 邻居故障后路由重建并经备用链路转发到 C
 - 所属特性 / 分组：`05-IP_ROUTE` / `01-bgp_multiple_instance`
 - 级别 / 类型：P1 / 功能

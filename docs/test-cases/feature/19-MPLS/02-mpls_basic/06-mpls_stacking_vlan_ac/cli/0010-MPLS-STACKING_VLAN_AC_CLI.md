@@ -1,4 +1,4 @@
-# stacking VLAN AC 单 VLAN 与 VLAN range CLI 配置
+# stacking VLAN AC 支持单 VLAN 与 flex-vlan-range-group 两种配置并在运行配置中回显
 
 > 依据 `../../../../../spec/test-case-template.md` 编写；本文档与脚本中的 `test()` 一一对应。
 

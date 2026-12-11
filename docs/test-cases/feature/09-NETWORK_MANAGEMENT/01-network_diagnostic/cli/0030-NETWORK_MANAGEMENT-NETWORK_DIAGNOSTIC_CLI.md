@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0050 | 连续两次 ping 本机地址均成功 | `0030-NETWORK_MANAGEMENT-NETWORK_DIAGNOSTIC_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0030 | 连续两次 ping 本机地址均成功 | `0030-NETWORK_MANAGEMENT-NETWORK_DIAGNOSTIC_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0050`
+- 用例编号：`0030`
 - 用例标题：连续两次 ping 本机地址均成功
 - 所属特性 / 分组：`09-NETWORK_MANAGEMENT` / `01-network_diagnostic`
 - 级别 / 类型：P1 / 功能

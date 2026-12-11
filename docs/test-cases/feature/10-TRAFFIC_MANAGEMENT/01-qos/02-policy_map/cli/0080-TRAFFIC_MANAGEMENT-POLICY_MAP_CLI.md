@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0020 | traffic-class policy-map 支持队列尾丢弃 queue-limit | `0080-TRAFFIC_MANAGEMENT-POLICY_MAP_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0080 | traffic-class policy-map 支持队列尾丢弃 queue-limit | `0080-TRAFFIC_MANAGEMENT-POLICY_MAP_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0020`
+- 用例编号：`0080`
 - 用例标题：traffic-class policy-map 支持队列尾丢弃 queue-limit
 - 所属特性 / 分组：`10-TRAFFIC_MANAGEMENT` / `01-qos`
 - 级别 / 类型：P1 / 功能

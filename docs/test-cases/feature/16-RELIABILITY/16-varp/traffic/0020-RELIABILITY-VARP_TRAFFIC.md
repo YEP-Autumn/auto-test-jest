@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0050 | VARP 虚拟 IP 的 ARP 请求返回虚拟 MAC | `0020-RELIABILITY-VARP_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
+| 0020 | VARP 虚拟 IP 的 ARP 请求返回虚拟 MAC | `0020-RELIABILITY-VARP_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0050`
+- 用例编号：`0020`
 - 用例标题：VARP 虚拟 IP 的 ARP 请求返回虚拟 MAC
 - 所属特性 / 分组：`16-RELIABILITY` / `16-varp`
 - 级别 / 类型：P1 / 功能

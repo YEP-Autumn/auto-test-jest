@@ -1,4 +1,4 @@
-# VPLS stacking VLAN AC 镜像抓取 NNI 出方向封装
+# VPLS stacking VLAN AC 使用镜像抓取 NNI 出方向报文，确认 AC 入口 VLAN 100 被压入 stacking VLAN 300
 
 > 依据 `../../../../../spec/test-case-template.md` 编写；本文档与脚本中的 `test()` 一一对应。
 

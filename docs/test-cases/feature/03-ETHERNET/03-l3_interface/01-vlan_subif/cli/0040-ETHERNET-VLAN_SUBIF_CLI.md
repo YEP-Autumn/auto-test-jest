@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0340 | VLAN 子接口描述与 shutdown 状态可配置和恢复 | `0040-ETHERNET-VLAN_SUBIF_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0040 | VLAN 子接口描述与 shutdown 状态可配置和恢复 | `0040-ETHERNET-VLAN_SUBIF_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0340`
+- 用例编号：`0040`
 - 用例标题：VLAN 子接口描述与 shutdown 状态可配置和恢复
 - 所属特性 / 分组：`03-ETHERNET` / `03-l3_interface`
 - 级别 / 类型：P1 / 功能

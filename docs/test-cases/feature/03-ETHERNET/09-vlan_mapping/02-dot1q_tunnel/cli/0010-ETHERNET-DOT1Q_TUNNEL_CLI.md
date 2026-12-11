@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0130 | dot1q-tunnel 端口查询显示隧道模式与全部 VLAN 放行 | `0010-ETHERNET-DOT1Q_TUNNEL_CLI.test.ts` | P1 / 功能 | 通过 |
+| 0010 | dot1q-tunnel 端口查询显示隧道模式与全部 VLAN 放行 | `0010-ETHERNET-DOT1Q_TUNNEL_CLI.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0130`
+- 用例编号：`0010`
 - 用例标题：dot1q-tunnel 端口查询显示隧道模式与全部 VLAN 放行
 - 所属特性 / 分组：`03-ETHERNET` / `02-dot1q_tunnel`
 - 级别 / 类型：P1 / 功能

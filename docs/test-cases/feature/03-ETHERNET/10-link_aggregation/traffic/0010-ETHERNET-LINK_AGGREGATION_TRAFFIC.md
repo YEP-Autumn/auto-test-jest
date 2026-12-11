@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0090 | 双成员 LACP 聚合组可正常转发跨设备流量 | `0010-ETHERNET-LINK_AGGREGATION_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
+| 0010 | 双成员 LACP 聚合组可正常转发跨设备流量 | `0010-ETHERNET-LINK_AGGREGATION_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0090`
+- 用例编号：`0010`
 - 用例标题：双成员 LACP 聚合组可正常转发跨设备流量
 - 所属特性 / 分组：`03-ETHERNET` / `10-link_aggregation`
 - 级别 / 类型：P1 / 功能

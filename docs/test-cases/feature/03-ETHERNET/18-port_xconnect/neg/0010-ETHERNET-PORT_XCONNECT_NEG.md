@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0030 | 聚合成员端口不允许配置 PORT-XCONNECT | `0010-ETHERNET-PORT_XCONNECT_NEG.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | 聚合成员端口不允许配置 PORT-XCONNECT | `0010-ETHERNET-PORT_XCONNECT_NEG.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0030`
+- 用例编号：`0010`
 - 用例标题：聚合成员端口不允许配置 PORT-XCONNECT
 - 所属特性 / 分组：`03-ETHERNET` / `18-port_xconnect`
 - 级别 / 类型：P1 / 功能

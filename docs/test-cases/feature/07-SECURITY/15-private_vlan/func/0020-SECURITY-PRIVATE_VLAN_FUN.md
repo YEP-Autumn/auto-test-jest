@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0040 | 私有 VLAN promiscuous 端口模式可配置并查询 | `0020-SECURITY-PRIVATE_VLAN_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0020 | 私有 VLAN promiscuous 端口模式可配置并查询 | `0020-SECURITY-PRIVATE_VLAN_FUN.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0040`
+- 用例编号：`0020`
 - 用例标题：私有 VLAN promiscuous 端口模式可配置并查询
 - 所属特性 / 分组：`07-SECURITY` / `15-private_vlan`
 - 级别 / 类型：P1 / 功能

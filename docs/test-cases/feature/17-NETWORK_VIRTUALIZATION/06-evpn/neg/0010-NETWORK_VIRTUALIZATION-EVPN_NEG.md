@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0080 | EVPN VNI 99999999 超出范围被拒绝 | `0010-NETWORK_VIRTUALIZATION-EVPN_NEG.test.ts` | P1 / 功能 | 通过 |
+| 0010 | EVPN VNI 99999999 超出范围被拒绝 | `0010-NETWORK_VIRTUALIZATION-EVPN_NEG.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0080`
+- 用例编号：`0010`
 - 用例标题：EVPN VNI 99999999 超出范围被拒绝
 - 所属特性 / 分组：`17-NETWORK_VIRTUALIZATION` / `06-evpn`
 - 级别 / 类型：P1 / 功能

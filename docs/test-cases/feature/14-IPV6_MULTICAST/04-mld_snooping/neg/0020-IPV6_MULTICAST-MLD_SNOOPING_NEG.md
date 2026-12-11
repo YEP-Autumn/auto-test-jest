@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0060 | MLD Snooping 指定 VLAN 5000 被拒绝 | `0020-IPV6_MULTICAST-MLD_SNOOPING_NEG.test.ts` | P1 / 功能 | 通过 |
+| 0020 | MLD Snooping 指定 VLAN 5000 被拒绝 | `0020-IPV6_MULTICAST-MLD_SNOOPING_NEG.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0060`
+- 用例编号：`0020`
 - 用例标题：MLD Snooping 指定 VLAN 5000 被拒绝
 - 所属特性 / 分组：`14-IPV6_MULTICAST` / `04-mld_snooping`
 - 级别 / 类型：P1 / 功能

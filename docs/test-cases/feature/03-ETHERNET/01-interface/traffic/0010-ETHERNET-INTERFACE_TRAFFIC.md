@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0080 | 端口 shutdown 后不再转发流量 | `0010-ETHERNET-INTERFACE_TRAFFIC.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | 端口 shutdown 后不再转发流量 | `0010-ETHERNET-INTERFACE_TRAFFIC.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0080`
+- 用例编号：`0010`
 - 用例标题：端口 shutdown 后不再转发流量
 - 所属特性 / 分组：`03-ETHERNET` / `01-interface`
 - 级别 / 类型：P1 / 功能

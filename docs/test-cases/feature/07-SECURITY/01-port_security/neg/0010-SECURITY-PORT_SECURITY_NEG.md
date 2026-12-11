@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0050 | 端口安全违规动作支持 errdisable，非法 shutdown 被拒绝 | `0010-SECURITY-PORT_SECURITY_NEG.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | 端口安全违规动作支持 errdisable，非法 shutdown 被拒绝 | `0010-SECURITY-PORT_SECURITY_NEG.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0050`
+- 用例编号：`0010`
 - 用例标题：端口安全违规动作支持 errdisable，非法 shutdown 被拒绝
 - 所属特性 / 分组：`07-SECURITY` / `01-port_security`
 - 级别 / 类型：P1 / 功能

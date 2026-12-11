@@ -1,4 +1,4 @@
-# VPWS 不支持 stacking-vlan 参数
+# VPWS AC 不支持 stacking-vlan 参数，普通 vlan AC 可配置
 
 > 依据 `../../../../../spec/test-case-template.md` 编写；本文档与脚本中的 `test()` 一一对应。
 

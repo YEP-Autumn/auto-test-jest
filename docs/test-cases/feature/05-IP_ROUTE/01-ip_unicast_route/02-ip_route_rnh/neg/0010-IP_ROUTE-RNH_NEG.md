@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0100 | 非法 recursive-lookup 参数被设备拒绝 | `0010-IP_ROUTE-RNH_NEG.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | 非法 recursive-lookup 参数被设备拒绝 | `0010-IP_ROUTE-RNH_NEG.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0100`
+- 用例编号：`0010`
 - 用例标题：非法 recursive-lookup 参数被设备拒绝
 - 所属特性 / 分组：`05-IP_ROUTE` / `01-ip_unicast_route`
 - 级别 / 类型：P1 / 功能

@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0080 | DHCP Snooping 在非信任端口丢弃 DHCP OFFER | `0020-SECURITY-DHCP_SNOOPING_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
+| 0020 | DHCP Snooping 在非信任端口丢弃 DHCP OFFER | `0020-SECURITY-DHCP_SNOOPING_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0080`
+- 用例编号：`0020`
 - 用例标题：DHCP Snooping 在非信任端口丢弃 DHCP OFFER
 - 所属特性 / 分组：`07-SECURITY` / `13-dhcp_snooping`
 - 级别 / 类型：P1 / 功能

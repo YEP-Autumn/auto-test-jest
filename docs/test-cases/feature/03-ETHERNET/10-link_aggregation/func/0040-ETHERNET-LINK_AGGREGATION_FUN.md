@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0070 | LACP passive 模式显示 SP 标志 | `0040-ETHERNET-LINK_AGGREGATION_FUN.test.ts` | P1 / 功能 | 通过 |
+| 0040 | LACP passive 模式显示 SP 标志 | `0040-ETHERNET-LINK_AGGREGATION_FUN.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0070`
+- 用例编号：`0040`
 - 用例标题：LACP passive 模式在 `show lacp internal` 显示 SP 标志
 - 所属特性 / 分组：`03-ETHERNET` / `10-link_aggregation`
 - 级别 / 类型：P1 / 功能

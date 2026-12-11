@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0060 | LLDP 支持 system-description 配置 | `0030-NETWORK_MANAGEMENT-LLDP_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0030 | LLDP 支持 system-description 配置 | `0030-NETWORK_MANAGEMENT-LLDP_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0060`
+- 用例编号：`0030`
 - 用例标题：LLDP 支持 system-description 配置
 - 所属特性 / 分组：`09-NETWORK_MANAGEMENT` / `09-lldp`
 - 级别 / 类型：P1 / 功能

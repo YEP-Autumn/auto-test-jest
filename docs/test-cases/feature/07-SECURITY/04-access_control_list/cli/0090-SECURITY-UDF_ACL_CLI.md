@@ -7,11 +7,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0100 | user-define（UDF）ACL 满参数 rule 组合 | `0090-SECURITY-UDF_ACL_CLI.test.ts` | P1 / CLI | |
+| 0090 | user-define（UDF）ACL 满参数 rule 组合 | `0090-SECURITY-UDF_ACL_CLI.test.ts` | P1 / CLI | |
 
 ## 1. 基本信息（用例）
 
-- 用例编号：`0100`
+- 用例编号：`0090`
 - 用例标题：user-define（UDF）ACL 满参数 rule 组合
 - 所属特性 / 分组：`07-SECURITY` / `访问控制列表配置`
 - 级别 / 类型：P1 / CLI
@@ -84,7 +84,7 @@
 > 命令中的 `<PortA>` 至 `<PortD>` 为逻辑端口名，执行前替换为实际接口名。
 > 观测面说明见 `test-case-template.md` 附录 A；判定标准与常用定时器见附录 B。
 
-### 4.9 用例 0100：user-define（UDF）ACL 满参数 rule 组合
+### 4.9 用例 0090：user-define（UDF）ACL 满参数 rule 组合
 
 - 级别 / 类型：P1 / CLI
 - 预估耗时：约 2 分钟

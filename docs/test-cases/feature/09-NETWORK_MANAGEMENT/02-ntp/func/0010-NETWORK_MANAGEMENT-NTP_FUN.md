@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0060 | clear ntp statistics 后计数与重置时间归零 | `0010-NETWORK_MANAGEMENT-NTP_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | clear ntp statistics 后计数与重置时间归零 | `0010-NETWORK_MANAGEMENT-NTP_FUN.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0060`
+- 用例编号：`0010`
 - 用例标题：clear ntp statistics 后计数与重置时间归零
 - 所属特性 / 分组：`09-NETWORK_MANAGEMENT` / `02-ntp`
 - 级别 / 类型：P1 / 功能

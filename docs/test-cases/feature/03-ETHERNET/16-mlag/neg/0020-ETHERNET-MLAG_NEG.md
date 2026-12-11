@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0060 | MLAG 非法 peer-address 与 peer-link 被拒绝 | `0020-ETHERNET-MLAG_NEG.test.ts` | P1 / 功能 | 通过 |
+| 0020 | MLAG 非法 peer-address 与 peer-link 被拒绝 | `0020-ETHERNET-MLAG_NEG.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0060`
+- 用例编号：`0020`
 - 用例标题：MLAG 非法 peer-address 与 peer-link 被拒绝
 - 所属特性 / 分组：`03-ETHERNET` / `16-mlag`
 - 级别 / 类型：P1 / 功能

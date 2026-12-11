@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0060 | 跨设备路径上 ACL 命中的 UDP 流量被丢弃 | `0020-TRAFFIC_MANAGEMENT-COMBINATION_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
+| 0020 | 跨设备路径上 ACL 命中的 UDP 流量被丢弃 | `0020-TRAFFIC_MANAGEMENT-COMBINATION_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0060`
+- 用例编号：`0020`
 - 用例标题：跨设备路径上 ACL 命中的 UDP 流量被丢弃
 - 所属特性 / 分组：`10-TRAFFIC_MANAGEMENT` / `04-combination`
 - 级别 / 类型：P1 / 功能

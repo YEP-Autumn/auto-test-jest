@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0020 | PIM-SM 支持静态 RP 与 PIM-SSM 配置 | `0010-MULTICAST-PIM_SM_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | PIM-SM 支持静态 RP 与 PIM-SSM 配置 | `0010-MULTICAST-PIM_SM_FUN.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0020`
+- 用例编号：`0010`
 - 用例标题：PIM-SM 支持静态 RP 与 PIM-SSM 配置
 - 所属特性 / 分组：`06-MULTICAST` / `03-pim_sm`
 - 级别 / 类型：P1 / 功能

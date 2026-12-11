@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0050 | clear logging buffer 可清空日志缓冲区 | `0010-DEVICE_MANAGEMENT-SYSTEM_LOG_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | clear logging buffer 可清空日志缓冲区 | `0010-DEVICE_MANAGEMENT-SYSTEM_LOG_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0050`
+- 用例编号：`0010`
 - 用例标题：clear logging buffer 可清空日志缓冲区
 - 所属特性 / 分组：`08-DEVICE_MANAGEMENT` / `02-system_log`
 - 级别 / 类型：P1 / 功能

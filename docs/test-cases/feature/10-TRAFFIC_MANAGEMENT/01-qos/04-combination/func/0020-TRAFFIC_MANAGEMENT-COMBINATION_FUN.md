@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0030 | 多 class QoS 策略应用到接口后各 class 保留 | `0020-TRAFFIC_MANAGEMENT-COMBINATION_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0020 | 多 class QoS 策略应用到接口后各 class 保留 | `0020-TRAFFIC_MANAGEMENT-COMBINATION_FUN.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0030`
+- 用例编号：`0020`
 - 用例标题：多 class QoS 策略应用到接口后各 class 保留
 - 所属特性 / 分组：`10-TRAFFIC_MANAGEMENT` / `01-qos`
 - 级别 / 类型：P1 / 功能

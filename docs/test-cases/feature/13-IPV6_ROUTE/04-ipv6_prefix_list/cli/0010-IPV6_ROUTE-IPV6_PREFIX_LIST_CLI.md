@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0050 | 删除 IPv6 prefix-list 后配置与查询同步清除 | `0010-IPV6_ROUTE-IPV6_PREFIX_LIST_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | 删除 IPv6 prefix-list 后配置与查询同步清除 | `0010-IPV6_ROUTE-IPV6_PREFIX_LIST_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0050`
+- 用例编号：`0010`
 - 用例标题：删除 IPv6 prefix-list 后配置与查询同步清除
 - 所属特性 / 分组：`13-IPV6_ROUTE` / `04-ipv6_prefix_list`
 - 级别 / 类型：P1 / 功能

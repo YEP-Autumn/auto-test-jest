@@ -7,11 +7,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0050 | 通过BGP EVPN 发布 分布式vxlan三层网关的ARP表项到VRF中 | `0040-NETWORK_VIRTUALIZATION-EVPN_FUN.test.ts` | P1 / 功能 | |
+| 0040 | 通过BGP EVPN 发布 分布式vxlan三层网关的ARP表项到VRF中 | `0040-NETWORK_VIRTUALIZATION-EVPN_FUN.test.ts` | P1 / 功能 | |
 
 ## 1. 基本信息（用例）
 
-- 用例编号：`0050`
+- 用例编号：`0040`
 - 用例标题：通过BGP EVPN 发布 分布式vxlan三层网关的ARP表项到VRF中
 - 所属特性 / 分组：`17-NETWORK_VIRTUALIZATION` / `EVPN配置`
 - 级别 / 类型：P1 / 功能
@@ -104,7 +104,7 @@
 > 命令中的 `<PortA>` 至 `<PortD>` 为逻辑端口名，执行前替换为实际接口名。
 > 观测面说明见 `test-case-template.md` 附录 A；判定标准与常用定时器见附录 B。
 
-### 4.4 用例 0050：通过BGP EVPN 发布 分布式vxlan三层网关的ARP表项到VRF中
+### 4.4 用例 0040：通过BGP EVPN 发布 分布式vxlan三层网关的ARP表项到VRF中
 
 - 级别 / 类型：P1 / 功能
 - 预估耗时：约 2 分钟

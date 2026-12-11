@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0050 | EFD 非法 Detect speed 0 与最小包长 0 被拒绝 | `0010-INTELLIGENT_LOSSLESS-EFD_NEG.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | EFD 非法 Detect speed 0 与最小包长 0 被拒绝 | `0010-INTELLIGENT_LOSSLESS-EFD_NEG.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0050`
+- 用例编号：`0010`
 - 用例标题：EFD 非法 Detect speed 0 与最小包长 0 被拒绝
 - 所属特性 / 分组：`18-INTELLIGENT_LOSSLESS` / `02-efd`
 - 级别 / 类型：P1 / 功能

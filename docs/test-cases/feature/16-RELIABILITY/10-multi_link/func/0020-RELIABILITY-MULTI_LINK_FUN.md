@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0030 | Multi-Link 支持按优先级绑定成员端口 | `0020-RELIABILITY-MULTI_LINK_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0020 | Multi-Link 支持按优先级绑定成员端口 | `0020-RELIABILITY-MULTI_LINK_FUN.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0030`
+- 用例编号：`0020`
 - 用例标题：Multi-Link 支持按优先级绑定成员端口
 - 所属特性 / 分组：`16-RELIABILITY` / `10-multi_link`
 - 级别 / 类型：P1 / 功能

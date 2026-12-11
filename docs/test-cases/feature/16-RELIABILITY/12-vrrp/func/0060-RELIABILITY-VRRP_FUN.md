@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0070 | VRRP 双机选举 Master/Backup 并支持优先级抢占切换 | `0060-RELIABILITY-VRRP_FUN.test.ts` | P1 / 功能 | 通过 |
+| 0060 | VRRP 双机选举 Master/Backup 并支持优先级抢占切换 | `0060-RELIABILITY-VRRP_FUN.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0070`
+- 用例编号：`0060`
 - 用例标题：VRRP 双机选举 Master/Backup 并支持优先级抢占切换
 - 所属特性 / 分组：`16-RELIABILITY` / `12-vrrp`
 - 级别 / 类型：P1 / 功能

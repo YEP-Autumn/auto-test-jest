@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0020 | ERSPAN 支持多目的地址 ECMP 模式 | `0010-VPN-ERSPAN_TUNNEL_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | ERSPAN 支持多目的地址 ECMP 模式 | `0010-VPN-ERSPAN_TUNNEL_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0020`
+- 用例编号：`0010`
 - 用例标题：ERSPAN 支持多目的地址 ECMP 模式
 - 所属特性 / 分组：`15-VPN` / `03-ipv4_erspan_tunnel`
 - 级别 / 类型：P1 / 功能

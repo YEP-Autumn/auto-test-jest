@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0080 | ARP Inspection 在非信任端口丢弃未绑定 ARP 请求 | `0010-SECURITY-ARP_INSPECTION_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
+| 0010 | ARP Inspection 在非信任端口丢弃未绑定 ARP 请求 | `0010-SECURITY-ARP_INSPECTION_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0080`
+- 用例编号：`0010`
 - 用例标题：ARP Inspection 在非信任端口丢弃未绑定 ARP 请求
 - 所属特性 / 分组：`07-SECURITY` / `12-arp_inspection`
 - 级别 / 类型：P1 / 功能

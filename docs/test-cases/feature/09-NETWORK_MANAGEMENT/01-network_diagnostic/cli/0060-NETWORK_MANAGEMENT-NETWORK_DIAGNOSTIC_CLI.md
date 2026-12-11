@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0080 | traceroute ipv6 本机回环地址显示逐跳路径 | `0060-NETWORK_MANAGEMENT-NETWORK_DIAGNOSTIC_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0060 | traceroute ipv6 本机回环地址显示逐跳路径 | `0060-NETWORK_MANAGEMENT-NETWORK_DIAGNOSTIC_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0080`
+- 用例编号：`0060`
 - 用例标题：traceroute ipv6 本机回环地址显示逐跳路径
 - 所属特性 / 分组：`09-NETWORK_MANAGEMENT` / `01-network_diagnostic`
 - 级别 / 类型：P1 / 功能

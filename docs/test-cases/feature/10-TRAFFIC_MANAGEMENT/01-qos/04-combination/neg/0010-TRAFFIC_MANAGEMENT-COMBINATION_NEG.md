@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0050 | QoS class-map CLI 引用不存在 ACL 被拒绝 | `0010-TRAFFIC_MANAGEMENT-COMBINATION_NEG.test.ts` | P1 / 功能 | 通过 |
+| 0010 | QoS class-map CLI 引用不存在 ACL 被拒绝 | `0010-TRAFFIC_MANAGEMENT-COMBINATION_NEG.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0050`
+- 用例编号：`0010`
 - 用例标题：QoS class-map CLI 引用不存在 ACL 被拒绝
 - 所属特性 / 分组：`10-TRAFFIC_MANAGEMENT` / `04-combination/cli`
 - 级别 / 类型：P1 / 功能

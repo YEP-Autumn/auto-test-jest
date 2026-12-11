@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0070 | IPFIX exporter 支持描述信息并显示默认导出参数 | `0060-NETWORK_MANAGEMENT-IPFIX_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0060 | IPFIX exporter 支持描述信息并显示默认导出参数 | `0060-NETWORK_MANAGEMENT-IPFIX_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0070`
+- 用例编号：`0060`
 - 用例标题：IPFIX exporter 支持描述信息并显示默认导出参数
 - 所属特性 / 分组：`09-NETWORK_MANAGEMENT` / `10-ipfix`
 - 级别 / 类型：P1 / 功能

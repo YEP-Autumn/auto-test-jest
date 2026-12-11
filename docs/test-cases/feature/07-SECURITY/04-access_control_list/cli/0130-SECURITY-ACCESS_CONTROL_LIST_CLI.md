@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0050 | ACL 支持按序号删除单条规则 | `0130-SECURITY-ACCESS_CONTROL_LIST_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0130 | ACL 支持按序号删除单条规则 | `0130-SECURITY-ACCESS_CONTROL_LIST_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0050`
+- 用例编号：`0130`
 - 用例标题：ACL 支持按序号删除单条规则
 - 所属特性 / 分组：`07-SECURITY` / `04-access_control_list`
 - 级别 / 类型：P1 / 功能

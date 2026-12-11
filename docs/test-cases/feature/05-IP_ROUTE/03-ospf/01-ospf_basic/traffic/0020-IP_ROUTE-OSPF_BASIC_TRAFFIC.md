@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0100 | OSPF 双等代价链路形成 ECMP 并正常转发 | `0020-IP_ROUTE-OSPF_BASIC_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
+| 0020 | OSPF 双等代价链路形成 ECMP 并正常转发 | `0020-IP_ROUTE-OSPF_BASIC_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0100`
+- 用例编号：`0020`
 - 用例标题：OSPF 双等代价链路形成 ECMP 并正常转发
 - 所属特性 / 分组：`05-IP_ROUTE` / `01-ospf_basic`
 - 级别 / 类型：P1 / 功能

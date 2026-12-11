@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0070 | Hardware Monitor 阈值 high 必须大于 low | `0020-NETWORK_MANAGEMENT-HARDWARE_MONITOR_NEG.test.ts` | P1 / 功能 | 待执行 |
+| 0020 | Hardware Monitor 阈值 high 必须大于 low | `0020-NETWORK_MANAGEMENT-HARDWARE_MONITOR_NEG.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0070`
+- 用例编号：`0020`
 - 用例标题：Hardware Monitor 阈值 high 必须大于 low
 - 所属特性 / 分组：`09-NETWORK_MANAGEMENT` / `11-hardware_monitor`
 - 级别 / 类型：P1 / 功能

@@ -1,4 +1,4 @@
-# VPLS stacking VLAN AC 支持多个用户 VLAN 映射
+# VPLS stacking VLAN AC 支持同一接口配置多个用户 VLAN，用户 VLAN 不同且 stacking VLAN 可相同
 
 > 依据 `../../../../spec/test-case-template.md` 编写；本文档与脚本中的 `test()` 一一对应。
 

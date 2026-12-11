@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0100 | SNMP engineID 长度边界校验 | `0010-NETWORK_MANAGEMENT-SNMP_SPEC.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | SNMP engineID 长度边界校验 | `0010-NETWORK_MANAGEMENT-SNMP_SPEC.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0100`
+- 用例编号：`0010`
 - 用例标题：SNMP engineID 长度边界校验
 - 所属特性 / 分组：`09-NETWORK_MANAGEMENT` / `07-snmp`
 - 级别 / 类型：P1 / 功能

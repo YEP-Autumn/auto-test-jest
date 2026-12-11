@@ -1,4 +1,4 @@
-# GRE 隧道接口显示 key、keepalive 与收发计数
+# 两台设备之间 GRE 隧道连通且可互相 ping
 
 > 依据 `../../spec/test-case-template.md` 编写；本文档与脚本中的 `test()` 一一对应。
 
@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0050 | GRE 隧道接口显示 key、keepalive 与收发计数 | `0020-VPN-GRE_TUNNEL_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0020 | GRE 隧道接口显示 key、keepalive 与收发计数 | `0020-VPN-GRE_TUNNEL_FUN.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0050`
+- 用例编号：`0020`
 - 用例标题：GRE 隧道接口显示 key、keepalive 与收发计数
 - 所属特性 / 分组：`15-VPN` / `02-ipv4_over_ipv4_gre_tunnel`
 - 级别 / 类型：P1 / 功能

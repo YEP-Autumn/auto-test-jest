@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0060 | EVPN 支持为已映射 VNI 创建实例 | `0010-NETWORK_VIRTUALIZATION-EVPN_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | EVPN 支持为已映射 VNI 创建实例 | `0010-NETWORK_VIRTUALIZATION-EVPN_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0060`
+- 用例编号：`0010`
 - 用例标题：EVPN 支持为已映射 VNI 创建实例
 - 所属特性 / 分组：`17-NETWORK_VIRTUALIZATION` / `06-evpn`
 - 级别 / 类型：P1 / 功能

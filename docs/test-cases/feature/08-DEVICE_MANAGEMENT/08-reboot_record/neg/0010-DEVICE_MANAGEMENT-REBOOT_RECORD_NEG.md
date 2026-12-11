@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0030 | 重启记录查询非法参数被拒绝 | `0010-DEVICE_MANAGEMENT-REBOOT_RECORD_NEG.test.ts` | P1 / 功能 | 通过 |
+| 0010 | 重启记录查询非法参数被拒绝 | `0010-DEVICE_MANAGEMENT-REBOOT_RECORD_NEG.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0030`
+- 用例编号：`0010`
 - 用例标题：重启记录查询非法参数被拒绝
 - 所属特性 / 分组：`08-DEVICE_MANAGEMENT` / `08-reboot_record`
 - 级别 / 类型：P1 / 功能

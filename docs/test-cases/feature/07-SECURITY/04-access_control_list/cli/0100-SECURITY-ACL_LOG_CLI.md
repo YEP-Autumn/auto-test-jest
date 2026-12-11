@@ -1,4 +1,4 @@
-# 含 log 的 ACL 规则可配置并能在 show running-config 显示 等 2 个子用例
+# 含 log 的 ACL 规则可配置并能在 show running-config 显示
 
 > 本文依据 `docs/spec/test-case-template.md` 编写，覆盖本脚本的测试用例；文档中的子用例与脚本中的 `test()` 一一对应。
 > 本脚本的测试用例共用公共拓扑、预置条件与判定口径；各子用例仅描述配置、触发、观测与清理差异。
@@ -7,12 +7,12 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0110.1 | 含 log 的 ACL 规则可配置并能在 show running-config 显示 | `0100-SECURITY-ACL_LOG_CLI.test.ts` | P1 / CLI | |
-| 0110.2 | 反复创建并删除含 log 规则的 ACL 不应耗尽 log 表项（当前固件会泄漏） | `0100-SECURITY-ACL_LOG_CLI.test.ts` | P1 / CLI | |
+| 0100.1 | 含 log 的 ACL 规则可配置并能在 show running-config 显示 | `0100-SECURITY-ACL_LOG_CLI.test.ts` | P1 / CLI | |
+| 0100.2 | 反复创建并删除含 log 规则的 ACL 不应耗尽 log 表项（当前固件会泄漏） | `0100-SECURITY-ACL_LOG_CLI.test.ts` | P1 / CLI | |
 
 ## 1. 基本信息（用例）
 
-- 用例编号：`0110.1`、`0110.2`
+- 用例编号：`0100.1`、`0100.2`
 - 用例标题：含 log 的 ACL 规则可配置并能在 show running-config 显示 等 2 个子用例
 - 所属特性 / 分组：`07-SECURITY` / `访问控制列表配置`
 - 级别 / 类型：P1 / CLI
@@ -85,7 +85,7 @@
 > 命令中的 `<PortA>` 至 `<PortD>` 为逻辑端口名，执行前替换为实际接口名。
 > 观测面说明见 `test-case-template.md` 附录 A；判定标准与常用定时器见附录 B。
 
-### 4.10 用例 0110.1：含 log 的 ACL 规则可配置并能在 show running-config 显示
+### 4.10 用例 0100.1：含 log 的 ACL 规则可配置并能在 show running-config 显示
 
 - 级别 / 类型：P1 / CLI
 - 预估耗时：约 2 分钟
@@ -131,7 +131,7 @@ async (dut) => {
 
 配置命令均被接受，观测项全部满足，清理后无本用例残留 → `Pass`；任一必检项不满足 → `Fail`；环境或能力不足 → `Blocked`。
 
-### 4.11 用例 0110.2：反复创建并删除含 log 规则的 ACL 不应耗尽 log 表项（当前固件会泄漏）
+### 4.11 用例 0100.2：反复创建并删除含 log 规则的 ACL 不应耗尽 log 表项（当前固件会泄漏）
 
 - 级别 / 类型：P1 / CLI
 - 预估耗时：约 2 分钟
@@ -211,7 +211,7 @@ show time-range
 | # | 项 | 说明 |
 | --- | --- | --- |
 | 1 | 标准裁剪 | 设备支持可选特性时执行对应测试点；能力未覆盖时标记 `Blocked` 并注明原因 |
-| 2 | 已知缺陷 | 0110.2 使用 `test.failing` 固化缺陷；固件修复后应改为普通 `test` |
+| 2 | 已知缺陷 | 0100.2 使用 `test.failing` 固化缺陷；固件修复后应改为普通 `test` |
 | 3 | 脚本与文档一致性 | 本文以当前脚本为事实来源；脚本修改后应同步更新本文 |
 
 ## 7. 执行与结果记录

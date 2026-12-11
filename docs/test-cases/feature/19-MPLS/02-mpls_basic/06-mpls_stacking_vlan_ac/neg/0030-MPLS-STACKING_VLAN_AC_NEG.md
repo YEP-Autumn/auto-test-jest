@@ -1,4 +1,4 @@
-# stacking VLAN 边界值 0/4095 被拒绝
+# stacking VLAN 0/4095 被拒绝，合法 stacking VLAN 可配置
 
 > 依据 `../../../../spec/test-case-template.md` 编写；本文档与脚本中的 `test()` 一一对应。
 

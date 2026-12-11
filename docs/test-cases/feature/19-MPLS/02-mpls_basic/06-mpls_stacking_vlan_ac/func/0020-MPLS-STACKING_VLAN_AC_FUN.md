@@ -1,4 +1,4 @@
-# VPWS VLAN AC 状态检查
+# 配置 VPWS VLAN AC 后 VC 表项为 Active 且 AC 配置正确
 
 > 依据 `../../../../../spec/test-case-template.md` 编写；本文档与脚本中的 `test()` 一一对应。
 

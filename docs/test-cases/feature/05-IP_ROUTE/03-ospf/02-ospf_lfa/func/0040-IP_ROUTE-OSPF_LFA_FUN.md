@@ -1,4 +1,4 @@
-# 链形组网无可用备份路径时，LFA 保护前缀数为 0 且链路故障后路由不可达
+# OSPF LFA 非法 fast-reroute 参数被拒绝
 
 > 本文依据 `docs/spec/test-case-template.md` 编写；文档中的子用例与用例编号一一对应。
 > 自动化实现：`0040-IP_ROUTE-OSPF_LFA_FUN.test.ts`（可选，手工执行时省略）

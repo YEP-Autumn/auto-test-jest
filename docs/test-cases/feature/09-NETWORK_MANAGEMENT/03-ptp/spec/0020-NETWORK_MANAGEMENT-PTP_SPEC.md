@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0090 | PTP domain 边界 127 可配，128 被拒绝 | `0020-NETWORK_MANAGEMENT-PTP_SPEC.test.ts` | P1 / 功能 | 待执行 |
+| 0020 | PTP domain 边界 127 可配，128 被拒绝 | `0020-NETWORK_MANAGEMENT-PTP_SPEC.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0090`
+- 用例编号：`0020`
 - 用例标题：PTP domain 边界 127 可配，128 被拒绝
 - 所属特性 / 分组：`09-NETWORK_MANAGEMENT` / `03-ptp`
 - 级别 / 类型：P1 / 功能

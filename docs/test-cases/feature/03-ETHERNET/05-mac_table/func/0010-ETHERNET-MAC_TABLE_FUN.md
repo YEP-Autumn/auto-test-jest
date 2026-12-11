@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0020 | 静态 forward MAC 表项可按地址与端口查询 | `0010-ETHERNET-MAC_TABLE_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | 静态 forward MAC 表项可按地址与端口查询 | `0010-ETHERNET-MAC_TABLE_FUN.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0020`
+- 用例编号：`0010`
 - 用例标题：静态 forward MAC 表项可按地址与端口查询
 - 所属特性 / 分组：`03-ETHERNET` / `05-mac_table`
 - 级别 / 类型：P1 / 功能

@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0080 | 安全模式下不匹配 OUI 的 Voice VLAN 报文被丢弃 | `0020-ETHERNET-VOICE_VLAN_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
+| 0020 | 安全模式下不匹配 OUI 的 Voice VLAN 报文被丢弃 | `0020-ETHERNET-VOICE_VLAN_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0080`
+- 用例编号：`0020`
 - 用例标题：安全模式下不匹配 OUI 的 Voice VLAN 报文被丢弃
 - 所属特性 / 分组：`03-ETHERNET` / `07-voice_vlan`
 - 级别 / 类型：P1 / 功能

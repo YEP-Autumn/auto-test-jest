@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0040 | Loopback 支持主地址与 secondary 地址 | `0030-NETWORK_MANAGEMENT-LOOPBACK_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0030 | Loopback 支持主地址与 secondary 地址 | `0030-NETWORK_MANAGEMENT-LOOPBACK_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0040`
+- 用例编号：`0030`
 - 用例标题：Loopback 支持主地址与 secondary 地址
 - 所属特性 / 分组：`09-NETWORK_MANAGEMENT` / `04-loopback`
 - 级别 / 类型：P1 / 功能

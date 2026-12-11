@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0080 | VXLAN 将 VLAN 20 广播流量封装后跨设备转发 | `0010-NETWORK_VIRTUALIZATION-VXLAN_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
+| 0010 | VXLAN 将 VLAN 20 广播流量封装后跨设备转发 | `0010-NETWORK_VIRTUALIZATION-VXLAN_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0080`
+- 用例编号：`0010`
 - 用例标题：VXLAN 将 VLAN 20 广播流量封装后跨设备转发
 - 所属特性 / 分组：`17-NETWORK_VIRTUALIZATION` / `01-vxlan`
 - 级别 / 类型：P1 / 功能

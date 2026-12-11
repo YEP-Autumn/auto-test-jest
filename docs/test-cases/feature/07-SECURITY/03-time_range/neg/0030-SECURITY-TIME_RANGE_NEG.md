@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0060 | Time-Range 绝对时间开始晚于结束被拒绝 | `0030-SECURITY-TIME_RANGE_NEG.test.ts` | P1 / 功能 | 待执行 |
+| 0030 | Time-Range 绝对时间开始晚于结束被拒绝 | `0030-SECURITY-TIME_RANGE_NEG.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0060`
+- 用例编号：`0030`
 - 用例标题：Time-Range 绝对时间开始晚于结束被拒绝
 - 所属特性 / 分组：`07-SECURITY` / `03-time_range`
 - 级别 / 类型：P1 / 功能

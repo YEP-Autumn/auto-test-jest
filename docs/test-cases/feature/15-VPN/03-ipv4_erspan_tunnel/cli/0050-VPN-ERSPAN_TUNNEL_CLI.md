@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0080 | ERSPAN 隧道支持自定义 TTL 64 | `0050-VPN-ERSPAN_TUNNEL_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0050 | ERSPAN 隧道支持自定义 TTL 64 | `0050-VPN-ERSPAN_TUNNEL_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0080`
+- 用例编号：`0050`
 - 用例标题：ERSPAN 隧道支持自定义 TTL 64
 - 所属特性 / 分组：`15-VPN` / `03-ipv4_erspan_tunnel`
 - 级别 / 类型：P1 / 功能

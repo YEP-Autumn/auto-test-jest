@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0060 | l2protocol stp discard 将 STP BPDU 丢弃 | `0020-ETHERNET-L2_PROTOCOL_TUNNEL_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
+| 0020 | l2protocol stp discard 将 STP BPDU 丢弃 | `0020-ETHERNET-L2_PROTOCOL_TUNNEL_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0060`
+- 用例编号：`0020`
 - 用例标题：l2protocol stp discard 将 STP BPDU 丢弃
 - 所属特性 / 分组：`03-ETHERNET` / `14-l2_protocol_tunnel`
 - 级别 / 类型：P1 / 功能

@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0060 | show interface 显示收发报文、错包与丢弃计数 | `0020-ETHERNET-INTERFACE_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0020 | show interface 显示收发报文、错包与丢弃计数 | `0020-ETHERNET-INTERFACE_FUN.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0060`
+- 用例编号：`0020`
 - 用例标题：show interface 显示收发报文、错包与丢弃计数
 - 所属特性 / 分组：`03-ETHERNET` / `01-interface`
 - 级别 / 类型：P1 / 功能

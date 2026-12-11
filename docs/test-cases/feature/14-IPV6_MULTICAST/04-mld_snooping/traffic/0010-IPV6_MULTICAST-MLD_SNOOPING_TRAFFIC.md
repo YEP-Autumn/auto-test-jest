@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0070 | MLD Snooping 静态组将 IPv6 组播流量转发到成员端口 | `0010-IPV6_MULTICAST-MLD_SNOOPING_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
+| 0010 | MLD Snooping 静态组将 IPv6 组播流量转发到成员端口 | `0010-IPV6_MULTICAST-MLD_SNOOPING_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0070`
+- 用例编号：`0010`
 - 用例标题：MLD Snooping 静态组将 IPv6 组播流量转发到成员端口
 - 所属特性 / 分组：`14-IPV6_MULTICAST` / `04-mld_snooping`
 - 级别 / 类型：P1 / 功能

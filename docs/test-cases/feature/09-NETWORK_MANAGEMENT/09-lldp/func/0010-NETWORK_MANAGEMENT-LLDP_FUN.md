@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0020 | LLDP 支持接口 txrx 使能并显示全局状态 | `0010-NETWORK_MANAGEMENT-LLDP_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | LLDP 支持接口 txrx 使能并显示全局状态 | `0010-NETWORK_MANAGEMENT-LLDP_FUN.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0020`
+- 用例编号：`0010`
 - 用例标题：LLDP 支持接口 txrx 使能并显示全局状态
 - 所属特性 / 分组：`09-NETWORK_MANAGEMENT` / `09-lldp`
 - 级别 / 类型：P1 / 功能

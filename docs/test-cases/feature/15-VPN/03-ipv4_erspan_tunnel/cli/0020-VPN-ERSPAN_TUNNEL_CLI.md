@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0030 | ERSPAN 隧道支持 DSCP 与 GRE key 配置 | `0020-VPN-ERSPAN_TUNNEL_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0020 | ERSPAN 隧道支持 DSCP 与 GRE key 配置 | `0020-VPN-ERSPAN_TUNNEL_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0030`
+- 用例编号：`0020`
 - 用例标题：ERSPAN 隧道支持 DSCP 与 GRE key 配置
 - 所属特性 / 分组：`15-VPN` / `03-ipv4_erspan_tunnel`
 - 级别 / 类型：P1 / 功能

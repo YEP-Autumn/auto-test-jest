@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0040 | 未配置 port-block 时广播报文从其他端口正常转发 | `0010-SECURITY-PORT_BLOCK_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
+| 0010 | 未配置 port-block 时广播报文从其他端口正常转发 | `0010-SECURITY-PORT_BLOCK_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0040`
+- 用例编号：`0010`
 - 用例标题：未配置 port-block 时广播报文从其他端口正常转发
 - 所属特性 / 分组：`07-SECURITY` / `20-port_block`
 - 级别 / 类型：P1 / 功能

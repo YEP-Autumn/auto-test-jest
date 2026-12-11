@@ -1,4 +1,4 @@
-# 支持配置 mpls vpls 实例并在 show 中显示
+# 支持配置 mpls vpls 实例并在 show mpls vpls 中显示
 
 > 依据 `../../spec/test-case-template.md` 编写；本文档与脚本中的 `test()` 一一对应。
 

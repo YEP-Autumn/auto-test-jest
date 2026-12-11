@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0050 | l2protocol stp forward 将 STP BPDU 正常转发 | `0010-ETHERNET-L2_PROTOCOL_TUNNEL_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
+| 0010 | l2protocol stp forward 将 STP BPDU 正常转发 | `0010-ETHERNET-L2_PROTOCOL_TUNNEL_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0050`
+- 用例编号：`0010`
 - 用例标题：l2protocol stp forward 将 STP BPDU 正常转发
 - 所属特性 / 分组：`03-ETHERNET` / `14-l2_protocol_tunnel`
 - 级别 / 类型：P1 / 功能

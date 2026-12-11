@@ -1,4 +1,4 @@
-# VPWS VLAN AC 双向转发
+# VPWS VLAN AC 可双向转发用户 VLAN 报文
 
 > 依据 `../../../../../spec/test-case-template.md` 编写；本文档与脚本中的 `test()` 一一对应。
 

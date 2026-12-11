@@ -92,7 +92,7 @@
 - 完成 46 个既有用例的功能分段重排，并新增 0290、CLI 0030、CLI 0040。
 - 建立功能大类编号规则，并写入 `docs/spec/naming-convention.md` 和模块 README。
 - 设计文档第 7 章保持空白，不单独维护结果目录。
-- 新增 ASBR 外部汇总用例 0290。
+- 新增 ASBR 外部汇总用例 OSPF_LFA_PLAN。
 - 新增 tie-break 命令探测用例 CLI 0030。
 - 新增接口角色负向与去配置用例 CLI 0040。
 - 新镜像上执行 CLI 0030，确认 tie-break 基本可用，但 index 20/30/255 异常。
@@ -161,7 +161,7 @@
 | P1-02 | 0270 缺陷判定 | 已记录 `Fail` | 缺陷结论 | 设备可用 |
 | P1-03 | 执行流量待测用例 | 阻塞于流量后端 | 执行结论 | 流量后端 |
 | P2-01 | 执行 CLI 0030 能力探测 | 已执行，结论 `Fail` | tie-break index 20/30/255 异常 | 设备可用 |
-| P2-02 | tie-break 行为用例 0450~0500 | 暂停 | 脚本与文档 | P2-01 index 异常修复 |
+| P2-02 | tie-break 行为用例 OSPF_LFA_PLAN~0500 | 暂停 | 脚本与文档 | P2-01 index 异常修复 |
 | P3-01 | NBMA/P2MP 功能级 0510 | 待实现 | 脚本与文档 | 设备可用 |
 | P3-02 | 区域间 LFA 边界 0520 | 待实现 | 脚本与文档 | 设备可用 |
 | P3-03 | RFC 扩展 0530/0540 | 待实现 | 脚本与文档 | 设备可用 |
@@ -251,12 +251,12 @@ fast-reroute per-prefix tie-break node-protecting index 255  # % OSPF unknown er
 
 | 建议编号 | 场景 | 关键判定 |
 | --- | --- | --- |
-| 0450 | `node-protecting` 优先 | 多候选时选择绕开主下一跳节点的 LFA |
-| 0460 | `downstream` / `primary-path` / `downstream-path` | 备份下一跳随策略切换 |
-| 0470 | `interface-disjoint` / `secondary-path` | 接口分离候选优先 |
-| 0480 | `required` | 无合格候选时保护计数下降 |
-| 0490 | 多 tie-break 共存 + index | 按 index/配置顺序选路 |
-| 0500 | `no tie-break` 后回退 | 恢复默认选路 |
+| OSPF_LFA_PLAN | `node-protecting` 优先 | 多候选时选择绕开主下一跳节点的 LFA |
+| OSPF_LFA_PLAN | `downstream` / `primary-path` / `downstream-path` | 备份下一跳随策略切换 |
+| OSPF_LFA_PLAN | `interface-disjoint` / `secondary-path` | 接口分离候选优先 |
+| OSPF_LFA_PLAN | `required` | 无合格候选时保护计数下降 |
+| OSPF_LFA_PLAN | 多 tie-break 共存 + index | 按 index/配置顺序选路 |
+| OSPF_LFA_PLAN | `no tie-break` 后回退 | 恢复默认选路 |
 
 验收：
 
@@ -276,10 +276,10 @@ fast-reroute per-prefix tie-break node-protecting index 255  # % OSPF unknown er
 
 | 建议编号 | 场景 | 说明 |
 | --- | --- | --- |
-| 0510 | NBMA / P2MP 功能级 LFA | 邻居 Full、DR/BDR、保护计数、主备切换 |
-| 0520 | 区域间前缀 LFA 边界 | 验证区域间路由是否受保护、查询计数口径 |
-| 0530 | RFC 8518 外部 ASBR Type-1/Type-2 细分 | 细分备用 ASBR 选择规则 |
-| 0540 | RFC 5286 Figure 7 十一台版本 | 当前 0330 为 9 台等价裁剪 |
+| OSPF_LFA_PLAN | NBMA / P2MP 功能级 LFA | 邻居 Full、DR/BDR、保护计数、主备切换 |
+| OSPF_LFA_PLAN | 区域间前缀 LFA 边界 | 验证区域间路由是否受保护、查询计数口径 |
+| OSPF_LFA_PLAN | RFC 8518 外部 ASBR Type-1/Type-2 细分 | 细分备用 ASBR 选择规则 |
+| OSPF_LFA_PLAN | RFC 5286 Figure 7 十一台版本 | 当前 0330 为 9 台等价裁剪 |
 
 已完成：
 
@@ -300,9 +300,9 @@ fast-reroute per-prefix tie-break node-protecting index 255  # % OSPF unknown er
 
 | 建议编号 | 场景 |
 | --- | --- |
-| 0600 | LFA 配置与链路震荡叠加稳定性 |
-| 0610 | LFA + 进程重启 / GR 场景 |
-| 0620 | 连续故障与回切长稳测试 |
+| OSPF_LFA_PLAN | LFA 配置与链路震荡叠加稳定性 |
+| OSPF_LFA_PLAN | LFA + 进程重启 / GR 场景 |
+| OSPF_LFA_PLAN | 连续故障与回切长稳测试 |
 
 验收：
 

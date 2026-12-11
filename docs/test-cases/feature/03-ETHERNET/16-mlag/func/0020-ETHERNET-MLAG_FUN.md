@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0030 | MLAG peer-link 需 trunk 端口并可查询邻居状态 | `0020-ETHERNET-MLAG_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0020 | MLAG peer-link 需 trunk 端口并可查询邻居状态 | `0020-ETHERNET-MLAG_FUN.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0030`
+- 用例编号：`0020`
 - 用例标题：MLAG peer-link 需 trunk 端口并可查询邻居状态
 - 所属特性 / 分组：`03-ETHERNET` / `16-mlag`
 - 级别 / 类型：P1 / 功能

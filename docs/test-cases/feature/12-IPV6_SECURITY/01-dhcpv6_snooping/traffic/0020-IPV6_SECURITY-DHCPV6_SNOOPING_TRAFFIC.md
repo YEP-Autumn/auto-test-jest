@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0090 | DHCPv6 Snooping 在非信任端口丢弃 DHCPv6 ADVERTISE | `0020-IPV6_SECURITY-DHCPV6_SNOOPING_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
+| 0020 | DHCPv6 Snooping 在非信任端口丢弃 DHCPv6 ADVERTISE | `0020-IPV6_SECURITY-DHCPV6_SNOOPING_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0090`
+- 用例编号：`0020`
 - 用例标题：DHCPv6 Snooping 在非信任端口丢弃 DHCPv6 ADVERTISE
 - 所属特性 / 分组：`12-IPV6_SECURITY` / `01-dhcpv6_snooping`
 - 级别 / 类型：P1 / 功能

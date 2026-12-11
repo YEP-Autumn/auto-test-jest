@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0010 | 接口应用 QoS service-policy 后运行配置包含对应条目 | `0100-TRAFFIC_MANAGEMENT-APPLICATION_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0100 | 接口应用 QoS service-policy 后运行配置包含对应条目 | `0100-TRAFFIC_MANAGEMENT-APPLICATION_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0010`
+- 用例编号：`0100`
 - 用例标题：接口应用 QoS service-policy 后运行配置包含对应条目
 - 所属特性 / 分组：`10-TRAFFIC_MANAGEMENT` / `01-qos`
 - 级别 / 类型：P1 / 功能

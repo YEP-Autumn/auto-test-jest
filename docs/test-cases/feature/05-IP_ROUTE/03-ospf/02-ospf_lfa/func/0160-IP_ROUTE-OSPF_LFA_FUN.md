@@ -11,7 +11,7 @@
 - 级别 / 类型：P2 / 性能基线
 - 执行方式：自动化工具 + 测试仪
 - 预估耗时：约 3 分钟
-- 关联：`test/feature/05-IP_ROUTE/03-ospf/02-ospf_lfa/func/`；对照用例 0110（BFD + LFA）
+- 关联：`test/feature/05-IP_ROUTE/03-ospf/02-ospf_lfa/func/`；对照用例 0160（BFD + LFA）
 
 ### 1.1 标准依据
 

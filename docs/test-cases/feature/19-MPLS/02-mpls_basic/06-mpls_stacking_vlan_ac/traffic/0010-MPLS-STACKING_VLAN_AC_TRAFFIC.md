@@ -1,4 +1,4 @@
-# 配置 stacking VLAN AC 后 VPLS 压入并弹出 stacking VLAN
+# 配置 stacking VLAN AC 后，VPLS 可压入并弹出 stacking VLAN 并转发用户 VLAN 报文
 
 > 依据 `../../../../spec/test-case-template.md` 编写；本文档与脚本中的 `test()` 一一对应。
 

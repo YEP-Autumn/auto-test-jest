@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0060 | Voice VLAN 在端口使能后显示端口关联状态 | `0040-ETHERNET-VOICE_VLAN_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0040 | Voice VLAN 在端口使能后显示端口关联状态 | `0040-ETHERNET-VOICE_VLAN_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0060`
+- 用例编号：`0040`
 - 用例标题：Voice VLAN 在端口使能后显示端口关联状态
 - 所属特性 / 分组：`03-ETHERNET` / `07-voice_vlan`
 - 级别 / 类型：P1 / 功能

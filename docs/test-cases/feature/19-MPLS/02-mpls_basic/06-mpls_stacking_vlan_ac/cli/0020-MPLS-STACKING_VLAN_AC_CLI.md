@@ -1,4 +1,4 @@
-# VPWS VLAN AC 与 VLAN bundling AC CLI 配置
+# VPWS AC 支持 vlan 与 vlan bundling 配置并在运行配置中回显
 
 > 依据 `../../../../../spec/test-case-template.md` 编写；本文档与脚本中的 `test()` 一一对应。
 

@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0010 | 创建 OSPF 进程并配置 router-id 与 area 后状态可查询 | `0030-IP_ROUTE-OSPF_BASIC_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0030 | 创建 OSPF 进程并配置 router-id 与 area 后状态可查询 | `0030-IP_ROUTE-OSPF_BASIC_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0010`
+- 用例编号：`0030`
 - 用例标题：创建 OSPF 进程并配置 router-id 与 area 后状态可查询
 - 所属特性 / 分组：`05-IP_ROUTE` / `03-ospf`
 - 级别 / 类型：P1 / 功能

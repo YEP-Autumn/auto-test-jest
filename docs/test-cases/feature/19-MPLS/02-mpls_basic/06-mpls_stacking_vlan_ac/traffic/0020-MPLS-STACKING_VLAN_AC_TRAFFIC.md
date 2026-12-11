@@ -1,4 +1,4 @@
-# 配置 flex-vlan-range-group stacking VLAN AC 后范围 VLAN 可正常转发
+# 配置 flex-vlan-range-group stacking VLAN AC 后，范围 10-30 的报文均可压入并弹出 stacking VLAN 200
 
 > 依据 `../../../../spec/test-case-template.md` 编写；本文档与脚本中的 `test()` 一一对应。
 

@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0030 | 非法 overlay 隧道类型 foo 被拒绝 | `0010-NETWORK_VIRTUALIZATION-NVGRE_NEG.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | 非法 overlay 隧道类型 foo 被拒绝 | `0010-NETWORK_VIRTUALIZATION-NVGRE_NEG.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0030`
+- 用例编号：`0010`
 - 用例标题：非法 overlay 隧道类型 foo 被拒绝
 - 所属特性 / 分组：`17-NETWORK_VIRTUALIZATION` / `02-nvgre`
 - 级别 / 类型：P1 / 功能

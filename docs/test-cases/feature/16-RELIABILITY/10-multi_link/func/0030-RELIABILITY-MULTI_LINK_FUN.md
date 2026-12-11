@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0040 | Multi-Link 配置受保护实例后可 group enable | `0030-RELIABILITY-MULTI_LINK_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0030 | Multi-Link 配置受保护实例后可 group enable | `0030-RELIABILITY-MULTI_LINK_FUN.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0040`
+- 用例编号：`0030`
 - 用例标题：Multi-Link 配置受保护实例后可 group enable
 - 所属特性 / 分组：`16-RELIABILITY` / `10-multi_link`
 - 级别 / 类型：P1 / 功能

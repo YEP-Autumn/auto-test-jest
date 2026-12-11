@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0080 | ACL 规则按序号匹配，deny 后继续命中 permit 的流量转发 | `0040-SECURITY-ACCESS_CONTROL_LIST_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
+| 0040 | ACL 规则按序号匹配，deny 后继续命中 permit 的流量转发 | `0040-SECURITY-ACCESS_CONTROL_LIST_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0080`
+- 用例编号：`0040`
 - 用例标题：ACL 规则按序号匹配，deny 后继续命中 permit 的流量转发
 - 所属特性 / 分组：`07-SECURITY` / `04-access_control_list`
 - 级别 / 类型：P1 / 功能

@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0040 | clear ipv6 mroute * 可清空组播路由 | `0020-IPV6_MULTICAST-IPV6_MULTICAST_ROUTE_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0020 | clear ipv6 mroute * 可清空组播路由 | `0020-IPV6_MULTICAST-IPV6_MULTICAST_ROUTE_FUN.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0040`
+- 用例编号：`0020`
 - 用例标题：clear ipv6 mroute * 可清空组播路由
 - 所属特性 / 分组：`14-IPV6_MULTICAST` / `01-ipv6_multicast_route`
 - 级别 / 类型：P1 / 功能

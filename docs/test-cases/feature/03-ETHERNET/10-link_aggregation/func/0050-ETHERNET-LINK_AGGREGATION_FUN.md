@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0080 | 两台设备通过 LACP active 模式协商形成聚合组 | `0050-ETHERNET-LINK_AGGREGATION_FUN.test.ts` | P1 / 功能 | 通过 |
+| 0050 | 两台设备通过 LACP active 模式协商形成聚合组 | `0050-ETHERNET-LINK_AGGREGATION_FUN.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0080`
+- 用例编号：`0050`
 - 用例标题：两台设备通过 LACP active 模式协商形成聚合组
 - 所属特性 / 分组：`03-ETHERNET` / `10-link_aggregation`
 - 级别 / 类型：P1 / 功能

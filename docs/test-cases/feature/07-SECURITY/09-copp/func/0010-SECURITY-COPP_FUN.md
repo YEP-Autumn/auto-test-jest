@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0020 | COPP 支持控制面 class-map 与 policy-map 限速策略 | `0010-SECURITY-COPP_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | COPP 支持控制面 class-map 与 policy-map 限速策略 | `0010-SECURITY-COPP_FUN.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0020`
+- 用例编号：`0010`
 - 用例标题：COPP 支持控制面 class-map 与 policy-map 限速策略
 - 所属特性 / 分组：`07-SECURITY` / `09-copp`
 - 级别 / 类型：P1 / 功能

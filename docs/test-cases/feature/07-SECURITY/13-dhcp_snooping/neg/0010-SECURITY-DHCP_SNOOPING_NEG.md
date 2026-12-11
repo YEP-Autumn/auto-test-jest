@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0040 | DHCP Snooping 绑定不存在的 VLAN 被拒绝 | `0010-SECURITY-DHCP_SNOOPING_NEG.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | DHCP Snooping 绑定不存在的 VLAN 被拒绝 | `0010-SECURITY-DHCP_SNOOPING_NEG.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0040`
+- 用例编号：`0010`
 - 用例标题：DHCP Snooping 绑定不存在的 VLAN 被拒绝
 - 所属特性 / 分组：`07-SECURITY` / `13-dhcp_snooping`
 - 级别 / 类型：P1 / 功能

@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0050 | 删除 Loopback 后直连路由同步撤销 | `0010-NETWORK_MANAGEMENT-LOOPBACK_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | 删除 Loopback 后直连路由同步撤销 | `0010-NETWORK_MANAGEMENT-LOOPBACK_FUN.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0050`
+- 用例编号：`0010`
 - 用例标题：删除 Loopback 后直连路由同步撤销
 - 所属特性 / 分组：`09-NETWORK_MANAGEMENT` / `04-loopback`
 - 级别 / 类型：P1 / 功能

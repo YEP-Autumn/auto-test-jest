@@ -1,4 +1,4 @@
-# stacking VLAN AC 与其他类型 AC 互斥
+# stacking VLAN AC 与其他类型 AC 在同一接口互斥
 
 > 依据 `../../../../../spec/test-case-template.md` 编写；本文档与脚本中的 `test()` 一一对应。
 

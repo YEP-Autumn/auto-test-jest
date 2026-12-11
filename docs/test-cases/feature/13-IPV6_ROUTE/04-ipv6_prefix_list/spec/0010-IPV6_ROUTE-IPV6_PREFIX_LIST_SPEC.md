@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0030 | IPv6 prefix-list 支持 seq 与 le 范围 | `0010-IPV6_ROUTE-IPV6_PREFIX_LIST_SPEC.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | IPv6 prefix-list 支持 seq 与 le 范围 | `0010-IPV6_ROUTE-IPV6_PREFIX_LIST_SPEC.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0030`
+- 用例编号：`0010`
 - 用例标题：IPv6 prefix-list 支持 seq 与 le 范围
 - 所属特性 / 分组：`13-IPV6_ROUTE` / `04-ipv6_prefix_list`
 - 级别 / 类型：P1 / 功能

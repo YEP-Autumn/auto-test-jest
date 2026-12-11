@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0020 | IPv6 静态 NULL0 路由安装为直接连接 null0 | `0010-IPV6_ROUTE-IPV6_UNICAST_ROUTE_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | IPv6 静态 NULL0 路由安装为直接连接 null0 | `0010-IPV6_ROUTE-IPV6_UNICAST_ROUTE_FUN.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0020`
+- 用例编号：`0010`
 - 用例标题：IPv6 静态 NULL0 路由安装为直接连接 null0
 - 所属特性 / 分组：`13-IPV6_ROUTE` / `01-ipv6_unicast_route`
 - 级别 / 类型：P1 / 功能

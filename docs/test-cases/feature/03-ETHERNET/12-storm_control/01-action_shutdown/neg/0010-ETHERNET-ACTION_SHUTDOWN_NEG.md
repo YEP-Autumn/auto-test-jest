@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0100 | Storm-Control 非法 level 200 被拒绝且合法 level 100 可配置 | `0010-ETHERNET-ACTION_SHUTDOWN_NEG.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | Storm-Control 非法 level 200 被拒绝且合法 level 100 可配置 | `0010-ETHERNET-ACTION_SHUTDOWN_NEG.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0100`
+- 用例编号：`0010`
 - 用例标题：Storm-Control 非法 level 200 被拒绝且合法 level 100 可配置
 - 所属特性 / 分组：`03-ETHERNET` / `12-storm_control`
 - 级别 / 类型：P1 / 功能

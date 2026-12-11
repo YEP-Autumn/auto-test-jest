@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0040 | 两台设备分别配置 ERPS master/transit 环端口并可查询 | `0030-RELIABILITY-ERPS_FUN.test.ts` | P1 / 功能 | 通过 |
+| 0030 | 两台设备分别配置 ERPS master/transit 环端口并可查询 | `0030-RELIABILITY-ERPS_FUN.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0040`
+- 用例编号：`0030`
 - 用例标题：两台设备分别配置 ERPS master/transit 环端口并可查询
 - 所属特性 / 分组：`16-RELIABILITY` / `08-erps`
 - 级别 / 类型：P1 / 功能

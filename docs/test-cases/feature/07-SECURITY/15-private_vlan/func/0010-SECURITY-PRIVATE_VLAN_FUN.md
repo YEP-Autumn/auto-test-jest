@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0030 | 私有 VLAN community 主机端口与辅助 VLAN 关联 | `0010-SECURITY-PRIVATE_VLAN_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | 私有 VLAN community 主机端口与辅助 VLAN 关联 | `0010-SECURITY-PRIVATE_VLAN_FUN.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0030`
+- 用例编号：`0010`
 - 用例标题：私有 VLAN community 主机端口与辅助 VLAN 关联
 - 所属特性 / 分组：`07-SECURITY` / `15-private_vlan`
 - 级别 / 类型：P1 / 功能

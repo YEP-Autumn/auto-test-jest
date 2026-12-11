@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0070 | VXLAN VNI 边界 16777215 可配置，16777216 被拒绝 | `0030-NETWORK_VIRTUALIZATION-VXLAN_NEG.test.ts` | P1 / 功能 | 待执行 |
+| 0030 | VXLAN VNI 边界 16777215 可配置，16777216 被拒绝 | `0030-NETWORK_VIRTUALIZATION-VXLAN_NEG.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0070`
+- 用例编号：`0030`
 - 用例标题：VXLAN VNI 边界 16777215 可配置，16777216 被拒绝
 - 所属特性 / 分组：`17-NETWORK_VIRTUALIZATION` / `01-vxlan`
 - 级别 / 类型：P1 / 功能

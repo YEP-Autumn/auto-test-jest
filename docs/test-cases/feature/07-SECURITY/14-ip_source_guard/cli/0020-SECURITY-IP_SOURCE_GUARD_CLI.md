@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0050 | IP Source Guard 支持 ip-vlan 与 ip-mac-vlan 校验模式 | `0020-SECURITY-IP_SOURCE_GUARD_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0020 | IP Source Guard 支持 ip-vlan 与 ip-mac-vlan 校验模式 | `0020-SECURITY-IP_SOURCE_GUARD_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0050`
+- 用例编号：`0020`
 - 用例标题：IP Source Guard 支持 ip-vlan 与 ip-mac-vlan 校验模式
 - 所属特性 / 分组：`07-SECURITY` / `14-ip_source_guard`
 - 级别 / 类型：P1 / 功能

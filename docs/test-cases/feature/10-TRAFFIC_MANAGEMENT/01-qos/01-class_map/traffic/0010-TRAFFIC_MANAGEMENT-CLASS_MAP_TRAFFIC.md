@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0060 | class-map 匹配 DSCP AF11 后策略重标记并转发 | `0010-TRAFFIC_MANAGEMENT-CLASS_MAP_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
+| 0010 | class-map 匹配 DSCP AF11 后策略重标记并转发 | `0010-TRAFFIC_MANAGEMENT-CLASS_MAP_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0060`
+- 用例编号：`0010`
 - 用例标题：class-map 匹配 DSCP AF11 后策略重标记并转发
 - 所属特性 / 分组：`10-TRAFFIC_MANAGEMENT` / `01-class_map/cli`
 - 级别 / 类型：P1 / 功能

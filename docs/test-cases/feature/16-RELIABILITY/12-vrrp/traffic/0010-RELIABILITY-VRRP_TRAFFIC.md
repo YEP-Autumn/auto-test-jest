@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0100 | VRRP Master 对虚拟 IP 的 ARP 请求返回应答 | `0010-RELIABILITY-VRRP_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
+| 0010 | VRRP Master 对虚拟 IP 的 ARP 请求返回应答 | `0010-RELIABILITY-VRRP_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0100`
+- 用例编号：`0010`
 - 用例标题：VRRP Master 对虚拟 IP 的 ARP 请求返回应答
 - 所属特性 / 分组：`16-RELIABILITY` / `12-vrrp`
 - 级别 / 类型：P1 / 功能

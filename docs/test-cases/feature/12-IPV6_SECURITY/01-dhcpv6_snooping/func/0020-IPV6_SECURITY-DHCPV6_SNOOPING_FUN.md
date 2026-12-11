@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0030 | DHCPv6 Snooping 支持 VLAN 绑定与 remote-id option | `0020-IPV6_SECURITY-DHCPV6_SNOOPING_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0020 | DHCPv6 Snooping 支持 VLAN 绑定与 remote-id option | `0020-IPV6_SECURITY-DHCPV6_SNOOPING_FUN.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0030`
+- 用例编号：`0020`
 - 用例标题：DHCPv6 Snooping 支持 VLAN 绑定与 remote-id option
 - 所属特性 / 分组：`12-IPV6_SECURITY` / `01-dhcpv6_snooping`
 - 级别 / 类型：P1 / 功能

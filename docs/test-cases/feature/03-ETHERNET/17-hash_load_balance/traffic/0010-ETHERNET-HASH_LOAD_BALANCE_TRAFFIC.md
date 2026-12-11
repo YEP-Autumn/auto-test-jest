@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0060 | LAG 按目的 MAC 变化将流量分担到两个成员链路 | `0010-ETHERNET-HASH_LOAD_BALANCE_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
+| 0010 | LAG 按目的 MAC 变化将流量分担到两个成员链路 | `0010-ETHERNET-HASH_LOAD_BALANCE_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0060`
+- 用例编号：`0010`
 - 用例标题：LAG 按目的 MAC 变化将流量分担到两个成员链路
 - 所属特性 / 分组：`03-ETHERNET` / `17-hash_load_balance`
 - 级别 / 类型：P1 / 功能

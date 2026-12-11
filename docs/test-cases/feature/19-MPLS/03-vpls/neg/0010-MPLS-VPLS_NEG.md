@@ -1,4 +1,4 @@
-# mpls l2-circuit 拒绝非法 VC-ID
+# mpls l2-circuit 拒绝非法 VC-ID 且不产生残留
 
 > 依据 `../../spec/test-case-template.md` 编写；本文档与脚本中的 `test()` 一一对应。
 

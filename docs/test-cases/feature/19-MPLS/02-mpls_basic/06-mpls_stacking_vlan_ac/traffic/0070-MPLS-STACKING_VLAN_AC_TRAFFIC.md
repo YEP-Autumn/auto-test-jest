@@ -1,4 +1,4 @@
-# VPLS stacking VLAN AC 多用户 VLAN 镜像抓包验证
+# VPLS stacking VLAN AC 多用户 VLAN 镜像验证 NNI 出方向分别压入对应 stacking VLAN
 
 > 依据 `../../../../spec/test-case-template.md` 编写；本文档与脚本中的 `test()` 一一对应。
 

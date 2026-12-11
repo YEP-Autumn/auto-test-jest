@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0110 | RMON History 采样记录接口入流量包数 | `0030-NETWORK_MANAGEMENT-RMON_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
+| 0030 | RMON History 采样记录接口入流量包数 | `0030-NETWORK_MANAGEMENT-RMON_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0110`
+- 用例编号：`0030`
 - 用例标题：RMON History 采样记录接口入流量包数
 - 所属特性 / 分组：`09-NETWORK_MANAGEMENT` / `06-rmon`
 - 级别 / 类型：P1 / 功能

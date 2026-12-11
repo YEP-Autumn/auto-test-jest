@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0020 | DHCPv6 Snooping 支持 remote-id option 配置 | `0010-IPV6_SECURITY-DHCPV6_SNOOPING_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | DHCPv6 Snooping 支持 remote-id option 配置 | `0010-IPV6_SECURITY-DHCPV6_SNOOPING_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0020`
+- 用例编号：`0010`
 - 用例标题：DHCPv6 Snooping 支持 remote-id option 配置
 - 所属特性 / 分组：`12-IPV6_SECURITY` / `01-dhcpv6_snooping`
 - 级别 / 类型：P1 / 功能

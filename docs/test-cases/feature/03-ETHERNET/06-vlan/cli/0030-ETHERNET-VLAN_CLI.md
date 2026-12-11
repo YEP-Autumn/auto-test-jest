@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0060 | VLAN 名称配置后 show vlan brief 显示新名称 | `0030-ETHERNET-VLAN_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0030 | VLAN 名称配置后 show vlan brief 显示新名称 | `0030-ETHERNET-VLAN_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0060`
+- 用例编号：`0030`
 - 用例标题：VLAN 名称配置后 show vlan brief 显示新名称
 - 所属特性 / 分组：`03-ETHERNET` / `06-vlan`
 - 级别 / 类型：P1 / 功能

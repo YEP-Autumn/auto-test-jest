@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0050 | 两台设备通过 peer-link 建立 MLAG 邻居 | `0030-ETHERNET-MLAG_FUN.test.ts` | P1 / 功能 | 通过 |
+| 0030 | 两台设备通过 peer-link 建立 MLAG 邻居 | `0030-ETHERNET-MLAG_FUN.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0050`
+- 用例编号：`0030`
 - 用例标题：两台设备通过 peer-link 建立 MLAG 邻居
 - 所属特性 / 分组：`03-ETHERNET` / `16-mlag`
 - 级别 / 类型：P1 / 功能

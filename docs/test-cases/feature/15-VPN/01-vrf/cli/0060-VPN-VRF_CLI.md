@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0080 | VRF import/export route-target 合并显示为 both | `0060-VPN-VRF_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0060 | VRF import/export route-target 合并显示为 both | `0060-VPN-VRF_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0080`
+- 用例编号：`0060`
 - 用例标题：VRF import/export route-target 合并显示为 both
 - 所属特性 / 分组：`15-VPN` / `01-vrf`
 - 级别 / 类型：P1 / 功能

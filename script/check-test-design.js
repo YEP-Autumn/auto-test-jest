@@ -24,6 +24,7 @@ const path = require("path");
 
 const ROOT = path.resolve(__dirname, "..");
 const TEST_DIR = path.join(ROOT, "test");
+const DOCS_ROOT = path.join(ROOT, "docs", "test-cases", "feature");
 const ALLOWLIST_FILE = path.join(
   ROOT,
   "config",
@@ -67,6 +68,8 @@ const violations = {
   trafficWithoutChecker: [],
   expectedZeroWithoutPositive: [],
   negInvalidOnly: [],
+  docIdMismatch: [],
+  docTitleMismatch: [],
 };
 const warnings = [];
 
@@ -133,6 +136,47 @@ for (const file of files) {
     warnings.push(
       `${name} -> 使用 test.failing；请确认只包住已测量的性能断言，setup/连接失败必须真实失败`,
     );
+  }
+}
+
+/**
+ * 文档用例编号必须与文件名前缀一致（允许 0010.1 这种同一脚本多子用例）。
+ * 报告指出 500+ 文档的编号与文件名不一致，这里把它变成门禁。
+ */
+function walkDocs(dir, out) {
+  if (!fs.existsSync(dir)) return;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) walkDocs(full, out);
+    else if (entry.isFile() && entry.name.endsWith(".md") && entry.name !== "README.md") {
+      out.push(full);
+    }
+  }
+}
+const docs = [];
+walkDocs(DOCS_ROOT, docs);
+for (const file of docs) {
+  const name = rel(file);
+  const num = path.basename(file).split("-")[0];
+  const text = fs.readFileSync(file, "utf8");
+  const m = text.match(/用例编号[：:]\s*`?([0-9A-Za-z_.-]+)/);
+  if (m && !m[1].startsWith(num)) {
+    violations.docIdMismatch.push(name);
+  }
+
+  const scriptRel = path
+    .relative(DOCS_ROOT, file)
+    .replace(/\.md$/, ".test.ts");
+  const scriptFile = path.join(ROOT, "test", "feature", scriptRel);
+  if (fs.existsSync(scriptFile)) {
+    const scriptText = fs.readFileSync(scriptFile, "utf8");
+    const h1 = text.match(/^# (.+)$/m);
+    const testTitle = scriptText.match(
+      /^\s*(?:test|it)(?:\.skip|\.failing)?\s*\(\s*["`](.+?)["`]/m,
+    );
+    if (h1 && testTitle && h1[1].trim() !== testTitle[1].trim()) {
+      violations.docTitleMismatch.push(name);
+    }
   }
 }
 

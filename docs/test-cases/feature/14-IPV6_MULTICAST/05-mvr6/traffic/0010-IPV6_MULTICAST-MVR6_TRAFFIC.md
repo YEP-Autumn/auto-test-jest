@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0050 | MVR6 将源 VLAN 的 IPv6 组播流量复制到接收 VLAN 的静态组成员端口 | `0010-IPV6_MULTICAST-MVR6_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
+| 0010 | MVR6 将源 VLAN 的 IPv6 组播流量复制到接收 VLAN 的静态组成员端口 | `0010-IPV6_MULTICAST-MVR6_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0050`
+- 用例编号：`0010`
 - 用例标题：MVR6 将源 VLAN 的 IPv6 组播流量复制到接收 VLAN 的静态组成员端口
 - 所属特性 / 分组：`14-IPV6_MULTICAST` / `05-mvr6`
 - 级别 / 类型：P1 / 功能

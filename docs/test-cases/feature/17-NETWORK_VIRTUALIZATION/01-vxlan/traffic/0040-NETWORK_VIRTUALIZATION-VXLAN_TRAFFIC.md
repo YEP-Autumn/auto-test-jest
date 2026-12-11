@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0110 | VXLAN 封装前 ACL 丢弃命中 UDP 2000 的流量 | `0040-NETWORK_VIRTUALIZATION-VXLAN_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
+| 0040 | VXLAN 封装前 ACL 丢弃命中 UDP 2000 的流量 | `0040-NETWORK_VIRTUALIZATION-VXLAN_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0110`
+- 用例编号：`0040`
 - 用例标题：VXLAN 封装前 ACL 丢弃命中 UDP 2000 的流量
 - 所属特性 / 分组：`17-NETWORK_VIRTUALIZATION` / `01-vxlan`
 - 级别 / 类型：P1 / 功能

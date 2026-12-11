@@ -228,7 +228,7 @@ show ipv6 neighbors
 
 | # | 项 | 说明 |
 | --- | --- | --- |
-| 1 | 标准裁剪 | 设备不支持 Remote-ID 时，本用例仍可执行；PD 路由学习由用例 `0020` 覆盖 |
+| 1 | 标准裁剪 | 设备不支持 Remote-ID 时，本用例仍可执行；PD 路由学习由用例 0010 覆盖 |
 | 2 | 已知差异 | 设备默认在 Relay-Forward 中附加 Interface-ID（option 18，值 1），脚本已按该行为构造期望负载；设备版本变化导致选项值不同时，应按实际抓包调整期望负载并记录差异 |
 | 3 | 后端限制 | 当前 Renix HTTP 后端把 RAW payload 的 thrift STRING 按 UTF-8 下发，无法透传 `0x80` 以上字节。用例改用客户端侧全局地址，使 DHCPv6 负载全部位于 ASCII 范围；后端支持二进制 RAW 后可恢复链路本地地址 |
 | 4 | 统计 / 抓包限制 | 抓包按 IPv6 目的地址、UDP 端口与 DHCPv6 负载匹配，DAD、RA、NS/NA 等控制报文不计入 |

@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0030 | VLAN 三层接口支持跨 VLAN 路由转发并统计报文 | `0010-ETHERNET-VLAN_INTERFACE_TRAFFIC.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | VLAN 三层接口支持跨 VLAN 路由转发并统计报文 | `0010-ETHERNET-VLAN_INTERFACE_TRAFFIC.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0030`
+- 用例编号：`0010`
 - 用例标题：VLAN 三层接口支持跨 VLAN 路由转发并统计报文
 - 所属特性 / 分组：`03-ETHERNET` / `03-l3_interface`
 - 级别 / 类型：P1 / 功能

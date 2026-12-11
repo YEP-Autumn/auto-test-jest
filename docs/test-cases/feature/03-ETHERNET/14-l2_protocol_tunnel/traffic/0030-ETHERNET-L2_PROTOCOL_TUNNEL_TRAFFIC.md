@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0070 | l2protocol stp tunnel 将带 VLAN 的 STP 报文封装为 tunnel-dmac 并从上行口发出 | `0030-ETHERNET-L2_PROTOCOL_TUNNEL_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
+| 0030 | l2protocol stp tunnel 将带 VLAN 的 STP 报文封装为 tunnel-dmac 并从上行口发出 | `0030-ETHERNET-L2_PROTOCOL_TUNNEL_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0070`
+- 用例编号：`0030`
 - 用例标题：l2protocol stp tunnel 将带 VLAN 的 STP 报文封装为 tunnel-dmac 并从上行口发出
 - 所属特性 / 分组：`03-ETHERNET` / `14-l2_protocol_tunnel`
 - 级别 / 类型：P1 / 功能

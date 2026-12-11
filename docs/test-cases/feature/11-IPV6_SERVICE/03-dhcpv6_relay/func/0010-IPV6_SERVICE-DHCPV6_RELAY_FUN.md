@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0040 | DHCPv6 Relay 支持服务器组与接口绑定 | `0010-IPV6_SERVICE-DHCPV6_RELAY_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | DHCPv6 Relay 支持服务器组与接口绑定 | `0010-IPV6_SERVICE-DHCPV6_RELAY_FUN.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0040`
+- 用例编号：`0010`
 - 用例标题：DHCPv6 Relay 支持服务器组与接口绑定
 - 所属特性 / 分组：`11-IPV6_SERVICE` / `03-dhcpv6_relay`
 - 级别 / 类型：P1 / 功能

@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0040 | PFC 统计显示端口 RxPause/TxPause 计数 | `0030-INTELLIGENT_LOSSLESS-PFC_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0030 | PFC 统计显示端口 RxPause/TxPause 计数 | `0030-INTELLIGENT_LOSSLESS-PFC_FUN.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0040`
+- 用例编号：`0030`
 - 用例标题：PFC 统计显示端口 RxPause/TxPause 计数
 - 所属特性 / 分组：`18-INTELLIGENT_LOSSLESS` / `01-pfc`
 - 级别 / 类型：P1 / 功能

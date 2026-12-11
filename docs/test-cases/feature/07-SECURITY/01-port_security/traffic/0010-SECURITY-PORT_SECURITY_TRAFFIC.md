@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0030 | 端口安全违规动作 restrict 丢弃未授权源 MAC 流量 | `0010-SECURITY-PORT_SECURITY_TRAFFIC.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | 端口安全违规动作 restrict 丢弃未授权源 MAC 流量 | `0010-SECURITY-PORT_SECURITY_TRAFFIC.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0030`
+- 用例编号：`0010`
 - 用例标题：端口安全违规动作 restrict 丢弃未授权源 MAC 流量
 - 所属特性 / 分组：`07-SECURITY` / `01-port_security`
 - 级别 / 类型：P1 / 功能

@@ -1,4 +1,4 @@
-# 支持配置 mpls l2-circuit 并通过 show mpls vc-table 查询
+# VPWS show mpls vc-table 可查询到已配置实例
 
 > 依据 `../../spec/test-case-template.md` 编写；本文档与脚本中的 `test()` 一一对应。
 

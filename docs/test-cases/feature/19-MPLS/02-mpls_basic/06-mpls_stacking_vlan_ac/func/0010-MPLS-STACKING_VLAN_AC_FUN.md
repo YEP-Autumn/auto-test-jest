@@ -1,4 +1,4 @@
-# VPLS stacking VLAN AC 状态检查
+# 配置 VPLS stacking VLAN AC 后 VPLS 状态为 Up 且 AC 配置正确
 
 > 依据 `../../../../../spec/test-case-template.md` 编写；本文档与脚本中的 `test()` 一一对应。
 

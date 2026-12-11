@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0020 | DHCP Snooping 信任端口在信任源列表中显示 | `0010-SECURITY-DHCP_SNOOPING_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | DHCP Snooping 信任端口在信任源列表中显示 | `0010-SECURITY-DHCP_SNOOPING_FUN.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0020`
+- 用例编号：`0010`
 - 用例标题：DHCP Snooping 信任端口在信任源列表中显示
 - 所属特性 / 分组：`07-SECURITY` / `13-dhcp_snooping`
 - 级别 / 类型：P1 / 功能

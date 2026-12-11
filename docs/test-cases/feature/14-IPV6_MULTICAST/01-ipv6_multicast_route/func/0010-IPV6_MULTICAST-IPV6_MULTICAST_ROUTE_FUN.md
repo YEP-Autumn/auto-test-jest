@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0020 | 使能 IPv6 组播路由后 show ipv6 mroute 显示路由表 | `0010-IPV6_MULTICAST-IPV6_MULTICAST_ROUTE_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | 使能 IPv6 组播路由后 show ipv6 mroute 显示路由表 | `0010-IPV6_MULTICAST-IPV6_MULTICAST_ROUTE_FUN.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0020`
+- 用例编号：`0010`
 - 用例标题：使能 IPv6 组播路由后 show ipv6 mroute 显示路由表
 - 所属特性 / 分组：`14-IPV6_MULTICAST` / `01-ipv6_multicast_route`
 - 级别 / 类型：P1 / 功能

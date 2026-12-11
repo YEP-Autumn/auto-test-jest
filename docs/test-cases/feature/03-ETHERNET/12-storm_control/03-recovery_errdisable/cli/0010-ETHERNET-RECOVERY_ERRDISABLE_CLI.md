@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0030 | errdisable recovery 支持多原因使能、定时器与单原因关闭 | `0010-ETHERNET-RECOVERY_ERRDISABLE_CLI.test.ts` | P1 / 功能 | 通过 |
+| 0010 | errdisable recovery 支持多原因使能、定时器与单原因关闭 | `0010-ETHERNET-RECOVERY_ERRDISABLE_CLI.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0030`
+- 用例编号：`0010`
 - 用例标题：errdisable recovery 支持多原因使能、定时器与单原因关闭
 - 所属特性 / 分组：`03-ETHERNET` / `03-recovery_errdisable`
 - 级别 / 类型：P1 / 功能

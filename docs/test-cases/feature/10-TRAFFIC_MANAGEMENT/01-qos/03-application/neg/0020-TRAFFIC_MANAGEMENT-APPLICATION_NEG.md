@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0040 | 接口引用不存在的 policy-map 被拒绝 | `0020-TRAFFIC_MANAGEMENT-APPLICATION_NEG.test.ts` | P1 / 功能 | 待执行 |
+| 0020 | 接口引用不存在的 policy-map 被拒绝 | `0020-TRAFFIC_MANAGEMENT-APPLICATION_NEG.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0040`
+- 用例编号：`0020`
 - 用例标题：接口引用不存在的 policy-map 被拒绝
 - 所属特性 / 分组：`10-TRAFFIC_MANAGEMENT` / `01-qos`
 - 级别 / 类型：P1 / 功能

@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0060 | 日志服务器配置非法 IP 被拒绝 | `0010-DEVICE_MANAGEMENT-SYSTEM_LOG_NEG.test.ts` | P1 / 功能 | 通过 |
+| 0010 | 日志服务器配置非法 IP 被拒绝 | `0010-DEVICE_MANAGEMENT-SYSTEM_LOG_NEG.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0060`
+- 用例编号：`0010`
 - 用例标题：日志服务器配置非法 IP 被拒绝
 - 所属特性 / 分组：`08-DEVICE_MANAGEMENT` / `02-system_log`
 - 级别 / 类型：P1 / 功能

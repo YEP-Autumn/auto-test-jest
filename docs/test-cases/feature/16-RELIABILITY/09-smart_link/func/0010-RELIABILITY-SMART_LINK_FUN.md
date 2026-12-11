@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0020 | Smart-Link 组支持创建与状态查询 | `0010-RELIABILITY-SMART_LINK_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | Smart-Link 组支持创建与状态查询 | `0010-RELIABILITY-SMART_LINK_FUN.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0020`
+- 用例编号：`0010`
 - 用例标题：Smart-Link 组支持创建与状态查询
 - 所属特性 / 分组：`16-RELIABILITY` / `09-smart_link`
 - 级别 / 类型：P1 / 功能

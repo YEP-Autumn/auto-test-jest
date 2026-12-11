@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0060 | 非法 errdisable 恢复间隔与非法检测原因被拒绝 | `0010-ETHERNET-INTERFACE_ERRDISABLE_NEG.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | 非法 errdisable 恢复间隔与非法检测原因被拒绝 | `0010-ETHERNET-INTERFACE_ERRDISABLE_NEG.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
-- 用例编号：`0060`
+- 用例编号：`0010`
 - 用例标题：非法 errdisable 恢复间隔与非法检测原因被拒绝
 - 所属特性 / 分组：`03-ETHERNET` / `04-interface_errdisable`
 - 级别 / 类型：P1 / 功能

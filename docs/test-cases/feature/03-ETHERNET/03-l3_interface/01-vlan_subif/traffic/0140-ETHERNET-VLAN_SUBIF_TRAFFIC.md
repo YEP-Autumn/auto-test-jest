@@ -7,11 +7,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0310 | 设备支持通过VLAN子接口配置MPLS VPLS | `0140-ETHERNET-VLAN_SUBIF_TRAFFIC.test.ts` | P1 / 功能 | |
+| 0140 | 设备支持通过VLAN子接口配置MPLS VPLS | `0140-ETHERNET-VLAN_SUBIF_TRAFFIC.test.ts` | P1 / 功能 | |
 
 ## 1. 基本信息（用例）
 
-- 用例编号：`0310`
+- 用例编号：`0140`
 - 用例标题：设备支持通过VLAN子接口配置MPLS VPLS
 - 所属特性 / 分组：`03-ETHERNET` / `三层接口配置` / `VLAN子接口`
 - 级别 / 类型：P1 / 功能
@@ -114,7 +114,7 @@
 > 命令中的 `<PortA>` 至 `<PortD>` 为逻辑端口名，执行前替换为实际接口名。
 > 观测面说明见 `test-case-template.md` 附录 A；判定标准与常用定时器见附录 B。
 
-### 4.31 用例 0310：设备支持通过VLAN子接口配置MPLS VPLS
+### 4.31 用例 0140：设备支持通过VLAN子接口配置MPLS VPLS
 
 - 级别 / 类型：P1 / 功能
 - 预估耗时：约 3 分钟

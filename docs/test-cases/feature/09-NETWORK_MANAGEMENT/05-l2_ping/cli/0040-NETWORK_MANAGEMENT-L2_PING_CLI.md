@@ -6,11 +6,11 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0070 | l2 ping forward enable 可在接口配置并查询 | `0040-NETWORK_MANAGEMENT-L2_PING_CLI.test.ts` | P1 / 功能 | 通过 |
+| 0040 | l2 ping forward enable 可在接口配置并查询 | `0040-NETWORK_MANAGEMENT-L2_PING_CLI.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
-- 用例编号：`0070`
+- 用例编号：`0040`
 - 用例标题：l2 ping forward enable 可在接口配置并查询
 - 所属特性 / 分组：`09-NETWORK_MANAGEMENT` / `05-l2_ping`
 - 级别 / 类型：P1 / 功能

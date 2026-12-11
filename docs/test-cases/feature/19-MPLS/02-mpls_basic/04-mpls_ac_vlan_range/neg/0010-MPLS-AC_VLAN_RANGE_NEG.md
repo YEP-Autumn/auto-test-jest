@@ -7,13 +7,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0050.1 | 一个接口只能配置一个mpls vlan range ac | `0010-MPLS-AC_VLAN_RANGE_NEG.test.ts` | P1 / 功能 | |
-| 0050.2 | 同一个接口上dot1q-tunnel type flex raw vlan group不能和 mpls vlan range ac同时使用 | `0010-MPLS-AC_VLAN_RANGE_NEG.test.ts` | P1 / 功能 | |
-| 0050.3 | 接口配置mpls vlan range ac后, 不能向dot1q-tunnel type flex 的vlan mapping table中添加 raw vlan group条目 | `0010-MPLS-AC_VLAN_RANGE_NEG.test.ts` | P1 / 功能 | |
+| 0010.1 | 一个接口只能配置一个mpls vlan range ac | `0010-MPLS-AC_VLAN_RANGE_NEG.test.ts` | P1 / 功能 | |
+| 0010.2 | 同一个接口上dot1q-tunnel type flex raw vlan group不能和 mpls vlan range ac同时使用 | `0010-MPLS-AC_VLAN_RANGE_NEG.test.ts` | P1 / 功能 | |
+| 0010.3 | 接口配置mpls vlan range ac后, 不能向dot1q-tunnel type flex 的vlan mapping table中添加 raw vlan group条目 | `0010-MPLS-AC_VLAN_RANGE_NEG.test.ts` | P1 / 功能 | |
 
 ## 1. 基本信息（用例）
 
-- 用例编号：`0050.1`、`0050.2`、`0050.3`
+- 用例编号：`0010.1`、`0010.2`、`0010.3`
 - 用例标题：一个接口只能配置一个mpls vlan range ac 等 3 个子用例
 - 所属特性 / 分组：`19-MPLS` / `MPLS配置` / `AC VLAN 范围`
 - 级别 / 类型：P1 / 功能
@@ -81,7 +81,7 @@
 > 命令中的 `<PortA>` 至 `<PortD>` 为逻辑端口名，执行前替换为实际接口名。
 > 观测面说明见 `test-case-template.md` 附录 A；判定标准与常用定时器见附录 B。
 
-### 4.5 用例 0050.1：一个接口只能配置一个mpls vlan range ac
+### 4.5 用例 0010.1：一个接口只能配置一个mpls vlan range ac
 
 - 级别 / 类型：P1 / 功能
 - 预估耗时：约 2 分钟
@@ -137,7 +137,7 @@ end
 
 配置命令均被接受，观测项全部满足，清理后无本用例残留 → `Pass`；任一必检项不满足 → `Fail`；环境或能力不足 → `Blocked`。
 
-### 4.6 用例 0050.2：同一个接口上dot1q-tunnel type flex raw vlan group不能和 mpls vlan range ac同时使用
+### 4.6 用例 0010.2：同一个接口上dot1q-tunnel type flex raw vlan group不能和 mpls vlan range ac同时使用
 
 - 级别 / 类型：P1 / 功能
 - 预估耗时：约 2 分钟
@@ -218,7 +218,7 @@ end
 
 配置命令均被接受，观测项全部满足，清理后无本用例残留 → `Pass`；任一必检项不满足 → `Fail`；环境或能力不足 → `Blocked`。
 
-### 4.7 用例 0050.3：接口配置mpls vlan range ac后, 不能向dot1q-tunnel type flex 的vlan mapping table中添加 raw vlan group条目
+### 4.7 用例 0010.3：接口配置mpls vlan range ac后, 不能向dot1q-tunnel type flex 的vlan mapping table中添加 raw vlan group条目
 
 - 级别 / 类型：P1 / 功能
 - 预估耗时：约 2 分钟

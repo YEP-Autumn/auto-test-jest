@@ -70,10 +70,8 @@ test("测试设备支持创建AGG VLAN子接口", async () => {
   );
 
   /** For wait route install */
-  testHelper.sleep(2000);
-
-  testHelper.ExecRetMatchDutA("ping 1.1.1.2", ` 0% packet loss`);
-  testHelper.ExecRetMatchDutB("ping 1.1.1.1", ` 0% packet loss`);
+  testHelper.ReadyCheckDutA("ping 1.1.1.2", ` 0% packet loss`, 30_000);
+  testHelper.ReadyCheckDutB("ping 1.1.1.1", ` 0% packet loss`, 30_000);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

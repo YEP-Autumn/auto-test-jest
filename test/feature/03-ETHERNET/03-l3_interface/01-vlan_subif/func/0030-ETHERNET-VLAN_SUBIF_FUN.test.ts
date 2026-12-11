@@ -59,8 +59,9 @@ test("测试设备能够通过VLAN子接口telnet", async () => {
     1000 * 10,
   );
 
-  /** For wait route install */
-  testHelper.sleep(2000);
+  // 等待对端主机路由安装完成，再发起 telnet/ssh
+  testHelper.ReadyCheckDutA("show ip route 1.1.1.0", "1.1.1.0/24", 30_000);
+  testHelper.ReadyCheckDutB("show ip route 1.1.1.0", "1.1.1.0/24", 30_000);
 
   testHelper.ExecConfigDutA(["telnet 1.1.1.2", "exit"]);
   testHelper.ExecConfigDutB(["telnet 1.1.1.1", "exit"]);

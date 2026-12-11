@@ -11,6 +11,7 @@ import {
 jest.setTimeout(1000 * 60 * 10);
 
 let testHelper: TestHelper;
+let arpBefore = 0;
 
 beforeAll(async () => {
   testHelper = await new TestHelper(
@@ -54,6 +55,14 @@ test("CPU 流量统计记录上送 CPU 的 ARP 报文", async () => {
       pdst: "10.0.1.1",
     });
 
+  // design:counter-baseline — 先记录发送前计数，再验证发送后增量
+  testHelper.ExecCustomDutA(async (dut: DutHandle) => {
+    const out = await dut.safeExec("show cpu traffic-statistics receive all");
+    const m = out.match(/\barp\s+(\d+)/i);
+    arpBefore = m ? parseInt(m[1], 10) : 0;
+    return true;
+  });
+
   testHelper.addPktSender({
     port: StreamPort.A,
     packet: arp,
@@ -64,7 +73,7 @@ test("CPU 流量统计记录上送 CPU 的 ARP 报文", async () => {
   testHelper.ExecCustomDutA(async (dut: DutHandle) => {
     const out = await dut.safeExec("show cpu traffic-statistics receive all");
     const m = out.match(/\barp\s+(\d+)/i);
-    return !!m && parseInt(m[1], 10) > 0;
+    return !!m && parseInt(m[1], 10) > arpBefore;
   });
 
   testHelper.CleanConfigDutA([

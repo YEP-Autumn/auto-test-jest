@@ -1,4 +1,5 @@
 import {
+  GreaterThan,
   LinkConstraint,
   PacketBuilder,
   Port,
@@ -91,12 +92,6 @@ test("VXLAN 反向封装前 ACL 丢弃命中 UDP 2000 的流量", async () => {
     "vlan 20 vni 10000",
     "vlan 20 remote-vtep 1",
     "exit",
-    "ip access-list vx_acl",
-    "10 deny udp any any dst-port eq 2000",
-    "20 permit any any any",
-    "exit",
-    `interface ${Port.D}`,
-    "access-group input vx_acl",
     "end",
   ]);
 
@@ -110,6 +105,30 @@ test("VXLAN 反向封装前 ACL 丢弃命中 UDP 2000 的流量", async () => {
     })
     .setIPv4({ src: "10.20.0.2", dst: "10.20.0.1", proto: 17, tos: 40 })
     .setUDP({ sport: 2000, dport: 2000 });
+
+  // 正向 baseline：ACL 生效前，VXLAN 应反向转发该 UDP 2000 报文
+  testHelper.startCapture(StreamPort.A);
+  testHelper.addPktSender({
+    port: StreamPort.B,
+    packet,
+    transmit_param: { mode: TransmitMode.STEP, param: { step_count: 10 } },
+  });
+  testHelper.addPktChecker({
+    port: StreamPort.A,
+    packet,
+    expected_count: GreaterThan(0),
+  });
+
+  testHelper.ExecConfigDutB([
+    "configure terminal",
+    "ip access-list vx_acl",
+    "10 deny udp any any dst-port eq 2000",
+    "20 permit any any any",
+    "exit",
+    `interface ${Port.D}`,
+    "access-group input vx_acl",
+    "end",
+  ]);
 
   testHelper.startCapture(StreamPort.A);
   testHelper.addPktSender({

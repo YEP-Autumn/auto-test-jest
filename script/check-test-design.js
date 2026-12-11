@@ -108,7 +108,20 @@ for (const file of files) {
     !/^\s*(?:test|it)(?:\.(?:failing|each|concurrent))?\s*\(/m.test(text);
   if (skippedOnly) continue;
 
-  if (name.includes("/traffic/") && !text.includes("addPktChecker")) {
+  /**
+   * traffic 类型允许两种判据：
+   *   1) addPktChecker：报文级 checker；
+   *   2) design:counter-baseline：发送前后计数器增量（用于上送 CPU、DDoS 拦截等无转发报文场景）。
+   */
+  const hasCounterBaseline =
+    text.includes("design:counter-baseline") &&
+    text.includes("addPktSender") &&
+    /show[\s\S]*statistics/i.test(text);
+  if (
+    name.includes("/traffic/") &&
+    !text.includes("addPktChecker") &&
+    !hasCounterBaseline
+  ) {
     violations.trafficWithoutChecker.push(name);
   }
 

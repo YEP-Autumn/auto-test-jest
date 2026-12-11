@@ -10,10 +10,10 @@
 
 | 子目录 | 目录索引 | 脚本数量 | 用例文档数量 |
 | --- | --- | --- | --- |
-| `func/` | [`func/README.md`](func/README.md) | 0 | 0 |
+| `func/` | [`func/README.md`](func/README.md) | 9 | 9 |
 | `neg/` | — | 1 | 1 |
 | `spec/` | — | 1 | 1 |
-| `traffic/` | — | 9 | 9 |
+| `traffic/` | — | 0 | 0 |
 
 ## 脚本
 

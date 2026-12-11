@@ -6,7 +6,7 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0090 | 未达到 storm-control 限速时接口不会进入 errdisable | `0090-ETHERNET-ACTION_SHUTDOWN_TRAFFIC.test.ts` | P1 / 功能 | 待执行 |
+| 0090 | 未达到 storm-control 限速时接口不会进入 errdisable | `0090-ETHERNET-ACTION_SHUTDOWN_FUN.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
@@ -15,7 +15,7 @@
 - 所属特性 / 分组：`03-ETHERNET` / `12-storm_control`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
-- 关联：`0090-ETHERNET-ACTION_SHUTDOWN_TRAFFIC.test.ts`
+- 关联：`0090-ETHERNET-ACTION_SHUTDOWN_FUN.test.ts`
 
 ### 1.1 标准依据
 

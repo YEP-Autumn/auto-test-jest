@@ -1,4 +1,5 @@
 import {
+  GreaterThan,
   LinkConstraint,
   PacketBuilder,
   Port,
@@ -62,6 +63,17 @@ function dhcpv6AdvertisePayload(): Buffer {
  *                          +--------+
  */
 test("DHCPv6 Snooping 在非信任端口丢弃 DHCPv6 ADVERTISE", async () => {
+  const advertise = new PacketBuilder()
+    .setEthernet({
+      dst: "33:33:00:01:00:02",
+      src: "0011.2233.4455",
+      type: 0x86dd,
+    })
+    .setIPv6({ src: "2001:db8::1", dst: "ff02::1:2", nh: 17 })
+    .setUDP({ sport: 547, dport: 546 })
+    .setRaw({ payload: dhcpv6AdvertisePayload() });
+
+  // 正向 baseline：DHCPv6 Snooping 生效前，同 VLAN 内 ADVERTISE 应可转发
   testHelper.ExecConfigDutA([
     "configure terminal",
     "ipv6 enable",
@@ -78,20 +90,27 @@ test("DHCPv6 Snooping 在非信任端口丢弃 DHCPv6 ADVERTISE", async () => {
     "switchport access vlan 2",
     "exit",
     "service dhcpv6 enable",
+    "end",
+  ]);
+
+  testHelper.startCapture(StreamPort.B);
+  testHelper.addPktSender({
+    port: StreamPort.A,
+    packet: advertise,
+    transmit_param: { mode: TransmitMode.STEP, param: { step_count: 10 } },
+  });
+  testHelper.addPktChecker({
+    port: StreamPort.B,
+    packet: advertise,
+    expected_count: GreaterThan(0),
+  });
+
+  testHelper.ExecConfigDutA([
+    "configure terminal",
     "dhcpv6 snooping",
     "dhcpv6 snooping vlan 2",
     "end",
   ]);
-
-  const advertise = new PacketBuilder()
-    .setEthernet({
-      dst: "33:33:00:01:00:02",
-      src: "0011.2233.4455",
-      type: 0x86dd,
-    })
-    .setIPv6({ src: "2001:db8::1", dst: "ff02::1:2", nh: 17 })
-    .setUDP({ sport: 547, dport: 546 })
-    .setRaw({ payload: dhcpv6AdvertisePayload() });
 
   testHelper.startCapture(StreamPort.B);
   testHelper.addPktSender({

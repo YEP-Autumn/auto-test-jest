@@ -183,9 +183,9 @@
           "ug": "3.4",
           "title": "接口Errdisable配置",
           "types": [
+            "func",
             "cli",
-            "neg",
-            "traffic"
+            "neg"
           ]
         },
         {
@@ -286,9 +286,9 @@
               "id": "01-action_shutdown",
               "title": "shutdown 动作",
               "types": [
+                "func",
                 "neg",
-                "spec",
-                "traffic"
+                "spec"
               ]
             },
             {
@@ -304,9 +304,9 @@
               "id": "03-recovery_errdisable",
               "title": "Errdisable 恢复",
               "types": [
+                "func",
                 "cli",
-                "neg",
-                "traffic"
+                "neg"
               ]
             }
           ]
@@ -400,10 +400,7 @@
         {
           "id": "03-arp_host_route",
           "ug": "4.3",
-          "title": "ARP主机路由配置",
-          "types": [
-            "neg"
-          ]
+          "title": "ARP主机路由配置"
         },
         {
           "id": "04-dhcp_client",
@@ -1160,20 +1157,12 @@
         {
           "id": "02-nd_ra_guard",
           "ug": "12.2",
-          "title": "IPv6 ND RA Guard配置",
-          "types": [
-            "cli",
-            "neg"
-          ]
+          "title": "IPv6 ND RA Guard配置"
         },
         {
           "id": "03-nd_snooping",
           "ug": "12.3",
-          "title": "ND Snooping配置",
-          "types": [
-            "cli",
-            "neg"
-          ]
+          "title": "ND Snooping配置"
         }
       ]
     },

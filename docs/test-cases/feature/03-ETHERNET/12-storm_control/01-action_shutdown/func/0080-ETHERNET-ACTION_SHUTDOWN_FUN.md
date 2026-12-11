@@ -1,4 +1,4 @@
-# 开启storm control action shutdown时，如果接口已经处于风暴控制状态，则直接将接口errdisable
+# 关闭storm control action shutdown时，恢复接口因为storm control 的errdisable
 
 > 本文依据 `docs/spec/test-case-template.md` 编写，覆盖本脚本的测试用例；文档中的子用例与脚本中的 `test()` 一一对应。
 > 本脚本的测试用例共用公共拓扑、预置条件与判定口径；各子用例仅描述配置、触发、观测与清理差异。
@@ -7,12 +7,12 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0070 | 开启storm control action shutdown时，如果接口已经处于风暴控制状态，则直接将接口errdisable | `0070-ETHERNET-ACTION_SHUTDOWN_TRAFFIC.test.ts` | P1 / 功能 | |
+| 0080 | 关闭storm control action shutdown时，恢复接口因为storm control 的errdisable | `0080-ETHERNET-ACTION_SHUTDOWN_FUN.test.ts` | P1 / 功能 | |
 
 ## 1. 基本信息（用例）
 
-- 用例编号：`0070`
-- 用例标题：开启storm control action shutdown时，如果接口已经处于风暴控制状态，则直接将接口errdisable
+- 用例编号：`0080`
+- 用例标题：关闭storm control action shutdown时，恢复接口因为storm control 的errdisable
 - 所属特性 / 分组：`03-ETHERNET` / `风暴控制配置` / `shutdown 动作`
 - 级别 / 类型：P1 / 功能
 - 执行方式：手工 / 自动化脚本
@@ -51,7 +51,7 @@
                          +--------+
 ```
 
-适用用例：0070
+适用用例：0080
 
 内置拓扑：`LinkConstraint.one_device_topo_links_type_1`。
 
@@ -94,11 +94,11 @@
 > 命令中的 `<PortA>` 至 `<PortD>` 为逻辑端口名，执行前替换为实际接口名。
 > 观测面说明见 `test-case-template.md` 附录 A；判定标准与常用定时器见附录 B。
 
-### 4.7 用例 0070：开启storm control action shutdown时，如果接口已经处于风暴控制状态，则直接将接口errdisable
+### 4.8 用例 0080：关闭storm control action shutdown时，恢复接口因为storm control 的errdisable
 
 - 级别 / 类型：P1 / 功能
 - 预估耗时：约 3 分钟
-- 脚本：`0070-ETHERNET-ACTION_SHUTDOWN_TRAFFIC.test.ts`
+- 脚本：`0080-ETHERNET-ACTION_SHUTDOWN_FUN.test.ts`
 
 **执行顺序**
 
@@ -122,6 +122,7 @@ configure terminal
 storm-control event timer interval 8000
 interface <PortA>
 storm-control unicast level 0.01
+storm-control action shutdown
 end
 ```
 
@@ -130,7 +131,7 @@ DUTA：
 ```text
 configure terminal
 interface <PortA>
-storm-control action shutdown
+no storm-control action
 end
 ```
 
@@ -222,4 +223,4 @@ show mac address-table
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0070` | | | |
+| `0080` | | | |

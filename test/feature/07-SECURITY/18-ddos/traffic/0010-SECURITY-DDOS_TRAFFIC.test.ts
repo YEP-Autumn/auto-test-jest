@@ -12,6 +12,7 @@ import {
 jest.setTimeout(1000 * 60 * 10);
 
 let testHelper: TestHelper;
+let floodBefore = 0;
 
 beforeAll(async () => {
   testHelper = await new TestHelper(
@@ -56,6 +57,14 @@ test("ICMP 泛洪超过阈值后 DDoS 拦截统计增加", async () => {
     .setIPv4({ src: "192.168.10.10", dst: "192.168.10.1", proto: 1 })
     .setICMP({ type: 8, code: 0, id: 1, seq: 1 });
 
+  // design:counter-baseline — 先记录发送前计数，再验证发送后增量
+  testHelper.ExecCustomDutA(async (dut: DutHandle) => {
+    const out = await dut.safeExec("show ip-intercept statistics");
+    const m = out.match(/Resist ICMP Flood packets number\s*:\s*(\d+)/i);
+    floodBefore = m ? parseInt(m[1], 10) : 0;
+    return true;
+  });
+
   testHelper.addPktSender({
     port: StreamPort.A,
     packet,
@@ -66,7 +75,7 @@ test("ICMP 泛洪超过阈值后 DDoS 拦截统计增加", async () => {
   testHelper.ExecCustomDutA(async (dut: DutHandle) => {
     const out = await dut.safeExec("show ip-intercept statistics");
     const m = out.match(/Resist ICMP Flood packets number\s*:\s*(\d+)/i);
-    return !!m && parseInt(m[1], 10) > 0;
+    return !!m && parseInt(m[1], 10) > floodBefore;
   });
 
   testHelper.CleanConfigDutA([

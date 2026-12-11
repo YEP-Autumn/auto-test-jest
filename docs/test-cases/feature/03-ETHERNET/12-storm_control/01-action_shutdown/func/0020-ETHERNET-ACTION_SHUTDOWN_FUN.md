@@ -1,4 +1,4 @@
-# 接口配置 Storm Control shutdown action后，unicast pps 到达限速将导致接口errdisable
+# 接口配置 Storm Control shutdown action后，multicast level 到达限速将导致接口errdisable
 
 > 本文依据 `docs/spec/test-case-template.md` 编写，覆盖本脚本的测试用例；文档中的子用例与脚本中的 `test()` 一一对应。
 > 本脚本的测试用例共用公共拓扑、预置条件与判定口径；各子用例仅描述配置、触发、观测与清理差异。
@@ -7,12 +7,12 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0040 | 接口配置 Storm Control shutdown action后，unicast pps 到达限速将导致接口errdisable | `0040-ETHERNET-ACTION_SHUTDOWN_TRAFFIC.test.ts` | P1 / 功能 | |
+| 0020 | 接口配置 Storm Control shutdown action后，multicast level 到达限速将导致接口errdisable | `0020-ETHERNET-ACTION_SHUTDOWN_FUN.test.ts` | P1 / 功能 | |
 
 ## 1. 基本信息（用例）
 
-- 用例编号：`0040`
-- 用例标题：接口配置 Storm Control shutdown action后，unicast pps 到达限速将导致接口errdisable
+- 用例编号：`0020`
+- 用例标题：接口配置 Storm Control shutdown action后，multicast level 到达限速将导致接口errdisable
 - 所属特性 / 分组：`03-ETHERNET` / `风暴控制配置` / `shutdown 动作`
 - 级别 / 类型：P1 / 功能
 - 执行方式：手工 / 自动化脚本
@@ -51,7 +51,7 @@
                          +--------+
 ```
 
-适用用例：0040
+适用用例：0020
 
 内置拓扑：`LinkConstraint.one_device_topo_links_type_1`。
 
@@ -94,11 +94,11 @@
 > 命令中的 `<PortA>` 至 `<PortD>` 为逻辑端口名，执行前替换为实际接口名。
 > 观测面说明见 `test-case-template.md` 附录 A；判定标准与常用定时器见附录 B。
 
-### 4.4 用例 0040：接口配置 Storm Control shutdown action后，unicast pps 到达限速将导致接口errdisable
+### 4.2 用例 0020：接口配置 Storm Control shutdown action后，multicast level 到达限速将导致接口errdisable
 
 - 级别 / 类型：P1 / 功能
 - 预估耗时：约 3 分钟
-- 脚本：`0040-ETHERNET-ACTION_SHUTDOWN_TRAFFIC.test.ts`
+- 脚本：`0020-ETHERNET-ACTION_SHUTDOWN_FUN.test.ts`
 
 **执行顺序**
 
@@ -119,7 +119,7 @@ DUTA：
 ```text
 configure terminal
 interface <PortA>
-storm-control unicast pps 1
+storm-control multicast level 0.01
 storm-control action shutdown
 end
 ```
@@ -127,7 +127,7 @@ end
 **触发与等待**
 
 - DUTA：轮询 `show interface <PortA>`，回显应包含 `Interface current state: UP`；超时 30 秒。
-- 从 `StreamPort.A` 发送报文，报文层包括 Ethernet、IPv4，目的 MAC `ff:ff:ff:ff:ff:ff`，目的 IP `255.255.255.255`，发送模式为 `BURST`，步数为 1，突发计数为 1000000。
+- 从 `StreamPort.A` 发送报文，报文层包括 Ethernet、IPv4，目的 MAC `0.0.2`，目的 IP `2.2.2.2`，发送模式为 `BURST`，步数为 1，突发计数为 1000000。
 
 <details>
 <summary>脚本片段（仅追溯）</summary>
@@ -136,8 +136,8 @@ end
 testHelper.addPktSender({
     port: StreamPort.A,
     packet: new PacketBuilder()
-      .setEthernet({ src: "0.0.1", dst: "ff:ff:ff:ff:ff:ff" })
-      .setIPv4({ src: "1.1.1.1", dst: "255.255.255.255" }),
+      .setEthernet({ src: "0.0.1", dst: "0.0.2" })
+      .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
     transmit_param: {
       mode: TransmitMode.BURST,
       param: {
@@ -155,7 +155,7 @@ testHelper.addPktSender({
 
 </details>
 
-- 从 `StreamPort.A` 发送报文，报文层包括 Ethernet、IPv4，目的 MAC `0.0.2`，目的 IP `2.2.2.2`，发送模式为 `BURST`，步数为 1，突发计数为 1000000。
+- 从 `StreamPort.A` 发送报文，报文层包括 Ethernet、IPv4，目的 MAC `01:00:5e:00:00:01`，目的 IP `224.0.0.1`，发送模式为 `BURST`，步数为 1，突发计数为 1000000。
 
 <details>
 <summary>脚本片段（仅追溯）</summary>
@@ -164,8 +164,8 @@ testHelper.addPktSender({
 testHelper.addPktSender({
     port: StreamPort.A,
     packet: new PacketBuilder()
-      .setEthernet({ src: "0.0.1", dst: "0.0.2" })
-      .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
+      .setEthernet({ src: "0.0.1", dst: "01:00:5e:00:00:01" })
+      .setIPv4({ src: "1.1.1.1", dst: "224.0.0.1" }),
     transmit_param: {
       mode: TransmitMode.BURST,
       param: {
@@ -195,7 +195,7 @@ DUTA：
 ```text
 configure terminal
 interface <PortA>
-no storm-control unicast
+no storm-control multicast
 no storm-control action
 end
 ```
@@ -238,4 +238,4 @@ show mac address-table
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0040` | | | |
+| `0020` | | | |

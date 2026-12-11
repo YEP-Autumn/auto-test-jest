@@ -1,29 +1,29 @@
-# 接口配置 Storm Control shutdown action后，multicast pps到达限速将导致接口errdisable
+# 以太网 Errdisable 恢复测试用例
 
 > 本文依据 `docs/spec/test-case-template.md` 编写，覆盖本脚本的测试用例；文档中的子用例与脚本中的 `test()` 一一对应。
-> 本脚本的测试用例共用公共拓扑、预置条件与判定口径；各子用例仅描述配置、触发、观测与清理差异。
+> 同一目录的脚本共用公共拓扑、预置条件与判定口径；各子用例仅描述配置、触发、观测与清理差异。
 
 ## 0. 用例清单
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0050 | 接口配置 Storm Control shutdown action后，multicast pps到达限速将导致接口errdisable | `0050-ETHERNET-ACTION_SHUTDOWN_TRAFFIC.test.ts` | P1 / 功能 | |
+| 0010 | errdisable支持配置storm-control reason | `0010-ETHERNET-RECOVERY_ERRDISABLE_FUN.test.ts` | P1 / 功能 | |
 
 ## 1. 基本信息（用例）
 
-- 用例编号：`0050`
-- 用例标题：接口配置 Storm Control shutdown action后，multicast pps到达限速将导致接口errdisable
-- 所属特性 / 分组：`03-ETHERNET` / `风暴控制配置` / `shutdown 动作`
+- 用例编号：`0010`
+- 用例标题：以太网 Errdisable 恢复测试用例
+- 所属特性 / 分组：`03-ETHERNET` / `风暴控制配置` / `Errdisable 恢复`
 - 级别 / 类型：P1 / 功能
 - 执行方式：手工 / 自动化脚本
-- 预估耗时：约 24 分钟（按每条用例 2 至 3 分钟估算）
-- 关联：`test/feature/03-ETHERNET/12-storm_control/01-action_shutdown/func/`；设计模板见 [test-case-template.md](../../../../../spec/test-case-template.md)
+- 预估耗时：约 3 分钟（按每条用例 2 至 3 分钟估算）
+- 关联：`test/feature/03-ETHERNET/12-storm_control/03-recovery_errdisable/func/`；设计模板见 [test-case-template.md](../../../../../spec/test-case-template.md)
 
 ### 1.1 标准依据
 
 | 标准 / RFC | 条款 | 本文档验证的要求 |
 | --- | --- | --- |
-| 设备配置指导 3.12 | 3.12 | shutdown 动作配置与回显 |
+| 设备配置指导 3.12 | 3.12 | Errdisable 恢复配置与回显 |
 | 设备命令参考 3.13 | 风暴控制配置 | 命令参数、回显与删除 |
 | IEEE 802.3 | 以太网帧与速率控制 | 广播、组播、未知单播风暴控制 |
 
@@ -32,7 +32,7 @@
 | 项 | 要求 | 说明 |
 | --- | --- | --- |
 | 设备 profile | `default` | 确认特性可用范围 |
-| License / 单板 | 支持shutdown 动作相关命令 | 确认功能授权与端口能力 |
+| License / 单板 | 支持Errdisable 恢复相关命令 | 确认功能授权与端口能力 |
 | 端口形态 | 至少 2 个可配置接口 | 确认接口类型与数量 |
 | 测试仪端口 | StreamPort.A | 确认流量收发端口可用 |
 | 规格 | 表项、实例或邻居数满足用例要求 | 确认数量上限 |
@@ -51,7 +51,7 @@
                          +--------+
 ```
 
-适用用例：0050
+适用用例：0010。
 
 内置拓扑：`LinkConstraint.one_device_topo_links_type_1`。
 
@@ -94,23 +94,24 @@
 > 命令中的 `<PortA>` 至 `<PortD>` 为逻辑端口名，执行前替换为实际接口名。
 > 观测面说明见 `test-case-template.md` 附录 A；判定标准与常用定时器见附录 B。
 
-### 4.5 用例 0050：接口配置 Storm Control shutdown action后，multicast pps到达限速将导致接口errdisable
+### 4.1 用例 0010：errdisable支持配置storm-control reason
 
 - 级别 / 类型：P1 / 功能
 - 预估耗时：约 3 分钟
-- 脚本：`0050-ETHERNET-ACTION_SHUTDOWN_TRAFFIC.test.ts`
+- 脚本：`0010-ETHERNET-RECOVERY_ERRDISABLE_FUN.test.ts`
 
 **执行顺序**
 
 | 顺序 | 动作 | 对象 |
 | --- | --- | --- |
 | 1 | 配置 | DUTA |
-| 2 | 等待就绪 | DUTA |
-| 3 | 流量发送 | StreamPort.A |
+| 2 | 流量发送 | StreamPort.A |
+| 3 | 抓包 / 停流 | StreamPort.A |
 | 4 | 观测 | DUTA |
-| 5 | 流量发送 | StreamPort.A |
-| 6 | 观测 | DUTA |
-| 7 | 清理 | DUTA |
+| 5 | 观测 | DUTA |
+| 6 | 固定等待 | — |
+| 7 | 观测 | DUTA |
+| 8 | 清理 | DUTA |
 
 **配置**
 
@@ -118,15 +119,16 @@ DUTA：
 
 ```text
 configure terminal
+errdisable recovery reason storm-control
+errdisable recovery interval 30
 interface <PortA>
-storm-control multicast pps 1
+storm-control unicast level 0.01
 storm-control action shutdown
 end
 ```
 
 **触发与等待**
 
-- DUTA：轮询 `show interface <PortA>`，回显应包含 `Interface current state: UP`；超时 30 秒。
 - 从 `StreamPort.A` 发送报文，报文层包括 Ethernet、IPv4，目的 MAC `0.0.2`，目的 IP `2.2.2.2`，发送模式为 `BURST`，步数为 1，突发计数为 1000000。
 
 <details>
@@ -155,37 +157,12 @@ testHelper.addPktSender({
 
 </details>
 
-- 从 `StreamPort.A` 发送报文，报文层包括 Ethernet、IPv4，目的 MAC `01:00:5e:00:00:01`，目的 IP `224.0.0.1`，发送模式为 `BURST`，步数为 1，突发计数为 1000000。
-
-<details>
-<summary>脚本片段（仅追溯）</summary>
-
-```ts
-testHelper.addPktSender({
-    port: StreamPort.A,
-    packet: new PacketBuilder()
-      .setEthernet({ src: "0.0.1", dst: "01:00:5e:00:00:01" })
-      .setIPv4({ src: "1.1.1.1", dst: "224.0.0.1" }),
-    transmit_param: {
-      mode: TransmitMode.BURST,
-      param: {
-        burst_count: 1000000,
-        burst_size: 1,
-        gap: 1,
-        gap_unit: BurstGapUnit.NS,
-        step_count: 1,
-        rate: 100,
-        rate_unit: BurstRateUnit.PERCENT,
-      },
-    },
-  })
-```
-
-</details>
-
+- 停止 `StreamPort.A` 的流量发送。
+- 固定等待 35 秒；等待依据见脚本注释。
 **观测与预期**
 
 - DUTA：执行 `show interface <PortA>`，回显应包含 `Error Disabled`。
+- DUTA：执行 `show errdisable recovery`，回显应包含 `storm-control            Enabled`。
 - DUTA：执行 `show interface <PortA>`，回显应包含 `Error Disabled`。
 
 **清理**
@@ -194,8 +171,10 @@ DUTA：
 
 ```text
 configure terminal
+no errdisable recovery interval
+no errdisable recovery reason storm-control
 interface <PortA>
-no storm-control multicast
+no storm-control unicast
 no storm-control action
 end
 ```
@@ -238,4 +217,4 @@ show mac address-table
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0050` | | | |
+| `0010` | | | |

@@ -6,7 +6,7 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0010 | 风暴控制触发接口进入 Error Disabled 状态 | `0010-ETHERNET-INTERFACE_ERRDISABLE_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
+| 0010 | 风暴控制触发接口进入 Error Disabled 状态 | `0010-ETHERNET-INTERFACE_ERRDISABLE_FUN.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
@@ -15,7 +15,7 @@
 - 所属特性 / 分组：`03-ETHERNET` / `04-interface_errdisable`
 - 级别 / 类型：P1 / 功能
 - 关联功能点：`F-ETH-ETHERNET_INTERFACE_ERRDISABLE-0070`（03-ETHERNET/04-interface_errdisable）
-- 关联脚本：`0010-ETHERNET-INTERFACE_ERRDISABLE_TRAFFIC.test.ts`
+- 关联脚本：`0010-ETHERNET-INTERFACE_ERRDISABLE_FUN.test.ts`
 
 ### 1.1 标准依据
 

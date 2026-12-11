@@ -11,6 +11,7 @@ import {
 jest.setTimeout(1000 * 60 * 10);
 
 let testHelper: TestHelper;
+let bpduBefore = 0;
 
 beforeAll(async () => {
   testHelper = await new TestHelper(
@@ -39,6 +40,14 @@ test("CPU 流量统计记录上送 CPU 的 BPDU 报文", async () => {
     .setLLC({ dsap: 0x42, ssap: 0x42, ctrl: 0x03 })
     .setRaw({ payload: Buffer.alloc(35, 0) });
 
+  // design:counter-baseline — 先记录发送前计数，再验证发送后增量
+  testHelper.ExecCustomDutA(async (dut: DutHandle) => {
+    const out = await dut.safeExec("show cpu traffic-statistics receive all");
+    const m = out.match(/\bbpdu\s+(\d+)/i);
+    bpduBefore = m ? parseInt(m[1], 10) : 0;
+    return true;
+  });
+
   testHelper.addPktSender({
     port: StreamPort.A,
     packet: bpdu,
@@ -49,7 +58,7 @@ test("CPU 流量统计记录上送 CPU 的 BPDU 报文", async () => {
   testHelper.ExecCustomDutA(async (dut: DutHandle) => {
     const out = await dut.safeExec("show cpu traffic-statistics receive all");
     const m = out.match(/\bbpdu\s+(\d+)/i);
-    return !!m && parseInt(m[1], 10) > 0;
+    return !!m && parseInt(m[1], 10) > bpduBefore;
   });
 
   testHelper.CleanConfigDutA([

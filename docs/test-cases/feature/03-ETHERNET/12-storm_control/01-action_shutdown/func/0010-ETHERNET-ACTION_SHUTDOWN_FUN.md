@@ -7,7 +7,7 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0010 | 接口配置 Storm Control shutdown action后, unicast level 到达限速将导致接口errdisable | `0010-ETHERNET-ACTION_SHUTDOWN_TRAFFIC.test.ts` | P1 / 功能 | |
+| 0010 | 接口配置 Storm Control shutdown action后, unicast level 到达限速将导致接口errdisable | `0010-ETHERNET-ACTION_SHUTDOWN_FUN.test.ts` | P1 / 功能 | |
 
 ## 1. 基本信息（用例）
 
@@ -98,7 +98,7 @@
 
 - 级别 / 类型：P1 / 功能
 - 预估耗时：约 3 分钟
-- 脚本：`0010-ETHERNET-ACTION_SHUTDOWN_TRAFFIC.test.ts`
+- 脚本：`0010-ETHERNET-ACTION_SHUTDOWN_FUN.test.ts`
 
 **执行顺序**
 

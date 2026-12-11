@@ -11,9 +11,9 @@
 | 子目录 | 目录索引 | 脚本数量 | 用例文档数量 |
 | --- | --- | --- | --- |
 | `cli/` | — | 5 | 5 |
-| `func/` | [`func/README.md`](func/README.md) | 0 | 0 |
+| `func/` | [`func/README.md`](func/README.md) | 1 | 1 |
 | `neg/` | — | 1 | 1 |
-| `traffic/` | — | 1 | 1 |
+| `traffic/` | — | 0 | 0 |
 
 ## 脚本
 

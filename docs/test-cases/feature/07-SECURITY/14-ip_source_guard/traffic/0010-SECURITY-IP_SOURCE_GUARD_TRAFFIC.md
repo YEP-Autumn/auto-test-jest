@@ -12,9 +12,9 @@
 
 - 用例编号：`0010`
 - 用例标题：IP Source Guard 丢弃源 MAC 与静态绑定不匹配的报文
-- 所属特性 / 分组：`07-SECURITY` / `14-ip_source_guard`
+- 所属特性 / 分组：`07-SECURITY` / `14-ip_source_guard/traffic`
 - 级别 / 类型：P1 / 功能
-- 关联功能点：`F-SEC-SECURITY_IP_SOURCE_GUARD-0060`（07-SECURITY/14-ip_source_guard）
+- 关联功能点：IP Source Guard 源 MAC/IP 绑定校验
 - 关联脚本：`0010-SECURITY-IP_SOURCE_GUARD_TRAFFIC.test.ts`
 
 ### 1.1 标准依据
@@ -34,7 +34,14 @@
 
 ## 2. 组网与拓扑
 
-单设备 CLI 用例，无需额外拓扑；设备通过管理网或带内口登录。
+```text
+ *
+ *                          +--------+
+ *  StreamPort.A <=> PortA--|  DUTA  |--PortB <=> StreamPort.B
+ *                          +--------+
+```
+
+单设备流量用例：StreamPort.A 发流，StreamPort.B 抓包计数。
 
 ## 3. 预置条件
 
@@ -46,29 +53,58 @@
 
 ### 4.1 配置 / 操作
 
+1. 正向 baseline：IPSG 未生效前，发送源 MAC `0011.2233.9999`、源 IP `10.0.0.2` 的报文，确认可正常转发。
+2. 配置 IP Source Guard 与不匹配的静态绑定：
+
+DUTA：
+
 ```text
 configure terminal
-interface PortA
+interface ${Port.A}
 ip verify source ip-mac
 exit
-ip source binding mac 0011.2233.4455 vlan 1 ip 10.0.0.2 interface PortA
+ip source binding mac 0011.2233.4455 vlan 1 ip 10.0.0.2 interface ${Port.A}
 end
 ```
 
 ### 4.2 观测与预期
 
-命令输出匹配用例断言中的预期结果。
+- 正向 baseline：IPSG 生效前，StreamPort.B 必须捕获到全部 10 个报文（`expected_count: 10`）。
+- IPSG 生效后：源 MAC 与绑定 MAC 不匹配的同一报文必须被丢弃，StreamPort.B 捕获数为 0。
+- 若正向 baseline 不是 10，则判定失败，不能把“未抓到包”当作 IPSG 丢弃。
 
 ### 4.3 判定标准
 
-- 正向用例：命令被接受，查询/显示结果与预期一致。
-- 负向用例：非法参数被设备拒绝，且不产生残留配置。
-- 用例结束后按第 5 章清理现场。
+- 配置命令被接受，无 `% Invalid input`、`% Incomplete command` 等错误。
+- 正向 baseline 10/10，IPSG 生效后为 0/0。
+- 清理完成后静态绑定与端口 IPSG 配置均无残留。
 
 ## 5. 清理与恢复
 
-脚本在 `CleanConfig` / `safeExec` 中删除本用例创建的配置；如异常中断，按 4.1 中的命令逐条 `no` 删除。
+DUTA：
+
+```text
+configure terminal
+interface ${Port.A}
+no ip verify source
+exit
+no ip source binding mac 0011.2233.4455 vlan 1 ip 10.0.0.2 interface ${Port.A}
+end
+```
 
 ## 6. 备注
 
 - 本用例为自有功能点体系中的场景，不绑定外部清单编号。
+
+## 7. 执行结果
+
+| 项 | 内容 |
+| --- | --- |
+| 执行时间 / 执行人 | 2026-12-11 |
+| 结论 | `Pass` |
+| 实际观测 | IPSG 生效前捕获 10/10；配置不匹配绑定后捕获 0/0。 |
+| 证据 | `/tmp/opencode/test-runs/ipsg-0010.log` |
+
+| 用例编号 | 结论 | 实际观测 | 证据 |
+| --- | --- | --- | --- |
+| `0010` | `Pass` | 正向 10/10，IPSG 后 0/0 | `/tmp/opencode/test-runs/ipsg-0010.log` |

@@ -1,5 +1,4 @@
 import {
-  GreaterThan,
   LinkConstraint,
   PacketBuilder,
   Port,
@@ -49,7 +48,8 @@ test("IP Source Guard 丢弃源 MAC 与静态绑定不匹配的报文", async ()
   testHelper.addPktChecker({
     port: StreamPort.B,
     packet: spoofed,
-    expected_count: GreaterThan(0),
+    // 正向 baseline 必须收到全部 10 个报文，避免“未抓到包”被误判为 IPSG 丢弃。
+    expected_count: 10,
   });
 
   testHelper.ExecConfigDutA([

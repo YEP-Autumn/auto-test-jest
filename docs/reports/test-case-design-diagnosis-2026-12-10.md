@@ -926,3 +926,4 @@
 - `07-SECURITY/02-vlan_security/neg/0020` 实机通过；文档从待执行更新为 Pass，65535 可配、65536 被拒绝。证据：`/tmp/opencode/test-runs/vlan-security-neg-0020.log`。
 - `07-SECURITY/03-time_range/cli/0020` 实机通过；文档从待执行更新为 Pass，运行配置包含 `time-range tr3` 与 ACL 的 time-range 绑定。证据：`/tmp/opencode/test-runs/time-range-cli-0020.log`。
 - `07-SECURITY/03-time_range/func/0010` 实机通过；文档从待执行更新为 Pass，`show time-range` 显示周期规则。证据：`/tmp/opencode/test-runs/time-range-func-0010.log`。
+- `07-SECURITY/03-time_range/func/0020` 实机通过；文档修正为脚本实际的 `tc_periodic`/`tc_absolute` 配置与分别查询，结果从待执行更新为 Pass。证据：`/tmp/opencode/test-runs/time-range-func-0020.log`。

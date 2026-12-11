@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0020 | 时间段支持绝对时间段与周期时间段共存 | `0020-SECURITY-TIME_RANGE_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0020 | 时间段支持绝对时间段与周期时间段共存 | `0020-SECURITY-TIME_RANGE_FUN.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0020`
-- 用例标题：时间段支持绝对时间段与周期时间段共存
-- 所属特性 / 分组：`07-SECURITY` / `03-time_range`
+- 用例标题：Time-Range 支持周期时间段与绝对时间段配置
+- 所属特性 / 分组：`07-SECURITY` / `03-time_range/func`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0020-SECURITY-TIME_RANGE_FUN.test.ts`
@@ -59,11 +59,11 @@ DUTA：
 
 ```text
 configure terminal
-time-range tc_abs
-absolute start 1:1:2 jan 1 2026 end 1:1:3 jan 7 2026
+time-range tc_periodic
+periodic 09:00 daily to 17:00
 exit
-time-range tc_per
-periodic 08:00 daily to 18:00
+time-range tc_absolute
+absolute start 11:11:00 jun 1 2026 end 00:00:00 may 1 2027
 exit
 end
 ```
@@ -74,13 +74,15 @@ end
 
 ### 4.3 观测与预期
 
-- DUTA：执行 `show time-range`，回显应匹配 `time-range tc_abs / absolute start 01:01:02 Jan 01 2026 end 01:01:03 Jan 07 2026 / time-range tc_per / periodic 08:00 daily to 18:00`。
+- DUTA：执行 `show time-range tc_periodic`，回显应包含 `time-range tc_periodic` 与 `periodic 09:00 daily to 17:00`。
+- DUTA：执行 `show time-range tc_absolute`，回显应包含 `time-range tc_absolute` 与 `absolute start 11:11:00 Jun 01 2026 end 00:00:00 May 01 2027`。
+- 周期时间段与绝对时间段可同时存在，互不覆盖。
 
 ### 4.4 判定标准
 
-- 所有配置命令被接受，无 `% Invalid input`、`% Incomplete command` 等错误。
-- 所有观测项均满足预期，脚本 `testHelper.result()` 为 true。
-- 清理完成后无本用例残留配置。
+- 两条 time-range 均被设备接受。
+- 周期规则与绝对规则分别正确显示。
+- 清理后 `tc_periodic` 与 `tc_absolute` 均无残留。
 
 ## 5. 清理与恢复
 
@@ -88,8 +90,8 @@ DUTA：
 
 ```text
 configure terminal
-no time-range tc_abs
-no time-range tc_per
+no time-range tc_periodic
+no time-range tc_absolute
 end
 ```
 
@@ -102,13 +104,13 @@ end
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-11 |
+| 结论 | `Pass` |
+| 实际观测 | `tc_periodic` 显示 09:00–17:00 周期规则；`tc_absolute` 显示 2026-06-01 至 2027-05-01 绝对规则。 |
+| 证据 | `/tmp/opencode/test-runs/time-range-func-0020.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0020` | | | |
+| `0020` | `Pass` | 周期与绝对时间段共存且显示正确 | `/tmp/opencode/test-runs/time-range-func-0020.log` |
 

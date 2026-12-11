@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0010 | 非法 VLAN MAC 上限与非法动作被拒绝 | `0010-SECURITY-VLAN_SECURITY_NEG.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | 非法 VLAN MAC 上限与非法动作被拒绝 | `0010-SECURITY-VLAN_SECURITY_NEG.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0010`
 - 用例标题：非法 VLAN MAC 上限与非法动作被拒绝
-- 所属特性 / 分组：`07-SECURITY` / `02-vlan_security`
+- 所属特性 / 分组：`07-SECURITY` / `02-vlan_security/neg`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0010-SECURITY-VLAN_SECURITY_NEG.test.ts`
@@ -53,9 +53,21 @@
 
 ## 4. 测试步骤与预期结果
 
-### 4.1 配置
+### 4.1 配置 / 操作
 
-本用例为查询/探测型用例，无配置命令。
+DUTA：
+
+```text
+configure terminal
+vlan database
+vlan 4
+vlan 4 mac-limit maximum 0
+vlan 4 mac-limit maximum 999999
+vlan 4 mac-limit action invalid
+no vlan 4
+exit
+end
+```
 
 ### 4.2 等待
 
@@ -63,17 +75,19 @@
 
 ### 4.3 观测与预期
 
-- DUTA：执行脚本中的自定义回调断言，返回 true 表示通过。
+- `vlan 4 mac-limit maximum 0` 必须返回 `Invalid input`。
+- `vlan 4 mac-limit maximum 999999` 必须返回 `Invalid input`。
+- `vlan 4 mac-limit action invalid` 必须返回 `Invalid input`。
+- 三个非法命令均不产生配置。
 
 ### 4.4 判定标准
 
-- 所有配置命令被接受，无 `% Invalid input`、`% Incomplete command` 等错误。
-- 所有观测项均满足预期，脚本 `testHelper.result()` 为 true。
-- 清理完成后无本用例残留配置。
+- 非法上限与非法动作均被设备拒绝。
+- 运行配置不产生对应的 mac-limit 条目。
 
 ## 5. 清理与恢复
 
-本用例无配置，无需清理。
+脚本在步骤内执行 `no vlan 4` 删除临时 VLAN；非法命令本身不产生配置。
 
 ## 6. 备注
 
@@ -84,13 +98,13 @@
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-11 |
+| 结论 | `Pass` |
+| 实际观测 | maximum 0、maximum 999999、action invalid 三条命令均返回 `% Invalid input detected at '^' marker.`。 |
+| 证据 | `/tmp/opencode/test-runs/vlan-security-neg-0010.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0050` | | | |
+| `0010` | `Pass` | 非法上限与非法动作均被拒绝 | `/tmp/opencode/test-runs/vlan-security-neg-0010.log` |
 

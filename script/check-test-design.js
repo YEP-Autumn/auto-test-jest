@@ -199,7 +199,18 @@ for (const file of docs) {
     const testTitle = scriptText.match(
       /^\s*(?:test|it)(?:\.skip|\.failing)?\s*\(\s*["`](.+?)["`]/m,
     );
-    if (h1 && testTitle && h1[1].trim() !== testTitle[1].trim()) {
+    const testCount = (
+      scriptText.match(
+        /^\s*(?:test|it)(?:\.(?:skip|failing|each|concurrent))?\s*\(/gm,
+      ) || []
+    ).length;
+    if (
+      h1 &&
+      testTitle &&
+      h1[1].trim() !== testTitle[1].trim() &&
+      testCount === 1
+    ) {
+      // 多子用例脚本允许使用组标题；单用例脚本才要求标题与 test() 一致。
       violations.docTitleMismatch.push(name);
     }
   }

@@ -1,4 +1,5 @@
 import {
+  FieldType,
   LinkConstraint,
   PacketBuilder,
   Port,
@@ -147,6 +148,7 @@ test("VPLS stacking VLAN AC 支持同一接口配置多个用户 VLAN，用户 V
       .setVLAN({ vlan: 100, type: 0x0800 })
       .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
     expected_count: 10,
+    exact_layer_types: [FieldType.VLAN],
   });
 
   testHelper.startCapture(StreamPort.A);
@@ -176,6 +178,7 @@ test("VPLS stacking VLAN AC 支持同一接口配置多个用户 VLAN，用户 V
       .setVLAN({ vlan: 100, type: 0x0800 })
       .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
     expected_count: 10,
+    exact_layer_types: [FieldType.VLAN],
   });
 
   /** 用户 VLAN 200：与 VLAN 100 复用 stacking VLAN 400 */
@@ -206,6 +209,7 @@ test("VPLS stacking VLAN AC 支持同一接口配置多个用户 VLAN，用户 V
       .setVLAN({ vlan: 200, type: 0x0800 })
       .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
     expected_count: 10,
+    exact_layer_types: [FieldType.VLAN],
   });
 
   testHelper.startCapture(StreamPort.A);
@@ -235,6 +239,7 @@ test("VPLS stacking VLAN AC 支持同一接口配置多个用户 VLAN，用户 V
       .setVLAN({ vlan: 200, type: 0x0800 })
       .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
     expected_count: 10,
+    exact_layer_types: [FieldType.VLAN],
   });
 
   /** 用户 VLAN 300：使用独立的 stacking VLAN 500 */
@@ -265,6 +270,7 @@ test("VPLS stacking VLAN AC 支持同一接口配置多个用户 VLAN，用户 V
       .setVLAN({ vlan: 300, type: 0x0800 })
       .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
     expected_count: 10,
+    exact_layer_types: [FieldType.VLAN],
   });
 
   testHelper.startCapture(StreamPort.A);
@@ -294,6 +300,7 @@ test("VPLS stacking VLAN AC 支持同一接口配置多个用户 VLAN，用户 V
       .setVLAN({ vlan: 300, type: 0x0800 })
       .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
     expected_count: 10,
+    exact_layer_types: [FieldType.VLAN],
   });
 
   /** 未配置 AC 的用户 VLAN 600 不应被 VPLS 转发 */
@@ -324,6 +331,7 @@ test("VPLS stacking VLAN AC 支持同一接口配置多个用户 VLAN，用户 V
       .setVLAN({ vlan: 600, type: 0x0800 })
       .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
     expected_count: 0,
+    exact_layer_types: [FieldType.VLAN],
   });
 
   testHelper.CleanConfigDutA([

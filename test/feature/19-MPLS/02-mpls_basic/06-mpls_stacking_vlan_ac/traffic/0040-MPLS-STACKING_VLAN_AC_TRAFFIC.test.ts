@@ -1,4 +1,5 @@
 import {
+  FieldType,
   LinkConstraint,
   PacketBuilder,
   Port,
@@ -152,6 +153,7 @@ test("VPLS stacking VLAN AC 使用镜像抓取 NNI 出方向报文，确认 AC �
       .setVLAN({ vlan: 100, type: 0x0800 })
       .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
     expected_count: 10,
+    exact_layer_types: [FieldType.VLAN],
   });
 
   testHelper.addPktChecker({
@@ -165,6 +167,7 @@ test("VPLS stacking VLAN AC 使用镜像抓取 NNI 出方向报文，确认 AC �
       .setVLAN({ vlan: 100, type: 0x0800 })
       .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
     expected_count: 10,
+    exact_layer_types: [FieldType.VLAN],
   });
 
   testHelper.CleanConfigDutA([

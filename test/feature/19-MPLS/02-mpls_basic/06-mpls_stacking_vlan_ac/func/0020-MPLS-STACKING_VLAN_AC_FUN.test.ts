@@ -22,7 +22,7 @@ afterAll(async () => {
  *                          |        |--PortC <=> PortC--|        |
  *                          +--------+                   +--------+
  */
-test("配置 VPWS VLAN AC 后 VC 表项为 Active 且 AC 配置正确", async () => {
+test("配置 VPWS stacking VLAN AC 后 VC 表项为 Active 且 AC 配置正确", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
     `interface ${Port.A}`,
@@ -33,7 +33,7 @@ test("配置 VPWS VLAN AC 后 VC 表项为 Active 且 AC 配置正确", async ()
     "exit",
     `interface ${Port.D}`,
     "switchport mode trunk",
-    "mpls-l2-circuit t1 vlan 100",
+    "mpls-l2-circuit v1 vlan 100 stacking-vlan 200",
     "exit",
     "interface loopback0",
     "ip address 192.168.10.10/32",
@@ -45,7 +45,7 @@ test("配置 VPWS VLAN AC 后 VC 表项为 Active 且 AC 配置正确", async ()
     "router-id 192.168.10.10",
     "targeted-peer 192.168.11.10",
     "exit",
-    "mpls l2-circuit t1 200 192.168.11.10 raw",
+    "mpls l2-circuit v1 200 192.168.11.10 tagged",
     "end",
   ]);
 
@@ -59,7 +59,7 @@ test("配置 VPWS VLAN AC 后 VC 表项为 Active 且 AC 配置正确", async ()
     "exit",
     `interface ${Port.D}`,
     "switchport mode trunk",
-    "mpls-l2-circuit t1 vlan 100",
+    "mpls-l2-circuit v1 vlan 100 stacking-vlan 200",
     "exit",
     "interface loopback0",
     "ip address 192.168.11.10/32",
@@ -71,7 +71,7 @@ test("配置 VPWS VLAN AC 后 VC 表项为 Active 且 AC 配置正确", async ()
     "router-id 192.168.11.10",
     "targeted-peer 192.168.10.10",
     "exit",
-    "mpls l2-circuit t1 200 192.168.10.10 raw",
+    "mpls l2-circuit v1 200 192.168.10.10 tagged",
     "end",
   ]);
 
@@ -84,11 +84,11 @@ test("配置 VPWS VLAN AC 后 VC 表项为 Active 且 AC 配置正确", async ()
   );
   testHelper.ExecRetMatchDutA(`show running-config interface ${Port.D}`, [
     "switchport mode trunk",
-    "mpls-l2-circuit t1 vlan 100",
+    "mpls-l2-circuit v1 vlan 100 stacking-vlan 200",
   ]);
   testHelper.ExecRetMatchDutB(`show running-config interface ${Port.D}`, [
     "switchport mode trunk",
-    "mpls-l2-circuit t1 vlan 100",
+    "mpls-l2-circuit v1 vlan 100 stacking-vlan 200",
   ]);
 
   testHelper.CleanConfigDutA([
@@ -98,13 +98,13 @@ test("配置 VPWS VLAN AC 后 VC 表项为 Active 且 AC 配置正确", async ()
     "switchport",
     "exit",
     `interface ${Port.D}`,
-    "no mpls-l2-circuit t1 vlan 100",
+    "no mpls-l2-circuit v1 vlan 100 stacking-vlan 200",
     "switchport mode access",
     "exit",
     "no interface loopback 0",
     "no router rip",
     "no router ldp",
-    "no mpls l2-circuit t1",
+    "no mpls l2-circuit v1",
     "end",
   ]);
 
@@ -115,13 +115,13 @@ test("配置 VPWS VLAN AC 后 VC 表项为 Active 且 AC 配置正确", async ()
     "switchport",
     "exit",
     `interface ${Port.D}`,
-    "no mpls-l2-circuit t1 vlan 100",
+    "no mpls-l2-circuit v1 vlan 100 stacking-vlan 200",
     "switchport mode access",
     "exit",
     "no interface loopback 0",
     "no router rip",
     "no router ldp",
-    "no mpls l2-circuit t1",
+    "no mpls l2-circuit v1",
     "end",
   ]);
 

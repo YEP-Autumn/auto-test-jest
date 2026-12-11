@@ -1,4 +1,5 @@
 import {
+  FieldType,
   LinkConstraint,
   PacketBuilder,
   Port,
@@ -160,6 +161,7 @@ test("VPLS stacking VLAN AC 多用户 VLAN 镜像验证 NNI 出方向分别压�
       .setVLAN({ vlan: 100, type: 0x0800 })
       .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
     expected_count: 10,
+    exact_layer_types: [FieldType.VLAN],
   });
 
   testHelper.addPktChecker({
@@ -173,6 +175,7 @@ test("VPLS stacking VLAN AC 多用户 VLAN 镜像验证 NNI 出方向分别压�
       .setVLAN({ vlan: 100, type: 0x0800 })
       .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
     expected_count: 10,
+    exact_layer_types: [FieldType.VLAN],
   });
 
   /** 用户 VLAN 200：与 VLAN 100 复用 stacking VLAN 400 */
@@ -204,6 +207,7 @@ test("VPLS stacking VLAN AC 多用户 VLAN 镜像验证 NNI 出方向分别压�
       .setVLAN({ vlan: 200, type: 0x0800 })
       .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
     expected_count: 10,
+    exact_layer_types: [FieldType.VLAN],
   });
 
   testHelper.addPktChecker({
@@ -217,6 +221,7 @@ test("VPLS stacking VLAN AC 多用户 VLAN 镜像验证 NNI 出方向分别压�
       .setVLAN({ vlan: 200, type: 0x0800 })
       .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
     expected_count: 10,
+    exact_layer_types: [FieldType.VLAN],
   });
 
   /** 用户 VLAN 300：使用独立的 stacking VLAN 500 */
@@ -248,6 +253,7 @@ test("VPLS stacking VLAN AC 多用户 VLAN 镜像验证 NNI 出方向分别压�
       .setVLAN({ vlan: 300, type: 0x0800 })
       .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
     expected_count: 10,
+    exact_layer_types: [FieldType.VLAN],
   });
 
   testHelper.addPktChecker({
@@ -261,6 +267,7 @@ test("VPLS stacking VLAN AC 多用户 VLAN 镜像验证 NNI 出方向分别压�
       .setVLAN({ vlan: 300, type: 0x0800 })
       .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
     expected_count: 10,
+    exact_layer_types: [FieldType.VLAN],
   });
 
   testHelper.CleanConfigDutA([

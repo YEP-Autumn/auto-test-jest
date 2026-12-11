@@ -1,4 +1,5 @@
 import {
+  FieldType,
   LinkConstraint,
   PacketBuilder,
   Port,
@@ -29,7 +30,7 @@ afterAll(async () => {
  *                          |        |--PortC <=> PortC--|        |
  *                          +--------+                   +--------+
  */
-test("VPWS VLAN AC 可双向转发用户 VLAN 报文", async () => {
+test("VPWS stacking VLAN AC 可双向转发用户 VLAN 报文并压入/弹出 stacking VLAN", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
     `interface ${Port.A}`,
@@ -40,7 +41,7 @@ test("VPWS VLAN AC 可双向转发用户 VLAN 报文", async () => {
     "exit",
     `interface ${Port.D}`,
     "switchport mode trunk",
-    "mpls-l2-circuit t1 vlan 100",
+    "mpls-l2-circuit v1 vlan 100 stacking-vlan 200",
     "exit",
     "interface loopback0",
     "ip address 192.168.10.10/32",
@@ -52,7 +53,7 @@ test("VPWS VLAN AC 可双向转发用户 VLAN 报文", async () => {
     "router-id 192.168.10.10",
     "targeted-peer 192.168.11.10",
     "exit",
-    "mpls l2-circuit t1 200 192.168.11.10 raw",
+    "mpls l2-circuit v1 200 192.168.11.10 tagged",
     "end",
   ]);
 
@@ -66,7 +67,7 @@ test("VPWS VLAN AC 可双向转发用户 VLAN 报文", async () => {
     "exit",
     `interface ${Port.D}`,
     "switchport mode trunk",
-    "mpls-l2-circuit t1 vlan 100",
+    "mpls-l2-circuit v1 vlan 100 stacking-vlan 200",
     "exit",
     "interface loopback0",
     "ip address 192.168.11.10/32",
@@ -78,7 +79,7 @@ test("VPWS VLAN AC 可双向转发用户 VLAN 报文", async () => {
     "router-id 192.168.11.10",
     "targeted-peer 192.168.10.10",
     "exit",
-    "mpls l2-circuit t1 200 192.168.10.10 raw",
+    "mpls l2-circuit v1 200 192.168.10.10 tagged",
     "end",
   ]);
 
@@ -89,6 +90,13 @@ test("VPWS VLAN AC 可双向转发用户 VLAN 报文", async () => {
     new RegExp("200.*?192.168.10.10.*?Active"),
     60_000,
   );
+
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.D}`, [
+    "mpls-l2-circuit v1 vlan 100 stacking-vlan 200",
+  ]);
+  testHelper.ExecRetMatchDutB(`show running-config interface ${Port.D}`, [
+    "mpls-l2-circuit v1 vlan 100 stacking-vlan 200",
+  ]);
 
   /** A -> B */
   testHelper.startCapture(StreamPort.B);
@@ -118,6 +126,7 @@ test("VPWS VLAN AC 可双向转发用户 VLAN 报文", async () => {
       .setVLAN({ vlan: 100, type: 0x0800 })
       .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
     expected_count: 10,
+    exact_layer_types: [FieldType.VLAN],
   });
 
   /** B -> A */
@@ -148,6 +157,7 @@ test("VPWS VLAN AC 可双向转发用户 VLAN 报文", async () => {
       .setVLAN({ vlan: 100, type: 0x0800 })
       .setIPv4({ src: "2.2.2.2", dst: "1.1.1.1" }),
     expected_count: 10,
+    exact_layer_types: [FieldType.VLAN],
   });
 
   testHelper.CleanConfigDutA([
@@ -157,13 +167,13 @@ test("VPWS VLAN AC 可双向转发用户 VLAN 报文", async () => {
     "switchport",
     "exit",
     `interface ${Port.D}`,
-    "no mpls-l2-circuit t1 vlan 100",
+    "no mpls-l2-circuit v1 vlan 100 stacking-vlan 200",
     "switchport mode access",
     "exit",
     "no interface loopback 0",
     "no router rip",
     "no router ldp",
-    "no mpls l2-circuit t1",
+    "no mpls l2-circuit v1",
     "end",
   ]);
 
@@ -174,13 +184,13 @@ test("VPWS VLAN AC 可双向转发用户 VLAN 报文", async () => {
     "switchport",
     "exit",
     `interface ${Port.D}`,
-    "no mpls-l2-circuit t1 vlan 100",
+    "no mpls-l2-circuit v1 vlan 100 stacking-vlan 200",
     "switchport mode access",
     "exit",
     "no interface loopback 0",
     "no router rip",
     "no router ldp",
-    "no mpls l2-circuit t1",
+    "no mpls l2-circuit v1",
     "end",
   ]);
 

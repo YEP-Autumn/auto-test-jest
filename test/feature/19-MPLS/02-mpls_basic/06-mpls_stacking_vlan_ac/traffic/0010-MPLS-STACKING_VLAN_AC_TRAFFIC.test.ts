@@ -1,4 +1,5 @@
 import {
+  FieldType,
   LinkConstraint,
   PacketBuilder,
   Port,
@@ -134,6 +135,7 @@ test("配置 stacking VLAN AC 后，VPLS 可压入并弹出 stacking VLAN 并转
       .setVLAN({ vlan: 100, type: 0x0800 })
       .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
     expected_count: 10,
+    exact_layer_types: [FieldType.VLAN],
   });
 
   /** 反向流量验证 DUTB 入口压入、DUTA 出口弹出 */
@@ -164,6 +166,7 @@ test("配置 stacking VLAN AC 后，VPLS 可压入并弹出 stacking VLAN 并转
       .setVLAN({ vlan: 100, type: 0x0800 })
       .setIPv4({ src: "2.2.2.2", dst: "1.1.1.1" }),
     expected_count: 10,
+    exact_layer_types: [FieldType.VLAN],
   });
 
   /** 未匹配 AC 的用户 VLAN 200 不应被 VPLS 转发 */
@@ -194,6 +197,7 @@ test("配置 stacking VLAN AC 后，VPLS 可压入并弹出 stacking VLAN 并转
       .setVLAN({ vlan: 200, type: 0x0800 })
       .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
     expected_count: 0,
+    exact_layer_types: [FieldType.VLAN],
   });
 
   testHelper.CleanConfigDutA([

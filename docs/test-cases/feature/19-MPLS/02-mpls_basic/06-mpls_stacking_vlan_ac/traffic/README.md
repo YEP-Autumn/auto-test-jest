@@ -2,8 +2,8 @@
 
 - 脚本目录：`test/feature/19-MPLS/02-mpls_basic/06-mpls_stacking_vlan_ac/traffic/`
 - 用例文档目录：`docs/test-cases/feature/19-MPLS/02-mpls_basic/06-mpls_stacking_vlan_ac/traffic/`
-- 脚本数量：7
-- 用例文档数量：7
+- 脚本数量：9
+- 用例文档数量：9
 - 上级索引：[README.md](../README.md)
 
 ## 子目录索引
@@ -21,3 +21,5 @@
 | `0050-MPLS-STACKING_VLAN_AC_TRAFFIC.test.ts` | [0050-MPLS-STACKING_VLAN_AC_TRAFFIC.md](0050-MPLS-STACKING_VLAN_AC_TRAFFIC.md) | 已有文档 |
 | `0060-MPLS-STACKING_VLAN_AC_TRAFFIC.test.ts` | [0060-MPLS-STACKING_VLAN_AC_TRAFFIC.md](0060-MPLS-STACKING_VLAN_AC_TRAFFIC.md) | 已有文档 |
 | `0070-MPLS-STACKING_VLAN_AC_TRAFFIC.test.ts` | [0070-MPLS-STACKING_VLAN_AC_TRAFFIC.md](0070-MPLS-STACKING_VLAN_AC_TRAFFIC.md) | 已有文档 |
+| `0080-MPLS-STACKING_VLAN_AC_TRAFFIC.test.ts` | [0080-MPLS-STACKING_VLAN_AC_TRAFFIC.md](0080-MPLS-STACKING_VLAN_AC_TRAFFIC.md) | 已有文档 |
+| `0090-MPLS-STACKING_VLAN_AC_TRAFFIC.test.ts` | [0090-MPLS-STACKING_VLAN_AC_TRAFFIC.md](0090-MPLS-STACKING_VLAN_AC_TRAFFIC.md) | 已有文档 |

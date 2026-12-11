@@ -1,4 +1,4 @@
-# VPWS VLAN AC 可双向转发用户 VLAN 报文
+# VPWS stacking VLAN AC 可双向转发用户 VLAN 报文并压入/弹出 stacking VLAN
 
 > 依据 `../../../../../spec/test-case-template.md` 编写；本文档与脚本中的 `test()` 一一对应。
 
@@ -6,7 +6,7 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0030 | VPWS VLAN AC 可双向转发用户 VLAN 报文 | `0030-MPLS-STACKING_VLAN_AC_TRAFFIC.test.ts` | P1 / 功能 | 待执行 |
+| 0030 | VPWS stacking VLAN AC 可双向转发用户 VLAN 报文并压入/弹出 stacking VLAN | `0030-MPLS-STACKING_VLAN_AC_TRAFFIC.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
@@ -27,17 +27,18 @@
 
 ## 3. 预置条件
 
-- 创建 VPWS t1 / VC ID 200，tagged/raw 封装与 LDP 邻居正常。
-- PortD 为 trunk，配置 `mpls-l2-circuit t1 vlan 100`。
-- 用户 VLAN 为 100。
+- 创建 VPWS `v1` / VC ID 200，tagged 封装与 LDP 邻居正常。
+- PortD 为 trunk，配置 `mpls-l2-circuit v1 vlan 100 stacking-vlan 200`。
+- 用户 VLAN 为 100，stacking VLAN 为 200。
 
 ## 4. 测试步骤与预期结果
 
 1. DUTA/DUTB LDP 邻居 `OPERATIONAL`。
 2. DUTB `show mpls vc-table` 匹配 Active。
-3. StreamPort.A 发送 VLAN 100 报文 10 个，StreamPort.B 收到 10 个 VLAN 100 报文。
-4. StreamPort.B 发送 VLAN 100 报文 10 个，StreamPort.A 收到 10 个 VLAN 100 报文。
-5. 清理后无 AC、VPWS、LDP、RIP、loopback 残留。
+3. DUTA/DUTB `show running-config interface <PortD>` 包含 `mpls-l2-circuit v1 vlan 100 stacking-vlan 200`。
+4. StreamPort.A 发送 VLAN 100 报文 10 个，StreamPort.B 收到 10 个 VLAN 100 报文。
+5. StreamPort.B 发送 VLAN 100 报文 10 个，StreamPort.A 收到 10 个 VLAN 100 报文。
+6. 清理后无 AC、VPWS、LDP、RIP、loopback 残留。
 
 ## 5. 清理与恢复
 
@@ -48,17 +49,17 @@ switchport
 disable-ldp
 exit
 interface <PortD>
-no mpls-l2-circuit t1 vlan 100
+no mpls-l2-circuit v1 vlan 100 stacking-vlan 200
 switchport mode access
 exit
 no interface loopback 0
 no router rip
 no router ldp
-no mpls l2-circuit t1
+no mpls l2-circuit v1
 end
 ```
 
 ## 6. 备注
 
-- 当前设备版本 VPWS 不支持 `stacking-vlan`，本用例以普通 VPWS VLAN AC 覆盖 VPWS 转发基线。
-- VPWS 不支持 stacking-vlan 的能力边界由 `neg/0020` 固化。
+- 入口方向由 AC 压入 stacking VLAN 200，出口方向由对端 AC 弹出 stacking VLAN 200。
+- 若设备未正确压入 stacking VLAN，对端 AC 无法匹配，流量将无法转发。

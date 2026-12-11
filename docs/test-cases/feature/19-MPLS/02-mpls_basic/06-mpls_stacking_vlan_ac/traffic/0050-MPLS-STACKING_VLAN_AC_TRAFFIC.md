@@ -1,4 +1,4 @@
-# VPWS stacking VLAN AC 使用镜像抓取 NNI 出方向报文，确认 AC 入口 VLAN 100 被压入 stacking VLAN 300
+# VPWS stacking VLAN AC 使用镜像抓取 NNI 出方向报文，确认 AC 入口 VLAN 100 被压入 stacking VLAN 200
 
 > 依据 `../../../../../spec/test-case-template.md` 编写；本文档与脚本中的 `test()` 一一对应。
 
@@ -6,12 +6,12 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0050 | VPWS stacking VLAN AC 使用镜像抓取 NNI 出方向报文，确认 AC 入口 VLAN 100 被压入 stacking VLAN 300 | `0050-MPLS-STACKING_VLAN_AC_TRAFFIC.test.ts` | P1 / 功能 | 待执行 |
+| 0050 | VPWS stacking VLAN AC 使用镜像抓取 NNI 出方向报文，确认 AC 入口 VLAN 100 被压入 stacking VLAN 200 | `0050-MPLS-STACKING_VLAN_AC_TRAFFIC.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
 - 用例编号：`0050`
-- 用例标题：VPWS stacking VLAN AC 使用镜像抓取 NNI 出方向报文，确认 AC 入口 VLAN 100 被压入 stacking VLAN 300
+- 用例标题：VPWS stacking VLAN AC 使用镜像抓取 NNI 出方向报文，确认 AC 入口 VLAN 100 被压入 stacking VLAN 200
 - 所属特性 / 分组：`19-MPLS` / `02-mpls_basic/06-mpls_stacking_vlan_ac`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
@@ -59,15 +59,15 @@
 | --- | --- | --- |
 | Router ID | 192.168.10.10 / 192.168.11.10 | LDP 邻居 |
 | 用户 VLAN | 100 | AC 匹配 VLAN |
-| Stacking VLAN | 300 | AC 入口压入的外层 VLAN |
-| VPWS VC | t1 / VC ID 200 | raw 封装 |
+| Stacking VLAN | 200 | AC 入口压入的外层 VLAN |
+| VPWS VC | v1 / VC ID 200 | tagged 封装 |
 
 ### 3.2 初始状态
 
 - PortA 为三层接口，未配置 MPLS/LDP。
 - PortD 为二层 trunk 默认态，未配置 AC。
 - PortB 未配置镜像目的口。
-- 设备无 VPWS t1、monitor session 1、loopback0、RIP、LDP 进程残留。
+- 设备无 VPWS v1、monitor session 1、loopback0、RIP、LDP 进程残留。
 
 ## 4. 测试步骤与预期结果
 
@@ -85,7 +85,7 @@ enable-ldp
 exit
 interface <PortD>
 switchport mode trunk
-mpls-l2-circuit t1 vlan 100 stacking-vlan 300
+mpls-l2-circuit v1 vlan 100 stacking-vlan 200
 exit
 interface loopback0
 ip address 192.168.10.10/32
@@ -97,7 +97,7 @@ router ldp
 router-id 192.168.10.10
 targeted-peer 192.168.11.10
 exit
-mpls l2-circuit t1 200 192.168.11.10 raw
+mpls l2-circuit v1 200 192.168.11.10 tagged
 end
 ```
 
@@ -119,20 +119,20 @@ end
 
 ### 4.3 观测与预期
 
-- DUTA/DUTB：`show running-config interface <PortD>` 包含 `mpls-l2-circuit t1 vlan 100 stacking-vlan 300`。
+- DUTA/DUTB：`show running-config interface <PortD>` 包含 `mpls-l2-circuit v1 vlan 100 stacking-vlan 200`。
 - StreamPort.A 发送 VLAN 100 报文 10 个。
 - StreamPort.C 抓取 DUTA NNI 出方向镜像报文，期望 10 个报文包含：
   - 外层以太网类型 `0x8847`（MPLS）；
   - MPLS 栈底标签（允许携带 PW 控制字）；
-  - 外层 stacking VLAN 300；
+  - 外层 stacking VLAN 200；
   - 内层用户 VLAN 100；
   - 原始 IPv4 报文。
-- StreamPort.B 收到 10 个 VLAN 100 报文，确认 DUTB AC 出口弹出 stacking VLAN 300。
+- StreamPort.B 收到 10 个 VLAN 100 报文，确认 DUTB AC 出口弹出 stacking VLAN 200。
 
 ### 4.4 判定标准
 
 - 配置命令均被接受，运行配置包含 stacking VLAN AC。
-- NNI 出方向镜像报文中同时存在 stacking VLAN 300 和用户 VLAN 100。
+- NNI 出方向镜像报文中同时存在 stacking VLAN 200 和用户 VLAN 100。
 - DUTB AC 出口仅保留用户 VLAN 100。
 - 清理后无 AC、VPWS、镜像会话、LDP、RIP、loopback 残留。
 
@@ -148,13 +148,13 @@ switchport
 disable-ldp
 exit
 interface <PortD>
-no mpls-l2-circuit t1 vlan 100 stacking-vlan 300
+no mpls-l2-circuit v1 vlan 100 stacking-vlan 200
 switchport mode access
 exit
 no interface loopback 0
 no router rip
 no router ldp
-no mpls l2-circuit t1
+no mpls l2-circuit v1
 end
 ```
 
@@ -165,4 +165,4 @@ DUTB：清理除 `no monitor session 1` 外的相同对象。
 - 镜像源方向使用 `tx`，只关注 NNI 出方向报文。
 - 抓包断言按 MPLS、stacking VLAN、用户 VLAN 的顺序匹配，不依赖具体标签值和是否携带控制字。
 - 发送报文 MAC 首字节为 `0x00`、第二字节非 0，避免 MPLS 栈底后的内层以太网头被误判为 PW 控制字。
-- 现有 `neg/0020` 曾固化“VPWS 不支持 stacking-vlan”的旧能力边界；本用例按新增的 VPWS stacking VLAN AC 能力编写，执行前需确认设备版本已支持该命令。
+- 现有 `neg/0020` 覆盖 VPWS stacking VLAN AC 非法 stacking VLAN 的拒绝行为，本用例覆盖合法 stacking VLAN 的封装与转发。

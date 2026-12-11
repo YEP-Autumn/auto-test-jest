@@ -1,4 +1,4 @@
-# VPWS AC 不支持 stacking-vlan 参数，普通 vlan AC 可配置
+# VPWS stacking VLAN AC 拒绝非法 stacking VLAN，合法 vlan 与 flex-vlan-range-group 可配置
 
 > 依据 `../../../../../spec/test-case-template.md` 编写；本文档与脚本中的 `test()` 一一对应。
 
@@ -6,7 +6,7 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0020 | VPWS AC 不支持 stacking-vlan 参数，普通 vlan AC 可配置 | `0020-MPLS-STACKING_VLAN_AC_NEG.test.ts` | P1 / 负向 | 待执行 |
+| 0020 | VPWS stacking VLAN AC 拒绝非法 stacking VLAN，合法 vlan 与 flex-vlan-range-group 可配置 | `0020-MPLS-STACKING_VLAN_AC_NEG.test.ts` | P1 / 负向 | 待执行 |
 
 ## 1. 基本信息
 
@@ -21,22 +21,33 @@
 
 ## 3. 预置条件
 
-- 创建 VPWS 实例 t1 和 raw vlan group 1。
+- 创建 VPWS 实例 `v1` 和 `raw vlan group 1`。
 - PortA 为 trunk。
 
 ## 4. 测试步骤与预期结果
 
+非法 stacking VLAN：
+
 ```text
-mpls-l2-circuit t1 vlan 100 stacking-vlan 300
-mpls-l2-circuit t1 flex-vlan-range-group 1 stacking-vlan 200
+mpls-l2-circuit v1 vlan 100 stacking-vlan 0
+mpls-l2-circuit v1 vlan 100 stacking-vlan 4095
+mpls-l2-circuit v1 flex-vlan-range-group 1 stacking-vlan 0
+mpls-l2-circuit v1 flex-vlan-range-group 1 stacking-vlan 4095
 ```
 
-预期均为 `% Invalid input`。
+预期均为 `% Invalid input` 或等价错误。
 
 合法对照：
 
 ```text
-mpls-l2-circuit t1 vlan 100
+mpls-l2-circuit v1 vlan 100 stacking-vlan 200
+```
+
+预期配置成功。删除 vlan AC 并保持 trunk 模式后，再配置范围 AC：
+
+```text
+switchport mode trunk
+mpls-l2-circuit v1 flex-vlan-range-group 1 stacking-vlan 200
 ```
 
 预期配置成功。
@@ -46,15 +57,16 @@ mpls-l2-circuit t1 vlan 100
 ```text
 configure terminal
 interface <PortA>
-no mpls-l2-circuit t1 vlan 100
+no mpls-l2-circuit v1 vlan 100 stacking-vlan 200
+no mpls-l2-circuit v1 flex-vlan-range-group 1 stacking-vlan 200
 switchport mode access
 exit
 no raw vlan group 1
-no mpls l2-circuit t1
+no mpls l2-circuit v1
 end
 ```
 
 ## 6. 备注
 
-- 当前设备版本 VPWS 的 `mpls-l2-circuit` 不支持 `stacking-vlan` 参数；该用例用于固化能力边界。
-- stacking VLAN AC 正向功能由 VPLS 用例覆盖。
+- `stacking-vlan` 有效范围为 1-4094，0 和 4095 应被拒绝。
+- 合法命令用于确认设备已支持 VPWS stacking VLAN AC，避免把“命令不支持”误判为“参数被拒绝”。

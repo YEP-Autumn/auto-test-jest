@@ -91,6 +91,13 @@ function optionalString(value: unknown, pathName: string): string | undefined {
   return value;
 }
 
+function optionalNonEmptyString(
+  value: unknown,
+  pathName: string,
+): string | undefined {
+  return value === undefined ? undefined : requireString(value, pathName);
+}
+
 function validateTopo(value: unknown): void {
   if (!isRecord(value)) fail("topo", "必须是对象");
   requireString(value.name, "topo.name");
@@ -230,6 +237,16 @@ function validateTraffic(value: unknown): void {
       fail(`${prefix}.provider`, `必须是 ${PROVIDER_IDS.join(" / ")} 之一`);
     }
     requireString(port.address, `${prefix}.address`);
+    if (port.http !== undefined) {
+      if (!isRecord(port.http)) fail(`${prefix}.http`, "必须是对象");
+      if (port.provider === "stream-linux") {
+        fail(`${prefix}.http`, "stream-linux 不支持 http 覆盖");
+      }
+      optionalNonEmptyString(port.http.host, `${prefix}.http.host`);
+      optionalNonEmptyString(port.http.port, `${prefix}.http.port`);
+      optionalNonEmptyString(port.http.username, `${prefix}.http.username`);
+      optionalNonEmptyString(port.http.password, `${prefix}.http.password`);
+    }
     if (!isRecord(port.topology)) fail(`${prefix}.topology`, "必须是对象");
     requireString(port.topology.device, `${prefix}.topology.device`);
     requireNumber(port.topology.if_index, `${prefix}.topology.if_index`);

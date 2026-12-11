@@ -6,7 +6,7 @@
  */
 
 import { BackendRegistry } from "./traffic/registry";
-import { streamPorts } from "./config/traffic";
+import { streamPorts, trafficHttp } from "./config/traffic";
 import { StreamPortResolver } from "./traffic/resolver";
 import { TrafficSession } from "./traffic/session";
 
@@ -18,7 +18,8 @@ export interface CreateTrafficSessionOptions {
 export function createTrafficSession(
   options: CreateTrafficSessionOptions = {},
 ): TrafficSession {
-  const resolver = options.resolver ?? new StreamPortResolver(streamPorts);
+  const resolver =
+    options.resolver ?? new StreamPortResolver(streamPorts, trafficHttp);
   const registry = options.registry ?? new BackendRegistry();
   return new TrafficSession(resolver, registry);
 }

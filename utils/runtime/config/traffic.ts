@@ -12,4 +12,10 @@
 
 import { loadConfig } from "./loader";
 
-export const streamPorts = loadConfig().traffic.ports;
+const config = loadConfig();
+
+/** 逻辑端口列表；数组下标即 A/B/C... */
+export const streamPorts = config.traffic.ports;
+
+/** 全局 HTTP 服务端默认配置；端口可用 traffic.ports[].http 覆盖 */
+export const trafficHttp = config.traffic.http;

@@ -59,6 +59,41 @@ gRPC 网关参数在 `config/env/default.json` 的 `traffic.streamControl` 中�
 
 不再读取 `STREAM_CONTROL_*` 环境变量。
 
+### 多 HTTP 服务端
+
+`traffic.http` 是默认的 HTTP 服务端；端口可以用 `traffic.ports[].http`
+覆盖其中任意字段。只写 `host` 时，`port/username/password` 仍继承全局配置：
+
+```json
+{
+  "traffic": {
+    "http": {
+      "host": "172.16.9.1",
+      "port": "8001",
+      "username": "test",
+      "password": "autotest"
+    },
+    "ports": [
+      {
+        "provider": "renix",
+        "address": "//172.16.254.11/5/1",
+        "topology": { "device": "172.16.9.105", "if_index": 47 }
+      },
+      {
+        "provider": "renix",
+        "address": "//172.16.254.12/5/1",
+        "http": { "host": "172.16.9.2" },
+        "topology": { "device": "172.16.9.106", "if_index": 25 }
+      }
+    ]
+  }
+}
+```
+
+不同 host 会创建独立的 HTTP transport 和登录 token；同一 host 上的
+renix / scapy 仍然只登录一次。`http` 覆盖只对 renix / scapy 生效，
+stream-linux 使用全局 `traffic.streamControl`。
+
 ## 当前状态
 
 | 能力                   | Renix HTTP                    | streamcontrol gRPC                                                |

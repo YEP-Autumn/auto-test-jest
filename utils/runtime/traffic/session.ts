@@ -60,7 +60,7 @@ export class TrafficSession {
     return this.serialize(resolved, async () => {
       const key = resolvedPortKey(resolved);
       if (this.reserved.has(key)) return;
-      const backend = await this.registry.get(resolved.endpoint.provider);
+      const backend = await this.registry.get(resolved.endpoint);
       await backend.reservePort(resolved.endpoint);
       this.reserved.set(key, resolved);
     });
@@ -71,7 +71,7 @@ export class TrafficSession {
     return this.serialize(resolved, async () => {
       const key = resolvedPortKey(resolved);
       if (!this.reserved.has(key)) return;
-      const backend = this.registry.getExisting(resolved.endpoint.provider);
+      const backend = this.registry.getExisting(resolved.endpoint);
       if (backend) await backend.releasePort(resolved.endpoint);
       this.reserved.delete(key);
     });
@@ -80,7 +80,7 @@ export class TrafficSession {
   stopTransmit(port: StreamPort): Promise<void> {
     const resolved = this.resolve(port);
     return this.serialize(resolved, async () => {
-      const backend = await this.registry.get(resolved.endpoint.provider);
+      const backend = await this.registry.get(resolved.endpoint);
       await backend.stopTransmit(resolved.endpoint);
     });
   }
@@ -88,7 +88,7 @@ export class TrafficSession {
   startCapture(port: StreamPort): Promise<void> {
     const resolved = this.resolve(port);
     return this.serialize(resolved, async () => {
-      const backend = await this.registry.get(resolved.endpoint.provider);
+      const backend = await this.registry.get(resolved.endpoint);
       await backend.startCapture(resolved.endpoint);
       this.captureStarted.add(resolvedPortKey(resolved));
     });
@@ -107,7 +107,7 @@ export class TrafficSession {
   stopCapture(port: StreamPort): Promise<void> {
     const resolved = this.resolve(port);
     return this.serialize(resolved, async () => {
-      const backend = await this.registry.get(resolved.endpoint.provider);
+      const backend = await this.registry.get(resolved.endpoint);
       await backend.stopCapture(resolved.endpoint);
     });
   }
@@ -115,7 +115,7 @@ export class TrafficSession {
   readCapture(port: StreamPort): Promise<CapturedPacket[]> {
     const resolved = this.resolve(port);
     return this.serialize(resolved, async () => {
-      const backend = await this.registry.get(resolved.endpoint.provider);
+      const backend = await this.registry.get(resolved.endpoint);
       return backend.readCapture(resolved.endpoint);
     });
   }
@@ -128,7 +128,7 @@ export class TrafficSession {
     const resolved = this.resolve(port);
     this.assertSendCapabilities(resolved, options);
     return this.serialize(resolved, async () => {
-      const backend = await this.registry.get(resolved.endpoint.provider);
+      const backend = await this.registry.get(resolved.endpoint);
       return backend.startTransmit(resolved.endpoint, packet, options);
     });
   }
@@ -147,7 +147,7 @@ export class TrafficSession {
   waitTransmit(port: StreamPort, timeoutMs?: number): Promise<void> {
     const resolved = this.resolve(port);
     return this.serialize(resolved, async () => {
-      const backend = await this.registry.get(resolved.endpoint.provider);
+      const backend = await this.registry.get(resolved.endpoint);
       await backend.waitTransmit(resolved.endpoint, timeoutMs);
     });
   }
@@ -157,7 +157,7 @@ export class TrafficSession {
     const errors: string[] = [];
     for (const resolved of Array.from(this.reserved.values())) {
       try {
-        const backend = this.registry.getExisting(resolved.endpoint.provider);
+        const backend = this.registry.getExisting(resolved.endpoint);
         if (backend) await backend.releasePort(resolved.endpoint);
       } catch (err) {
         errors.push(String(err));

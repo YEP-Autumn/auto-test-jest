@@ -17,7 +17,7 @@ StreamPortResolver              按数组下标读取 streamPorts
 TrafficSession                  会话编排 / 端口串行化 / 能力校验
   │
   ▼
-BackendRegistry                 按 provider 选择适配器
+BackendRegistry                 按服务端 + provider 选择适配器
   ├── RenixHttpBackend        HTTP，backend=renix
   ├── RenixHttpBackend        HTTP，backend=scapy
   └── StreamControlBackend    gRPC，stream-linux
@@ -92,6 +92,42 @@ testHelper.addPktChecker({
 - 本机覆盖写入 `config/env/local.json`；数组整体替换，不做逐项合并。
 - 不再支持 `TRAFFIC_PROVIDER`、`TRAFFIC_ADDRESS_*`、`STREAM_CONTROL_PORT_MAP` 等环境变量。
 
+### 多 HTTP 服务端
+
+`traffic.http` 是默认 HTTP 服务端；`traffic.ports[].http` 可以按端口覆盖
+`host` / `port` / `username` / `password`。未写的字段回退到全局配置：
+
+```json
+{
+  "traffic": {
+    "http": {
+      "host": "172.16.9.1",
+      "port": "8001",
+      "username": "test",
+      "password": "autotest"
+    },
+    "ports": [
+      {
+        "provider": "renix",
+        "address": "//172.16.254.11/5/1",
+        "topology": { "device": "172.16.9.105", "if_index": 47 }
+      },
+      {
+        "provider": "renix",
+        "address": "//172.16.254.12/5/1",
+        "http": { "host": "172.16.9.2" },
+        "topology": { "device": "172.16.9.106", "if_index": 25 }
+      }
+    ]
+  }
+}
+```
+
+- 不同 host 会各自创建 transport 并独立登录。
+- 同一 host 上的 renix / scapy 仍共享 transport，只登录一次。
+- `http` 覆盖只对 renix / scapy 有效；stream-linux 使用全局
+  `traffic.streamControl`。
+
 `streamcontrol` 网关参数同样在 JSON 中：
 
 ```json
@@ -120,7 +156,7 @@ testHelper.addPktChecker({
 | `utils/domain/traffic/capabilities.ts`  | provider 能力表                         |
 | `utils/runtime/traffic/resolver.ts`     | 逻辑端口 -> endpoint/topology           |
 | `utils/runtime/traffic/session.ts`      | 端口预留、发送、抓包、串行化            |
-| `utils/runtime/traffic/registry.ts`     | 按 provider 惰性创建后端                |
+| `utils/runtime/traffic/registry.ts`     | 按服务端 + provider 惰性创建后端        |
 | `utils/runtime/config/traffic.ts`       | `streamPorts` 配置入口                  |
 | `utils/adapters/traffic/**`             | Renix HTTP / streamcontrol gRPC / codec |
 

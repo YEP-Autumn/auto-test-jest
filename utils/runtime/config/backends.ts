@@ -2,15 +2,36 @@
  * 打流/抓包后端服务配置。
  *
  * 由 config/env/default.json + local.json 提供，不再读取环境变量。
+ *
+ * 全局 `traffic.http` 是默认服务端；具体端口可以用
+ * `traffic.ports[].http` 覆盖 host/port/账号，从而同时连接多个 HTTP 打流服务。
  */
 
 import * as path from "path";
 import { loadConfig } from "./loader";
+import { mergeHttpServer } from "./http-server";
+import type { HttpServerEndpoint } from "../../domain/traffic/provider";
+import type { StreamPortHttpOverride } from "../../domain/traffic/stream-port";
 
 const { traffic } = loadConfig();
 
+/** 全局 HTTP 服务端配置（traffic.http） */
+export function defaultHttpServer(): HttpServerEndpoint {
+  return mergeHttpServer(traffic.http);
+}
+
+/** 解析某个端口的有效 HTTP 服务端配置（端口覆盖 > 全局默认） */
+export function resolveHttpServer(
+  override?: StreamPortHttpOverride,
+): HttpServerEndpoint {
+  return mergeHttpServer(traffic.http, override);
+}
+
 /**
- * 打流/抓包后端服务（HTTP）地址配置。
+ * 打流/抓包后端服务（HTTP）的全局默认地址配置。
+ *
+ * 具体端口应通过 `resolveHttpServer()` 获取有效配置；
+ * 这里的静态属性只作为未显式注入 transport 时的兜底。
  */
 export class StreamBackendConfig {
   static readonly host = traffic.http.host;

@@ -13,7 +13,11 @@ import type {
 } from "../domain/packet/types";
 import type { BackendEndpoint } from "../domain/traffic/provider";
 
-export type { BackendEndpoint, ProviderId } from "../domain/traffic/provider";
+export type {
+  BackendEndpoint,
+  HttpServerEndpoint,
+  ProviderId,
+} from "../domain/traffic/provider";
 
 /** 抓包得到的一个报文 */
 export interface CapturedPacket {

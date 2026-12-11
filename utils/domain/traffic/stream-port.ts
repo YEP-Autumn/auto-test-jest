@@ -53,6 +53,20 @@ export class StreamPort {
 }
 
 /**
+ * 单个端口对 HTTP 服务端配置的覆盖。
+ *
+ * 只需写要覆盖的字段；未写的字段回退到 `traffic.http`。
+ * 例如只写 `{ "host": "172.16.9.2" }` 时，port/username/password
+ * 仍然使用全局 `traffic.http`。
+ */
+export interface StreamPortHttpOverride {
+  host?: string;
+  port?: string;
+  username?: string;
+  password?: string;
+}
+
+/**
  * `traffic.ports` 的单项配置。
  *
  * 数组顺序即逻辑端口：第 0 项 = StreamPort.A，第 1 项 = StreamPort.B ...
@@ -63,6 +77,12 @@ export interface StreamPortConfig {
   provider: ProviderId;
   /** 该后端的物理地址（机框端口 / NPF 设备 / eth1） */
   address: string;
+  /**
+   * 可选：覆盖该端口的 HTTP 服务端配置。
+   *
+   * 只对 renix / scapy 生效；用于同时使用多个 HTTP 打流服务端。
+   */
+  http?: StreamPortHttpOverride;
   /** 拓扑落点：接在哪个 SDN 设备的哪个接口 */
   topology: PortMapping;
 }

@@ -11,8 +11,23 @@ export const PROVIDER_IDS = ["renix", "scapy", "stream-linux"] as const;
 /** 后端标识；与配置中的 provider 一一对应 */
 export type ProviderId = (typeof PROVIDER_IDS)[number];
 
+/**
+ * HTTP 后端实际连接的服务端。
+ *
+ * 同一个 provider 可以对应多个服务端（例如两台测试仪），因此服务端信息
+ * 必须跟着 endpoint 走，而不是只存在全局配置里。
+ */
+export interface HttpServerEndpoint {
+  host: string;
+  port: string;
+  username: string;
+  password: string;
+}
+
 /** 后端内部的最小端口参数 */
 export interface BackendEndpoint {
   provider: ProviderId;
   address: string;
+  /** renix / scapy 使用；stream-linux 不填 */
+  http?: HttpServerEndpoint;
 }

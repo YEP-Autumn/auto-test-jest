@@ -13,7 +13,14 @@ export interface ResolvedPort {
   topology: PortMapping;
 }
 
-/** 后端资源层面的唯一 key；同一物理端口共用锁和预留状态 */
+/**
+ * 后端资源层面的唯一 key；同一服务端上的同一物理端口共用锁和预留状态。
+ *
+ * HTTP 端口必须带上服务端地址，否则两台测试仪上的同名端口会被误判为同一个。
+ */
 export function resolvedPortKey(port: ResolvedPort): string {
-  return `${port.endpoint.provider}:${port.endpoint.address}`;
+  const server = port.endpoint.http
+    ? `${port.endpoint.http.host}:${port.endpoint.http.port}`
+    : "";
+  return `${port.endpoint.provider}:${server}:${port.endpoint.address}`;
 }

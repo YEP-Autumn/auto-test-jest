@@ -915,3 +915,4 @@
 - `07-SECURITY/22-global_acl/neg/0030` 实机通过；文档补充非法命令回显与证据。其脚本与 `neg/0010` 基本相同，属于重复覆盖，后续宜合并为一个用例。证据：`/tmp/opencode/test-runs/global-acl-neg-0030.log`。
 - `07-SECURITY/14-ip_source_guard/neg/0010` 实机通过；文档从待执行更新为 Pass，补非法 MAC/IP 绑定被拒绝的实际回显与无需清理说明。证据：`/tmp/opencode/test-runs/ipsg-neg-0010.log`。
 - `07-SECURITY/03-time_range/cli/0010` 实机通过；文档结果从空白更新为 Pass，补绝对/周期 time-range 的实际观测与证据。证据：`/tmp/opencode/test-runs/time-range-cli-0010.log`。
+- `07-SECURITY/02-vlan_security/cli/0010` 实机通过；文档从待执行更新为 Pass，运行配置包含 `vlan 2 mac-limit maximum 100`。证据：`/tmp/opencode/test-runs/vlan-security-cli-0010.log`。

@@ -1,5 +1,4 @@
 import {
-  GreaterThan,
   LinkConstraint,
   PacketBuilder,
   Port,
@@ -71,11 +70,16 @@ test("ARP Inspection 在非信任端口丢弃未绑定 ARP 请求", async () => 
   testHelper.addPktChecker({
     port: StreamPort.B,
     packet: arp,
-    expected_count: GreaterThan(0),
+    // 正向 baseline 必须收到全部 10 个报文，避免“未抓到包”被误判为策略丢弃。
+    expected_count: 10,
   });
 
   testHelper.ExecConfigDutA([
     "configure terminal",
+    "arp access-list ACL_ARP_INSPECT",
+    "permit ip host 10.0.0.99 mac any",
+    "exit",
+    "ip arp inspection filter ACL_ARP_INSPECT vlan 2 static",
     "ip arp inspection vlan 2",
     "end",
   ]);
@@ -95,6 +99,8 @@ test("ARP Inspection 在非信任端口丢弃未绑定 ARP 请求", async () => 
   testHelper.CleanConfigDutA([
     "configure terminal",
     "no ip arp inspection vlan 2",
+    "no ip arp inspection filter ACL_ARP_INSPECT vlan 2",
+    "no arp access-list ACL_ARP_INSPECT",
     `interface ${Port.A}`,
     "no switchport access vlan",
     "switchport mode access",

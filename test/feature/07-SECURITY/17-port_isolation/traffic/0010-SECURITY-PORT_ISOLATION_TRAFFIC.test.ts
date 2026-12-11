@@ -1,5 +1,4 @@
 import {
-  GreaterThan,
   LinkConstraint,
   PacketBuilder,
   Port,
@@ -49,7 +48,8 @@ test("同一端口隔离组内的两个端口不能互相转发流量", async ()
   testHelper.addPktChecker({
     port: StreamPort.B,
     packet,
-    expected_count: GreaterThan(0),
+    // 正向 baseline 必须收到全部 10 个报文，避免“未抓到包”被误判为策略丢弃。
+    expected_count: 10,
   });
 
   testHelper.ExecConfigDutA([

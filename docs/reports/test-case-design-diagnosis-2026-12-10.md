@@ -847,3 +847,25 @@
 | `14-IPV6_MULTICAST/05-mvr6/traffic/0010` | `Blocked` | 当前设备/profile 下 `mvr6 group ff3e::1 1` 返回 `% Specify Groups number reached profile limitation`，组表无法配置。 | 切换到支持 MVR6 group 的 profile 或释放组表资源。 |
 
 > 阻塞用例保留 `test.skip`，不计入有效通过覆盖；标题不附加环境状态备注。
+
+---
+
+## 十、已修复项复核（2026-12-11）
+
+### 1. ACL log 零断言
+
+- 脚本已改为：log 表项满时显式抛错，不再 `return` 后零断言通过；正常时校验 `show running-config` 含 `10 permit tcp any any log`。
+- 泄漏用例仍因固件不释放 128 个 log 表项而保持 `test.skip`，需独立 DUT 才能执行。
+- 实机复核：`0020-SECURITY-ACL_LOG_CLI.test.ts` 通过（1 passed / 1 skipped）。
+
+### 2. `expected_count: 0` 空捕获假通过
+
+- 框架层：`PacketChecker` 在未调用 `startCapture` 且捕获为空时直接判失败。
+- 用例层：所有含 `expected_count: 0` 的 feature 文件均已包含同用例正向对照；本轮将报告点名的 4 个用例的 baseline 从 `GreaterThan(0)` 收紧为精确 10 个报文：
+  - `07-SECURITY/01-port_security/traffic/0010`
+  - `07-SECURITY/12-arp_inspection/traffic/0010`
+  - `07-SECURITY/15-private_vlan/traffic/0010`
+  - `07-SECURITY/17-port_isolation/traffic/0010`
+- ARP Inspection 用例补充静态 ARP ACL（`ip arp inspection filter ... static`），避免依赖当前设备不支持的 `ip dhcp snooping`；先验证 10/10 正向转发，再验证 0/0 丢弃。
+- 实机复核：4 个用例全部通过，日志中每个用例均出现 `Found 10 ... expected: 10` 与 `Found 0 ... expected: 0`。
+- 证据：`/tmp/opencode/test-runs/drop-baseline-final.log`、`/tmp/opencode/test-runs/acl-log-check.log`。

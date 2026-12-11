@@ -34,7 +34,7 @@
 
 ## 2. 组网与拓扑
 
-单设备 CLI 用例，无需额外拓扑；设备通过管理网或带内口登录。
+单设备流量用例：StreamPort.A 接 DUTA PortA，StreamPort.B 接 DUTA PortB；两端口先同属 VLAN 2 验证正向转发，再启用 ARP Inspection 验证丢弃。
 
 ## 3. 预置条件
 
@@ -54,14 +54,24 @@ exit
 interface PortA
 switchport mode access
 switchport access vlan 2
+exit
 interface PortB
+switchport mode access
+switchport access vlan 2
+exit
+arp access-list ACL_ARP_INSPECT
+permit ip host 10.0.0.99 mac any
+exit
+ip arp inspection filter ACL_ARP_INSPECT vlan 2 static
 ip arp inspection vlan 2
 end
 ```
 
 ### 4.2 观测与预期
 
-命令输出匹配用例断言中的预期结果。
+- 启用 ARP Inspection 前：测试 ARP 报文从 StreamPort.A 发往 StreamPort.B，正向 baseline 必须捕获到全部 10 个报文。
+- 配置静态 ARP ACL 并启用 `ip arp inspection filter ... static` 后：同一条未绑定 ARP 报文再次发送，StreamPort.B 捕获数必须为 0。
+- 若正向 baseline 不是 10，则判定失败，不能把“未抓到包”当作 ARP Inspection 丢弃。
 
 ### 4.3 判定标准
 

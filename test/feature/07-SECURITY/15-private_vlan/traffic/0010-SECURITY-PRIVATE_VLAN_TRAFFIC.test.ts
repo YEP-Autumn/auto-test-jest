@@ -1,5 +1,4 @@
 import {
-  GreaterThan,
   LinkConstraint,
   PacketBuilder,
   Port,
@@ -64,7 +63,8 @@ test("私有 VLAN 隔离端口之间不能互相转发流量", async () => {
   testHelper.addPktChecker({
     port: StreamPort.B,
     packet,
-    expected_count: GreaterThan(0),
+    // 正向 baseline 必须收到全部 10 个报文，避免“未抓到包”被误判为策略丢弃。
+    expected_count: 10,
   });
 
   // 切换为 private-vlan isolated 端口，验证隔离

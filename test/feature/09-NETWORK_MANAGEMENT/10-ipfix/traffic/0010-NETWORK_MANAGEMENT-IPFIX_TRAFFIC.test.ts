@@ -67,7 +67,7 @@ test("IPFIX 对入接口流量采样并向 Collector 发送流记录", async () 
     "Interface current state: UP",
     1000 * 15,
   );
-  testHelper.sleep(2000);
+  testHelper.ReadyCheckDutA("show ip arp", "10.0.2.10", 30_000);
 
   const packet = new PacketBuilder()
     .setEthernet({

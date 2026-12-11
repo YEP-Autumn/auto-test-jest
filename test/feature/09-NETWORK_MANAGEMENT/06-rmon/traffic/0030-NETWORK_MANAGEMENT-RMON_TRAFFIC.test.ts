@@ -52,12 +52,14 @@ test("RMON History 采样记录接口入流量包数", async () => {
     packet,
     expected_count: 100,
   });
-  testHelper.sleep(12000);
-
   testHelper.ExecCustomDutA(async (dut: DutHandle) => {
-    const out = await dut.safeExec("show rmon history");
-    const m = out.match(/Received\s+\d+\s+octets,\s+(\d+)\s+packets/i);
-    return !!m && parseInt(m[1], 10) >= 100;
+    for (let i = 0; i < 60; i++) {
+      const out = await dut.safeExec("show rmon history");
+      const m = out.match(/Received\s+\d+\s+octets,\s+(\d+)\s+packets/i);
+      if (m && parseInt(m[1], 10) >= 100) return true;
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }
+    return false;
   });
 
   testHelper.CleanConfigDutA([

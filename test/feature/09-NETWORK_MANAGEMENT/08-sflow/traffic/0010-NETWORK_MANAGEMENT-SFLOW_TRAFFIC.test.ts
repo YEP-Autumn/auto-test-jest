@@ -57,7 +57,7 @@ test("sFlow 计数器采样向 Collector 发送 UDP 6343 数据报", async () =>
     "Interface current state: UP",
     1000 * 15,
   );
-  testHelper.sleep(2000);
+  testHelper.ReadyCheckDutA("show ip arp", "10.0.2.10", 30_000);
 
   const packet = new PacketBuilder()
     .setEthernet({
@@ -74,6 +74,7 @@ test("sFlow 计数器采样向 Collector 发送 UDP 6343 数据报", async () =>
     packet,
     transmit_param: { mode: TransmitMode.STEP, param: { step_count: 100 } },
   });
+  // sFlow 采样/发送周期，等待样本报文到达抓包口
   testHelper.sleep(3000);
   testHelper.addPktChecker({
     port: StreamPort.B,

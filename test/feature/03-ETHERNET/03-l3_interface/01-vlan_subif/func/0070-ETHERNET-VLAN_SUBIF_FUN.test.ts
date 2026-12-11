@@ -53,14 +53,12 @@ test("设备支持在子接口配置DHCP Server", async () => {
     "end",
   ]);
 
-  testHelper.sleep(30000);
-
-  testHelper.ExecRetMatchDutA(
+  testHelper.ReadyCheckDutA(
     "show dhcp client verbose",
     "DHCP server: 5.5.5.1",
+    60_000,
   );
-
-  testHelper.ExecRetMatchDutB("show dhcp server binding all", "5.5.5.2");
+  testHelper.ReadyCheckDutB("show dhcp server binding all", "5.5.5.2", 30_000);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

@@ -12,9 +12,9 @@
 
 - 用例编号：`0010`
 - 用例标题：未使能 DHCP Snooping 时 DHCP OFFER 正常从其他端口转发
-- 所属特性 / 分组：`07-SECURITY` / `13-dhcp_snooping`
+- 所属特性 / 分组：`07-SECURITY` / `13-dhcp_snooping/traffic`
 - 级别 / 类型：P1 / 功能
-- 关联功能点：`F-SEC-SECURITY_DHCP_SNOOPING-0070`（07-SECURITY/13-dhcp_snooping）
+- 关联功能点：DHCP Snooping 未使能时的 DHCP OFFER 转发基线
 - 关联脚本：`0010-SECURITY-DHCP_SNOOPING_TRAFFIC.test.ts`
 
 ### 1.1 标准依据
@@ -34,7 +34,14 @@
 
 ## 2. 组网与拓扑
 
-单设备 CLI 用例，无需额外拓扑；设备通过管理网或带内口登录。
+```text
+ *
+ *                          +--------+
+ *  StreamPort.A <=> PortA--|  DUTA  |--PortB <=> StreamPort.B
+ *                          +--------+
+```
+
+单设备流量用例：StreamPort.A 发送 DHCP OFFER，StreamPort.B 抓包计数。
 
 ## 3. 预置条件
 
@@ -46,24 +53,39 @@
 
 ### 4.1 配置 / 操作
 
-```text
-（查询/操作型用例，详见脚本）
-```
+- 本用例是“未使能 DHCP Snooping”的转发基线，不修改设备配置。
+- 构造 DHCP OFFER：Ethernet 广播、IPv4 广播 `255.255.255.255`、UDP `67 -> 68`，DHCP 负载中 `BOOTREPLY`、option 53 = 2。
+- 从 StreamPort.A 以 STEP 模式发送 10 个 OFFER。
 
 ### 4.2 观测与预期
 
-命令输出匹配用例断言中的预期结果。
+- StreamPort.B 必须捕获到全部 10 个 DHCP OFFER。
+- 捕获报文应保持 UDP 67/68 与 DHCP OFFER 负载；捕获数为 0 或不足 10 时判定失败。
+- 本用例不验证 Snooping 丢弃，只建立“未使能时可正常转发”的正向基线。
 
 ### 4.3 判定标准
 
-- 正向用例：命令被接受，查询/显示结果与预期一致。
-- 负向用例：非法参数被设备拒绝，且不产生残留配置。
-- 用例结束后按第 5 章清理现场。
+- 设备未配置 DHCP Snooping，OFFER 从 PortA 正常转发到 PortB。
+- StreamPort.B 捕获数为 10/10。
+- 用例不产生设备配置，无残留。
 
 ## 5. 清理与恢复
 
-脚本在 `CleanConfig` / `safeExec` 中删除本用例创建的配置；如异常中断，按 4.1 中的命令逐条 `no` 删除。
+本用例不修改设备配置，无需清理命令。若环境异常中断，确认未残留 `ip dhcp snooping` 相关配置即可。
 
 ## 6. 备注
 
 - 本用例为自有功能点体系中的场景，不绑定外部清单编号。
+
+## 7. 执行结果
+
+| 项 | 内容 |
+| --- | --- |
+| 执行时间 / 执行人 | 2026-12-11 |
+| 结论 | `Pass` |
+| 实际观测 | 未使能 DHCP Snooping 时，10 个 DHCP OFFER 全部从 StreamPort.B 捕获。 |
+| 证据 | `/tmp/opencode/test-runs/dhcp-snooping-0010.log` |
+
+| 用例编号 | 结论 | 实际观测 | 证据 |
+| --- | --- | --- | --- |
+| `0010` | `Pass` | DHCP OFFER 10/10 转发 | `/tmp/opencode/test-runs/dhcp-snooping-0010.log` |

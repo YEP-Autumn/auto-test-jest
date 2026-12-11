@@ -145,9 +145,6 @@ test("设备支持通过VLAN子接口配置MPLS VPLS", async () => {
     1000 * 90,
   );
 
-  // 等待 VPLS 数据面 MAC 学习完成后再发流
-  testHelper.sleep(1000 * 5);
-
   testHelper.startCapture(StreamPort.B);
 
   testHelper.addPktSender({

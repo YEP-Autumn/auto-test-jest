@@ -127,17 +127,14 @@
 | 1 | 配置 | DUTA |
 | 2 | 配置 | DUTB |
 | 3 | 配置 | DUTC |
-| 4 | 固定等待 | — |
-| 5 | 等待就绪 | DUTA |
-| 6 | 等待就绪 | DUTC |
-| 7 | 固定等待 | — |
-| 8 | 等待就绪 | DUTA |
-| 9 | 等待就绪 | DUTA |
-| 10 | 固定等待 | — |
-| 11 | 抓包 / 停流 | StreamPort.B |
-| 12 | 流量发送 | StreamPort.A |
-| 13 | 流量校验 | StreamPort.B |
-| 14 | 清理 | DUTA |
+| 4 | 等待就绪 | DUTA |
+| 5 | 等待就绪 | DUTC |
+| 6 | 等待就绪 | DUTA |
+| 7 | 等待就绪 | DUTA |
+| 8 | 抓包 / 停流 | StreamPort.B |
+| 9 | 流量发送 | StreamPort.A |
+| 10 | 流量校验 | StreamPort.B |
+| 11 | 清理 | DUTA |
 | 15 | 清理 | DUTB |
 | 16 | 清理 | DUTC |
 
@@ -248,13 +245,10 @@ end
 
 **触发与等待**
 
-- 固定等待 45 秒；等待依据见脚本注释。
 - DUTA：轮询 `show ldp vpls`，回显应包含 `Up     ethernet`；超时 60 秒。
 - DUTC：轮询 `show ldp vpls`，回显应包含 `Up     ethernet`；超时 60 秒。
-- 固定等待 30 秒；等待依据见脚本注释。
 - DUTA：轮询 `show ldp session`，回显应匹配正则 `/11.11.2.2.*?OPERATIONAL/`；超时 45 秒。
 - DUTA：轮询 `show ldp session`，回显应匹配正则 `/11.11.4.4.*?OPERATIONAL/`；超时 45 秒。
-- 固定等待 5 秒；等待依据见脚本注释。
 - 在 `StreamPort.B` 启动抓包。
 - 从 `StreamPort.A` 发送报文，报文层包括 Ethernet、VLAN、IPv4，目的 MAC `2.2.2`，VLAN 2，目的 IP `2.3.4.5`，发送模式为 `STEP`，步数为 10。
 

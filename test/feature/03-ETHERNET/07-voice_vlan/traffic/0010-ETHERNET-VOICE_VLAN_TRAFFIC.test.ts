@@ -47,7 +47,6 @@ test("匹配默认 OUI 的 Voice VLAN 报文被转发并打上 Voice VLAN 与 Co
     "Voice VLAN ID: 100",
     1000 * 10,
   );
-  testHelper.sleep(2000);
 
   // 000f.e200.xxxx 属于系统默认语音 OUI
   const packet = new PacketBuilder()

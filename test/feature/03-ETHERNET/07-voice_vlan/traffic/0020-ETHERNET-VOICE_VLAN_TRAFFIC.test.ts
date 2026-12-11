@@ -80,7 +80,6 @@ test("安全模式下不匹配 OUI 的 Voice VLAN 报文被丢弃", async () => 
     "Voice VLAN ID: 100",
     1000 * 10,
   );
-  testHelper.sleep(2000);
 
   testHelper.startCapture(StreamPort.B);
   testHelper.addPktSender({

@@ -217,15 +217,12 @@ test("通过BGP EVPN 发布 分布式vxlan三层网关的ARP表项到VRF中", as
 
   testHelper.ExecConfigDutB(["clear bgp *"]);
 
-  testHelper.sleep(25000);
+  testHelper.ReadyCheckDutA("ping 192.168.10.1", " 0% packet loss", 60_000);
 
-  testHelper.ExecRetMatchDutA("ping 192.168.10.1", " 0% packet loss");
-
-  testHelper.sleep(1000 * 5);
-
-  testHelper.ExecRetMatchDutB(
+  testHelper.ReadyCheckDutB(
     "show ip arp vrf evpn",
     new RegExp(`192.168.10.100.*?${DeviceARouteMac}`),
+    30_000,
   );
 
   testHelper.ReadyCheckDutD(

@@ -134,13 +134,13 @@ test("BGP EVPN 将远端 VRF loopback 路由发布为 VXLAN 覆盖路由", async
 
   testHelper.ExecConfigDutB(["clear bgp *"]);
 
-  testHelper.sleep(25000);
-
-  testHelper.ExecRetMatchDutA("show ip route vrf v1", [
-    "10.1.1.2/32",
-    "overlay remote vxlan vtep",
-    "vni:1000",
-  ]);
+  testHelper.ReadyCheckDutA(
+    "show ip route vrf v1",
+    new RegExp(
+      "10\\.1\\.1\\.2/32[\\s\\S]*overlay remote vxlan vtep[\\s\\S]*vni:1000",
+    ),
+    60_000,
+  );
 
   testHelper.CleanConfigDutA([
     "configure terminal",

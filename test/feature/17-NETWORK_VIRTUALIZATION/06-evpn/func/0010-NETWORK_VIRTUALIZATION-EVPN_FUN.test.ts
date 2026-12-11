@@ -171,8 +171,6 @@ test("BGP EVPN 发布远端 VRF 路由且普通路由转发正常", async () => 
 
   testHelper.ExecConfigDutB(["clear bgp *"]);
 
-  testHelper.sleep(20000);
-
   // 首次 ping 可能因 ARP/路由收敛丢包，使用 ReadyCheck 重试。
   testHelper.ReadyCheckDutA("ping vrf pc2 11.1.1.1", " 0% packet loss", 60_000);
   testHelper.ExecRetMatchDutA("show ip route vrf v1", [

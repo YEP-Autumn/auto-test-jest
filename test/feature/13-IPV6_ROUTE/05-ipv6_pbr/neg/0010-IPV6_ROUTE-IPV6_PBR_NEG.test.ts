@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("IPv6 PBR 非法下一跳被拒绝", async () => {
@@ -21,7 +23,9 @@ test("IPv6 PBR 非法下一跳被拒绝", async () => {
     await dut.safeExec("exit");
     await dut.safeExec("no route-map bad_p6");
     await dut.safeExec("end");
-    return /Invalid input/.test(setOut) && /Invalid input/.test(output) === false;
+    return (
+      /Invalid input/.test(setOut) && /Invalid input/.test(output) === false
+    );
   });
 
   await testHelper.startTest();

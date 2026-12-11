@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("L2 协议 STP 支持 peer 动作并在状态中显示", async () => {

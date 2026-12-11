@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("policy-map type control-plane 动作", async () => {

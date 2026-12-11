@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("Smart-Link 组支持创建与状态查询", async () => {

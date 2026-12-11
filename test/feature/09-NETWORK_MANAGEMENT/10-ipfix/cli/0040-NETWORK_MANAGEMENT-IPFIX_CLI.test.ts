@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("IPFIX recorder 支持描述信息配置", async () => {

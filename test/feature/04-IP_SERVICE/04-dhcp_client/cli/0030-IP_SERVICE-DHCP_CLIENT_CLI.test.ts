@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("DHCP 客户端可获取地址配置并查询当前状态", async () => {
@@ -21,10 +23,10 @@ test("DHCP 客户端可获取地址配置并查询当前状态", async () => {
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    ["no switchport", "ip address dhcp"],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "no switchport",
+    "ip address dhcp",
+  ]);
   testHelper.ExecRetMatchDutA("show dhcp client", [
     `${Port.A} DHCP client information:`,
     "Current state:",

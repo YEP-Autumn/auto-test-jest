@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("配置 ERSPAN 隧道后 show interface tunnel0 显示 erspan 封装与源地址", async () => {

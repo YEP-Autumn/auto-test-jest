@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("VLAN 三层接口支持描述、MTU、ARP 定时器与 shutdown 恢复", async () => {
@@ -31,15 +33,12 @@ test("VLAN 三层接口支持描述、MTU、ARP 定时器与 shutdown 恢复", a
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    "show running-config interface vlan300",
-    [
-      "description VLAN_IF",
-      "mtu 1400",
-      "arp timeout 1200",
-      "arp retry-interval 2",
-    ],
-  );
+  testHelper.ExecRetMatchDutA("show running-config interface vlan300", [
+    "description VLAN_IF",
+    "mtu 1400",
+    "arp timeout 1200",
+    "arp retry-interval 2",
+  ]);
 
   testHelper.ExecRetMatchDutA("show interface vlan300", [
     "Description: VLAN_IF",

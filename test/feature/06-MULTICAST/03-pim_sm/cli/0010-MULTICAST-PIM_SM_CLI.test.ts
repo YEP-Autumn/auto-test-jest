@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("三层接口使能 PIM-SM 后接口状态与运行配置包含 sparse-mode", async () => {
@@ -23,10 +25,10 @@ test("三层接口使能 PIM-SM 后接口状态与运行配置包含 sparse-mode
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    ["ip pim sparse-mode", "ip address 11.1.1.1/24"],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "ip pim sparse-mode",
+    "ip address 11.1.1.1/24",
+  ]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

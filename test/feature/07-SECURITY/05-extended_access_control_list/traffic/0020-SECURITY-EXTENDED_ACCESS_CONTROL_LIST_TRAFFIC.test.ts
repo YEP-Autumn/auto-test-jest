@@ -1,4 +1,5 @@
 import {
+  GreaterThan,
   LinkConstraint,
   PacketBuilder,
   Port,
@@ -18,7 +19,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 /**
@@ -28,6 +31,27 @@ afterAll(async () => {
  *                          +--------+
  */
 test("扩展 ACL deny 规则命中后 IPv4 流量被丢弃", async () => {
+  const packet = new PacketBuilder()
+    .setEthernet({
+      dst: "00:00:00:00:00:01",
+      src: "00:00:00:00:00:02",
+      type: 0x0800,
+    })
+    .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" });
+
+  // 正向 baseline：ACL 生效前，同报文应可转发
+  testHelper.startCapture(StreamPort.B);
+  testHelper.addPktSender({
+    port: StreamPort.A,
+    packet,
+    transmit_param: { mode: TransmitMode.STEP, param: { step_count: 10 } },
+  });
+  testHelper.addPktChecker({
+    port: StreamPort.B,
+    packet,
+    expected_count: GreaterThan(0),
+  });
+
   testHelper.ExecConfigDutA([
     "configure terminal",
     "ip access-list tc_ext_deny extend",
@@ -37,10 +61,6 @@ test("扩展 ACL deny 规则命中后 IPv4 流量被丢弃", async () => {
     "access-group input tc_ext_deny",
     "end",
   ]);
-
-  const packet = new PacketBuilder()
-    .setEthernet({ dst: "00:00:00:00:00:01", src: "00:00:00:00:00:02", type: 0x0800 })
-    .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" });
 
   testHelper.startCapture(StreamPort.B);
   testHelper.addPktSender({

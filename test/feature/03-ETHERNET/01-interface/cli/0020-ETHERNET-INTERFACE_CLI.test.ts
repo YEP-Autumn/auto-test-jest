@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("三层接口配置描述与 MTU 后运行配置包含对应参数", async () => {
@@ -22,10 +24,10 @@ test("三层接口配置描述与 MTU 后运行配置包含对应参数", async 
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    ["description TC_UPLINK", "mtu 1400"],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "description TC_UPLINK",
+    "mtu 1400",
+  ]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

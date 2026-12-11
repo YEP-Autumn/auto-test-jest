@@ -9,15 +9,13 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("PTP priority1 边界 255 可配，256 被拒绝", async () => {
-  testHelper.ExecConfigDutA([
-    "configure terminal",
-    "ptp priority1 255",
-    "end",
-  ]);
+  testHelper.ExecConfigDutA(["configure terminal", "ptp priority1 255", "end"]);
 
   testHelper.ExecRetMatchDutA("show ptp", [
     "Priority1                   : 255",
@@ -30,11 +28,7 @@ test("PTP priority1 边界 255 可配，256 被拒绝", async () => {
     return /Invalid input/.test(output);
   });
 
-  testHelper.CleanConfigDutA([
-    "configure terminal",
-    "no ptp priority1",
-    "end",
-  ]);
+  testHelper.CleanConfigDutA(["configure terminal", "no ptp priority1", "end"]);
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

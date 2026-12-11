@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("PIM-DM 接口支持 DR 优先级参数配置", async () => {
@@ -24,10 +26,10 @@ test("PIM-DM 接口支持 DR 优先级参数配置", async () => {
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    ["ip pim dense-mode", "ip pim dr-priority 10"],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "ip pim dense-mode",
+    "ip pim dr-priority 10",
+  ]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

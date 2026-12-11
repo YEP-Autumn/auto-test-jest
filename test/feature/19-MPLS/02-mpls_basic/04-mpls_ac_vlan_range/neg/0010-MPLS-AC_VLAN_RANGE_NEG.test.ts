@@ -8,7 +8,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("一个接口只能配置一个mpls vlan range ac", async () => {

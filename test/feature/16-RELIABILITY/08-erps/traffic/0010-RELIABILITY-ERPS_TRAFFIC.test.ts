@@ -19,7 +19,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 /**
@@ -127,7 +129,10 @@ test("ERPS 主链路故障后保护端口放开并继续转发流量", async () 
   ]);
   testHelper.sleep(10000);
 
-  testHelper.ExecRetMatchDutA("show erps 1", `secondary interface name: ${Port.B}`);
+  testHelper.ExecRetMatchDutA(
+    "show erps 1",
+    `secondary interface name: ${Port.B}`,
+  );
 
   const packet = new PacketBuilder()
     .setEthernet({

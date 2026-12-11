@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("接口配置 L2 协议 STP 丢弃动作后 show l2protocol 显示 Discard", async () => {

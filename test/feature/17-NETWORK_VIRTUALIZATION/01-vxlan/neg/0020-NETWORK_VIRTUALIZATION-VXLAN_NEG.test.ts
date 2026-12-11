@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("非法 VXLAN 目的端口与远端 VTEP 地址被拒绝", async () => {
@@ -18,7 +20,9 @@ test("非法 VXLAN 目的端口与远端 VTEP 地址被拒绝", async () => {
     await dut.safeExec("overlay");
     const port0 = await dut.safeExec("vxlan udp-dest-port 0");
     const portHigh = await dut.safeExec("vxlan udp-dest-port 70000");
-    const vtep = await dut.safeExec("remote-vtep 50 ip-address 300.1.1.1 type vxlan");
+    const vtep = await dut.safeExec(
+      "remote-vtep 50 ip-address 300.1.1.1 type vxlan",
+    );
     await dut.safeExec("exit");
     await dut.safeExec("end");
     return (

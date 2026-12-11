@@ -18,7 +18,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 /**
@@ -49,10 +51,11 @@ test("端口收到报文后动态学习源 MAC 并可由 clear 清除", async ()
   });
   testHelper.sleep(1000);
 
-  testHelper.ExecRetMatchDutA(
-    "show mac address-table address 0011.2233.4455",
-    ["0011.2233.4455", new RegExp("dynamic", "i"), Port.A],
-  );
+  testHelper.ExecRetMatchDutA("show mac address-table address 0011.2233.4455", [
+    "0011.2233.4455",
+    new RegExp("dynamic", "i"),
+    Port.A,
+  ]);
 
   testHelper.ExecConfigDutA(["clear mac address-table dynamic"]);
   testHelper.sleep(1000);

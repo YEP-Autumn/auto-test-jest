@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("IGMP 接口支持静态组与接口组播组数量限制", async () => {
@@ -25,10 +27,10 @@ test("IGMP 接口支持静态组与接口组播组数量限制", async () => {
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    ["ip igmp static-group 239.1.1.1", "ip igmp limit 1000"],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "ip igmp static-group 239.1.1.1",
+    "ip igmp limit 1000",
+  ]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

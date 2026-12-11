@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("路由端口支持配置 IP 地址并本机可达", async () => {
@@ -27,10 +29,10 @@ test("路由端口支持配置 IP 地址并本机可达", async () => {
     1000 * 10,
   );
 
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    ["no switchport", "ip address 10.99.0.1/24"],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "no switchport",
+    "ip address 10.99.0.1/24",
+  ]);
   testHelper.ExecRetMatchDutA(
     `show interface ${Port.A}`,
     "Internet primary address:",

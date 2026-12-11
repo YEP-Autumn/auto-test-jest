@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("配置 Voice VLAN 安全模式与 OUI 后状态查询显示安全模式和厂商 OUI", async () => {

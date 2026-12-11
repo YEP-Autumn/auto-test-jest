@@ -174,11 +174,12 @@ profile 全集（`show stm prefer`）：`default`（基线）、`extended-buffer
 
 | 配置 | profile | suite | 用例数 |
 |---|---|---|---|
-| `jest.default-regression.config.cjs` | default | regression | 140 |
-| `jest.ipv6-regression.config.cjs` | ipv6 | regression | 140 |
-| `jest.mpls-regression.config.cjs` | mpls | regression | 203 |
+| `jest.default-regression.config.cjs` | default | regression | 998 |
+| `jest.ipv6-regression.config.cjs` | ipv6 | regression | 998 |
+| `jest.mpls-regression.config.cjs` | mpls | regression | 1108 |
 | `jest.default-stack.config.cjs` | default | stack | 34 |
-| `jest.default-example.config.cjs` | default | example | 2 |
+| `jest.default-example.config.cjs` | default | example | 3 |
+| `jest.default-bugfix.config.cjs` | default | bugfix | 27 |
 
 `regression` = `test/feature/**/*.test.ts`；非 `mpls` profile 通过 `exclude` 排除
 `test/feature/19-MPLS/**`。因此新增用例落在 `test/feature` 下即可自动进入对应

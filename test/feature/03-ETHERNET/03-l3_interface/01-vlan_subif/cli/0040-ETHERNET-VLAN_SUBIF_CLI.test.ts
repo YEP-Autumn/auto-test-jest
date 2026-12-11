@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("VLAN 子接口描述与 shutdown 状态可配置和恢复", async () => {
@@ -25,10 +27,10 @@ test("VLAN 子接口描述与 shutdown 状态可配置和恢复", async () => {
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}.100`,
-    ["description TC_SUBIF", "shutdown"],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}.100`, [
+    "description TC_SUBIF",
+    "shutdown",
+  ]);
 
   testHelper.ExecRetMatchDutA(
     `show interface ${Port.A}.100`,

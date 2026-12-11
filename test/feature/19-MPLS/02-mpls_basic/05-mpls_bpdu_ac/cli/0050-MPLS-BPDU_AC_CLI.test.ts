@@ -8,7 +8,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("测试vpws 在access接口配置bpdu-forward ac后无法再配置其他类型AC", async () => {

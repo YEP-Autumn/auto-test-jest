@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("配置 DHCP Relay 服务器组并在接口引用后可查询", async () => {
@@ -30,10 +32,10 @@ test("配置 DHCP Relay 服务器组并在接口引用后可查询", async () =>
     "4.4.4.1",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    ["dhcp-server 1", "ip address 5.5.5.2/24"],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "dhcp-server 1",
+    "ip address 5.5.5.2/24",
+  ]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

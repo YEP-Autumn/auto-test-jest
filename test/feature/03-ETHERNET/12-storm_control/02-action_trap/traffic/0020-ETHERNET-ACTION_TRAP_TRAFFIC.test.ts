@@ -18,7 +18,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 /**
@@ -28,7 +30,7 @@ afterAll(async () => {
  *                          +--------+
  *
  */
-test("接口配置 Sotrm Control trap action后，unicast level 限速恢复后将触发SNMP Storm Control Falling Trap", async () => {
+test("接口配置 Storm Control trap action后，unicast level 限速恢复后将触发SNMP Storm Control Falling Trap", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
     "snmp-server enable",
@@ -62,6 +64,8 @@ test("接口配置 Sotrm Control trap action后，unicast level 限速恢复后�
     `Interface current state: UP`,
   );
 
+  testHelper.startCapture(StreamPort.B);
+
   testHelper.addPktSender({
     port: StreamPort.A,
     packet: new PacketBuilder()
@@ -80,8 +84,6 @@ test("接口配置 Sotrm Control trap action后，unicast level 限速恢复后�
       },
     },
   });
-
-  testHelper.startCapture(StreamPort.B);
 
   testHelper.sleep(1000 * 5);
 

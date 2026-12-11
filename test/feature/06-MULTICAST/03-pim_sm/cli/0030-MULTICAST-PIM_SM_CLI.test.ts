@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("未使能组播路由时 PIM-SM 配置给出告警但仍可保存", async () => {
@@ -20,7 +22,9 @@ test("未使能组播路由时 PIM-SM 配置给出告警但仍可保存", async 
     await dut.safeExec("ip address 10.91.1.1/24");
     const output = await dut.safeExec("ip pim sparse-mode");
     await dut.safeExec("end");
-    return /can't take effect until IP multicast-routing is enabled/.test(output);
+    return /can't take effect until IP multicast-routing is enabled/.test(
+      output,
+    );
   });
 
   testHelper.ExecRetMatchDutA(

@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("接口使能 DHCP Client 后运行配置与客户端状态可查询", async () => {
@@ -26,10 +28,7 @@ test("接口使能 DHCP Client 后运行配置与客户端状态可查询", asyn
     "ip address dhcp",
   );
 
-  testHelper.ExecRetMatchDutA(
-    "show dhcp client",
-    "DHCP client information",
-  );
+  testHelper.ExecRetMatchDutA("show dhcp client", "DHCP client information");
 
   testHelper.CleanConfigDutA([
     "configure terminal",

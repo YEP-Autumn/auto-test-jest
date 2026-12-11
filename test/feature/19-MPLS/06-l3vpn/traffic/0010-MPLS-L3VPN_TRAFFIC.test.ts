@@ -31,7 +31,7 @@ afterAll(async () => {
  *                          +--------+                   +--------+
  *
  */
-test("测试MPLS L3VPN 收到未知邻居报文能触发arp", async () => {
+test("测试MPLS L3VPN VRF ping 连通性并触发未知邻居 ARP", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
     "ip vrf vpn1",
@@ -130,7 +130,15 @@ test("测试MPLS L3VPN 收到未知邻居报文能触发arp", async () => {
 
   testHelper.startCapture(StreamPort.B);
 
-  /** 验证ping连通性 */
+  /**
+   * 先用 DUTB 的 VRF 接口地址验证数据面连通性（0% 丢包），
+   * 再 ping 未知邻居 3.3.3.100 触发 ARP；后者没有主机应答，
+   * 不能用 0% 丢包判定，否则会把“ARP 触发成功”误判为失败。
+   */
+  testHelper.ExecRetMatchDutA(
+    "ping vrf vpn1 -a 2.2.2.2 3.3.3.3",
+    new RegExp("0(?:\\.0)?% packet loss"),
+  );
   testHelper.ExecConfigDutA(["ping vrf vpn1 -a 2.2.2.2 3.3.3.100"]);
 
   testHelper.addPktChecker({
@@ -141,14 +149,17 @@ test("测试MPLS L3VPN 收到未知邻居报文能触发arp", async () => {
 
   testHelper.CleanConfigDutA([
     "configure terminal",
-    "no ip vrf vpn1",
     `interface ${Port.A}`,
+    "no ip address",
     "disable-ldp",
     "switchport",
     "exit",
     `interface ${Port.D}`,
+    "no ip address",
+    "no ip vrf forwarding",
     "switchport",
     "exit",
+    "no ip vrf vpn1",
     "no interface loopback 0",
     "no router ospf",
     "no router bgp 1",
@@ -158,14 +169,17 @@ test("测试MPLS L3VPN 收到未知邻居报文能触发arp", async () => {
 
   testHelper.CleanConfigDutB([
     "configure terminal",
-    "no ip vrf vpn1",
     `interface ${Port.A}`,
+    "no ip address",
     "disable-ldp",
     "switchport",
     "exit",
     `interface ${Port.D}`,
+    "no ip address",
+    "no ip vrf forwarding",
     "switchport",
     "exit",
+    "no ip vrf vpn1",
     "no interface loopback 0",
     "no router ospf",
     "no router bgp 1",

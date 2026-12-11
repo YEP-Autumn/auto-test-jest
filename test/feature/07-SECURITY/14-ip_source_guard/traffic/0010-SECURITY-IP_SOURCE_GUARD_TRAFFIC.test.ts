@@ -1,4 +1,5 @@
 import {
+  GreaterThan,
   LinkConstraint,
   PacketBuilder,
   Port,
@@ -18,7 +19,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 /**
@@ -28,6 +31,27 @@ afterAll(async () => {
  *                          +--------+
  */
 test("IP Source Guard 丢弃源 MAC 与静态绑定不匹配的报文", async () => {
+  const spoofed = new PacketBuilder()
+    .setEthernet({
+      dst: "0011.2233.4466",
+      src: "0011.2233.9999",
+      type: 0x0800,
+    })
+    .setIPv4({ src: "10.0.0.2", dst: "2.2.2.2" });
+
+  // 正向 baseline：IP Source Guard 生效前，同报文应可转发
+  testHelper.startCapture(StreamPort.B);
+  testHelper.addPktSender({
+    port: StreamPort.A,
+    packet: spoofed,
+    transmit_param: { mode: TransmitMode.STEP, param: { step_count: 10 } },
+  });
+  testHelper.addPktChecker({
+    port: StreamPort.B,
+    packet: spoofed,
+    expected_count: GreaterThan(0),
+  });
+
   testHelper.ExecConfigDutA([
     "configure terminal",
     `interface ${Port.A}`,
@@ -36,14 +60,6 @@ test("IP Source Guard 丢弃源 MAC 与静态绑定不匹配的报文", async ()
     `ip source binding mac 0011.2233.4455 vlan 1 ip 10.0.0.2 interface ${Port.A}`,
     "end",
   ]);
-
-  const spoofed = new PacketBuilder()
-    .setEthernet({
-      dst: "0011.2233.4466",
-      src: "0011.2233.9999",
-      type: 0x0800,
-    })
-    .setIPv4({ src: "10.0.0.2", dst: "2.2.2.2" });
 
   testHelper.startCapture(StreamPort.B);
   testHelper.addPktSender({

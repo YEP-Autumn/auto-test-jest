@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("CFM MEP interval 4 生效并随 trunk 模式保留", async () => {
@@ -25,10 +27,10 @@ test("CFM MEP interval 4 生效并随 trunk 模式保留", async () => {
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    ["switchport mode trunk", "ethernet cfm mep up mpid 3 domain md3 vlan 1 interval 4"],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "switchport mode trunk",
+    "ethernet cfm mep up mpid 3 domain md3 vlan 1 interval 4",
+  ]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

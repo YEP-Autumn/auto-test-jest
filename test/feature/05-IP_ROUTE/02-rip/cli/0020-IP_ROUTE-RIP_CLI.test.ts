@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("RIP 支持版本、默认 Metric 与定时器参数配置", async () => {
@@ -23,7 +25,10 @@ test("RIP 支持版本、默认 Metric 与定时器参数配置", async () => {
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA("show running-config | include rip", "router rip");
+  testHelper.ExecRetMatchDutA(
+    "show running-config | include rip",
+    "router rip",
+  );
   testHelper.ExecRetMatchDutA("show ip protocols", [
     "Sending updates every 10 seconds",
     "Timeout after 60 seconds",
@@ -32,11 +37,7 @@ test("RIP 支持版本、默认 Metric 与定时器参数配置", async () => {
     "send version 2, receive version 2",
   ]);
 
-  testHelper.CleanConfigDutA([
-    "configure terminal",
-    "no router rip",
-    "end",
-  ]);
+  testHelper.CleanConfigDutA(["configure terminal", "no router rip", "end"]);
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

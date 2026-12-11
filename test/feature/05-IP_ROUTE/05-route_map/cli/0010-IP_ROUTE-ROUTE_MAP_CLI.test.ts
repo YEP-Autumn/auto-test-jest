@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("配置 route-map 的 match 与 set 后 show route-map 显示对应规则", async () => {
@@ -28,11 +30,7 @@ test("配置 route-map 的 match 与 set 后 show route-map 显示对应规则",
     "tag 2",
   ]);
 
-  testHelper.CleanConfigDutA([
-    "configure terminal",
-    "no route-map rm",
-    "end",
-  ]);
+  testHelper.CleanConfigDutA(["configure terminal", "no route-map rm", "end"]);
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

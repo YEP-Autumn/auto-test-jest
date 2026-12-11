@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("路由端口支持描述、MTU 与 ARP 定时器配置", async () => {
@@ -25,20 +27,18 @@ test("路由端口支持描述、MTU 与 ARP 定时器配置", async () => {
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    [
-      "description ROUTED_PORT",
-      "mtu 1400",
-      "arp timeout 1200",
-      "arp retry-interval 2",
-    ],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "description ROUTED_PORT",
+    "mtu 1400",
+    "arp timeout 1200",
+    "arp retry-interval 2",
+  ]);
 
-  testHelper.ExecRetMatchDutA(
-    `show interface ${Port.A}`,
-    ["Description: ROUTED_PORT", "ARP timeout 00:20:00", "ARP retry interval 2s"],
-  );
+  testHelper.ExecRetMatchDutA(`show interface ${Port.A}`, [
+    "Description: ROUTED_PORT",
+    "ARP timeout 00:20:00",
+    "ARP retry interval 2s",
+  ]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

@@ -19,7 +19,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 /**
@@ -70,7 +72,11 @@ test("VLAN 三层接口支持跨 VLAN 路由转发并统计报文", async () => 
   testHelper.addPktSender({
     port: StreamPort.A,
     packet: new PacketBuilder()
-      .setEthernet({ dst: DeviceARouteMac, src: "00:00:00:11:22:33", type: 0x0800 })
+      .setEthernet({
+        dst: DeviceARouteMac,
+        src: "00:00:00:11:22:33",
+        type: 0x0800,
+      })
       .setIPv4({ src: "1.2.3.4", dst: "2.2.2.2" }),
     transmit_param: { mode: TransmitMode.STEP, param: { step_count: 10 } },
   });

@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("接口配置 MACSec 与 MKA 参数后运行配置包含对应条目", async () => {
@@ -23,10 +25,10 @@ test("接口配置 MACSec 与 MKA 参数后运行配置包含对应条目", asyn
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    ["macsec desire", "mka enable"],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "macsec desire",
+    "mka enable",
+  ]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

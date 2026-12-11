@@ -18,22 +18,40 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 /** 构造 DHCPv6 ADVERTISE 报文负载 */
 function dhcpv6AdvertisePayload(): Buffer {
   const p = Buffer.alloc(24, 0);
   p[0] = 2; // ADVERTISE
-  p[1] = 0x12; p[2] = 0x34; p[3] = 0x56; // transaction id
+  p[1] = 0x12;
+  p[2] = 0x34;
+  p[3] = 0x56; // transaction id
   // option 1: client identifier, len 6
-  p[4] = 0x00; p[5] = 0x01; p[6] = 0x00; p[7] = 0x06;
-  p[8] = 0x00; p[9] = 0x03; p[10] = 0x00; p[11] = 0x01;
-  p[12] = 0x00; p[13] = 0x11;
+  p[4] = 0x00;
+  p[5] = 0x01;
+  p[6] = 0x00;
+  p[7] = 0x06;
+  p[8] = 0x00;
+  p[9] = 0x03;
+  p[10] = 0x00;
+  p[11] = 0x01;
+  p[12] = 0x00;
+  p[13] = 0x11;
   // option 2: server identifier, len 6
-  p[14] = 0x00; p[15] = 0x02; p[16] = 0x00; p[17] = 0x06;
-  p[18] = 0x00; p[19] = 0x03; p[20] = 0x00; p[21] = 0x01;
-  p[22] = 0x00; p[23] = 0x22;
+  p[14] = 0x00;
+  p[15] = 0x02;
+  p[16] = 0x00;
+  p[17] = 0x06;
+  p[18] = 0x00;
+  p[19] = 0x03;
+  p[20] = 0x00;
+  p[21] = 0x01;
+  p[22] = 0x00;
+  p[23] = 0x22;
   return p;
 }
 
@@ -64,7 +82,6 @@ test("DHCPv6 Snooping 在非信任端口丢弃 DHCPv6 ADVERTISE", async () => {
     "dhcpv6 snooping vlan 2",
     "end",
   ]);
-
 
   const advertise = new PacketBuilder()
     .setEthernet({

@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("超长 VLAN 名称被设备拒绝", async () => {
@@ -23,7 +25,9 @@ test("超长 VLAN 名称被设备拒绝", async () => {
     await dut.safeExec("no vlan 104");
     await dut.safeExec("exit");
     await dut.safeExec("end");
-    return /Invalid input|too long|Invalid name|length should not exceed/.test(output);
+    return /Invalid input|too long|Invalid name|length should not exceed/.test(
+      output,
+    );
   });
 
   await testHelper.startTest();

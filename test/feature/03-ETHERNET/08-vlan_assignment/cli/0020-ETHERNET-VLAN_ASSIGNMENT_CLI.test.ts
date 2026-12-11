@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("VLAN 分类组支持多条规则并在接口应用 default-action drop", async () => {
@@ -28,10 +30,10 @@ test("VLAN 分类组支持多条规则并在接口应用 default-action drop", a
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    ["vlan classifier activate 1 based ip", "vlan classifier default-action drop"],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "vlan classifier activate 1 based ip",
+    "vlan classifier default-action drop",
+  ]);
 
   testHelper.ExecRetMatchDutA("show running-config | include vlan classifier", [
     "vlan classifier rule 1 ip 10.1.1.1 vlan 100",

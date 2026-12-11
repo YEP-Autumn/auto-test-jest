@@ -92,6 +92,20 @@ export class CleanConfig implements Actuator {
       try {
         await this.conn.exec(this.config[i]);
       } catch (error) {
+        const message = String(error);
+        /**
+         * 清理阶段对“本来就没有配置”的 `no ...` 做容错：
+         * 设备返回 not configured / not found 时说明目标状态已满足，
+         * 不应把整条用例判失败；其它错误仍然失败，避免掩盖真实残留。
+         */
+        if (
+          /not configured|not found|does not exist|no such|不存在|未配置|未找到/i.test(
+            message,
+          )
+        ) {
+          console.warn(`[CleanConfig] 忽略“目标未配置”错误：${this.config[i]}`);
+          continue;
+        }
         console.error(error);
         result = false;
       }
@@ -299,6 +313,12 @@ export class PacketChecker implements Actuator {
         return actual < expected.count;
       case CompareType.E_EqualTo:
         return actual === expected.count;
+      case CompareType.E_Between:
+        return (
+          expected.min !== undefined &&
+          actual >= expected.min &&
+          actual <= expected.count
+        );
       default:
         return false;
     }
@@ -417,6 +437,7 @@ export class PacketChecker implements Actuator {
 
   async start(session: TrafficSession): Promise<boolean> {
     let result;
+    const captureStarted = session.wasCaptureStarted(this.param.port);
 
     try {
       await session.stopCapture(this.param.port);
@@ -428,6 +449,18 @@ export class PacketChecker implements Actuator {
 
     if (!result || !Array.isArray(result)) {
       console.error("❌ No packets captured, result: ", result);
+      return false;
+    }
+
+    /**
+     * 未调用 startCapture 时 readCapture 可能返回空数组；此时 expected_count=0
+     * 会因 matchCount=0 而“通过”，无法区分“报文被丢弃”和“根本没抓包”。
+     * 这里显式判失败，避免发送/端口/抓包异常被误判为通过。
+     */
+    if (result.length === 0 && !captureStarted) {
+      console.error(
+        "❌ Capture was not started for this port; expected_count=0 cannot prove packets were dropped.",
+      );
       return false;
     }
 
@@ -461,9 +494,11 @@ export class PacketChecker implements Actuator {
     const expectedCountStr =
       typeof this.param.expected_count === "number"
         ? `${this.param.expected_count}`
-        : `${CompareType[this.param.expected_count.type].replace("E_", "")} ${
-            this.param.expected_count.count
-          }`;
+        : this.param.expected_count.type === CompareType.E_Between
+          ? `Between ${this.param.expected_count.min} and ${this.param.expected_count.count}`
+          : `${CompareType[this.param.expected_count.type].replace("E_", "")} ${
+              this.param.expected_count.count
+            }`;
 
     if (this.checkCount(matchCount, this.param.expected_count)) {
       console.log(
@@ -606,11 +641,14 @@ enum CompareType {
   E_GreaterThan,
   E_LessThan,
   E_EqualTo,
+  E_Between,
 }
 
 interface NumberCompare {
   type: CompareType;
   count: number;
+  /** 仅 E_Between 使用：闭区间下界。 */
+  min?: number;
 }
 
 export function GreaterThan(cnt: number): NumberCompare {
@@ -623,6 +661,16 @@ export function LessThan(cnt: number): NumberCompare {
 
 export function EqualTo(cnt: number): NumberCompare {
   return { type: CompareType.E_EqualTo, count: cnt };
+}
+
+/** 闭区间断言：min <= actual <= max。用于“转发量应在 4xxx～5xxx”这类判据。 */
+export function Between(min: number, max: number): NumberCompare {
+  if (min > max) {
+    throw new Error(
+      `Between(min, max) 需要 min <= max，实际为 ${min} > ${max}`,
+    );
+  }
+  return { type: CompareType.E_Between, count: max, min };
 }
 
 export interface PacketCheckParam {

@@ -192,6 +192,7 @@ export class TestHelper {
 
   async startTest() {
     this.runner.reset();
+    this.trafficResource.resetCaptureState();
 
     // 只连接本用例真正引用到的设备；失败时直接抛出带设备信息的错误。
     await this.dutPool.connectMarked();

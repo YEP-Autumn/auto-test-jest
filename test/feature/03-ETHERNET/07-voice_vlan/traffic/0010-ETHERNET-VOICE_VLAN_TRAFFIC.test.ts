@@ -18,7 +18,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("匹配默认 OUI 的 Voice VLAN 报文被转发并打上 Voice VLAN 与 CoS", async () => {
@@ -40,7 +42,11 @@ test("匹配默认 OUI 的 Voice VLAN 报文被转发并打上 Voice VLAN 与 Co
     "end",
   ]);
 
-  testHelper.ReadyCheckDutA("show voice vlan state", "Voice VLAN ID: 100", 1000 * 10);
+  testHelper.ReadyCheckDutA(
+    "show voice vlan state",
+    "Voice VLAN ID: 100",
+    1000 * 10,
+  );
   testHelper.sleep(2000);
 
   // 000f.e200.xxxx 属于系统默认语音 OUI

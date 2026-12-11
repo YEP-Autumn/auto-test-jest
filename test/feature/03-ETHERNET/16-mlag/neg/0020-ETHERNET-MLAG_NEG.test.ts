@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("MLAG 非法 peer-address 与 peer-link 被拒绝", async () => {
@@ -22,7 +24,10 @@ test("MLAG 非法 peer-address 与 peer-link 被拒绝", async () => {
     await dut.safeExec("configure terminal");
     await dut.safeExec("no mlag configuration");
     await dut.safeExec("end");
-    return /Invalid input/.test(badAddr) && /Invalid input|not exist|Invalid/.test(badLink);
+    return (
+      /Invalid input/.test(badAddr) &&
+      /Invalid input|not exist|Invalid/.test(badLink)
+    );
   });
 
   await testHelper.startTest();

@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("端口组成员可添加与删除", async () => {
@@ -40,7 +42,10 @@ test("端口组成员可添加与删除", async () => {
     `member interface ${Port.B}`,
     true,
   );
-  testHelper.ExecRetMatchDutA("show running-config", `member interface ${Port.A}`);
+  testHelper.ExecRetMatchDutA(
+    "show running-config",
+    `member interface ${Port.A}`,
+  );
 
   testHelper.CleanConfigDutA([
     "configure terminal",

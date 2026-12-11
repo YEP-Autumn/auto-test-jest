@@ -18,7 +18,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 /**
@@ -47,14 +49,22 @@ test("同一 VLAN 内未知单播可在两个 access 端口间转发", async () 
   testHelper.addPktSender({
     port: StreamPort.A,
     packet: new PacketBuilder()
-      .setEthernet({ dst: "00:00:00:00:00:01", src: "00:00:00:00:00:02", type: 0x0800 })
+      .setEthernet({
+        dst: "00:00:00:00:00:01",
+        src: "00:00:00:00:00:02",
+        type: 0x0800,
+      })
       .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
     transmit_param: { mode: TransmitMode.STEP, param: { step_count: 10 } },
   });
   testHelper.addPktChecker({
     port: StreamPort.B,
     packet: new PacketBuilder()
-      .setEthernet({ dst: "00:00:00:00:00:01", src: "00:00:00:00:00:02", type: 0x0800 })
+      .setEthernet({
+        dst: "00:00:00:00:00:01",
+        src: "00:00:00:00:00:02",
+        type: 0x0800,
+      })
       .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
     expected_count: 10,
   });

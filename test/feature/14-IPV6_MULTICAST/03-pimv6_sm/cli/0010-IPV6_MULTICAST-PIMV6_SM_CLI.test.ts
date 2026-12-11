@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("三层接口使能 PIMv6-SM 并配置 RP 后运行配置包含对应命令", async () => {
@@ -26,10 +28,10 @@ test("三层接口使能 PIMv6-SM 并配置 RP 后运行配置包含对应命令
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    ["ipv6 pim sparse-mode", "ipv6 address 2001:1::1/64"],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "ipv6 pim sparse-mode",
+    "ipv6 address 2001:1::1/64",
+  ]);
 
   testHelper.ExecRetMatchDutA(
     "show running-config | include ipv6 pim",

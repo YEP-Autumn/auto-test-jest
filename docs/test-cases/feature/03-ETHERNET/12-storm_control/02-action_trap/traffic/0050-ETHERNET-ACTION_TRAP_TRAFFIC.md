@@ -1,4 +1,4 @@
-# 接口配置 Sotrm Control trap action后，broadcast level 到达限速将触发SNMP Storm Control Rising Trap
+# 接口配置 Storm Control trap action后，broadcast level 到达限速将触发SNMP Storm Control Rising Trap
 
 > 本文依据 `docs/spec/test-case-template.md` 编写，覆盖本脚本的测试用例；文档中的子用例与脚本中的 `test()` 一一对应。
 > 本脚本的测试用例共用公共拓扑、预置条件与判定口径；各子用例仅描述配置、触发、观测与清理差异。
@@ -7,12 +7,12 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0050 | 接口配置 Sotrm Control trap action后，broadcast level 到达限速将触发SNMP Storm Control Rising Trap | `0050-ETHERNET-ACTION_TRAP_TRAFFIC.test.ts` | P1 / 功能 | |
+| 0050 | 接口配置 Storm Control trap action后，broadcast level 到达限速将触发SNMP Storm Control Rising Trap | `0050-ETHERNET-ACTION_TRAP_TRAFFIC.test.ts` | P1 / 功能 | |
 
 ## 1. 基本信息（用例）
 
 - 用例编号：`0050`
-- 用例标题：接口配置 Sotrm Control trap action后，broadcast level 到达限速将触发SNMP Storm Control Rising Trap
+- 用例标题：接口配置 Storm Control trap action后，broadcast level 到达限速将触发SNMP Storm Control Rising Trap
 - 所属特性 / 分组：`03-ETHERNET` / `风暴控制配置` / `trap 动作`
 - 级别 / 类型：P1 / 功能
 - 执行方式：手工 / 自动化脚本
@@ -94,7 +94,7 @@
 > 命令中的 `<PortA>` 至 `<PortD>` 为逻辑端口名，执行前替换为实际接口名。
 > 观测面说明见 `test-case-template.md` 附录 A；判定标准与常用定时器见附录 B。
 
-### 4.5 用例 0050：接口配置 Sotrm Control trap action后，broadcast level 到达限速将触发SNMP Storm Control Rising Trap
+### 4.5 用例 0050：接口配置 Storm Control trap action后，broadcast level 到达限速将触发SNMP Storm Control Rising Trap
 
 - 级别 / 类型：P1 / 功能
 - 预估耗时：约 3 分钟

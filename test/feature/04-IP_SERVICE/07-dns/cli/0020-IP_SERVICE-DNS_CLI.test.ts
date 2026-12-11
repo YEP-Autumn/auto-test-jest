@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("DNS 支持配置多个服务器和多个静态主机并逐条删除", async () => {
@@ -23,10 +25,7 @@ test("DNS 支持配置多个服务器和多个静态主机并逐条删除", asyn
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA("show dns server", [
-    "8.8.8.8",
-    "9.9.9.9",
-  ]);
+  testHelper.ExecRetMatchDutA("show dns server", ["8.8.8.8", "9.9.9.9"]);
   testHelper.ExecRetMatchDutA("show ip host", [
     "tc1.example.com",
     "192.0.2.1",

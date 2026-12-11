@@ -8,7 +8,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("stacking VLAN AC 支持单 VLAN 与 flex-vlan-range-group 两种配置并在运行配置中回显", async () => {

@@ -18,7 +18,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 /**
@@ -85,6 +87,9 @@ test("开启storm control action shutdown时，如果接口已经处于风暴控
     `interface ${Port.A}`,
     "no storm-control unicast",
     "no storm-control action",
+    // 清除 errdisable 状态：仅删除 storm-control 不会自动恢复接口
+    "shutdown",
+    "no shutdown",
     "end",
   ]);
 

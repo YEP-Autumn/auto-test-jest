@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("PBR 支持 ACL 匹配与下一跳策略应用", async () => {
@@ -29,10 +31,10 @@ test("PBR 支持 ACL 匹配与下一跳策略应用", async () => {
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    ["no switchport", "ip policy route-map pbr"],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "no switchport",
+    "ip policy route-map pbr",
+  ]);
   testHelper.ExecRetMatchDutA("show ip policy route-map", [
     "Route-map",
     "pbr",

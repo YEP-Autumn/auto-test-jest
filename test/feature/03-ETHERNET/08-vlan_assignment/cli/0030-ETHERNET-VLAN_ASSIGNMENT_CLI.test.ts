@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("基于 MAC 的 VLAN 分类规则可创建并应用到端口", async () => {
@@ -29,14 +31,11 @@ test("基于 MAC 的 VLAN 分类规则可创建并应用到端口", async () => 
     "show vlan classifier rule 3",
     "vlan classifier rule 3 mac 0011.2233.4455 vlan 100",
   );
-  testHelper.ExecRetMatchDutA(
-    "show running-config | include vlan classifier",
-    [
-      "vlan classifier rule 3 mac 0011.2233.4455 vlan 100",
-      "vlan classifier group 2 add rule 3",
-      "vlan classifier activate 2 based mac",
-    ],
-  );
+  testHelper.ExecRetMatchDutA("show running-config | include vlan classifier", [
+    "vlan classifier rule 3 mac 0011.2233.4455 vlan 100",
+    "vlan classifier group 2 add rule 3",
+    "vlan classifier activate 2 based mac",
+  ]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

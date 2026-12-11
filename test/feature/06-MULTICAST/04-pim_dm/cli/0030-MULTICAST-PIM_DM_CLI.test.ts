@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("PIM-DM 支持 dense-mode 配置", async () => {
@@ -23,10 +25,10 @@ test("PIM-DM 支持 dense-mode 配置", async () => {
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    ["no switchport", "ip pim dense-mode"],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "no switchport",
+    "ip pim dense-mode",
+  ]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

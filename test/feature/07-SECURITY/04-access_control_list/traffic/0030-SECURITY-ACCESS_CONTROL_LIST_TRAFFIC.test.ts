@@ -18,7 +18,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 /**
@@ -39,7 +41,11 @@ test("ACL permit 规则命中后 IPv4 流量正常转发", async () => {
   ]);
 
   const packet = new PacketBuilder()
-    .setEthernet({ dst: "00:00:00:00:00:01", src: "00:00:00:00:00:02", type: 0x0800 })
+    .setEthernet({
+      dst: "00:00:00:00:00:01",
+      src: "00:00:00:00:00:02",
+      type: 0x0800,
+    })
     .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" });
 
   testHelper.startCapture(StreamPort.B);

@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("三层接口 enable-ldp 可下发并在运行配置中显示，未启动 LDP 进程时状态为 not running", async () => {

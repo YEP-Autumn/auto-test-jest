@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("clear ip mroute * 可清空组播路由统计", async () => {
@@ -18,9 +20,7 @@ test("clear ip mroute * 可清空组播路由统计", async () => {
     return !/Invalid|error/i.test(output);
   }, true);
 
-  testHelper.ExecRetMatchDutA("show ip mroute count", [
-    "Total 0 routes",
-  ]);
+  testHelper.ExecRetMatchDutA("show ip mroute count", ["Total 0 routes"]);
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

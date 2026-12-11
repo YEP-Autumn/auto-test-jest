@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("Storm-Control pps 边界 0 与 trap action 配置可查询", async () => {
@@ -21,10 +23,10 @@ test("Storm-Control pps 边界 0 与 trap action 配置可查询", async () => {
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    ["storm-control broadcast pps 0", "storm-control action trap"],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "storm-control broadcast pps 0",
+    "storm-control action trap",
+  ]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

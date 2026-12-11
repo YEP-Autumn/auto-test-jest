@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("端口镜像支持源端口与目的端口配置", async () => {
@@ -20,13 +22,10 @@ test("端口镜像支持源端口与目的端口配置", async () => {
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    "show running-config | include monitor session",
-    [
-      `monitor session 1 source interface ${Port.A} both`,
-      `monitor session 1 destination interface ${Port.B}`,
-    ],
-  );
+  testHelper.ExecRetMatchDutA("show running-config | include monitor session", [
+    `monitor session 1 source interface ${Port.A} both`,
+    `monitor session 1 destination interface ${Port.B}`,
+  ]);
   testHelper.ExecRetMatchDutA("show monitor", [
     new RegExp("Session\\s+1"),
     `${Port.A}`,

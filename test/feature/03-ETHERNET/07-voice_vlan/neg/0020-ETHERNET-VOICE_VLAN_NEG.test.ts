@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("非法 Voice OUI 与第二个 Voice VLAN 被拒绝", async () => {
@@ -28,7 +30,9 @@ test("非法 Voice OUI 与第二个 Voice VLAN 被拒绝", async () => {
     await dut.safeExec("no vlan 100");
     await dut.safeExec("exit");
     await dut.safeExec("end");
-    return /Invalid MAC address/.test(badOui) && /Only one voice VLAN/.test(second);
+    return (
+      /Invalid MAC address/.test(badOui) && /Only one voice VLAN/.test(second)
+    );
   });
 
   await testHelper.startTest();

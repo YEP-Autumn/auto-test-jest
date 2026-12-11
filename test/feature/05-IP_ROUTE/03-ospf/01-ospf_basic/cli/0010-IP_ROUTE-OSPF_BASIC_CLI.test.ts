@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("三层接口配置 OSPF 开销与网络类型后运行配置包含对应命令", async () => {
@@ -23,10 +25,10 @@ test("三层接口配置 OSPF 开销与网络类型后运行配置包含对应�
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    ["ip ospf cost 10", "ip ospf network point-to-point"],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "ip ospf cost 10",
+    "ip ospf network point-to-point",
+  ]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

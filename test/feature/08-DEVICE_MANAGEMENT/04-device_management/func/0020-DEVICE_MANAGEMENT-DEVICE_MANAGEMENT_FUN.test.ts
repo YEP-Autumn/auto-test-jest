@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("设备管理支持配置温度门限并反映到环境查询", async () => {
@@ -29,11 +31,7 @@ test("设备管理支持配置温度门限并反映到环境查询", async () =>
     "90",
   ]);
 
-  testHelper.CleanConfigDutA([
-    "configure terminal",
-    "no temperature",
-    "end",
-  ]);
+  testHelper.CleanConfigDutA(["configure terminal", "no temperature", "end"]);
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

@@ -11,7 +11,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 /**
@@ -58,9 +60,7 @@ test("两台设备通过 IS-IS 学习对端 Loopback 路由", async () => {
     1000 * 120,
   );
 
-  testHelper.ExecRetMatchDutA("show ip route 10.10.10.1/32", [
-    "10.10.10.1/32",
-  ]);
+  testHelper.ExecRetMatchDutA("show ip route 10.10.10.1/32", ["10.10.10.1/32"]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

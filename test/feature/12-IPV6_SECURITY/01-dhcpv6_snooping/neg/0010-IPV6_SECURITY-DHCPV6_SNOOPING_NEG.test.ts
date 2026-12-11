@@ -9,15 +9,13 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("DHCPv6 Snooping 统计计数可查询并可清零", async () => {
-  testHelper.ExecConfigDutA([
-    "configure terminal",
-    "dhcpv6 snooping",
-    "end",
-  ]);
+  testHelper.ExecConfigDutA(["configure terminal", "dhcpv6 snooping", "end"]);
 
   testHelper.ExecRetMatchDutA("show dhcpv6 snooping statistics", [
     "DHCPv6 snooping statistics:",

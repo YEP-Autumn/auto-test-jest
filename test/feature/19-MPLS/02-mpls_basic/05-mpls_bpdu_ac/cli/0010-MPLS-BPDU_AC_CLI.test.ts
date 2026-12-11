@@ -8,7 +8,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("测试vpls在access接口相同vpls的ethernet ac 和 bpdu-forward ac可以同时使用", async () => {

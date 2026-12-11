@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("PFC 死锁检测状态与统计命令可查询", async () => {
@@ -18,9 +20,10 @@ test("PFC 死锁检测状态与统计命令可查询", async () => {
     "Packet dispose:",
     "Interface            Cos-value       Detect-time     Recover-time",
   ]);
-  testHelper.ExecRetMatchDutA("show priority-flow-control deadlock statistics", [
-    "Interface            Cos-value       Count",
-  ]);
+  testHelper.ExecRetMatchDutA(
+    "show priority-flow-control deadlock statistics",
+    ["Interface            Cos-value       Count"],
+  );
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("同一前缀可配置多条等价静态路由", async () => {
@@ -20,13 +22,10 @@ test("同一前缀可配置多条等价静态路由", async () => {
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    "show running-config | include ip route",
-    [
-      "ip route 10.96.0.0/24 10.10.10.2",
-      "ip route 10.96.0.0/24 10.10.10.3",
-    ],
-  );
+  testHelper.ExecRetMatchDutA("show running-config | include ip route", [
+    "ip route 10.96.0.0/24 10.10.10.2",
+    "ip route 10.96.0.0/24 10.10.10.3",
+  ]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

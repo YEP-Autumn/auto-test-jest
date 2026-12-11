@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("IP Source Guard 非法 MAC 与非法 IP 绑定被拒绝", async () => {
@@ -23,8 +25,9 @@ test("IP Source Guard 非法 MAC 与非法 IP 绑定被拒绝", async () => {
     );
     await dut.safeExec("end");
     return (
-      /Unable to translate MAC address|Invalid MAC address|Invalid input/.test(badMac) &&
-      /Invalid input/.test(badIp)
+      /Unable to translate MAC address|Invalid MAC address|Invalid input/.test(
+        badMac,
+      ) && /Invalid input/.test(badIp)
     );
   });
 

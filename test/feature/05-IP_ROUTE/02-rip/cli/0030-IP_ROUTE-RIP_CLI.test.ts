@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("RIP 支持版本、网络、被动接口与定时器配置", async () => {
@@ -32,11 +34,7 @@ test("RIP 支持版本、网络、被动接口与定时器配置", async () => {
     "timers basic 10 30 60",
   ]);
 
-  testHelper.CleanConfigDutA([
-    "configure terminal",
-    "no router rip",
-    "end",
-  ]);
+  testHelper.CleanConfigDutA(["configure terminal", "no router rip", "end"]);
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

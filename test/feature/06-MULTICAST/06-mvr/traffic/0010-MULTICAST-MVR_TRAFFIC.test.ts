@@ -18,7 +18,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("MVR 将源 VLAN 组播流量复制到接收 VLAN 的静态组成员端口", async () => {
@@ -57,11 +59,7 @@ test("MVR 将源 VLAN 组播流量复制到接收 VLAN 的静态组成员端口"
     "end",
   ]);
 
-  testHelper.ReadyCheckDutA(
-    "show mvr",
-    "MVR Running: TRUE",
-    1000 * 20,
-  );
+  testHelper.ReadyCheckDutA("show mvr", "MVR Running: TRUE", 1000 * 20);
   testHelper.sleep(2000);
 
   const packet = new PacketBuilder()

@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("sFlow 端口采样率配置在 show sflow 中显示", async () => {
@@ -22,10 +24,7 @@ test("sFlow 端口采样率配置在 show sflow 中显示", async () => {
     return true;
   });
 
-  testHelper.ExecRetMatchDutA("show sflow", [
-    `${Port.A}`,
-    "2048",
-  ]);
+  testHelper.ExecRetMatchDutA("show sflow", [`${Port.A}`, "2048"]);
 
   testHelper.ExecCustomDutA(async (dut: DutHandle) => {
     await dut.safeExec("configure terminal");

@@ -1,4 +1,5 @@
 import {
+  GreaterThan,
   LinkConstraint,
   PacketBuilder,
   Port,
@@ -18,7 +19,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 /**
@@ -47,12 +50,6 @@ test("跨设备路径上 ACL 命中的 UDP 流量被丢弃", async () => {
     "switchport mode access",
     "switchport access vlan 10",
     "exit",
-    "ip access-list multi_acl",
-    "10 deny udp any any dst-port eq 2000",
-    "20 permit any any any",
-    "exit",
-    `interface ${Port.D}`,
-    "access-group input multi_acl",
     "end",
   ]);
 
@@ -82,6 +79,30 @@ test("跨设备路径上 ACL 命中的 UDP 流量被丢弃", async () => {
     })
     .setIPv4({ src: "10.1.0.1", dst: "10.2.0.1", proto: 17 })
     .setUDP({ sport: 1000, dport: 2000 });
+
+  // 正向 baseline：ACL 生效前，UDP 流量应可跨设备转发
+  testHelper.startCapture(StreamPort.B);
+  testHelper.addPktSender({
+    port: StreamPort.A,
+    packet: denied,
+    transmit_param: { mode: TransmitMode.STEP, param: { step_count: 10 } },
+  });
+  testHelper.addPktChecker({
+    port: StreamPort.B,
+    packet: denied,
+    expected_count: GreaterThan(0),
+  });
+
+  testHelper.ExecConfigDutA([
+    "configure terminal",
+    "ip access-list multi_acl",
+    "10 deny udp any any dst-port eq 2000",
+    "20 permit any any any",
+    "exit",
+    `interface ${Port.D}`,
+    "access-group input multi_acl",
+    "end",
+  ]);
 
   testHelper.startCapture(StreamPort.B);
   testHelper.addPktSender({

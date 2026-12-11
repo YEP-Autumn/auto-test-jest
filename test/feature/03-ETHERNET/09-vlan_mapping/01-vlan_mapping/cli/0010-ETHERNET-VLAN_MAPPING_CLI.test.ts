@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 /**
@@ -48,14 +50,11 @@ test("支持配置单层 raw-vlan 映射并在映射表中显示", async () => {
     "show vlan mapping table applied-interface",
     new RegExp(`vm\\s+${Port.A}\\s+VLAN Translation`),
   );
-  testHelper.ExecRetMatchDutA(
-    `show interface switchport interface ${Port.A}`,
-    [
-      new RegExp("Switchport mode\\s*:\\s*trunk"),
-      new RegExp("VLAN traslation\\s*:\\s*enable"),
-      new RegExp("VLAN mapping table\\s*:\\s*vm"),
-    ],
-  );
+  testHelper.ExecRetMatchDutA(`show interface switchport interface ${Port.A}`, [
+    new RegExp("Switchport mode\\s*:\\s*trunk"),
+    new RegExp("VLAN traslation\\s*:\\s*enable"),
+    new RegExp("VLAN mapping table\\s*:\\s*vm"),
+  ]);
   testHelper.ExecRetMatchDutA("show running-config", [
     "raw-vlan 10 evc 1",
     "dot1q mapped-vlan 200",

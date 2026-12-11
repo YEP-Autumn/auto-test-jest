@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 /**
@@ -37,11 +39,15 @@ test("含 log 的 ACL 规则可配置并能在 show running-config 显示", asyn
 
   await testHelper.startTest();
 
+  /**
+   * 不能因为 log 表项已满就直接 return：那会让本用例零断言通过，
+   * 无法区分“功能正常”和“设备被历史泄漏污染”。这里显式判失败，
+   * 并给出可执行的恢复建议；清理泄漏后本用例应重新通过。
+   */
   if (full) {
-    console.warn(
-      "[ACL-LOG] 设备 log 表项已耗尽（历史泄漏），跳过功能断言；整机重启后可复测。",
+    throw new Error(
+      "[ACL-LOG] 设备 log 表项已耗尽（历史泄漏），本用例无法验证 ACL log 配置；请重启设备或清理泄漏后复测。",
     );
-    return;
   }
   expect(run).toContain("10 permit tcp any any log");
 });
@@ -49,11 +55,11 @@ test("含 log 的 ACL 规则可配置并能在 show running-config 显示", asyn
 /**
  * 泄漏用例：反复「创建含 log 规则的 ACL -> 删除」，若资源正常释放则不会耗尽。
  *
- * 当前固件删除 ACL 后不释放 log 表项（上限 128），故用 test.failing 固化该缺陷：
- * 泄漏存在时断言失败 -> jest 记为通过；固件修复后断言通过 -> jest 报失败，
- * 届时把它改成普通 test("...") 即可。
+ * Blocked：当前固件删除 ACL 后不释放 log 表项（上限 128），运行本用例会污染
+ * 同一设备的 log 表，导致后续功能用例进入 full 分支。需要独立 DUT 才能执行，
+ * 因此先 skip；修复固件或提供独立设备后改为普通 test。
  */
-test.failing(
+test.skip(
   "反复创建并删除含 log 规则的 ACL 不应耗尽 log 表项（当前固件会泄漏）",
   async () => {
     let capacity = 0;

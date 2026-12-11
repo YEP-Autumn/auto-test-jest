@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("接口使能 UDLD 并配置消息间隔后运行配置与状态查询正确", async () => {
@@ -29,10 +31,7 @@ test("接口使能 UDLD 并配置消息间隔后运行配置与状态查询正�
     "udld port",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    `show udld ${Port.A}`,
-    new RegExp(Port.A),
-  );
+  testHelper.ExecRetMatchDutA(`show udld ${Port.A}`, new RegExp(Port.A));
 
   testHelper.CleanConfigDutA([
     "configure terminal",

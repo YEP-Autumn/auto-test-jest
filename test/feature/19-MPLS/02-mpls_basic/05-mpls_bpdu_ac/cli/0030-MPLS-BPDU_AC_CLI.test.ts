@@ -8,7 +8,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("测试vpls 在trunk接口下 vlan ac 和 bpdu-forward ac不能同时使用", async () => {

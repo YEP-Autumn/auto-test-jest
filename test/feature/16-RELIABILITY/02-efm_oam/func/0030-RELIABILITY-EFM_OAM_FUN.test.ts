@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("EFM OAM 支持 min-rate、timeout 与 remote-loopback", async () => {
@@ -28,10 +30,10 @@ test("EFM OAM 支持 min-rate、timeout 与 remote-loopback", async () => {
     "Mode:                                  active",
     "Link timeout:                          10 seconds",
   ]);
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    ["ethernet oam min-rate 10", "ethernet oam remote-loopback supported"],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "ethernet oam min-rate 10",
+    "ethernet oam remote-loopback supported",
+  ]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("使能 DHCP Snooping 并指定 VLAN 后可查询运行配置", async () => {
@@ -23,10 +25,10 @@ test("使能 DHCP Snooping 并指定 VLAN 后可查询运行配置", async () =>
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    "show running-config | include dhcp snooping",
-    ["dhcp snooping", "dhcp snooping vlan 2"],
-  );
+  testHelper.ExecRetMatchDutA("show running-config | include dhcp snooping", [
+    "dhcp snooping",
+    "dhcp snooping vlan 2",
+  ]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

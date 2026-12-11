@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("创建 IPFIX recorder/sampler/exporter/monitor 后 show ipfix 可查询对象", async () => {

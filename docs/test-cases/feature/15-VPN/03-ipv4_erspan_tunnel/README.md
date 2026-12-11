@@ -2,15 +2,17 @@
 
 - 脚本目录：`test/feature/15-VPN/03-ipv4_erspan_tunnel/`
 - 用例文档目录：`docs/test-cases/feature/15-VPN/03-ipv4_erspan_tunnel/`
-- 脚本数量：1
-- 用例文档数量：1
+- 脚本数量：8
+- 用例文档数量：8
 - 上级索引：[README.md](../README.md)
 
 ## 子目录索引
 
 | 子目录 | 目录索引 | 脚本数量 | 用例文档数量 |
 | --- | --- | --- | --- |
+| `cli/` | — | 5 | 5 |
 | `func/` | [`func/README.md`](func/README.md) | 1 | 1 |
+| `neg/` | — | 2 | 2 |
 
 ## 脚本
 

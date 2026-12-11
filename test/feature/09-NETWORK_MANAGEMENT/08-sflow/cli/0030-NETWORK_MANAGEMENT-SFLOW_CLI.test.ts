@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("sFlow 支持 agent、collector 与 counter interval 配置", async () => {
@@ -30,11 +32,7 @@ test("sFlow 支持 agent、collector 与 counter interval 配置", async () => {
     "Port: 6343",
   ]);
 
-  testHelper.CleanConfigDutA([
-    "configure terminal",
-    "no sflow enable",
-    "end",
-  ]);
+  testHelper.CleanConfigDutA(["configure terminal", "no sflow enable", "end"]);
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

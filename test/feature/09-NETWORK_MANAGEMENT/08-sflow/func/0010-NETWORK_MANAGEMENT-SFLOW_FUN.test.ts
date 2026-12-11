@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("sFlow 支持 IPv6 agent 地址配置", async () => {
@@ -24,11 +26,7 @@ test("sFlow 支持 IPv6 agent 地址配置", async () => {
     "Agent IPv6 address            : 2001:db8::1",
   ]);
 
-  testHelper.CleanConfigDutA([
-    "configure terminal",
-    "no sflow enable",
-    "end",
-  ]);
+  testHelper.CleanConfigDutA(["configure terminal", "no sflow enable", "end"]);
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

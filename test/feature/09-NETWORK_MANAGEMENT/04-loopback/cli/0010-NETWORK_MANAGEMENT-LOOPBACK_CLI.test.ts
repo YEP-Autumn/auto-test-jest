@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("创建 Loopback 接口并配置地址后接口 UP 且本机地址可达", async () => {
@@ -27,10 +29,7 @@ test("创建 Loopback 接口并配置地址后接口 UP 且本机地址可达", 
     1000 * 10,
   );
 
-  testHelper.ExecRetMatchDutA(
-    "show interface loopback99",
-    "10.99.99.99/32",
-  );
+  testHelper.ExecRetMatchDutA("show interface loopback99", "10.99.99.99/32");
 
   testHelper.ExecRetMatchDutA("ping 10.99.99.99", " 0% packet loss");
 

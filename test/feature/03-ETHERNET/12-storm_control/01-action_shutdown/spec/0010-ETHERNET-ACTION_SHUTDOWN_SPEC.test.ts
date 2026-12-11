@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("Storm-Control level 0 与 pps 0 边界可配置", async () => {
@@ -22,10 +24,10 @@ test("Storm-Control level 0 与 pps 0 边界可配置", async () => {
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    ["storm-control broadcast pps 0", "storm-control action shutdown"],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "storm-control broadcast pps 0",
+    "storm-control action shutdown",
+  ]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

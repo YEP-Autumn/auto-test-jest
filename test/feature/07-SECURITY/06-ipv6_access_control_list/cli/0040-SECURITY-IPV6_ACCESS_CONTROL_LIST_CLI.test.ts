@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("IPv6 ACL 支持按序号删除规则", async () => {
@@ -41,7 +43,10 @@ test("IPv6 ACL 支持按序号删除规则", async () => {
     "deny any 2001:db8::/48 any",
     true,
   );
-  testHelper.ExecRetMatchDutA("show access-list ipv6 v6a", "20 permit any any any");
+  testHelper.ExecRetMatchDutA(
+    "show access-list ipv6 v6a",
+    "20 permit any any any",
+  );
 
   testHelper.CleanConfigDutA([
     "configure terminal",

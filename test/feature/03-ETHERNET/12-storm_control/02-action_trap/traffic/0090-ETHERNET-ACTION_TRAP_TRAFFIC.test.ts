@@ -18,7 +18,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 /**
@@ -28,7 +30,7 @@ afterAll(async () => {
  *                          +--------+
  *
  */
-test("接口配置 Sotrm Control trap action后，multicast pps到达限速将触发SNMP Storm Control Rising Trap", async () => {
+test("接口配置 Storm Control trap action后，multicast pps到达限速将触发SNMP Storm Control Rising Trap", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
     "snmp-server enable",

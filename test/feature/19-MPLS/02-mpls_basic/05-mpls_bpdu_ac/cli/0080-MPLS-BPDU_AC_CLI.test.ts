@@ -8,7 +8,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("测试在trunk接口下 vpls vlan bundling ac和vpws vlan ac 和 vpws bpdu-forward ac可以同时配置", async () => {

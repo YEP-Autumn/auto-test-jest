@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("Trunk 端口 native VLAN 作为 PVID 显示为 untagged 成员", async () => {
@@ -25,10 +27,10 @@ test("Trunk 端口 native VLAN 作为 PVID 显示为 untagged 成员", async () 
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    ["switchport mode trunk", "switchport trunk native vlan 102"],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "switchport mode trunk",
+    "switchport trunk native vlan 102",
+  ]);
   testHelper.ExecRetMatchDutA(
     "show vlan brief",
     new RegExp(`102\\s+VLAN0102\\s+ACTIVE.*?${Port.A}\\(u\\)`, "s"),

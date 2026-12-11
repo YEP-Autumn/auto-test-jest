@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("IS-IS 支持 NET 与 level-1 类型配置", async () => {
@@ -28,11 +30,7 @@ test("IS-IS 支持 NET 与 level-1 类型配置", async () => {
     "net 49.0001.0000.0000.0001.00",
   ]);
 
-  testHelper.CleanConfigDutA([
-    "configure terminal",
-    "no router isis 1",
-    "end",
-  ]);
+  testHelper.CleanConfigDutA(["configure terminal", "no router isis 1", "end"]);
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

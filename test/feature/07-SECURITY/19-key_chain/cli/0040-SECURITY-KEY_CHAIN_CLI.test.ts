@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("Key Chain 支持 key 0 与 accept/send lifetime", async () => {
@@ -32,11 +34,7 @@ test("Key Chain 支持 key 0 与 accept/send lifetime", async () => {
     "send-lifetime <00:00:01 Jan 01 2026> - <infinite>",
   ]);
 
-  testHelper.CleanConfigDutA([
-    "configure terminal",
-    "no key chain kc",
-    "end",
-  ]);
+  testHelper.CleanConfigDutA(["configure terminal", "no key chain kc", "end"]);
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

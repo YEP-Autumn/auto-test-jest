@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("配置私有 VLAN 主 VLAN 与主机端口后运行配置包含对应条目", async () => {
@@ -24,10 +26,10 @@ test("配置私有 VLAN 主 VLAN 与主机端口后运行配置包含对应条�
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    ["switchport mode private-vlan host", "switchport private-vlan 10 isolate"],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "switchport mode private-vlan host",
+    "switchport private-vlan 10 isolate",
+  ]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

@@ -9,16 +9,16 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("SNMP engineID 长度边界校验", async () => {
   testHelper.ExecCustomDutA(async (dut: DutHandle) => {
     await dut.safeExec("configure terminal");
     const short = await dut.safeExec("snmp-server engineID 123");
-    await dut.safeExec(
-      "snmp-server engineID 800000000102030405060708090A",
-    );
+    await dut.safeExec("snmp-server engineID 800000000102030405060708090A");
     await dut.safeExec("end");
     return /Invalid EngineID length/.test(short);
   });

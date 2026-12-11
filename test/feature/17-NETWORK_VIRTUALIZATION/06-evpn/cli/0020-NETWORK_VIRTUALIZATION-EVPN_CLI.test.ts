@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("EVPN VXLAN VNI 映射支持 10000 并显示", async () => {
@@ -25,10 +27,10 @@ test("EVPN VXLAN VNI 映射支持 10000 并显示", async () => {
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    "show running-config | include vlan 60",
-    ["vlan 60 overlay enable", "vlan 60 vni 10000"],
-  );
+  testHelper.ExecRetMatchDutA("show running-config | include vlan 60", [
+    "vlan 60 overlay enable",
+    "vlan 60 vni 10000",
+  ]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("Port-Block 支持广播、已知单播与已知组播分别阻塞", async () => {
@@ -22,14 +24,11 @@ test("Port-Block 支持广播、已知单播与已知组播分别阻塞", async 
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    [
-      "port-block known-unicast",
-      "port-block known-multicast",
-      "port-block broadcast",
-    ],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "port-block known-unicast",
+    "port-block known-multicast",
+    "port-block broadcast",
+  ]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

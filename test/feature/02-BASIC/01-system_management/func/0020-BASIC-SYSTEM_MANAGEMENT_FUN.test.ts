@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("MOTD banner 支持覆盖配置且旧内容不残留", async () => {
@@ -33,11 +35,7 @@ test("MOTD banner 支持覆盖配置且旧内容不残留", async () => {
   ]);
   testHelper.ExecRetMatchDutA("show running-config", "Old banner text", true);
 
-  testHelper.CleanConfigDutA([
-    "configure terminal",
-    "no banner motd",
-    "end",
-  ]);
+  testHelper.CleanConfigDutA(["configure terminal", "no banner motd", "end"]);
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

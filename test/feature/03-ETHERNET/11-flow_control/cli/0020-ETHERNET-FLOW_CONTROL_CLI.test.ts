@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("PFC 支持端口使能与优先级 3 的队列级流控", async () => {
@@ -25,10 +27,10 @@ test("PFC 支持端口使能与优先级 3 的队列级流控", async () => {
     `${Port.A}`,
     new RegExp(`${Port.A}\\s+on\\s+on\\s+3\\s+3`),
   ]);
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    ["priority-flow-control mode on", "priority-flow-control enable priority 3"],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "priority-flow-control mode on",
+    "priority-flow-control enable priority 3",
+  ]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

@@ -1,4 +1,5 @@
 import {
+  GreaterThan,
   LinkConstraint,
   PacketBuilder,
   Port,
@@ -18,7 +19,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 /**
@@ -28,13 +31,6 @@ afterAll(async () => {
  *                          +--------+
  */
 test("port-block broadcast 在出端口阻塞广播报文", async () => {
-  testHelper.ExecConfigDutA([
-    "configure terminal",
-    `interface ${Port.B}`,
-    "port-block broadcast",
-    "end",
-  ]);
-
   const broadcast = new PacketBuilder()
     .setEthernet({
       dst: "ff:ff:ff:ff:ff:ff",
@@ -42,6 +38,26 @@ test("port-block broadcast 在出端口阻塞广播报文", async () => {
       type: 0x0800,
     })
     .setIPv4({ src: "10.0.0.1", dst: "255.255.255.255" });
+
+  // 正向 baseline：port-block 生效前，广播报文应可转发
+  testHelper.startCapture(StreamPort.B);
+  testHelper.addPktSender({
+    port: StreamPort.A,
+    packet: broadcast,
+    transmit_param: { mode: TransmitMode.STEP, param: { step_count: 10 } },
+  });
+  testHelper.addPktChecker({
+    port: StreamPort.B,
+    packet: broadcast,
+    expected_count: GreaterThan(0),
+  });
+
+  testHelper.ExecConfigDutA([
+    "configure terminal",
+    `interface ${Port.B}`,
+    "port-block broadcast",
+    "end",
+  ]);
 
   testHelper.startCapture(StreamPort.B);
   testHelper.addPktSender({

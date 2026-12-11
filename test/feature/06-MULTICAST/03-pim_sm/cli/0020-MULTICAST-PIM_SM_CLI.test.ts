@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("PIM-SM 支持 sparse-mode、hello 间隔、DR 优先级与 RP 配置", async () => {

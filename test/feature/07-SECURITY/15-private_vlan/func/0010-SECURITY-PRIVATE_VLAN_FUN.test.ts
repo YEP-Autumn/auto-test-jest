@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("私有 VLAN community 主机端口与辅助 VLAN 关联", async () => {
@@ -25,18 +27,15 @@ test("私有 VLAN community 主机端口与辅助 VLAN 关联", async () => {
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    ["switchport mode private-vlan host", "switchport private-vlan 100 community-vlan 200"],
-  );
-  testHelper.ExecRetMatchDutA(
-    `show private-vlan interface ${Port.A}`,
-    [
-      "Private vlan mode: community",
-      "Primary vlan id  : 100",
-      "Secondary vlan id: 200",
-    ],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "switchport mode private-vlan host",
+    "switchport private-vlan 100 community-vlan 200",
+  ]);
+  testHelper.ExecRetMatchDutA(`show private-vlan interface ${Port.A}`, [
+    "Private vlan mode: community",
+    "Primary vlan id  : 100",
+    "Secondary vlan id: 200",
+  ]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

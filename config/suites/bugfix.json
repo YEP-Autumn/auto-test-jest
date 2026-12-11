@@ -1,0 +1,6 @@
+{
+  "suite": "bugfix",
+  "description": "缺陷回归：test/misc/bugfix 下的缺陷用例",
+  "include": ["test/misc/bugfix/**/*.test.ts"],
+  "exclude": []
+}

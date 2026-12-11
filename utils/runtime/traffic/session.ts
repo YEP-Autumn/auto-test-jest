@@ -28,6 +28,8 @@ import { resolvedPortKey } from "../../domain/traffic/resolved-port";
 export class TrafficSession {
   private readonly queues = new Map<string, Promise<unknown>>();
   private readonly reserved = new Map<string, ResolvedPort>();
+  /** 本次 run 中真正调用过 startCapture 的端口；用于识别“未抓包就断言 0 包”的假通过。 */
+  private readonly captureStarted = new Set<string>();
 
   constructor(
     private readonly resolver: StreamPortResolver,
@@ -88,7 +90,18 @@ export class TrafficSession {
     return this.serialize(resolved, async () => {
       const backend = await this.registry.get(resolved.endpoint.provider);
       await backend.startCapture(resolved.endpoint);
+      this.captureStarted.add(resolvedPortKey(resolved));
     });
+  }
+
+  /** 本端口在当前 run 中是否真正启动过抓包。 */
+  wasCaptureStarted(port: StreamPort): boolean {
+    return this.captureStarted.has(resolvedPortKey(this.resolve(port)));
+  }
+
+  /** 每个 test 开始前清空抓包启动标记，避免跨用例复用导致旧状态放行。 */
+  resetCaptureState(): void {
+    this.captureStarted.clear();
   }
 
   stopCapture(port: StreamPort): Promise<void> {
@@ -152,6 +165,7 @@ export class TrafficSession {
     }
     this.reserved.clear();
     this.queues.clear();
+    this.captureStarted.clear();
     try {
       await this.registry.close();
     } catch (err) {

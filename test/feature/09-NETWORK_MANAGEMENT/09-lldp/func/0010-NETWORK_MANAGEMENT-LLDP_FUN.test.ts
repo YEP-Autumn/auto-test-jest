@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("LLDP 支持接口 txrx 使能并显示全局状态", async () => {
@@ -25,11 +27,7 @@ test("LLDP 支持接口 txrx 使能并显示全局状态", async () => {
     "LLDP function global enabled : YES",
   ]);
 
-  testHelper.CleanConfigDutA([
-    "configure terminal",
-    "lldp disable",
-    "end",
-  ]);
+  testHelper.CleanConfigDutA(["configure terminal", "lldp disable", "end"]);
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("协议分类规则只能加入 Group 31", async () => {
@@ -30,13 +32,10 @@ test("协议分类规则只能加入 Group 31", async () => {
     return /only can be added to Group 31/.test(rejected);
   });
 
-  testHelper.ExecRetMatchDutA(
-    "show running-config | include vlan classifier",
-    [
-      "vlan classifier rule 4 protocol arp vlan 100",
-      "vlan classifier group 31 add rule 4",
-    ],
-  );
+  testHelper.ExecRetMatchDutA("show running-config | include vlan classifier", [
+    "vlan classifier rule 4 protocol arp vlan 100",
+    "vlan classifier group 31 add rule 4",
+  ]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

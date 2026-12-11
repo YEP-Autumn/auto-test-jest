@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("配置 VLAN 名称与 Trunk 允许列表后显示对应 VLAN 和端口标记", async () => {
@@ -25,10 +27,10 @@ test("配置 VLAN 名称与 Trunk 允许列表后显示对应 VLAN 和端口标�
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    ["switchport mode trunk", "switchport trunk allowed vlan add 100"],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "switchport mode trunk",
+    "switchport trunk allowed vlan add 100",
+  ]);
 
   testHelper.ExecRetMatchDutA(
     "show vlan brief",

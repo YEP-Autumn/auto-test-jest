@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("Route-Map 支持同一名称下 permit 与 deny 多个序列", async () => {
@@ -29,11 +31,7 @@ test("Route-Map 支持同一名称下 permit 与 deny 多个序列", async () =>
     "route-map tc2, deny, sequence 20",
   ]);
 
-  testHelper.CleanConfigDutA([
-    "configure terminal",
-    "no route-map tc2",
-    "end",
-  ]);
+  testHelper.CleanConfigDutA(["configure terminal", "no route-map tc2", "end"]);
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

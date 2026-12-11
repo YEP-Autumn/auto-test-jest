@@ -1,4 +1,5 @@
 import {
+  GreaterThan,
   LinkConstraint,
   PacketBuilder,
   Port,
@@ -18,7 +19,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 /**
@@ -28,6 +31,27 @@ afterAll(async () => {
  *                          +--------+
  */
 test("同一端口隔离组内的两个端口不能互相转发流量", async () => {
+  const packet = new PacketBuilder()
+    .setEthernet({
+      dst: "00:00:00:00:00:01",
+      src: "00:00:00:00:00:02",
+      type: 0x0800,
+    })
+    .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" });
+
+  // 正向 baseline：先证明同一拓扑、同一报文可以转发，再验证策略丢弃
+  testHelper.startCapture(StreamPort.B);
+  testHelper.addPktSender({
+    port: StreamPort.A,
+    packet,
+    transmit_param: { mode: TransmitMode.STEP, param: { step_count: 10 } },
+  });
+  testHelper.addPktChecker({
+    port: StreamPort.B,
+    packet,
+    expected_count: GreaterThan(0),
+  });
+
   testHelper.ExecConfigDutA([
     "configure terminal",
     "port-isolate mode l2",
@@ -38,10 +62,6 @@ test("同一端口隔离组内的两个端口不能互相转发流量", async ()
     "port-isolate group 1",
     "end",
   ]);
-
-  const packet = new PacketBuilder()
-    .setEthernet({ dst: "00:00:00:00:00:01", src: "00:00:00:00:00:02", type: 0x0800 })
-    .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" });
 
   testHelper.startCapture(StreamPort.B);
   testHelper.addPktSender({

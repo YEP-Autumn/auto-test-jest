@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("接口使能 EFM OAM 并设置主动模式后运行配置与发现信息正确", async () => {
@@ -21,10 +23,10 @@ test("接口使能 EFM OAM 并设置主动模式后运行配置与发现信息�
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    ["ethernet oam enable", "ethernet oam mode active"],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "ethernet oam enable",
+    "ethernet oam mode active",
+  ]);
 
   testHelper.ExecRetMatchDutA(
     `show ethernet oam discovery interface ${Port.A}`,

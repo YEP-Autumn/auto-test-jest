@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("MACsec 支持 desire 模式与 MKA PSK 配置", async () => {
@@ -23,10 +25,11 @@ test("MACsec 支持 desire 模式与 MKA PSK 配置", async () => {
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    ["macsec desire", "mka priority 1", "mka enable"],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "macsec desire",
+    "mka priority 1",
+    "mka enable",
+  ]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

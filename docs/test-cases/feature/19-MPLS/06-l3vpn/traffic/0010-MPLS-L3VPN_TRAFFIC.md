@@ -1,4 +1,4 @@
-# 测试MPLS L3VPN 收到未知邻居报文能触发arp
+# 测试MPLS L3VPN VRF ping 连通性并触发未知邻居 ARP
 
 > 本文依据 `docs/spec/test-case-template.md` 编写，覆盖本脚本的测试用例；文档中的子用例与脚本中的 `test()` 一一对应。
 > 本脚本的测试用例共用公共拓扑、预置条件与判定口径；各子用例仅描述配置、触发、观测与清理差异。
@@ -7,12 +7,12 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0120 | 测试MPLS L3VPN 收到未知邻居报文能触发arp | `0010-MPLS-L3VPN_TRAFFIC.test.ts` | P1 / 功能 | |
+| 0010 | 测试MPLS L3VPN VRF ping 连通性并触发未知邻居 ARP | `0010-MPLS-L3VPN_TRAFFIC.test.ts` | P1 / 功能 | |
 
 ## 1. 基本信息（用例）
 
-- 用例编号：`0120`
-- 用例标题：测试MPLS L3VPN 收到未知邻居报文能触发arp
+- 用例编号：`0010`
+- 用例标题：测试MPLS L3VPN VRF ping 连通性并触发未知邻居 ARP
 - 所属特性 / 分组：`19-MPLS` / `MPLS配置` / `MPLS 基础`
 - 级别 / 类型：P1 / 功能
 - 执行方式：手工 / 自动化脚本
@@ -96,7 +96,12 @@
 > 命令中的 `<PortA>` 至 `<PortD>` 为逻辑端口名，执行前替换为实际接口名。
 > 观测面说明见 `test-case-template.md` 附录 A；判定标准与常用定时器见附录 B。
 
-### 4.12 用例 0120：测试MPLS L3VPN 收到未知邻居报文能触发arp
+### 4.12 用例 0010：测试MPLS L3VPN VRF ping 连通性并触发未知邻居 ARP
+
+> 判定说明：先 ping DUTB 的 VRF 接口地址 `3.3.3.3`，要求 `0% packet loss` 证明 VRF 数据面可达；
+> 再 ping 未知邻居 `3.3.3.100` 触发 ARP，并抓包校验 ARP 请求。后者没有主机应答，
+> 不能用 `0% packet loss` 判定，否则会把“ARP 触发成功”误判为失败。
+> 清理顺序：先 `no ip vrf forwarding` 解除接口 VRF 绑定，再 `no ip vrf vpn1` 删除 VRF。
 
 - 级别 / 类型：P1 / 功能
 - 预估耗时：约 3 分钟

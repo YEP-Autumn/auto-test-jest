@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 /**
@@ -94,7 +96,9 @@ test("OSPF LFA tie-break 命令在支持时可按类型和 index 配置，不支
         `fast-reroute per-prefix tie-break ${entry.type} index ${entry.index}`,
       );
       if (daemonDown(out)) {
-        return logFailure(`${entry.type} index ${entry.index} 触发守护进程异常`);
+        return logFailure(
+          `${entry.type} index ${entry.index} 触发守护进程异常`,
+        );
       }
       const running = await tieBreakConfig();
       if (!hasLine(running, entry.keyword, entry.index)) {
@@ -176,11 +180,7 @@ test("OSPF LFA tie-break 命令在支持时可按类型和 index 配置，不支
     return boundaryOk && !running.includes("tie-break");
   });
 
-  testHelper.CleanConfigDutA([
-    "configure terminal",
-    "no router ospf",
-    "exit",
-  ]);
+  testHelper.CleanConfigDutA(["configure terminal", "no router ospf", "exit"]);
 
   await testHelper.startTest();
 

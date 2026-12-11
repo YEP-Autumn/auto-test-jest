@@ -1,4 +1,5 @@
 import {
+  GreaterThan,
   LinkConstraint,
   PacketBuilder,
   Port,
@@ -18,7 +19,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 /**
@@ -41,7 +44,6 @@ test("ARP Inspection 在非信任端口丢弃未绑定 ARP 请求", async () => 
     "switchport mode access",
     "switchport access vlan 2",
     "exit",
-    "ip arp inspection vlan 2",
     "end",
   ]);
 
@@ -58,6 +60,25 @@ test("ARP Inspection 在非信任端口丢弃未绑定 ARP 请求", async () => 
       hwdst: "0000.0000.0000",
       pdst: "10.0.0.1",
     });
+
+  // 正向 baseline：ARP Inspection 生效前，同 VLAN 内 ARP 应可转发
+  testHelper.startCapture(StreamPort.B);
+  testHelper.addPktSender({
+    port: StreamPort.A,
+    packet: arp,
+    transmit_param: { mode: TransmitMode.STEP, param: { step_count: 10 } },
+  });
+  testHelper.addPktChecker({
+    port: StreamPort.B,
+    packet: arp,
+    expected_count: GreaterThan(0),
+  });
+
+  testHelper.ExecConfigDutA([
+    "configure terminal",
+    "ip arp inspection vlan 2",
+    "end",
+  ]);
 
   testHelper.startCapture(StreamPort.B);
   testHelper.addPktSender({

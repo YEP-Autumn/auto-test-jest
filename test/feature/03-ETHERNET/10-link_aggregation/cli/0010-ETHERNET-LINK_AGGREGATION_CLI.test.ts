@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("LACP 系统优先级可配置并在系统 ID 中生效", async () => {
@@ -19,7 +21,10 @@ test("LACP 系统优先级可配置并在系统 ID 中生效", async () => {
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA("show lacp sys-id", new RegExp("System ID: 100,"));
+  testHelper.ExecRetMatchDutA(
+    "show lacp sys-id",
+    new RegExp("System ID: 100,"),
+  );
   testHelper.ExecRetMatchDutA(
     "show running-config | include lacp",
     "lacp system-priority 100",

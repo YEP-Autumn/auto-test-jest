@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("NDP 支持 RA 间隔、DAD 次数与可达时间配置", async () => {
@@ -25,14 +27,11 @@ test("NDP 支持 RA 间隔、DAD 次数与可达时间配置", async () => {
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    [
-      "ipv6 nd dad attempts 2",
-      "ipv6 nd ra interval 30",
-      "ipv6 nd reachable-time 30000",
-    ],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "ipv6 nd dad attempts 2",
+    "ipv6 nd ra interval 30",
+    "ipv6 nd reachable-time 30000",
+  ]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

@@ -18,7 +18,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 /**
@@ -70,6 +72,9 @@ test("关闭storm control action shutdown时，恢复接口因为storm control �
     "configure terminal",
     `interface ${Port.A}`,
     "no storm-control action",
+    // 清除 errdisable 状态：仅删除 storm-control 不会自动恢复接口
+    "shutdown",
+    "no shutdown",
     "end",
   ]);
 
@@ -84,6 +89,9 @@ test("关闭storm control action shutdown时，恢复接口因为storm control �
     `interface ${Port.A}`,
     "no storm-control unicast",
     "no storm-control action",
+    // 清除 errdisable 状态：仅删除 storm-control 不会自动恢复接口
+    "shutdown",
+    "no shutdown",
     "end",
   ]);
 

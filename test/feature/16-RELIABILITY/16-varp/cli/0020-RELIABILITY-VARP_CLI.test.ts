@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("VARP 支持在三层接口配置虚拟路由器地址", async () => {
@@ -22,13 +24,10 @@ test("VARP 支持在三层接口配置虚拟路由器地址", async () => {
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    [
-      "ip address 10.10.20.1/24",
-      "ip virtual-router address 10.10.20.254",
-    ],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "ip address 10.10.20.1/24",
+    "ip virtual-router address 10.10.20.254",
+  ]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

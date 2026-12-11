@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("ECN 最小阈值大于最大阈值被拒绝", async () => {
@@ -28,7 +30,9 @@ test("ECN 最小阈值大于最大阈值被拒绝", async () => {
     await dut.safeExec("no policy-map ecn_bad_pm");
     await dut.safeExec("no class-map ecn_bad");
     await dut.safeExec("end");
-    return /minimum threshold can't be greater than maximum threshold/.test(output);
+    return /minimum threshold can't be greater than maximum threshold/.test(
+      output,
+    );
   });
 
   await testHelper.startTest();

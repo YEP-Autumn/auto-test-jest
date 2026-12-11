@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("Route Map 支持 deny 与 permit 多序列组合", async () => {
@@ -31,11 +33,7 @@ test("Route Map 支持 deny 与 permit 多序列组合", async () => {
     "metric 100",
   ]);
 
-  testHelper.CleanConfigDutA([
-    "configure terminal",
-    "no route-map tc",
-    "end",
-  ]);
+  testHelper.CleanConfigDutA(["configure terminal", "no route-map tc", "end"]);
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

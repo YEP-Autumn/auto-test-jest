@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("VRF 内支持配置 IPv4 静态路由", async () => {
@@ -27,9 +29,7 @@ test("VRF 内支持配置 IPv4 静态路由", async () => {
     "ip vrf vpn3",
     "ip route vrf vpn3 10.30.0.0/24 10.20.0.2",
   ]);
-  testHelper.ExecRetMatchDutA("show ip route vrf vpn3", [
-    "Codes: K - kernel",
-  ]);
+  testHelper.ExecRetMatchDutA("show ip route vrf vpn3", ["Codes: K - kernel"]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

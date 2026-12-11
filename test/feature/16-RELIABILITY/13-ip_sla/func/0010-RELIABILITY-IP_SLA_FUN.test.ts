@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("创建 IP SLA 监控条目后 show ip sla monitor 显示条目", async () => {
@@ -20,7 +22,10 @@ test("创建 IP SLA 监控条目后 show ip sla monitor 显示条目", async () 
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA("show running-config | include sla", "ip sla monitor 1");
+  testHelper.ExecRetMatchDutA(
+    "show running-config | include sla",
+    "ip sla monitor 1",
+  );
   testHelper.ExecRetMatchDutA("show ip sla monitor", [
     "Entry 1",
     "Admin State",

@@ -9,16 +9,22 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("接口引用不存在的 policy-map 被拒绝", async () => {
   testHelper.ExecCustomDutA(async (dut: DutHandle) => {
     await dut.safeExec("configure terminal");
     await dut.safeExec(`interface ${Port.A}`);
-    const output = await dut.safeExec("service-policy type qos input not-exist");
+    const output = await dut.safeExec(
+      "service-policy type qos input not-exist",
+    );
     await dut.safeExec("end");
-    return /not exist|doesn't exist|Can't find policy-map|Invalid/i.test(output);
+    return /not exist|doesn't exist|Can't find policy-map|Invalid/i.test(
+      output,
+    );
   });
 
   await testHelper.startTest();

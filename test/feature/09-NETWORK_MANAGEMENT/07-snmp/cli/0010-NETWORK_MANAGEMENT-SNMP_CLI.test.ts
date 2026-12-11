@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("使能 SNMP 并配置 view 与 community 后运行配置包含对应条目", async () => {
@@ -21,14 +23,11 @@ test("使能 SNMP 并配置 view 与 community 后运行配置包含对应条目
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    "show running-config | include snmp",
-    [
-      "snmp-server enable",
-      "snmp-server view DUT included",
-      "snmp-server community public read-write view DUT",
-    ],
-  );
+  testHelper.ExecRetMatchDutA("show running-config | include snmp", [
+    "snmp-server enable",
+    "snmp-server view DUT included",
+    "snmp-server community public read-write view DUT",
+  ]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

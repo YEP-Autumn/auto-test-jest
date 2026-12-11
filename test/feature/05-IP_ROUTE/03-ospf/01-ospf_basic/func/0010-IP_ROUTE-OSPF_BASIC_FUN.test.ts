@@ -11,7 +11,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 /**
@@ -59,10 +61,7 @@ test("两台设备通过 OSPF 建立 Full 邻居关系", async () => {
     1000 * 60,
   );
 
-  testHelper.ExecRetMatchDutA("show ip ospf neighbor", [
-    "10.0.12.2",
-    "Full",
-  ]);
+  testHelper.ExecRetMatchDutA("show ip ospf neighbor", ["10.0.12.2", "Full"]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

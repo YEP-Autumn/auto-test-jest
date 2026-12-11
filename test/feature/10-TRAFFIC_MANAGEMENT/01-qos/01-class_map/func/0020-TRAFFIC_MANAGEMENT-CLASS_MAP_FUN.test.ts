@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("QoS class-map 支持 COS 与 DSCP 同时匹配", async () => {
@@ -27,11 +29,7 @@ test("QoS class-map 支持 COS 与 DSCP 同时匹配", async () => {
     "match dscp ef",
   ]);
 
-  testHelper.CleanConfigDutA([
-    "configure terminal",
-    "no class-map cm5",
-    "end",
-  ]);
+  testHelper.CleanConfigDutA(["configure terminal", "no class-map cm5", "end"]);
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

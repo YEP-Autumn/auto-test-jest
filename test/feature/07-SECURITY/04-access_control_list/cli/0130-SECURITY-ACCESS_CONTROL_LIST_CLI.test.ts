@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("ACL 支持按序号删除单条规则", async () => {
@@ -40,7 +42,10 @@ test("ACL 支持按序号删除单条规则", async () => {
     "10 permit tcp any any",
     true,
   );
-  testHelper.ExecRetMatchDutA("show access-list ip acl_seq", "20 deny udp any any");
+  testHelper.ExecRetMatchDutA(
+    "show access-list ip acl_seq",
+    "20 deny udp any any",
+  );
 
   testHelper.CleanConfigDutA([
     "configure terminal",

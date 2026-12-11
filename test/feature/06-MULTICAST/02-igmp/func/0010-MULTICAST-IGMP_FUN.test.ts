@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("三层接口配置 IGMP 版本与查询间隔后接口状态显示对应参数", async () => {
@@ -25,10 +27,10 @@ test("三层接口配置 IGMP 版本与查询间隔后接口状态显示对应�
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    ["ip igmp query-interval 120", "ip pim sparse-mode"],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "ip igmp query-interval 120",
+    "ip pim sparse-mode",
+  ]);
 
   testHelper.ExecRetMatchDutA("show ip igmp interface", [
     "IGMP query interval is 120 seconds",

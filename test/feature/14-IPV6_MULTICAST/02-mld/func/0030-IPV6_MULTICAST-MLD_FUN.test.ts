@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("MLD 接口限制与组记录状态可查询", async () => {
@@ -27,7 +29,10 @@ test("MLD 接口限制与组记录状态可查询", async () => {
     "MLD interface limit is 100",
     "MLD interface has 0 group-record states",
   ]);
-  testHelper.ExecRetMatchDutA("show ipv6 mld groups count", new RegExp("group|Group"));
+  testHelper.ExecRetMatchDutA(
+    "show ipv6 mld groups count",
+    new RegExp("group|Group"),
+  );
 
   testHelper.CleanConfigDutA([
     "configure terminal",

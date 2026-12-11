@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("接口加入 VRF 后原有 IP 配置被移除", async () => {
@@ -33,10 +35,10 @@ test("接口加入 VRF 后原有 IP 配置被移除", async () => {
     return true;
   });
 
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    ["no switchport", "ip vrf forwarding vr"],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "no switchport",
+    "ip vrf forwarding vr",
+  ]);
   testHelper.ExecRetMatchDutA(
     `show running-config interface ${Port.A}`,
     "ip address 10.60.0.1/24",

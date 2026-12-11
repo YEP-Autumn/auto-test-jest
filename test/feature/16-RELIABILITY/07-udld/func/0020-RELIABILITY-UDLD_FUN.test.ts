@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("UDLD 支持全局使能与端口 aggressive 模式", async () => {
@@ -26,10 +28,10 @@ test("UDLD 支持全局使能与端口 aggressive 模式", async () => {
     "UDLD mode       : aggressive",
     "Operation state : LinkUp",
   ]);
-  testHelper.ExecRetMatchDutA(
-    "show running-config | include udld",
-    ["udld enable", "udld port aggressive"],
-  );
+  testHelper.ExecRetMatchDutA("show running-config | include udld", [
+    "udld enable",
+    "udld port aggressive",
+  ]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("ARP 超时与重试间隔在三层接口生效并显示默认值恢复", async () => {
@@ -23,14 +25,14 @@ test("ARP 超时与重试间隔在三层接口生效并显示默认值恢复", a
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    ["arp timeout 1200", "arp retry-interval 2"],
-  );
-  testHelper.ExecRetMatchDutA(
-    `show interface ${Port.A}`,
-    ["ARP timeout 00:20:00", "ARP retry interval 2s"],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "arp timeout 1200",
+    "arp retry-interval 2",
+  ]);
+  testHelper.ExecRetMatchDutA(`show interface ${Port.A}`, [
+    "ARP timeout 00:20:00",
+    "ARP retry interval 2s",
+  ]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

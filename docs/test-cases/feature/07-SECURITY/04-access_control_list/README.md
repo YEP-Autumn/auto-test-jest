@@ -2,8 +2,8 @@
 
 - 脚本目录：`test/feature/07-SECURITY/04-access_control_list/`
 - 用例文档目录：`docs/test-cases/feature/07-SECURITY/04-access_control_list/`
-- 脚本数量：14
-- 用例文档数量：14
+- 脚本数量：20
+- 用例文档数量：20
 - 上级索引：[README.md](../README.md)
 
 ## 子目录索引
@@ -12,6 +12,8 @@
 | --- | --- | --- | --- |
 | `cli/` | [`cli/README.md`](cli/README.md) | 14 | 14 |
 | `func/` | [`func/README.md`](func/README.md) | 0 | 0 |
+| `neg/` | — | 2 | 2 |
+| `traffic/` | — | 4 | 4 |
 
 ## 脚本
 

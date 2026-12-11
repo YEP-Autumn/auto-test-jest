@@ -20,7 +20,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 /**
@@ -73,6 +75,9 @@ test("未达到 storm-control 限速时接口不会进入 errdisable", async () 
     `interface ${Port.A}`,
     "no storm-control unicast",
     "no storm-control action",
+    // 清除 errdisable 状态：仅删除 storm-control 不会自动恢复接口
+    "shutdown",
+    "no shutdown",
     "end",
   ]);
 

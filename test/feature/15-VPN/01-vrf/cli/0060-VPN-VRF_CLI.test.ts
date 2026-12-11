@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("VRF import/export route-target 合并显示为 both", async () => {
@@ -28,11 +30,7 @@ test("VRF import/export route-target 合并显示为 both", async () => {
     "route-target both 500:5",
   ]);
 
-  testHelper.CleanConfigDutA([
-    "configure terminal",
-    "no ip vrf vpnrt2",
-    "end",
-  ]);
+  testHelper.CleanConfigDutA(["configure terminal", "no ip vrf vpnrt2", "end"]);
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

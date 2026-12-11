@@ -16,7 +16,9 @@ beforeAll(async () => {
   ).init();
 });
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 /**
@@ -183,7 +185,8 @@ test("测试MPLS AC入口支持agg接口对MPLS内层vlan进行负载均衡", as
         src: "00:00:00:00:00:66",
         type: 0x8100,
       })
-      .setVLAN({ vlan: 101, type: 0x0801 })
+      // 只改变 VLAN ID，保持 inner ether-type 一致，避免把 ether-type 的影响混入 VLAN hash 结论
+      .setVLAN({ vlan: 101, type: 0x0800 })
       .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
     transmit_param: {
       mode: TransmitMode.STEP,
@@ -209,7 +212,13 @@ test("测试MPLS AC入口支持agg接口对MPLS内层vlan进行负载均衡", as
       }
       const unicastA = parseInt(matchA[1], 10);
       const unicastC = parseInt(matchC[1], 10);
-      return unicastA > 500 && unicastC > 500;
+      const total = unicastA + unicastC;
+      return (
+        total > 1000 &&
+        unicastA > 500 &&
+        unicastC > 500 &&
+        Math.min(unicastA, unicastC) / total >= 0.1
+      );
     } catch (err) {
       console.error("ExecCustomDutA error:", err);
       return false;

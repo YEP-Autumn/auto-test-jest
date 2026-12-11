@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("DHCPv6 Relay 支持 remote-id option 配置", async () => {
@@ -21,10 +23,10 @@ test("DHCPv6 Relay 支持 remote-id option 配置", async () => {
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    "show running-config | include dhcpv6 relay",
-    ["dhcpv6 relay", "dhcpv6 relay remote-id option"],
-  );
+  testHelper.ExecRetMatchDutA("show running-config | include dhcpv6 relay", [
+    "dhcpv6 relay",
+    "dhcpv6 relay remote-id option",
+  ]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

@@ -19,7 +19,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 /**
@@ -201,7 +203,13 @@ test("测试MPLS AC入口支持agg接口对MPLS内层src mac进行负载均衡",
       }
       const unicastA = parseInt(matchA[1], 10);
       const unicastC = parseInt(matchC[1], 10);
-      return unicastA > 500 && unicastC > 500;
+      const total = unicastA + unicastC;
+      return (
+        total > 1000 &&
+        unicastA > 500 &&
+        unicastC > 500 &&
+        Math.min(unicastA, unicastC) / total >= 0.1
+      );
     } catch (err) {
       console.error("ExecCustomDutA error:", err);
       return false;

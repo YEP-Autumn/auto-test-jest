@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 /**
@@ -157,12 +159,12 @@ test("[7132-R003][mpls-vpls规格] 配置1K的vpls业务, 中间有bpdu报错", 
 
   testHelper.ReadyCheckDutB(
     "show ldp session",
-    new RegExp("11.11.1.1.*?OPERATIONAL"),
+    new RegExp("11\\.1\\.1\\.1.*?OPERATIONAL"),
     60 * 1000,
   );
   testHelper.ReadyCheckDutB(
     "show ldp session",
-    new RegExp("11.11.4.4.*?OPERATIONAL"),
+    new RegExp("11\\.3\\.1\\.1.*?OPERATIONAL"),
   );
 
   testHelper.ExecCustomDutA(async (dutA) => {

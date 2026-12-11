@@ -1,5 +1,6 @@
 import {
   DeviceARouteMac,
+  GreaterThan,
   DutHandle,
   LinkConstraint,
   PacketBuilder,
@@ -20,7 +21,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 /**
@@ -30,21 +33,32 @@ afterAll(async () => {
  *                          +--------+
  */
 test("不同 VRF 之间流量隔离，不跨 VRF 转发", async () => {
+  const packet = new PacketBuilder()
+    .setEthernet({
+      dst: DeviceARouteMac,
+      src: "00:00:00:11:22:33",
+      type: 0x0800,
+    })
+    .setIPv4({ src: "10.0.1.10", dst: "10.0.2.10" });
+
+  // 转发后以太网目的 MAC 会被改写为下一跳 MAC，checker 只按 IP 字段匹配
+  const checkPacket = new PacketBuilder().setIPv4({
+    src: "10.0.1.10",
+    dst: "10.0.2.10",
+  });
+
+  // 正向 baseline：两个接口先在默认 VRF 内，证明同拓扑、同报文可以路由转发
   testHelper.ExecConfigDutA([
     "configure terminal",
-    "ip vrf vpnA",
-    "ip vrf vpnB",
     `interface ${Port.A}`,
     "no switchport",
-    "ip vrf forwarding vpnA",
     "ip address 10.0.1.1/24",
     "exit",
     `interface ${Port.B}`,
     "no switchport",
-    "ip vrf forwarding vpnB",
     "ip address 10.0.2.1/24",
     "exit",
-    "arp vrf vpnA 10.0.2.10 2.2.2",
+    "arp 10.0.2.10 2.2.2",
     "end",
   ]);
 
@@ -55,13 +69,43 @@ test("不同 VRF 之间流量隔离，不跨 VRF 转发", async () => {
   );
   testHelper.sleep(2000);
 
-  const packet = new PacketBuilder()
-    .setEthernet({
-      dst: DeviceARouteMac,
-      src: "00:00:00:11:22:33",
-      type: 0x0800,
-    })
-    .setIPv4({ src: "10.0.1.10", dst: "10.0.2.10" });
+  testHelper.startCapture(StreamPort.B);
+  testHelper.addPktSender({
+    port: StreamPort.A,
+    packet,
+    transmit_param: { mode: TransmitMode.STEP, param: { step_count: 10 } },
+  });
+  testHelper.addPktChecker({
+    port: StreamPort.B,
+    packet: checkPacket,
+    expected_count: GreaterThan(0),
+  });
+
+  // 再将两个接口放入不同 VRF，验证跨 VRF 不转发
+  testHelper.ExecConfigDutA([
+    "configure terminal",
+    `interface ${Port.A}`,
+    "no ip address",
+    "exit",
+    `interface ${Port.B}`,
+    "no ip address",
+    "exit",
+    "no arp 10.0.2.10",
+    "ip vrf vpnA",
+    "ip vrf vpnB",
+    `interface ${Port.A}`,
+    "ip vrf forwarding vpnA",
+    "ip address 10.0.1.1/24",
+    "exit",
+    `interface ${Port.B}`,
+    "ip vrf forwarding vpnB",
+    "ip address 10.0.2.1/24",
+    "exit",
+    "arp vrf vpnA 10.0.2.10 2.2.2",
+    "end",
+  ]);
+
+  testHelper.sleep(2000);
 
   testHelper.startCapture(StreamPort.B);
   testHelper.addPktSender({
@@ -71,7 +115,7 @@ test("不同 VRF 之间流量隔离，不跨 VRF 转发", async () => {
   });
   testHelper.addPktChecker({
     port: StreamPort.B,
-    packet,
+    packet: checkPacket,
     expected_count: 0,
   });
 

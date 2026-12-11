@@ -10,7 +10,7 @@
 | 二级子模块 | 当前用例数 | 主要场景 |
 | --- | ---: | --- |
 | 01-ldp LDP配置 | 3 | LDP 进程、接口 enable-ldp、端到端 LDP 会话 |
-| 02-mpls_basic MPLS基础 | 79 | 静态 LSP、接口能力、VLAN 映射、AC VLAN 范围、BPDU AC、Stacking VLAN AC、负载分担 |
+| 02-mpls_basic MPLS基础 | 81 | 静态 LSP、接口能力、VLAN 映射、AC VLAN 范围、BPDU AC、Stacking VLAN AC、负载分担 |
 | 03-vpls VPLS配置 | 6 | VPLS 创建与转发、VLAN Interface VPLS、负向命令 |
 | 04-vpws VPWS配置 | 4 | 静态 VPWS、LDP VPWS、VC 表项、负向/未覆盖场景 |
 | 05-mpls_qos MPLS QoS配置 | 5 | LSP 模型、Pipe/Short Pipe、EXP 边界 |
@@ -26,7 +26,7 @@
 | 03-mpls_vlan_mapping | 12 |
 | 04-mpls_ac_vlan_range | 10 |
 | 05-mpls_bpdu_ac | 22 |
-| 06-mpls_stacking_vlan_ac | 12 |
+| 06-mpls_stacking_vlan_ac | 14 |
 | 07-mpls_load_balance | 19 |
 
 ## 2. UG 功能点清单

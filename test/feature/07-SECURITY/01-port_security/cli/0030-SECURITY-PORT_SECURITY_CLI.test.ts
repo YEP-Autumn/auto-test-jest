@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("端口安全最大 MAC 数与静态安全表项可查询", async () => {
@@ -23,15 +25,12 @@ test("端口安全最大 MAC 数与静态安全表项可查询", async () => {
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    `show port-security interface ${Port.A}`,
-    [
-      "Port security                    : enabled",
-      "Maximum dynamic MAC addresses    : 2",
-      "Total MAC addresses              : 2",
-      "Static configured MAC addresses  : 2",
-    ],
-  );
+  testHelper.ExecRetMatchDutA(`show port-security interface ${Port.A}`, [
+    "Port security                    : enabled",
+    "Maximum dynamic MAC addresses    : 2",
+    "Total MAC addresses              : 2",
+    "Static configured MAC addresses  : 2",
+  ]);
   testHelper.ExecRetMatchDutA("show port-security address-table", [
     "Secure MAC address table",
     "0011.2233.4455",

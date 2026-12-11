@@ -1,4 +1,4 @@
-# 接口配置 Sotrm Control shtudown action后，broadcast level 到达限速将导致接口errdisable
+# 接口配置 Storm Control shutdown action后，broadcast level 到达限速将导致接口errdisable
 
 > 本文依据 `docs/spec/test-case-template.md` 编写，覆盖本脚本的测试用例；文档中的子用例与脚本中的 `test()` 一一对应。
 > 本脚本的测试用例共用公共拓扑、预置条件与判定口径；各子用例仅描述配置、触发、观测与清理差异。
@@ -7,12 +7,12 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0030 | 接口配置 Sotrm Control shtudown action后，broadcast level 到达限速将导致接口errdisable | `0030-ETHERNET-ACTION_SHUTDOWN_TRAFFIC.test.ts` | P1 / 功能 | |
+| 0030 | 接口配置 Storm Control shutdown action后，broadcast level 到达限速将导致接口errdisable | `0030-ETHERNET-ACTION_SHUTDOWN_TRAFFIC.test.ts` | P1 / 功能 | |
 
 ## 1. 基本信息（用例）
 
 - 用例编号：`0030`
-- 用例标题：接口配置 Sotrm Control shtudown action后，broadcast level 到达限速将导致接口errdisable
+- 用例标题：接口配置 Storm Control shutdown action后，broadcast level 到达限速将导致接口errdisable
 - 所属特性 / 分组：`03-ETHERNET` / `风暴控制配置` / `shutdown 动作`
 - 级别 / 类型：P1 / 功能
 - 执行方式：手工 / 自动化脚本
@@ -94,7 +94,7 @@
 > 命令中的 `<PortA>` 至 `<PortD>` 为逻辑端口名，执行前替换为实际接口名。
 > 观测面说明见 `test-case-template.md` 附录 A；判定标准与常用定时器见附录 B。
 
-### 4.3 用例 0030：接口配置 Sotrm Control shtudown action后，broadcast level 到达限速将导致接口errdisable
+### 4.3 用例 0030：接口配置 Storm Control shutdown action后，broadcast level 到达限速将导致接口errdisable
 
 - 级别 / 类型：P1 / 功能
 - 预估耗时：约 3 分钟

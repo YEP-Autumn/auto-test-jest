@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("静态 ARP 表项在 show ip arp 中显示为 S 类型", async () => {
@@ -24,9 +26,7 @@ test("静态 ARP 表项在 show ip arp 中显示为 S 类型", async () => {
     "0800.0900.1834",
     "S",
   ]);
-  testHelper.ExecRetMatchDutA("show ip arp summary", [
-    new RegExp("Static:1"),
-  ]);
+  testHelper.ExecRetMatchDutA("show ip arp summary", [new RegExp("Static:1")]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",
@@ -34,9 +34,7 @@ test("静态 ARP 表项在 show ip arp 中显示为 S 类型", async () => {
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA("show ip arp summary", [
-    new RegExp("Static:0"),
-  ]);
+  testHelper.ExecRetMatchDutA("show ip arp summary", [new RegExp("Static:0")]);
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

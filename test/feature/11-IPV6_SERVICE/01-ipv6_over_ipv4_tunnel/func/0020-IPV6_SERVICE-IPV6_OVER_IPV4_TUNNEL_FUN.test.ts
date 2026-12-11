@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("手动 IPv6 over IPv4 隧道显示 IPv6/IP 封装与目的地址", async () => {

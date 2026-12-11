@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("三层接口配置 MLD 版本与查询间隔后接口状态显示对应参数", async () => {
@@ -26,10 +28,10 @@ test("三层接口配置 MLD 版本与查询间隔后接口状态显示对应参
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    ["ipv6 mld query-interval 120", "ipv6 mld version 2"],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "ipv6 mld query-interval 120",
+    "ipv6 mld version 2",
+  ]);
 
   testHelper.ExecRetMatchDutA("show ipv6 mld interface", [
     "Configured for Version 2",

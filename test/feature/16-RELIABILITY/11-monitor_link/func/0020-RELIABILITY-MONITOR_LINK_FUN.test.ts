@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("Monitor-Link 支持 recover-time 配置", async () => {
@@ -25,10 +27,10 @@ test("Monitor-Link 支持 recover-time 配置", async () => {
     "Group Id: 1",
     "Recover time: 10 S",
   ]);
-  testHelper.ExecRetMatchDutA(
-    "show running-config | include monitor-link",
-    ["monitor-link recover-time 10", "monitor-link group 1"],
-  );
+  testHelper.ExecRetMatchDutA("show running-config | include monitor-link", [
+    "monitor-link recover-time 10",
+    "monitor-link group 1",
+  ]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

@@ -9,15 +9,13 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("使能二层协议隧道后 show l2protocol 显示协议处理状态", async () => {
-  testHelper.ExecConfigDutA([
-    "configure terminal",
-    "l2protocol enable",
-    "end",
-  ]);
+  testHelper.ExecConfigDutA(["configure terminal", "l2protocol enable", "end"]);
 
   testHelper.ExecRetMatchDutA(
     "show running-config | include l2protocol",

@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("IGMP Snooping 支持 VLAN 级 fast-leave 与 querier", async () => {
@@ -22,13 +24,10 @@ test("IGMP Snooping 支持 VLAN 级 fast-leave 与 querier", async () => {
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    "show running-config | include igmp snooping",
-    [
-      "ip igmp snooping vlan 1 fast-leave",
-      "ip igmp snooping vlan 1 querier",
-    ],
-  );
+  testHelper.ExecRetMatchDutA("show running-config | include igmp snooping", [
+    "ip igmp snooping vlan 1 fast-leave",
+    "ip igmp snooping vlan 1 querier",
+  ]);
   testHelper.ExecRetMatchDutA("show ip igmp snooping global", [
     "Global Igmp Snooping Configuration",
     "Igmp Snooping                             :Enabled",

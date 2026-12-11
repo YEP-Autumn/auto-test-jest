@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("创建 OSPF 进程并配置 router-id 与 area 后状态可查询", async () => {
@@ -22,17 +24,16 @@ test("创建 OSPF 进程并配置 router-id 与 area 后状态可查询", async 
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA("show running-config | include ospf", "router ospf 1");
+  testHelper.ExecRetMatchDutA(
+    "show running-config | include ospf",
+    "router ospf 1",
+  );
   testHelper.ExecRetMatchDutA("show ip ospf", [
     'Routing Process "ospf 1" with ID 1.1.1.1',
     "Area 0 (BACKBONE)",
   ]);
 
-  testHelper.CleanConfigDutA([
-    "configure terminal",
-    "no router ospf 1",
-    "end",
-  ]);
+  testHelper.CleanConfigDutA(["configure terminal", "no router ospf 1", "end"]);
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

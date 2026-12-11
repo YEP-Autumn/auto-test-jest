@@ -1,4 +1,5 @@
 import {
+  GreaterThan,
   LinkConstraint,
   PacketBuilder,
   Port,
@@ -18,7 +19,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 /**
@@ -51,11 +54,43 @@ test("VLAN 映射未命中且未配置 out-of-range 时不转发报文", async (
     "end",
   ]);
 
+  // 正向 baseline：VLAN 10 命中映射表，应被映射为外层 VLAN 200 后转发
   testHelper.startCapture(StreamPort.B);
   testHelper.addPktSender({
     port: StreamPort.A,
     packet: new PacketBuilder()
-      .setEthernet({ dst: "00:00:01:00:00:ee", src: "00:00:a0:0a:00:66", type: 0x8100 })
+      .setEthernet({
+        dst: "00:00:01:00:00:ee",
+        src: "00:00:a0:0a:00:66",
+        type: 0x8100,
+      })
+      .setVLAN({ vlan: 10, type: 0x0800 })
+      .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
+    transmit_param: { mode: TransmitMode.STEP, param: { step_count: 10 } },
+  });
+  testHelper.addPktChecker({
+    port: StreamPort.B,
+    packet: new PacketBuilder()
+      .setEthernet({
+        dst: "00:00:01:00:00:ee",
+        src: "00:00:a0:0a:00:66",
+        type: 0x8100,
+      })
+      .setVLAN({ vlan: 200, type: 0x8100 })
+      .setVLAN({ vlan: 10, type: 0x0800 })
+      .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
+    expected_count: GreaterThan(0),
+  });
+
+  testHelper.startCapture(StreamPort.B);
+  testHelper.addPktSender({
+    port: StreamPort.A,
+    packet: new PacketBuilder()
+      .setEthernet({
+        dst: "00:00:01:00:00:ee",
+        src: "00:00:a0:0a:00:66",
+        type: 0x8100,
+      })
       .setVLAN({ vlan: 11, type: 0x0800 })
       .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
     transmit_param: { mode: TransmitMode.STEP, param: { step_count: 10 } },
@@ -63,7 +98,11 @@ test("VLAN 映射未命中且未配置 out-of-range 时不转发报文", async (
   testHelper.addPktChecker({
     port: StreamPort.B,
     packet: new PacketBuilder()
-      .setEthernet({ dst: "00:00:01:00:00:ee", src: "00:00:a0:0a:00:66", type: 0x8100 })
+      .setEthernet({
+        dst: "00:00:01:00:00:ee",
+        src: "00:00:a0:0a:00:66",
+        type: 0x8100,
+      })
       .setVLAN({ vlan: 200, type: 0x8100 })
       .setVLAN({ vlan: 11, type: 0x0800 })
       .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),

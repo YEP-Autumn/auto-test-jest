@@ -42,6 +42,11 @@ export class TrafficResource {
     return session;
   }
 
+  /** 每个 test 开始前清空抓包启动标记；会话尚未创建时为空操作。 */
+  resetCaptureState(): void {
+    this.session?.resetCaptureState();
+  }
+
   /** 释放端口并关闭后端；幂等。 */
   async close(): Promise<void> {
     const session = this.session;

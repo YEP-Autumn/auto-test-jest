@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("链路级流控使能时 PFC 无法开启，关闭后可开启", async () => {
@@ -23,7 +25,9 @@ test("链路级流控使能时 PFC 无法开启，关闭后可开启", async () 
     await dut.safeExec("flowcontrol receive off");
     await dut.safeExec("priority-flow-control mode on");
     await dut.safeExec("end");
-    return /Unable to enable PFC as link-level flow control is enabled/.test(conflict);
+    return /Unable to enable PFC as link-level flow control is enabled/.test(
+      conflict,
+    );
   });
 
   testHelper.ExecRetMatchDutA(

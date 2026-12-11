@@ -1,5 +1,6 @@
 import {
   DeviceARouteMac,
+  GreaterThan,
   LinkConstraint,
   PacketBuilder,
   Port,
@@ -19,7 +20,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("删除 IPv6 静态路由后目标前缀流量不再转发", async () => {
@@ -45,13 +48,6 @@ test("删除 IPv6 静态路由后目标前缀流量不再转发", async () => {
     1000 * 20,
   );
 
-  testHelper.ExecConfigDutA([
-    "configure terminal",
-    "no ipv6 route 4000::/64 3040::2",
-    "end",
-  ]);
-  testHelper.sleep(2000);
-
   const packet = new PacketBuilder()
     .setEthernet({
       dst: DeviceARouteMac,
@@ -61,6 +57,14 @@ test("删除 IPv6 静态路由后目标前缀流量不再转发", async () => {
     .setIPv6({ src: "3000::1", dst: "4000::1", nh: 17 })
     .setUDP({ sport: 1000, dport: 2000 });
 
+  // 转发后以太网目的 MAC 可能被改写，checker 只按 IPv6 字段匹配
+  const checkPacket = new PacketBuilder().setIPv6({
+    src: "3000::1",
+    dst: "4000::1",
+    nh: 17,
+  });
+
+  // 正向 baseline：删除路由前，目标前缀流量应可转发
   testHelper.startCapture(StreamPort.B);
   testHelper.addPktSender({
     port: StreamPort.A,
@@ -69,7 +73,26 @@ test("删除 IPv6 静态路由后目标前缀流量不再转发", async () => {
   });
   testHelper.addPktChecker({
     port: StreamPort.B,
+    packet: checkPacket,
+    expected_count: GreaterThan(0),
+  });
+
+  testHelper.ExecConfigDutA([
+    "configure terminal",
+    "no ipv6 route 4000::/64 3040::2",
+    "end",
+  ]);
+  testHelper.sleep(2000);
+
+  testHelper.startCapture(StreamPort.B);
+  testHelper.addPktSender({
+    port: StreamPort.A,
     packet,
+    transmit_param: { mode: TransmitMode.STEP, param: { step_count: 10 } },
+  });
+  testHelper.addPktChecker({
+    port: StreamPort.B,
+    packet: checkPacket,
     expected_count: 0,
   });
 

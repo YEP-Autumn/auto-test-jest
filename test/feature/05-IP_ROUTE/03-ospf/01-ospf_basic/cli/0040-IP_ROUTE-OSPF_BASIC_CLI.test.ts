@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("OSPF 进程支持区域、被动接口与默认路由引入", async () => {
@@ -36,11 +38,7 @@ test("OSPF 进程支持区域、被动接口与默认路由引入", async () => 
     "Number of areas attached to this router: 1",
   ]);
 
-  testHelper.CleanConfigDutA([
-    "configure terminal",
-    "no router ospf 1",
-    "end",
-  ]);
+  testHelper.CleanConfigDutA(["configure terminal", "no router ospf 1", "end"]);
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

@@ -18,7 +18,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 /**
@@ -84,7 +86,7 @@ test("[GX-链路聚合] 修改链路聚合的hash-field值不生效，不能按�
     },
   });
 
-  testHelper.ExecCustomDutB(async (dut) => {
+  testHelper.ExecCustomDutA(async (dut) => {
     try {
       let portA_output = await dut.exec(`show interface ${Port.A}`);
       let portC_output = await dut.exec(`show interface ${Port.C}`);
@@ -101,7 +103,13 @@ test("[GX-链路聚合] 修改链路聚合的hash-field值不生效，不能按�
       const unicastA = parseInt(matchA[1], 10);
       const unicastC = parseInt(matchC[1], 10);
 
-      return unicastA == 1200 || unicastC == 500;
+      const total = unicastA + unicastC;
+      return (
+        total >= 1000 &&
+        unicastA > 0 &&
+        unicastC > 0 &&
+        Math.min(unicastA, unicastC) / total >= 0.1
+      );
     } catch (err) {
       console.error("ExecCustomDutA error:", err);
       return false;

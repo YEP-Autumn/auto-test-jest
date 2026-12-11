@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("非法 sFlow agent 地址与 collector 端口被拒绝", async () => {
@@ -20,7 +22,10 @@ test("非法 sFlow agent 地址与 collector 端口被拒绝", async () => {
     const collector = await dut.safeExec("sflow collector 10.0.0.2 70000");
     await dut.safeExec("no sflow enable");
     await dut.safeExec("end");
-    return /Invalid input|Invalid IPv4 address/.test(agent) && /Invalid input/.test(collector);
+    return (
+      /Invalid input|Invalid IPv4 address/.test(agent) &&
+      /Invalid input/.test(collector)
+    );
   });
 
   await testHelper.startTest();

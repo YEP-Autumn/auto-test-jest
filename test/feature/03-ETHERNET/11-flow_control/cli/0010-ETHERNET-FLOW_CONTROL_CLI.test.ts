@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("接口配置流控收发后运行配置包含对应参数，关闭后恢复", async () => {
@@ -21,10 +23,10 @@ test("接口配置流控收发后运行配置包含对应参数，关闭后恢�
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    ["flowcontrol send on", "flowcontrol receive on"],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "flowcontrol send on",
+    "flowcontrol receive on",
+  ]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

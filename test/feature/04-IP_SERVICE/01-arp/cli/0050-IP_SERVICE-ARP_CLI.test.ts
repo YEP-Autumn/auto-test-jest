@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("免费 ARP 支持端口使能与发送间隔配置", async () => {
@@ -23,13 +25,10 @@ test("免费 ARP 支持端口使能与发送间隔配置", async () => {
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    [
-      "arp gratuitous-arp send enable",
-      "arp gratuitous-arp send interval 80",
-    ],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "arp gratuitous-arp send enable",
+    "arp gratuitous-arp send interval 80",
+  ]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

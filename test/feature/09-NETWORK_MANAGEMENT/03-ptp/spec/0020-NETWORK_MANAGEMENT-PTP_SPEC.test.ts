@@ -9,15 +9,13 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("PTP domain 边界 127 可配，128 被拒绝", async () => {
-  testHelper.ExecConfigDutA([
-    "configure terminal",
-    "ptp domain 127",
-    "end",
-  ]);
+  testHelper.ExecConfigDutA(["configure terminal", "ptp domain 127", "end"]);
 
   testHelper.ExecRetMatchDutA("show ptp", [
     "Domain                      : 127",
@@ -30,11 +28,7 @@ test("PTP domain 边界 127 可配，128 被拒绝", async () => {
     return /Invalid input/.test(output);
   });
 
-  testHelper.CleanConfigDutA([
-    "configure terminal",
-    "no ptp domain",
-    "end",
-  ]);
+  testHelper.CleanConfigDutA(["configure terminal", "no ptp domain", "end"]);
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

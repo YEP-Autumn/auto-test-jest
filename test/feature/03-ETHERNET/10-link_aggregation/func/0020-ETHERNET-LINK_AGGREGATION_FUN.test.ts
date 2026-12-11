@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("LACP 动态聚合支持 active 模式协商与系统 ID 查询", async () => {
@@ -33,7 +35,10 @@ test("LACP 动态聚合支持 active 模式协商与系统 ID 查询", async () 
     `${Port.A}`,
     "SA",
   ]);
-  testHelper.ExecRetMatchDutA("show lacp sys-id", new RegExp("System ID: \\d+,"));
+  testHelper.ExecRetMatchDutA(
+    "show lacp sys-id",
+    new RegExp("System ID: \\d+,"),
+  );
 
   testHelper.CleanConfigDutA([
     "configure terminal",

@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("dot1q-tunnel 端口查询显示隧道模式与全部 VLAN 放行", async () => {
@@ -22,13 +24,10 @@ test("dot1q-tunnel 端口查询显示隧道模式与全部 VLAN 放行", async (
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    `show interface switchport interface ${Port.A}`,
-    [
-      new RegExp("Switchport mode\\s*:\\s*dot1q-tunnel"),
-      new RegExp("Acceptable frame types\\s*:\\s*all"),
-    ],
-  );
+  testHelper.ExecRetMatchDutA(`show interface switchport interface ${Port.A}`, [
+    new RegExp("Switchport mode\\s*:\\s*dot1q-tunnel"),
+    new RegExp("Acceptable frame types\\s*:\\s*all"),
+  ]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

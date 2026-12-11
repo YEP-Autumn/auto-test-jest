@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("非法 group-speed 速率与方向参数被拒绝", async () => {
@@ -19,7 +21,10 @@ test("非法 group-speed 速率与方向参数被拒绝", async () => {
     const zero = await dut.safeExec("group-speed 0");
     const direction = await dut.safeExec("group-speed 100 egress");
     await dut.safeExec("end");
-    return /Invalid input|Unsupported CLI/.test(zero) && /Invalid input|Unsupported CLI/.test(direction);
+    return (
+      /Invalid input|Unsupported CLI/.test(zero) &&
+      /Invalid input|Unsupported CLI/.test(direction)
+    );
   });
 
   testHelper.ExecRetMatchDutA("show group-id info", [

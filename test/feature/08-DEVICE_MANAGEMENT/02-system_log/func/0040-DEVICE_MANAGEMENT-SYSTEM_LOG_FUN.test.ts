@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("系统日志支持配置远程服务器地址", async () => {
@@ -19,10 +21,7 @@ test("系统日志支持配置远程服务器地址", async () => {
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA("show logging", [
-    "logging server",
-    "10.0.0.1",
-  ]);
+  testHelper.ExecRetMatchDutA("show logging", ["logging server", "10.0.0.1"]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

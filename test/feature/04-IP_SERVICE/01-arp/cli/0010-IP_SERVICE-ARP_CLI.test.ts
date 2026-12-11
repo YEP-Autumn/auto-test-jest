@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("配置静态 ARP 表项后可在运行配置中查询并删除", async () => {
@@ -24,11 +26,7 @@ test("配置静态 ARP 表项后可在运行配置中查询并删除", async () 
     "arp 10.1.1.2 0000.0000.0001",
   );
 
-  testHelper.CleanConfigDutA([
-    "configure terminal",
-    "no arp 10.1.1.2",
-    "end",
-  ]);
+  testHelper.CleanConfigDutA(["configure terminal", "no arp 10.1.1.2", "end"]);
 
   testHelper.ExecRetMatchDutA(
     "show running-config | include arp",

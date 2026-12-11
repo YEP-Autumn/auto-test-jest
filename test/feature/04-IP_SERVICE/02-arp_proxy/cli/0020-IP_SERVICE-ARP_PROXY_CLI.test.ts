@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("三层接口支持普通 ARP 代理与本地 ARP 代理", async () => {
@@ -29,14 +31,14 @@ test("三层接口支持普通 ARP 代理与本地 ARP 代理", async () => {
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    ["proxy-arp enable", "local-proxy-arp enable"],
-  );
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.B}`,
-    ["proxy-arp enable", "local-proxy-arp enable"],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "proxy-arp enable",
+    "local-proxy-arp enable",
+  ]);
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.B}`, [
+    "proxy-arp enable",
+    "local-proxy-arp enable",
+  ]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

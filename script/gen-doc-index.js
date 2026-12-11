@@ -29,7 +29,8 @@ const rootIdx = args.indexOf("--root");
 const ROOT_ARG = rootIdx >= 0 ? args[rootIdx + 1] : null;
 const KNOWN = new Set(["--write", "--check", "--root", "--help", "-h"]);
 const unknown = args.filter(
-  (arg, i) => arg.startsWith("-") && !KNOWN.has(arg) && args[i - 1] !== "--root",
+  (arg, i) =>
+    arg.startsWith("-") && !KNOWN.has(arg) && args[i - 1] !== "--root",
 );
 if (unknown.length > 0) {
   console.error(`未知参数：${unknown.join(" ")}`);
@@ -87,8 +88,15 @@ function collect(testDir, docsDir) {
   let scripts = directScripts.length;
   let docs = directDocCount;
 
-  for (const child of listDirs(docsDir)) {
-    if (!fs.existsSync(path.join(docsDir, child, "README.md"))) continue;
+  /**
+   * 以 test 目录为主、docs 目录为辅做并集递归：
+   * 即使某个叶子类型目录（如 cli/neg/spec/traffic）没有 README，
+   * 也必须把其中的脚本计入上级统计，避免“索引自洽但数量偏低”。
+   */
+  const children = Array.from(
+    new Set([...listDirs(testDir), ...listDirs(docsDir)]),
+  ).sort();
+  for (const child of children) {
     const sub = collect(path.join(testDir, child), path.join(docsDir, child));
     scripts += sub.scripts;
     docs += sub.docs;
@@ -113,9 +121,13 @@ function parseScriptStatuses(text) {
 }
 
 function subdirSection(testDir, docsDir) {
-  const children = listDirs(docsDir).filter((child) =>
-    fs.existsSync(path.join(docsDir, child, "README.md")),
-  );
+  /**
+   * 同时列出 test 与 docs 的子目录：没有 README 的叶子类型目录也要出现，
+   * 否则其脚本数量会被上级索引“看不见”。没有 README 时目录索引显示 “—”。
+   */
+  const children = Array.from(
+    new Set([...listDirs(testDir), ...listDirs(docsDir)]),
+  ).sort();
   if (children.length === 0) return "当前目录无子目录。";
 
   const lines = [
@@ -124,8 +136,12 @@ function subdirSection(testDir, docsDir) {
   ];
   for (const child of children) {
     const sub = collect(path.join(testDir, child), path.join(docsDir, child));
+    const hasReadme = fs.existsSync(path.join(docsDir, child, "README.md"));
+    const indexCell = hasReadme
+      ? `[\`${child}/README.md\`](${child}/README.md)`
+      : "—";
     lines.push(
-      `| \`${child}/\` | [\`${child}/README.md\`](${child}/README.md) | ${sub.scripts} | ${sub.docs} |`,
+      `| \`${child}/\` | ${indexCell} | ${sub.scripts} | ${sub.docs} |`,
     );
   }
   return lines.join("\n");
@@ -159,7 +175,10 @@ function canonicalSection(body) {
       if (line.trim().startsWith("|")) {
         const cells = line.split("|").map((cell) => cell.trim());
         const inner = cells.slice(1, -1);
-        if (inner.length > 0 && inner.every((cell) => /^:?-{3,}:?$/.test(cell))) {
+        if (
+          inner.length > 0 &&
+          inner.every((cell) => /^:?-{3,}:?$/.test(cell))
+        ) {
           return "|" + inner.map(() => "---").join("|") + "|";
         }
         return cells.join("|");
@@ -192,10 +211,7 @@ function replaceSection(text, title, body) {
 function render(text, testDir, docsDir) {
   const stats = collect(testDir, docsDir);
   let out = text.replace(/^- 脚本数量：\d+$/m, `- 脚本数量：${stats.scripts}`);
-  out = out.replace(
-    /^- 用例文档数量：\d+$/m,
-    `- 用例文档数量：${stats.docs}`,
-  );
+  out = out.replace(/^- 用例文档数量：\d+$/m, `- 用例文档数量：${stats.docs}`);
   out = replaceSection(out, "子目录索引", subdirSection(testDir, docsDir));
   out = replaceSection(out, "脚本", scriptSection(testDir, docsDir, text));
   return out;
@@ -210,9 +226,7 @@ function walkReadmes(dir, out) {
   }
 }
 
-const docsRoot = ROOT_ARG
-  ? path.resolve(ROOT, ROOT_ARG)
-  : DOCS_ROOT;
+const docsRoot = ROOT_ARG ? path.resolve(ROOT, ROOT_ARG) : DOCS_ROOT;
 const allowed = path.resolve(DOCS_ROOT);
 if (docsRoot !== allowed && !docsRoot.startsWith(`${allowed}${path.sep}`)) {
   console.error(`--root 必须位于 ${relToRoot(DOCS_ROOT)} 下`);

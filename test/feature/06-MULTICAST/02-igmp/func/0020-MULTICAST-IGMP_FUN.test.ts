@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("IGMP 接口支持版本、查询间隔与健壮变量配置", async () => {
@@ -25,14 +27,11 @@ test("IGMP 接口支持版本、查询间隔与健壮变量配置", async () => 
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    [
-      "ip igmp query-interval 60",
-      "ip igmp robustness-variable 3",
-      "ip igmp query-max-response-time 5",
-    ],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "ip igmp query-interval 60",
+    "ip igmp robustness-variable 3",
+    "ip igmp query-max-response-time 5",
+  ]);
   testHelper.ExecRetMatchDutA("show ip igmp interface", [
     `${Port.A}`,
     "Version 2",

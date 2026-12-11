@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("接口使能 PFC 并指定优先级后状态查询显示使能状态", async () => {
@@ -21,10 +23,10 @@ test("接口使能 PFC 并指定优先级后状态查询显示使能状态", asy
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    ["priority-flow-control mode on", "priority-flow-control enable priority 3"],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "priority-flow-control mode on",
+    "priority-flow-control enable priority 3",
+  ]);
 
   testHelper.ExecRetMatchDutA(
     "show priority-flow-control",

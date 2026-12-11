@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("删除 MOTD banner 不影响 Login 与 Exec banner", async () => {
@@ -21,11 +23,7 @@ test("删除 MOTD banner 不影响 Login 与 Exec banner", async () => {
     "end",
   ]);
 
-  testHelper.ExecConfigDutA([
-    "configure terminal",
-    "no banner motd",
-    "end",
-  ]);
+  testHelper.ExecConfigDutA(["configure terminal", "no banner motd", "end"]);
 
   testHelper.ExecRetMatchDutA("show running-config", "motd text", true);
   testHelper.ExecRetMatchDutA("show running-config", [

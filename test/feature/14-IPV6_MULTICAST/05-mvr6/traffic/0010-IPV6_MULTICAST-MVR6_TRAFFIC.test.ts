@@ -18,7 +18,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("MVR6 将源 VLAN 的 IPv6 组播流量复制到接收 VLAN 的静态组成员端口", async () => {
@@ -103,7 +105,9 @@ test("MVR6 将源 VLAN 的 IPv6 组播流量复制到接收 VLAN 的静态组成
     await dut.safeExec("no mvr6 group ff3e::1 64");
     await dut.safeExec("no mvr6 source-address");
     await dut.safeExec("no mvr6");
-    await dut.safeExec(`no ipv6 mld snooping vlan 10 static-group ff3e::1 interface ${Port.B}`);
+    await dut.safeExec(
+      `no ipv6 mld snooping vlan 10 static-group ff3e::1 interface ${Port.B}`,
+    );
     await dut.safeExec("no ipv6 mld snooping vlan 10");
     await dut.safeExec("no ipv6 mld snooping vlan 111");
     await dut.safeExec("no ipv6 mld snooping");

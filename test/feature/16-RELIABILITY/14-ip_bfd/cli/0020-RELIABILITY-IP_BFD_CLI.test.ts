@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("BFD 支持在三层接口配置发送/接收间隔与检测倍数", async () => {
@@ -22,14 +24,11 @@ test("BFD 支持在三层接口配置发送/接收间隔与检测倍数", async 
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    [
-      "no switchport",
-      "ip address 10.10.20.1/24",
-      "bfd interval mintx 100 minrx 100 multiplier 3",
-    ],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "no switchport",
+    "ip address 10.10.20.1/24",
+    "bfd interval mintx 100 minrx 100 multiplier 3",
+  ]);
 
   testHelper.ExecCustomDutA(async (dut: DutHandle) => {
     await dut.safeExec("configure terminal");

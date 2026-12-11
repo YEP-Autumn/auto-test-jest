@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("Overlay 源地址、VXLAN 端口与远端 VTEP 可查询", async () => {
@@ -22,9 +24,7 @@ test("Overlay 源地址、VXLAN 端口与远端 VTEP 可查询", async () => {
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA("show overlay", [
-    "Source VTEP      : 1.1.1.1",
-  ]);
+  testHelper.ExecRetMatchDutA("show overlay", ["Source VTEP      : 1.1.1.1"]);
   testHelper.ExecRetMatchDutA("show overlay remote-vtep", [
     "20    VxLAN",
     "2.2.2.2",

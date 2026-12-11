@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("创建 Key Chain 与密钥后 show key chain 显示对应条目", async () => {
@@ -23,10 +25,7 @@ test("创建 Key Chain 与密钥后 show key chain 显示对应条目", async ()
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA("show key chain", [
-    "test",
-    "key 1",
-  ]);
+  testHelper.ExecRetMatchDutA("show key chain", ["test", "key 1"]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

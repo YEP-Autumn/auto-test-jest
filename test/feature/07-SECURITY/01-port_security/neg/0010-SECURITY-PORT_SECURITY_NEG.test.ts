@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("端口安全违规动作支持 errdisable，非法 shutdown 被拒绝", async () => {
@@ -29,7 +31,9 @@ test("端口安全违规动作支持 errdisable，非法 shutdown 被拒绝", as
   testHelper.ExecCustomDutA(async (dut: DutHandle) => {
     await dut.safeExec("configure terminal");
     await dut.safeExec(`interface ${Port.A}`);
-    const output = await dut.safeExec("switchport port-security violation shutdown");
+    const output = await dut.safeExec(
+      "switchport port-security violation shutdown",
+    );
     await dut.safeExec("end");
     return /Invalid input/.test(output);
   });

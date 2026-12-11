@@ -18,7 +18,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 /**
@@ -28,7 +30,7 @@ afterAll(async () => {
  *                          +--------+
  *
  */
-test("接口配置 Sotrm Control shtudown action后，multicast pps到达限速将导致接口errdisable", async () => {
+test("接口配置 Storm Control shutdown action后，multicast pps到达限速将导致接口errdisable", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
     `interface ${Port.A}`,
@@ -95,6 +97,9 @@ test("接口配置 Sotrm Control shtudown action后，multicast pps到达限速�
     `interface ${Port.A}`,
     "no storm-control multicast",
     "no storm-control action",
+    // 清除 errdisable 状态：仅删除 storm-control 不会自动恢复接口
+    "shutdown",
+    "no shutdown",
     "end",
   ]);
 

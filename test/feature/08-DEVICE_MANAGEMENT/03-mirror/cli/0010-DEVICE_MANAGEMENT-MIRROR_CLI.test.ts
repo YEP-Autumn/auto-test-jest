@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("端口镜像支持仅入方向与源 VLAN 配置", async () => {
@@ -27,13 +29,10 @@ test("端口镜像支持仅入方向与源 VLAN 配置", async () => {
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    "show running-config | include monitor session",
-    [
-      `monitor session 1 source interface ${Port.A} rx`,
-      "monitor session 2 source vlan 200 both",
-    ],
-  );
+  testHelper.ExecRetMatchDutA("show running-config | include monitor session", [
+    `monitor session 1 source interface ${Port.A} rx`,
+    "monitor session 2 source vlan 200 both",
+  ]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

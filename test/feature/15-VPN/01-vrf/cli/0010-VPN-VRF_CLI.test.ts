@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("创建 VRF 并配置 RD 与 route-target 后 show ip vrf 可查询", async () => {
@@ -24,11 +26,7 @@ test("创建 VRF 并配置 RD 与 route-target 后 show ip vrf 可查询", async
 
   testHelper.ExecRetMatchDutA("show ip vrf", "VRF vpn1");
 
-  testHelper.CleanConfigDutA([
-    "configure terminal",
-    "no ip vrf vpn1",
-    "end",
-  ]);
+  testHelper.CleanConfigDutA(["configure terminal", "no ip vrf vpn1", "end"]);
 
   testHelper.ExecRetMatchDutA("show ip vrf", "VRF vpn1", true);
 

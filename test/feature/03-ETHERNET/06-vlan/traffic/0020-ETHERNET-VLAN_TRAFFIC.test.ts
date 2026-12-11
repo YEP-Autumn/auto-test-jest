@@ -1,4 +1,5 @@
 import {
+  GreaterThan,
   LinkConstraint,
   PacketBuilder,
   Port,
@@ -18,7 +19,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 /**
@@ -28,6 +31,15 @@ afterAll(async () => {
  *                          +--------+
  */
 test("不同 VLAN 的 access 端口之间不转发单播流量", async () => {
+  const packet = new PacketBuilder()
+    .setEthernet({
+      dst: "00:00:00:00:00:01",
+      src: "00:00:00:00:00:02",
+      type: 0x0800,
+    })
+    .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" });
+
+  // 正向 baseline：两个 access 端口先同在 VLAN 100，证明同 VLAN 可转发
   testHelper.ExecConfigDutA([
     "configure terminal",
     "vlan database",
@@ -40,6 +52,26 @@ test("不同 VLAN 的 access 端口之间不转发单播流量", async () => {
     "exit",
     `interface ${Port.B}`,
     "switchport mode access",
+    "switchport access vlan 100",
+    "end",
+  ]);
+
+  testHelper.startCapture(StreamPort.B);
+  testHelper.addPktSender({
+    port: StreamPort.A,
+    packet,
+    transmit_param: { mode: TransmitMode.STEP, param: { step_count: 10 } },
+  });
+  testHelper.addPktChecker({
+    port: StreamPort.B,
+    packet,
+    expected_count: GreaterThan(0),
+  });
+
+  // 将 PortB 移入 VLAN 200，验证跨 VLAN 不转发
+  testHelper.ExecConfigDutA([
+    "configure terminal",
+    `interface ${Port.B}`,
     "switchport access vlan 200",
     "end",
   ]);
@@ -47,16 +79,12 @@ test("不同 VLAN 的 access 端口之间不转发单播流量", async () => {
   testHelper.startCapture(StreamPort.B);
   testHelper.addPktSender({
     port: StreamPort.A,
-    packet: new PacketBuilder()
-      .setEthernet({ dst: "00:00:00:00:00:01", src: "00:00:00:00:00:02", type: 0x0800 })
-      .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
+    packet,
     transmit_param: { mode: TransmitMode.STEP, param: { step_count: 10 } },
   });
   testHelper.addPktChecker({
     port: StreamPort.B,
-    packet: new PacketBuilder()
-      .setEthernet({ dst: "00:00:00:00:00:01", src: "00:00:00:00:00:02", type: 0x0800 })
-      .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
+    packet,
     expected_count: 0,
   });
 

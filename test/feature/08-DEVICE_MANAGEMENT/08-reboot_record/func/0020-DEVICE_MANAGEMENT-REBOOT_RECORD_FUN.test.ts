@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("重启记录包含重启原因与重启时间字段", async () => {
@@ -17,7 +19,10 @@ test("重启记录包含重启原因与重启时间字段", async () => {
     "Reboot Type",
     "Reboot Time",
   ]);
-  testHelper.ExecRetMatchDutA("show reboot-info", new RegExp("\\d{4}-\\d{2}-\\d{2}|Reboot"));
+  testHelper.ExecRetMatchDutA(
+    "show reboot-info",
+    new RegExp("\\d{4}-\\d{2}-\\d{2}|Reboot"),
+  );
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

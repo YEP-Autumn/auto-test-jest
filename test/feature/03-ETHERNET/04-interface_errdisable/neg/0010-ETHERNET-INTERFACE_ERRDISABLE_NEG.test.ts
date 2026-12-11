@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("非法 errdisable 恢复间隔与非法检测原因被拒绝", async () => {
@@ -19,7 +21,11 @@ test("非法 errdisable 恢复间隔与非法检测原因被拒绝", async () =>
     const huge = await dut.safeExec("errdisable recovery interval 999999");
     const reason = await dut.safeExec("errdisable detect reason bad-reason");
     await dut.safeExec("end");
-    return /Invalid input/.test(zero) && /Invalid input/.test(huge) && /Invalid input/.test(reason);
+    return (
+      /Invalid input/.test(zero) &&
+      /Invalid input/.test(huge) &&
+      /Invalid input/.test(reason)
+    );
   });
 
   await testHelper.startTest();

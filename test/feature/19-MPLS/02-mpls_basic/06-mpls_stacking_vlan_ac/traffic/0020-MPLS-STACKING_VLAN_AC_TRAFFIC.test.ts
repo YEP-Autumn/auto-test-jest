@@ -17,11 +17,10 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
-
-const CUSTOMER_VLANS = [10, 20, 30];
-const STACKING_VLAN = 200;
 
 /**
  *                          +--------+                   +--------+
@@ -109,36 +108,96 @@ test("配置 flex-vlan-range-group stacking VLAN AC 后，范围 10-30 的报文
   ]);
 
   /** 范围边界和中间值：10、20、30 均应正常经过 stacking VLAN 200 转发 */
-  for (const vlan of CUSTOMER_VLANS) {
-    testHelper.startCapture(StreamPort.B);
-    testHelper.addPktSender({
-      port: StreamPort.A,
-      packet: new PacketBuilder()
-        .setEthernet({
-          dst: "00:00:01:00:00:ee",
-          src: "00:00:a0:0a:00:66",
-          type: 0x8100,
-        })
-        .setVLAN({ vlan, type: 0x0800 })
-        .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
-      transmit_param: {
-        mode: TransmitMode.STEP,
-        param: { step_count: 10 },
-      },
-    });
-    testHelper.addPktChecker({
-      port: StreamPort.B,
-      packet: new PacketBuilder()
-        .setEthernet({
-          dst: "00:00:01:00:00:ee",
-          src: "00:00:a0:0a:00:66",
-          type: 0x8100,
-        })
-        .setVLAN({ vlan, type: 0x0800 })
-        .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
-      expected_count: 10,
-    });
-  }
+
+  /** VLAN 10 */
+  testHelper.startCapture(StreamPort.B);
+  testHelper.addPktSender({
+    port: StreamPort.A,
+    packet: new PacketBuilder()
+      .setEthernet({
+        dst: "00:00:01:00:00:ee",
+        src: "00:00:a0:0a:00:66",
+        type: 0x8100,
+      })
+      .setVLAN({ vlan: 10, type: 0x0800 })
+      .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
+    transmit_param: {
+      mode: TransmitMode.STEP,
+      param: { step_count: 10 },
+    },
+  });
+  testHelper.addPktChecker({
+    port: StreamPort.B,
+    packet: new PacketBuilder()
+      .setEthernet({
+        dst: "00:00:01:00:00:ee",
+        src: "00:00:a0:0a:00:66",
+        type: 0x8100,
+      })
+      .setVLAN({ vlan: 10, type: 0x0800 })
+      .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
+    expected_count: 10,
+  });
+
+  /** VLAN 20 */
+  testHelper.startCapture(StreamPort.B);
+  testHelper.addPktSender({
+    port: StreamPort.A,
+    packet: new PacketBuilder()
+      .setEthernet({
+        dst: "00:00:01:00:00:ee",
+        src: "00:00:a0:0a:00:66",
+        type: 0x8100,
+      })
+      .setVLAN({ vlan: 20, type: 0x0800 })
+      .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
+    transmit_param: {
+      mode: TransmitMode.STEP,
+      param: { step_count: 10 },
+    },
+  });
+  testHelper.addPktChecker({
+    port: StreamPort.B,
+    packet: new PacketBuilder()
+      .setEthernet({
+        dst: "00:00:01:00:00:ee",
+        src: "00:00:a0:0a:00:66",
+        type: 0x8100,
+      })
+      .setVLAN({ vlan: 20, type: 0x0800 })
+      .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
+    expected_count: 10,
+  });
+
+  /** VLAN 30 */
+  testHelper.startCapture(StreamPort.B);
+  testHelper.addPktSender({
+    port: StreamPort.A,
+    packet: new PacketBuilder()
+      .setEthernet({
+        dst: "00:00:01:00:00:ee",
+        src: "00:00:a0:0a:00:66",
+        type: 0x8100,
+      })
+      .setVLAN({ vlan: 30, type: 0x0800 })
+      .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
+    transmit_param: {
+      mode: TransmitMode.STEP,
+      param: { step_count: 10 },
+    },
+  });
+  testHelper.addPktChecker({
+    port: StreamPort.B,
+    packet: new PacketBuilder()
+      .setEthernet({
+        dst: "00:00:01:00:00:ee",
+        src: "00:00:a0:0a:00:66",
+        type: 0x8100,
+      })
+      .setVLAN({ vlan: 30, type: 0x0800 })
+      .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
+    expected_count: 10,
+  });
 
   /** 反向流量验证 DUTB 入口压入、DUTA 出口弹出 */
   testHelper.startCapture(StreamPort.A);

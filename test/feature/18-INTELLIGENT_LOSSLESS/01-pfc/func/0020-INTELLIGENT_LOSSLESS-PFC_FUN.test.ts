@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("PFC 支持死锁检测优先级、检测周期与恢复时间", async () => {
@@ -23,13 +25,10 @@ test("PFC 支持死锁检测优先级、检测周期与恢复时间", async () =
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    [
-      "priority-flow-control mode on",
-      "priority-flow-control deadlock priority 3 detect 20 recover 300",
-    ],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "priority-flow-control mode on",
+    "priority-flow-control deadlock priority 3 detect 20 recover 300",
+  ]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

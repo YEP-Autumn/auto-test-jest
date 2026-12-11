@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("删除用户 HASH 字段后配置与查询结果同步清除", async () => {
@@ -29,7 +31,11 @@ test("删除用户 HASH 字段后配置与查询结果同步清除", async () =>
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA("show hash-field", "hash-field name: user4", true);
+  testHelper.ExecRetMatchDutA(
+    "show hash-field",
+    "hash-field name: user4",
+    true,
+  );
   testHelper.ExecRetMatchDutA(
     "show running-config | include hash",
     "hash-field user4",

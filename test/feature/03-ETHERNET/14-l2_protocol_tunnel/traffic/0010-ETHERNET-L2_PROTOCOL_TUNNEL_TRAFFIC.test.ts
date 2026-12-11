@@ -18,11 +18,16 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 function bpduPayload(): Buffer {
-  return Buffer.from("0000000000000000000000000000000000000000000000000000000000000000000000", "hex");
+  return Buffer.from(
+    "0000000000000000000000000000000000000000000000000000000000000000000000",
+    "hex",
+  );
 }
 
 test("l2protocol stp forward 将 STP BPDU 正常转发", async () => {

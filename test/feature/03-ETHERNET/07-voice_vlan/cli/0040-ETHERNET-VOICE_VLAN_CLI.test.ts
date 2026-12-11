@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("Voice VLAN 在端口使能后显示端口关联状态", async () => {
@@ -24,10 +26,10 @@ test("Voice VLAN 在端口使能后显示端口关联状态", async () => {
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    "show running-config | include voice",
-    ["voice vlan 100", "voice vlan enable"],
-  );
+  testHelper.ExecRetMatchDutA("show running-config | include voice", [
+    "voice vlan 100",
+    "voice vlan enable",
+  ]);
   testHelper.ExecRetMatchDutA("show voice vlan state", [
     "Voice VLAN ID: 100",
     "Voice VLAN cos value:",

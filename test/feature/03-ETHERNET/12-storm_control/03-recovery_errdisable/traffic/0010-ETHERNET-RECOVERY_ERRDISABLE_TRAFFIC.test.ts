@@ -18,7 +18,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 /**
@@ -81,6 +83,9 @@ test("errdisable支持配置storm-control reason", async () => {
     `interface ${Port.A}`,
     "no storm-control unicast",
     "no storm-control action",
+    // 清除 errdisable 状态，避免影响后续用例
+    "shutdown",
+    "no shutdown",
     "end",
   ]);
 

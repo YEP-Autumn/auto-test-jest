@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("创建 Track 接口链路状态对象后 show track 显示条目", async () => {
@@ -30,11 +32,7 @@ test("创建 Track 接口链路状态对象后 show track 显示条目", async (
     "Type                : Interface Linkstate",
   ]);
 
-  testHelper.CleanConfigDutA([
-    "configure terminal",
-    "no track 1",
-    "end",
-  ]);
+  testHelper.CleanConfigDutA(["configure terminal", "no track 1", "end"]);
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

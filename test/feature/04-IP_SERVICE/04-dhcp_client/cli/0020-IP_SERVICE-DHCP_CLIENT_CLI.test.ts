@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("DHCP Client 支持主机名与 client-id 选项", async () => {
@@ -23,14 +25,11 @@ test("DHCP Client 支持主机名与 client-id 选项", async () => {
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.B}`,
-    [
-      "ip address dhcp",
-      "dhcp client hostname tc-client",
-      "dhcp client client-id ascii tc-id",
-    ],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.B}`, [
+    "ip address dhcp",
+    "dhcp client hostname tc-client",
+    "dhcp client client-id ascii tc-id",
+  ]);
   testHelper.ExecRetMatchDutA("show dhcp client", "DHCP client information");
 
   testHelper.CleanConfigDutA([

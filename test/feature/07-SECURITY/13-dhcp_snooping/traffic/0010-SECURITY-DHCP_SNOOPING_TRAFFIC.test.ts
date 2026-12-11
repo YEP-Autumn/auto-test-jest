@@ -18,7 +18,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 /** 构造 DHCP OFFER（BOOTREPLY + option 53=2）报文负载 */
@@ -29,12 +31,27 @@ function dhcpOfferPayload(): Buffer {
   b[2] = 6; // hlen
   b.writeUInt32BE(0x12345678, 4); // xid
   b.writeUInt16BE(0x8000, 10); // broadcast flag
-  b[16] = 10; b[17] = 0; b[18] = 0; b[19] = 10; // yiaddr
-  b[20] = 10; b[21] = 0; b[22] = 0; b[23] = 1; // siaddr
-  b[28] = 0x00; b[29] = 0x11; b[30] = 0x22;
-  b[31] = 0x33; b[32] = 0x44; b[33] = 0x55; // chaddr
-  b[236] = 0x63; b[237] = 0x82; b[238] = 0x53; b[239] = 0x63;
-  b[240] = 53; b[241] = 1; b[242] = 2; // DHCP OFFER
+  b[16] = 10;
+  b[17] = 0;
+  b[18] = 0;
+  b[19] = 10; // yiaddr
+  b[20] = 10;
+  b[21] = 0;
+  b[22] = 0;
+  b[23] = 1; // siaddr
+  b[28] = 0x00;
+  b[29] = 0x11;
+  b[30] = 0x22;
+  b[31] = 0x33;
+  b[32] = 0x44;
+  b[33] = 0x55; // chaddr
+  b[236] = 0x63;
+  b[237] = 0x82;
+  b[238] = 0x53;
+  b[239] = 0x63;
+  b[240] = 53;
+  b[241] = 1;
+  b[242] = 2; // DHCP OFFER
   b[243] = 255;
   return b;
 }
@@ -46,7 +63,6 @@ function dhcpOfferPayload(): Buffer {
  *                          +--------+
  */
 test("未使能 DHCP Snooping 时 DHCP OFFER 正常从其他端口转发", async () => {
-
   const offer = new PacketBuilder()
     .setEthernet({
       dst: "ff:ff:ff:ff:ff:ff",

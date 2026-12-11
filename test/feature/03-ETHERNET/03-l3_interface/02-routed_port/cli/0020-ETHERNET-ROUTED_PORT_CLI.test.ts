@@ -9,7 +9,9 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await testHelper.destroy();
+  if (testHelper) {
+    await testHelper.destroy();
+  }
 });
 
 test("二层口切换为路由口后清除 VLAN access 属性", async () => {
@@ -26,10 +28,10 @@ test("二层口切换为路由口后清除 VLAN access 属性", async () => {
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    ["no switchport", "ip address 10.99.31.1/24"],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "no switchport",
+    "ip address 10.99.31.1/24",
+  ]);
   testHelper.ExecRetMatchDutA(
     `show running-config interface ${Port.A}`,
     "switchport access vlan 310",

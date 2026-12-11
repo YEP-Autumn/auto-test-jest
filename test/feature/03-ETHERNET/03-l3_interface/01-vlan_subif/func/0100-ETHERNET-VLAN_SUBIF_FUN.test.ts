@@ -98,18 +98,16 @@ test("支持在VLAN子接口上配置PIM-DM", async () => {
     new RegExp(`12.1.1.1 *?${Port.A}.1`),
   );
 
-  testHelper.sleep(1000 * 30);
-
   testHelper.ReadyCheckDutA(
     "show ip pim dense-mode neighbor",
     new RegExp(`12.1.1.2.*?${Port.A}.1`),
-    1000 * 10,
+    1000 * 60,
   );
 
   testHelper.ReadyCheckDutB(
     "show ip pim dense-mode neighbor",
     new RegExp(`12.1.1.1.*?${Port.A}.1`),
-    1000 * 10,
+    1000 * 60,
   );
 
   testHelper.CleanConfigDutA([

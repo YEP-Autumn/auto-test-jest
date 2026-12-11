@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0010 | 端口隔离组支持边界 16，非法 31 被拒绝 | `0010-SECURITY-PORT_ISOLATION_NEG.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | 端口隔离组支持边界 16，非法 31 被拒绝 | `0010-SECURITY-PORT_ISOLATION_NEG.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0010`
 - 用例标题：端口隔离组支持边界 16，非法 31 被拒绝
-- 所属特性 / 分组：`07-SECURITY` / `17-port_isolation`
+- 所属特性 / 分组：`07-SECURITY` / `17-port_isolation/neg`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0010-SECURITY-PORT_ISOLATION_NEG.test.ts`
@@ -70,9 +70,8 @@ end
 
 ### 4.3 观测与预期
 
-- DUTA：执行 `show running-config interface ${Port.A}`，回显应匹配 `port-isolate group 16`。
-
-- DUTA：执行脚本中的自定义回调断言，返回 true 表示通过。
+- DUTA：执行 `show running-config interface ${Port.A}`，回显应包含 `port-isolate group 16`。
+- DUTA：执行 `port-isolate group 31`，回显应包含 `Invalid input`，表示超出范围的隔离组被拒绝。
 
 ### 4.4 判定标准
 
@@ -100,13 +99,13 @@ end
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-11 |
+| 结论 | `Pass` |
+| 实际观测 | 边界组 16 下发成功并出现在运行配置；非法组 31 返回 `% Invalid input detected at '^' marker.`。 |
+| 证据 | `/tmp/opencode/test-runs/port-isolation-neg-0010.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0040` | | | |
+| `0010` | `Pass` | 组 16 生效，组 31 被拒绝 | `/tmp/opencode/test-runs/port-isolation-neg-0010.log` |
 

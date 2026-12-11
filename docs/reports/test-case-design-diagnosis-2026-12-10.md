@@ -908,3 +908,4 @@
 - `07-SECURITY/22-global_acl/cli/0020` 实机通过；文档同样补充 `global-acl enable` 配置、观测、删除与执行结果。证据：`/tmp/opencode/test-runs/global-acl-cli-0020.log`。
 - `07-SECURITY/22-global_acl/cli/0030` 实机通过；文档原先写“查询/探测型、无配置”，实际脚本会下发 `global-acl enable` 并校验重载提示，已补配置、观测、清理与执行结果。证据：`/tmp/opencode/test-runs/global-acl-cli-0030.log`。
 - `07-SECURITY/22-global_acl/cli/0040` 实机通过；文档原先写“查询/探测型、无配置”，实际脚本会下发并关闭 `global-acl enable`，校验关闭操作的重载提示；已补配置、观测与执行结果。证据：`/tmp/opencode/test-runs/global-acl-cli-0040.log`。
+- `07-SECURITY/22-global_acl/neg/0010` 实机通过；文档补充非法命令执行结果与证据，并将清理说明改为“非法命令不产生配置，无需清理”。证据：`/tmp/opencode/test-runs/global-acl-neg-0010.log`。

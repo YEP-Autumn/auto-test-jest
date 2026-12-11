@@ -883,3 +883,4 @@
 - 已按脚本修正配置/观测/清理/判定与执行结果：ACL 前 10/10，ACL 后 0/0，实机通过。
 - 证据：`/tmp/opencode/test-runs/acl-traffic-0020-doc.log`。
 - 另修正 `07-SECURITY/04-access_control_list/traffic/0010`：文档原先写“单设备 CLI、无需拓扑”，脚本实际使用 one-device 流量拓扑；已补正向 baseline（UDP 2000 为 10/10）、ACL 后 deny 0/0 与 permit 10/10 的观测，实机通过。证据：`/tmp/opencode/test-runs/acl-ipv4-0010.log`。
+- 同组 `0040` 文档存在相同问题，已同步修正并补正向 baseline；实机 10/10 -> deny 0/0、permit 10/10 通过。证据：`/tmp/opencode/test-runs/acl-0040-doc.log`。

@@ -851,6 +851,12 @@
 
 ---
 
+### 3. OSPF LFA 暂停
+
+- 用户确认 OSPF LFA 特性仍在开发中、尚未合入主线代码，本轮起暂停推进 `0160/0200/0250` 与 `0270`。
+- 工作区中这三个闭环用例和 `lfa-traffic-observer.ts` 暂时保留，不做实机验证、不提交；待特性合入主线后再恢复。
+- 相关用例在统计中不计为已验证覆盖。
+
 ## 十、已修复项复核（2026-12-11）
 
 ### 1. ACL log 零断言
@@ -885,6 +891,7 @@
 - 证据：`/tmp/opencode/test-runs/acl-traffic-0020-doc.log`。
 - 另修正 `07-SECURITY/04-access_control_list/traffic/0010`：文档原先写“单设备 CLI、无需拓扑”，脚本实际使用 one-device 流量拓扑；已补正向 baseline（UDP 2000 为 10/10）、ACL 后 deny 0/0 与 permit 10/10 的观测，实机通过。证据：`/tmp/opencode/test-runs/acl-ipv4-0010.log`。
 - 同组 `0040` 文档存在相同问题，已同步修正并补正向 baseline；实机 10/10 -> deny 0/0、permit 10/10 通过。证据：`/tmp/opencode/test-runs/acl-0040-doc.log`。
+- `03-ETHERNET/01-interface/traffic/0010` 文档原先写“脚本无显式回显断言”，实际脚本有 shutdown 前 10/10、shutdown 后 0/0 checker；已补正向 baseline、观测、判定和执行结果，实机通过。证据：`/tmp/opencode/test-runs/ethernet-interface-0010.log`。
 - `07-SECURITY/02-vlan_security/traffic/0010` 文档原先写“单设备 CLI、无需拓扑”，脚本实际使用 one-device 流量拓扑；已补拓扑、配置、MAC 表就绪、首个 MAC >0、第二个 MAC 0 的观测与清理，实机通过。注意该用例受 mac-limit 行为影响，首个 MAC 实测仅 1 个报文，不能收紧为 5。证据：`/tmp/opencode/test-runs/vlan-security-0010b.log`。
 - `07-SECURITY/03-time_range/traffic/0010` 文档原先写“单设备 CLI、无需拓扑”，脚本实际使用 one-device 流量拓扑；已补接口/ARP ReadyCheck、10/10 DSCP CS3 重标记观测、清理命令与执行结果，实机通过。证据：`/tmp/opencode/test-runs/time-range-0010.log`。
 - `07-SECURITY/13-dhcp_snooping/traffic/0010` 文档原先写“单设备 CLI、查询/操作型”，脚本实际发送 DHCP OFFER 并做 10/10 捕获；已补拓扑、报文构造、观测、无需清理说明与执行结果，实机通过。证据：`/tmp/opencode/test-runs/dhcp-snooping-0010.log`。

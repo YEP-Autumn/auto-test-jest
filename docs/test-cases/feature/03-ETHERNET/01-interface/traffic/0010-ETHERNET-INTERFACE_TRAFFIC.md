@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0010 | 端口 shutdown 后不再转发流量 | `0010-ETHERNET-INTERFACE_TRAFFIC.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | 端口 shutdown 后不再转发流量 | `0010-ETHERNET-INTERFACE_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0010`
 - 用例标题：端口 shutdown 后不再转发流量
-- 所属特性 / 分组：`03-ETHERNET` / `01-interface`
+- 所属特性 / 分组：`03-ETHERNET` / `01-interface/traffic`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0010-ETHERNET-INTERFACE_TRAFFIC.test.ts`
@@ -58,7 +58,10 @@
 
 ## 4. 测试步骤与预期结果
 
-### 4.1 配置
+### 4.1 配置 / 操作
+
+1. 正向 baseline：PortA 保持 up，从 StreamPort.A 发送 10 个 IPv4 报文，确认可从 StreamPort.B 捕获。
+2. 再关闭 PortA：
 
 DUTA：
 
@@ -71,17 +74,19 @@ end
 
 ### 4.2 等待
 
-无显式等待，命令返回后直接观测。
+无显式等待，配置命令返回后直接发流。
 
 ### 4.3 观测与预期
 
-- 脚本无显式回显断言，以命令执行成功为判定。
+- 正向 baseline：StreamPort.B 必须捕获全部 10 个报文（`expected_count: 10`）。
+- PortA shutdown 后：同一报文再次发送 10 个，StreamPort.B 捕获数必须为 0。
+- 若正向 baseline 不是 10，则判定失败，不能把“未抓到包”当作 shutdown 丢弃。
 
 ### 4.4 判定标准
 
-- 所有配置命令被接受，无 `% Invalid input`、`% Incomplete command` 等错误。
-- 所有观测项均满足预期，脚本 `testHelper.result()` 为 true。
-- 清理完成后无本用例残留配置。
+- 配置命令被接受，无 `% Invalid input` 等错误。
+- 正向 baseline 10/10，shutdown 后为 0/0。
+- 清理后 PortA 恢复 `no shutdown`，无残留。
 
 ## 5. 清理与恢复
 
@@ -103,13 +108,13 @@ end
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-11 |
+| 结论 | `Pass` |
+| 实际观测 | shutdown 前捕获 10/10；shutdown 后捕获 0/0。 |
+| 证据 | `/tmp/opencode/test-runs/ethernet-interface-0010.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0080` | | | |
+| `0010` | `Pass` | 正向 10/10，shutdown 后 0/0 | `/tmp/opencode/test-runs/ethernet-interface-0010.log` |
 

@@ -174,3 +174,29 @@ testHelper.addPktChecker({
 不会静默降级。`batchCapture` 只影响 streamcontrol 停止抓包后的读取路径：
 帧数达到阈值时优先走 `Capture.Download + FileService.Download + 本地 pcap 解析`，
 失败自动退回 `ReadByIndex`。
+
+## 测试
+
+`test/examples/stream/` 提供 141 个 `StreamPort` 收发功能用例与离线功能用例：
+
+- `stream-basic-forwarding` / `stream-field-parse` / `stream-burst` /
+  `stream-modifier` / `stream-transmit-modes` / `stream-count-assertions` /
+  `stream-vlan` / `stream-multi-port` / `stream-flow-isolation` /
+  `stream-frame-size` / `stream-stop-and-wait` / `stream-capture-cycle` /
+  `stream-vlan-extra` / `stream-multi-port-extra` / `stream-modifier-extra`
+  使用测试仪与拓扑后端验证收发数量、字段解析、发送模式、突发、递增字段、
+  计数断言、VLAN、多流隔离、帧长和停止发送；`stream/` 用例统一使用
+  `LinkConstraint.stream_ports_direct_links_type_1`（StreamPort.A/B 直连）；
+- `stream-direct-topology.test.ts` 只验证直连拓扑结构与创建/启用，不预约流量端口；
+- `stream-port-*` 使用 `test/examples/stream/support/fake-traffic.ts` 代替真实测试仪，
+  覆盖令牌、配置解析、端口预约/串行化、抓包状态以及 `TestHelper` 四个流量动作。
+
+```bash
+# 离线用例
+npx jest -i --config=config/jest.default-example.config.cjs \
+  test/examples/stream/stream-port
+
+# 收发包功能用例（需要测试仪 + 拓扑后端）
+npx jest -i --config=config/jest.default-example.config.cjs \
+  test/examples/stream --testPathIgnorePatterns='stream-port-'
+```

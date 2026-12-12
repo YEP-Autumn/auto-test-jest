@@ -139,7 +139,7 @@ npm run mpls      # profile=mpls（MPLS 用例仅在此 profile 生效）
 
 # 3) 其它套件
 npm run stack     # 堆叠场景（test/misc/stack）
-npm run example   # 教程示例（test/examples）
+npm run example   # 教程示例（test/examples，含收发包与 StreamPort 功能用例）
 
 # 4) 仅执行单个用例 / 某个子模块
 npx jest -i --config=config/jest.default-regression.config.cjs -t "BGP 实例"
@@ -178,7 +178,7 @@ profile 全集（`show stm prefer`）：`default`（基线）、`extended-buffer
 | `jest.ipv6-regression.config.cjs` | ipv6 | regression | 959 |
 | `jest.mpls-regression.config.cjs` | mpls | regression | 1067 |
 | `jest.default-stack.config.cjs` | default | stack | 34 |
-| `jest.default-example.config.cjs` | default | example | 3 |
+| `jest.default-example.config.cjs` | default | example | 23 |
 | `jest.default-bugfix.config.cjs` | default | bugfix | 27 |
 
 `regression` = `test/feature/**/*.test.ts`；非 `mpls` profile 通过 `exclude` 排除

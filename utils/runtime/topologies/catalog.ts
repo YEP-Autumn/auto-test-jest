@@ -93,6 +93,18 @@ function cached(name: string, build: () => TopoLinks): TopoLinks {
 export class LinkConstraint {
   /**
    *
+   *  StreamPort.A <=> StreamPort.B
+   *
+   * 仅连接两个流量端口，不经过 DUT；适用于纯收发包功能验证。
+   */
+  static get stream_ports_direct_links_type_1(): TopoLinks {
+    return cached("stream_ports_direct_links_type_1", () =>
+      topo(link(traffic("A"), traffic("B"))),
+    );
+  }
+
+  /**
+   *
    *                          +--------+
    *  StreamPort.A <=> PortA--|  DUTA  |--PortB <=> StreamPort.B
    *                          +--------+

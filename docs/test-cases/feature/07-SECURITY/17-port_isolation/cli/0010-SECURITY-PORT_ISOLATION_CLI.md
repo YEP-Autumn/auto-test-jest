@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0010 | 配置端口隔离模式与隔离组后 show port-isolate 可查询 | `0010-SECURITY-PORT_ISOLATION_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | 配置端口隔离模式与隔离组后 show port-isolate 可查询 | `0010-SECURITY-PORT_ISOLATION_CLI.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0010`
 - 用例标题：配置端口隔离模式与隔离组后 show port-isolate 可查询
-- 所属特性 / 分组：`07-SECURITY` / `17-port_isolation`
+- 所属特性 / 分组：`07-SECURITY` / `17-port_isolation/cli`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0010-SECURITY-PORT_ISOLATION_CLI.test.ts`
@@ -101,13 +101,13 @@ end
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-12 |
+| 结论 | `Pass` |
+| 实际观测 | `show port-isolate group 4` 显示 L2 模式、Groups ID 4 与 PortA。 |
+| 证据 | `/tmp/opencode/test-runs/port-isolation-cli-0010.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0010` | | | |
+| `0010` | `Pass` | L2 模式与隔离组 4 显示正确 | `/tmp/opencode/test-runs/port-isolation-cli-0010.log` |
 

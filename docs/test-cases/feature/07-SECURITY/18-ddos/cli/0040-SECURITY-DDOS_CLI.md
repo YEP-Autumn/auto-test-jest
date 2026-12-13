@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0040 | DDoS 支持 UDP/TCP 最大计数分别配置 | `0040-SECURITY-DDOS_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0040 | DDoS 支持 UDP/TCP 最大计数分别配置 | `0040-SECURITY-DDOS_CLI.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0040`
 - 用例标题：DDoS 支持 UDP/TCP 最大计数分别配置
-- 所属特性 / 分组：`07-SECURITY` / `18-ddos`
+- 所属特性 / 分组：`07-SECURITY` / `18-ddos/cli`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0040-SECURITY-DDOS_CLI.test.ts`
@@ -98,13 +98,26 @@ end
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-12 |
+| 结论 | `Pass` |
+| 实际观测 | 运行配置同时包含 `ip udp intercept maxcount 200` 与 `ip tcp intercept maxcount 300`。 |
+| 证据 | `/tmp/opencode/test-runs/ddos-cli-0040.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
 | `0060` | | | |
 
+
+## 7. 执行结果
+
+| 项 | 内容 |
+| --- | --- |
+| 执行时间 / 执行人 | 2026-12-12 |
+| 结论 | `Pass` |
+| 实际观测 | 运行配置同时包含 `ip udp intercept maxcount 200` 与 `ip tcp intercept maxcount 300`。 |
+| 证据 | `/tmp/opencode/test-runs/ddos-cli-0040.log` |
+
+| 用例编号 | 结论 | 实际观测 | 证据 |
+| --- | --- | --- | --- |
+| `0040` | `Pass` | UDP/TCP 最大计数分别配置成功 | `/tmp/opencode/test-runs/ddos-cli-0040.log` |

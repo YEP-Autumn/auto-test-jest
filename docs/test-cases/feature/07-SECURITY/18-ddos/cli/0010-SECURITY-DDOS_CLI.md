@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0010 | 配置 ICMP 拦截最大计数后运行配置包含对应条目 | `0010-SECURITY-DDOS_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | 配置 ICMP 拦截最大计数后运行配置包含对应条目 | `0010-SECURITY-DDOS_CLI.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0010`
 - 用例标题：配置 ICMP 拦截最大计数后运行配置包含对应条目
-- 所属特性 / 分组：`07-SECURITY` / `18-ddos`
+- 所属特性 / 分组：`07-SECURITY` / `18-ddos/cli`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0010-SECURITY-DDOS_CLI.test.ts`
@@ -96,13 +96,13 @@ end
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-12 |
+| 结论 | `Pass` |
+| 实际观测 | `show running-config | include icmp` 包含 `ip icmp intercept maxcount 100`。 |
+| 证据 | `/tmp/opencode/test-runs/ddos-cli-0010.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0010` | | | |
+| `0010` | `Pass` | ICMP 拦截最大计数写入运行配置 | `/tmp/opencode/test-runs/ddos-cli-0010.log` |
 

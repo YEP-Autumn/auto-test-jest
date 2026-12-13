@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0010 | 使能 DHCP Snooping 并指定 VLAN 后可查询运行配置 | `0010-SECURITY-DHCP_SNOOPING_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | 使能 DHCP Snooping 并指定 VLAN 后可查询运行配置 | `0010-SECURITY-DHCP_SNOOPING_CLI.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0010`
 - 用例标题：使能 DHCP Snooping 并指定 VLAN 后可查询运行配置
-- 所属特性 / 分组：`07-SECURITY` / `13-dhcp_snooping`
+- 所属特性 / 分组：`07-SECURITY` / `13-dhcp_snooping/cli`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0010-SECURITY-DHCP_SNOOPING_CLI.test.ts`
@@ -104,13 +104,13 @@ end
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-12 |
+| 结论 | `Pass` |
+| 实际观测 | `show running-config | include dhcp snooping` 包含全局 `dhcp snooping` 与 `dhcp snooping vlan 2`。 |
+| 证据 | `/tmp/opencode/test-runs/dhcp-snooping-cli-0010.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0010` | | | |
+| `0010` | `Pass` | DHCP Snooping 与 VLAN 2 写入运行配置 | `/tmp/opencode/test-runs/dhcp-snooping-cli-0010.log` |
 

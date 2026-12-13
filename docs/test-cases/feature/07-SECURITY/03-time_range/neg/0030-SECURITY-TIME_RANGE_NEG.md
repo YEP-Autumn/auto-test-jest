@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0030 | Time-Range 绝对时间开始晚于结束被拒绝 | `0030-SECURITY-TIME_RANGE_NEG.test.ts` | P1 / 功能 | 待执行 |
+| 0030 | Time-Range 绝对时间开始晚于结束被拒绝 | `0030-SECURITY-TIME_RANGE_NEG.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0030`
 - 用例标题：Time-Range 绝对时间开始晚于结束被拒绝
-- 所属特性 / 分组：`07-SECURITY` / `03-time_range`
+- 所属特性 / 分组：`07-SECURITY` / `03-time_range/neg`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0030-SECURITY-TIME_RANGE_NEG.test.ts`
@@ -53,9 +53,18 @@
 
 ## 4. 测试步骤与预期结果
 
-### 4.1 配置
+### 4.1 配置 / 操作
 
-本用例为查询/探测型用例，无配置命令。
+DUTA：
+
+```text
+configure terminal
+time-range tra
+absolute start 00:00:00 jan 1 2026 end 00:00:00 jan 1 2025
+exit
+no time-range tra
+end
+```
 
 ### 4.2 等待
 
@@ -63,17 +72,18 @@
 
 ### 4.3 观测与预期
 
-- DUTA：执行脚本中的自定义回调断言，返回 true 表示通过。
+- 绝对开始时间晚于结束时间时，必须返回 `The start time is later than end time`。
+- 非法 absolute 规则不会写入 `tra`。
+- 临时 `time-range tra` 在步骤内删除。
 
 ### 4.4 判定标准
 
-- 所有配置命令被接受，无 `% Invalid input`、`% Incomplete command` 等错误。
-- 所有观测项均满足预期，脚本 `testHelper.result()` 为 true。
-- 清理完成后无本用例残留配置。
+- 开始晚于结束的绝对时间被设备拒绝。
+- 运行配置不产生对应 absolute 条目。
 
 ## 5. 清理与恢复
 
-本用例无配置，无需清理。
+脚本在步骤内执行 `no time-range tra`；非法命令本身不产生配置。
 
 ## 6. 备注
 
@@ -84,13 +94,13 @@
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-12 |
+| 结论 | `Pass` |
+| 实际观测 | 开始 2026-01-01、结束 2025-01-01 的绝对时间返回 `% The start time is later than end time`。 |
+| 证据 | `/tmp/opencode/test-runs/time-range-neg-0030.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0060` | | | |
+| `0030` | `Pass` | 开始晚于结束的绝对时间被拒绝 | `/tmp/opencode/test-runs/time-range-neg-0030.log` |
 

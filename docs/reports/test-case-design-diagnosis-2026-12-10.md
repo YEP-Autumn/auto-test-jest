@@ -928,6 +928,7 @@
 - `07-SECURITY/15-private_vlan/func/0010` 实机通过；文档从待执行更新为 Pass，community 主机端口与辅助 VLAN 200 关联正确。证据：`/tmp/opencode/test-runs/private-vlan-func-0010.log`。
 - `07-SECURITY/15-private_vlan/func/0020` 实机通过；文档从待执行更新为 Pass，promiscuous 模式配置与查询均正确。证据：`/tmp/opencode/test-runs/private-vlan-func-0020.log`。
 - `07-SECURITY/15-private_vlan/func/0030` 实机通过；文档从待执行更新为 Pass，`show private-vlan vlan 100` 显示主/辅助 VLAN、community 与端口。证据：`/tmp/opencode/test-runs/private-vlan-func-0030.log`。
+- `07-SECURITY/15-private_vlan/neg/0010` 实机通过；文档从待执行更新为 Pass，不存在的 VLAN 999 返回 `VLAN 999 is not configured`。证据：`/tmp/opencode/test-runs/private-vlan-neg-0010.log`。
 - `07-SECURITY/06-ipv6_access_control_list/cli/0020` 实机确认与 0010 相同，`ipv6 access-list` 不被当前 profile 支持；已标记 `test.skip`/`Blocked`。证据：`/tmp/opencode/test-runs/ipv6-acl-cli-0020.log`。
 - `07-SECURITY/08-vlan_group/cli/0010` 实机通过；文档从待执行更新为 Pass，vlan-group 与成员 VLAN 写入运行配置。证据：`/tmp/opencode/test-runs/vlan-group-cli-0010.log`。
 - `07-SECURITY/08-vlan_group/cli/0020` 实机通过；文档从待执行更新为 Pass，VLAN 310/320 成功聚合到 `tc_vg`。证据：`/tmp/opencode/test-runs/vlan-group-cli-0020.log`。

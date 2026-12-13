@@ -931,6 +931,7 @@
 - `07-SECURITY/15-private_vlan/neg/0010` 实机通过；文档从待执行更新为 Pass，不存在的 VLAN 999 返回 `VLAN 999 is not configured`。证据：`/tmp/opencode/test-runs/private-vlan-neg-0010.log`。
 - `07-SECURITY/17-port_isolation/cli/0010` 实机通过；文档从待执行更新为 Pass，L2 模式与隔离组 4 显示正确。证据：`/tmp/opencode/test-runs/port-isolation-cli-0010.log`。
 - `07-SECURITY/18-ddos/cli/0010` 实机通过；文档从待执行更新为 Pass，运行配置包含 `ip icmp intercept maxcount 100`。证据：`/tmp/opencode/test-runs/ddos-cli-0010.log`。
+- `07-SECURITY/18-ddos/cli/0020` 实机通过；文档从待执行更新为 Pass，ICMP/TCP/UDP 最大计数分别配置成功。证据：`/tmp/opencode/test-runs/ddos-cli-0020.log`。
 - `07-SECURITY/06-ipv6_access_control_list/cli/0020` 实机确认与 0010 相同，`ipv6 access-list` 不被当前 profile 支持；已标记 `test.skip`/`Blocked`。证据：`/tmp/opencode/test-runs/ipv6-acl-cli-0020.log`。
 - `07-SECURITY/08-vlan_group/cli/0010` 实机通过；文档从待执行更新为 Pass，vlan-group 与成员 VLAN 写入运行配置。证据：`/tmp/opencode/test-runs/vlan-group-cli-0010.log`。
 - `07-SECURITY/08-vlan_group/cli/0020` 实机通过；文档从待执行更新为 Pass，VLAN 310/320 成功聚合到 `tc_vg`。证据：`/tmp/opencode/test-runs/vlan-group-cli-0020.log`。

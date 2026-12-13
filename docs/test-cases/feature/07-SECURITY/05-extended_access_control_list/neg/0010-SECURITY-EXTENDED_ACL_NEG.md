@@ -12,7 +12,7 @@
 
 - 用例编号：`0010`
 - 用例标题：接口绑定不存在的扩展 ACL 被拒绝
-- 所属特性 / 分组：`07-SECURITY` / `05-extended_access_control_list/cli`
+- 所属特性 / 分组：`07-SECURITY` / `05-extended_access_control_list/neg`
 - 级别 / 类型：P1 / 功能
 - 关联功能点：`F-SEC-SECURITY_EXTENDED_ACCESS_CONTROL_LIST_CLI-0020`（07-SECURITY/05-extended_access_control_list/cli）
 - 关联脚本：`0010-SECURITY-EXTENDED_ACL_NEG.test.ts`
@@ -65,8 +65,21 @@ end
 
 ## 5. 清理与恢复
 
-脚本在 `CleanConfig` / `safeExec` 中删除本用例创建的配置；如异常中断，按 4.1 中的命令逐条 `no` 删除。
+本用例只下发非法绑定命令，设备拒绝后不产生配置，无需清理。
 
 ## 6. 备注
 
 - 本用例为自有功能点体系中的场景，不绑定外部清单编号。
+
+## 7. 执行结果
+
+| 项 | 内容 |
+| --- | --- |
+| 执行时间 / 执行人 | 2026-12-12 |
+| 结论 | `Pass` |
+| 实际观测 | `access-group input acl_missing_xyz` 返回 `% No access-list: acl_missing_xyz`。 |
+| 证据 | `/tmp/opencode/test-runs/ext-acl-neg-0010.log` |
+
+| 用例编号 | 结论 | 实际观测 | 证据 |
+| --- | --- | --- | --- |
+| `0010` | `Pass` | 不存在的扩展 ACL 绑定被拒绝 | `/tmp/opencode/test-runs/ext-acl-neg-0010.log` |

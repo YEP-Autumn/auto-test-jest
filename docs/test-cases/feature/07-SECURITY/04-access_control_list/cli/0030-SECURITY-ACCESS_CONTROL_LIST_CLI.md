@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0030 | 创建 IPv4 访问控制列表并添加规则后运行配置包含对应条目 | `0030-SECURITY-ACCESS_CONTROL_LIST_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0030 | 创建 IPv4 访问控制列表并添加规则后运行配置包含对应条目 | `0030-SECURITY-ACCESS_CONTROL_LIST_CLI.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0030`
 - 用例标题：创建 IPv4 访问控制列表并添加规则后运行配置包含对应条目
-- 所属特性 / 分组：`07-SECURITY` / `04-access_control_list`
+- 所属特性 / 分组：`07-SECURITY` / `04-access_control_list/cli`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0030-SECURITY-ACCESS_CONTROL_LIST_CLI.test.ts`
@@ -98,13 +98,13 @@ end
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-12 |
+| 结论 | `Pass` |
+| 实际观测 | `show running-config` 包含 `ip access-list acl2` 与 `10 permit tcp any any`。 |
+| 证据 | `/tmp/opencode/test-runs/acl-cli-0030.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0010` | | | |
+| `0030` | `Pass` | ACL 与规则均写入运行配置 | `/tmp/opencode/test-runs/acl-cli-0030.log` |
 

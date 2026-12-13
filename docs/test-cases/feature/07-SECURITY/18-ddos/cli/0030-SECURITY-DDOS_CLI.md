@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0030 | DDoS 防护支持 TCP 最大计数与统计查询 | `0030-SECURITY-DDOS_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0030 | DDoS 防护支持 TCP 最大计数与统计查询 | `0030-SECURITY-DDOS_CLI.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0030`
 - 用例标题：DDoS 防护支持 TCP 最大计数与统计查询
-- 所属特性 / 分组：`07-SECURITY` / `18-ddos`
+- 所属特性 / 分组：`07-SECURITY` / `18-ddos/cli`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0030-SECURITY-DDOS_CLI.test.ts`
@@ -97,13 +97,13 @@ end
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-12 |
+| 结论 | `Pass` |
+| 实际观测 | 运行配置包含 `ip tcp intercept maxcount 200`；统计显示 Current DDoS Prevent statistics 与 Resist SYN Flood packets number。 |
+| 证据 | `/tmp/opencode/test-runs/ddos-cli-0030.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0030` | | | |
+| `0030` | `Pass` | TCP 最大计数与 DDoS 统计查询均正常 | `/tmp/opencode/test-runs/ddos-cli-0030.log` |
 

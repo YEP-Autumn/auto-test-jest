@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0020 | 端口组支持批量绑定物理端口 | `0020-SECURITY-PORT_GROUP_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0020 | 端口组支持批量绑定物理端口 | `0020-SECURITY-PORT_GROUP_CLI.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0020`
 - 用例标题：端口组支持批量绑定物理端口
-- 所属特性 / 分组：`07-SECURITY` / `07-port_group`
+- 所属特性 / 分组：`07-SECURITY` / `07-port_group/cli`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0020-SECURITY-PORT_GROUP_CLI.test.ts`
@@ -103,13 +103,13 @@ end
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-12 |
+| 结论 | `Pass` |
+| 实际观测 | `show running-config` 包含 `port-group tc_pg` 及 PortA、PortB 两个成员接口。 |
+| 证据 | `/tmp/opencode/test-runs/port-group-cli-0020.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0020` | | | |
+| `0020` | `Pass` | 两个物理端口批量绑定成功 | `/tmp/opencode/test-runs/port-group-cli-0020.log` |
 

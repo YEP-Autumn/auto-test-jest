@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0020 | ARP Inspection 接口默认状态为 untrusted | `0020-SECURITY-ARP_INSPECTION_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0020 | ARP Inspection 接口默认状态为 untrusted | `0020-SECURITY-ARP_INSPECTION_FUN.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0020`
 - 用例标题：ARP Inspection 接口默认状态为 untrusted
-- 所属特性 / 分组：`07-SECURITY` / `12-arp_inspection`
+- 所属特性 / 分组：`07-SECURITY` / `12-arp_inspection/func`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0020-SECURITY-ARP_INSPECTION_FUN.test.ts`
@@ -85,13 +85,13 @@
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-12 |
+| 结论 | `Pass` |
+| 实际观测 | PortA 在 `show ip arp inspection interface` 中为 untrusted；`show ip arp inspection` 显示无 VLAN 启用 ARP Inspection。 |
+| 证据 | `/tmp/opencode/test-runs/arp-inspection-func-0020.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0050` | | | |
+| `0020` | `Pass` | 默认 untrusted，且无 VLAN 启用 | `/tmp/opencode/test-runs/arp-inspection-func-0020.log` |
 

@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0020 | DHCP Snooping 支持 option82 与统计查询 | `0020-SECURITY-DHCP_SNOOPING_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0020 | DHCP Snooping 支持 option82 与统计查询 | `0020-SECURITY-DHCP_SNOOPING_FUN.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0020`
 - 用例标题：DHCP Snooping 支持 option82 与统计查询
-- 所属特性 / 分组：`07-SECURITY` / `13-dhcp_snooping`
+- 所属特性 / 分组：`07-SECURITY` / `13-dhcp_snooping/func`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0020-SECURITY-DHCP_SNOOPING_FUN.test.ts`
@@ -97,13 +97,13 @@ end
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-12 |
+| 结论 | `Pass` |
+| 实际观测 | 运行配置包含 `dhcp snooping information option`；统计显示 DHCP packets、Packets forwarded、Packets dropped。 |
+| 证据 | `/tmp/opencode/test-runs/dhcp-snooping-func-0020.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0030` | | | |
+| `0020` | `Pass` | option82 与统计查询均正常 | `/tmp/opencode/test-runs/dhcp-snooping-func-0020.log` |
 

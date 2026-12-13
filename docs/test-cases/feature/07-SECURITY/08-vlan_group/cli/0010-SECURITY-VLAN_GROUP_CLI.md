@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0010 | 创建 VLAN-Group 并加入成员 VLAN 后可查询运行配置 | `0010-SECURITY-VLAN_GROUP_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | 创建 VLAN-Group 并加入成员 VLAN 后可查询运行配置 | `0010-SECURITY-VLAN_GROUP_CLI.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0010`
 - 用例标题：创建 VLAN-Group 并加入成员 VLAN 后可查询运行配置
-- 所属特性 / 分组：`07-SECURITY` / `08-vlan_group`
+- 所属特性 / 分组：`07-SECURITY` / `08-vlan_group/cli`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0010-SECURITY-VLAN_GROUP_CLI.test.ts`
@@ -107,13 +107,13 @@ end
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-12 |
+| 结论 | `Pass` |
+| 实际观测 | `show running-config` 包含 `vlan-group vlan_group_1` 与 `member vlan 10`。 |
+| 证据 | `/tmp/opencode/test-runs/vlan-group-cli-0010.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0010` | | | |
+| `0010` | `Pass` | vlan-group 与成员 VLAN 写入运行配置 | `/tmp/opencode/test-runs/vlan-group-cli-0010.log` |
 

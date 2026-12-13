@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0030 | 私有 VLAN 汇总表显示主/辅助 VLAN 与 community 端口 | `0030-SECURITY-PRIVATE_VLAN_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0030 | 私有 VLAN 汇总表显示主/辅助 VLAN 与 community 端口 | `0030-SECURITY-PRIVATE_VLAN_FUN.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0030`
 - 用例标题：私有 VLAN 汇总表显示主/辅助 VLAN 与 community 端口
-- 所属特性 / 分组：`07-SECURITY` / `15-private_vlan`
+- 所属特性 / 分组：`07-SECURITY` / `15-private_vlan/func`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0030-SECURITY-PRIVATE_VLAN_FUN.test.ts`
@@ -108,13 +108,12 @@ end
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-12 |
+| 结论 | `Pass` |
+| 实际观测 | `show private-vlan vlan 100` 显示主 VLAN 100、辅助 VLAN 200、community 与 PortA。 |
+| 证据 | `/tmp/opencode/test-runs/private-vlan-func-0030.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0060` | | | |
-
+| `0030` | `Pass` | 汇总表显示主/辅助 VLAN 与 community 端口 | `/tmp/opencode/test-runs/private-vlan-func-0030.log` |

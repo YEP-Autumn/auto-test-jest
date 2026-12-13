@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0010 | VLAN 组不能加入不存在的 VLAN | `0010-SECURITY-VLAN_GROUP_NEG.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | VLAN 组不能加入不存在的 VLAN | `0010-SECURITY-VLAN_GROUP_NEG.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0010`
 - 用例标题：VLAN 组不能加入不存在的 VLAN
-- 所属特性 / 分组：`07-SECURITY` / `08-vlan_group`
+- 所属特性 / 分组：`07-SECURITY` / `08-vlan_group/neg`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0010-SECURITY-VLAN_GROUP_NEG.test.ts`
@@ -53,9 +53,18 @@
 
 ## 4. 测试步骤与预期结果
 
-### 4.1 配置
+### 4.1 配置 / 操作
 
-本用例为查询/探测型用例，无配置命令。
+DUTA：
+
+```text
+configure terminal
+vlan-group tc_vg2
+member vlan 3999
+exit
+no vlan-group tc_vg2
+end
+```
 
 ### 4.2 等待
 
@@ -63,17 +72,17 @@
 
 ### 4.3 观测与预期
 
-- DUTA：执行脚本中的自定义回调断言，返回 true 表示通过。
+- `member vlan 3999` 必须返回 `% Vlan does not exist`。
+- 不存在的 VLAN 不能加入 VLAN 组。
 
 ### 4.4 判定标准
 
-- 所有配置命令被接受，无 `% Invalid input`、`% Incomplete command` 等错误。
-- 所有观测项均满足预期，脚本 `testHelper.result()` 为 true。
-- 清理完成后无本用例残留配置。
+- 不存在的 VLAN 3999 被设备拒绝。
+- 临时 VLAN 组 `tc_vg2` 在步骤内删除，无残留。
 
 ## 5. 清理与恢复
 
-本用例无配置，无需清理。
+脚本在步骤内执行 `no vlan-group tc_vg2`；非法成员命令本身不产生配置。
 
 ## 6. 备注
 
@@ -84,13 +93,13 @@
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-12 |
+| 结论 | `Pass` |
+| 实际观测 | `member vlan 3999` 返回 `% Vlan does not exist`。 |
+| 证据 | `/tmp/opencode/test-runs/vlan-group-neg-0010.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0040` | | | |
+| `0010` | `Pass` | 不存在的 VLAN 3999 被拒绝 | `/tmp/opencode/test-runs/vlan-group-neg-0010.log` |
 

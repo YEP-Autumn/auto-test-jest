@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0010 | clear ip-intercept statistics 后统计归零 | `0010-SECURITY-DDOS_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | clear ip-intercept statistics 后统计归零 | `0010-SECURITY-DDOS_FUN.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0010`
 - 用例标题：clear ip-intercept statistics 后统计归零
-- 所属特性 / 分组：`07-SECURITY` / `18-ddos`
+- 所属特性 / 分组：`07-SECURITY` / `18-ddos/func`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0010-SECURITY-DDOS_FUN.test.ts`
@@ -53,29 +53,33 @@
 
 ## 4. 测试步骤与预期结果
 
-### 4.1 配置
+### 4.1 配置 / 操作
 
-本用例为查询/探测型用例，无配置命令。
+DUTA：
+
+```text
+clear ip-intercept statistics
+show ip-intercept statistics
+```
 
 ### 4.2 等待
 
-无显式等待，命令返回后直接观测。
+无显式等待，clear 命令返回后直接查询。
 
 ### 4.3 观测与预期
 
-- DUTA：执行 `show ip-intercept statistics`，回显应匹配 `Current DDoS Prevent statistics: / Current DDoS Prevent mgmt-if statistics:`。
-
-- DUTA：执行脚本中的自定义回调断言，返回 true 表示通过。
+- `clear ip-intercept statistics` 执行成功，无 `Invalid`/`error` 提示。
+- `show ip-intercept statistics` 包含 `Current DDoS Prevent statistics:` 与 `Current DDoS Prevent mgmt-if statistics:` 两个表头。
+- clear 后不允许再出现非零的 `packets number: N` 计数（N 为 1–9 开头）。
 
 ### 4.4 判定标准
 
-- 所有配置命令被接受，无 `% Invalid input`、`% Incomplete command` 等错误。
-- 所有观测项均满足预期，脚本 `testHelper.result()` 为 true。
-- 清理完成后无本用例残留配置。
+- clear 命令成功。
+- 统计表头存在，且无非零计数残留。
 
 ## 5. 清理与恢复
 
-本用例无配置，无需清理。
+本用例不修改设备配置，无需清理。
 
 ## 6. 备注
 
@@ -86,13 +90,13 @@
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-12 |
+| 结论 | `Pass` |
+| 实际观测 | clear 命令成功；两个统计表头存在，且无 `packets number: 非零` 残留。 |
+| 证据 | `/tmp/opencode/test-runs/ddos-func-0010b.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0050` | | | |
+| `0010` | `Pass` | clear 后统计无非零残留 | `/tmp/opencode/test-runs/ddos-func-0010b.log` |
 

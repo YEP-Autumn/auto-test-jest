@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0010 | 创建控制面 ACL 后运行配置包含对应规则 | `0010-SECURITY-COPP_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | 创建控制面 ACL 后运行配置包含对应规则 | `0010-SECURITY-COPP_CLI.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0010`
 - 用例标题：创建控制面 ACL 后运行配置包含对应规则
-- 所属特性 / 分组：`07-SECURITY` / `09-copp`
+- 所属特性 / 分组：`07-SECURITY` / `09-copp/cli`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0010-SECURITY-COPP_CLI.test.ts`
@@ -98,13 +98,13 @@ end
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-12 |
+| 结论 | `Pass` |
+| 实际观测 | `show running-config` 包含 `control-plane access-list cp1` 与 `10 permit exception any`。 |
+| 证据 | `/tmp/opencode/test-runs/copp-cli-0010.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0010` | | | |
+| `0010` | `Pass` | 控制面 ACL 与规则写入运行配置 | `/tmp/opencode/test-runs/copp-cli-0010.log` |
 

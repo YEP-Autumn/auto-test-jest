@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0010 | 私有 VLAN community 主机端口与辅助 VLAN 关联 | `0010-SECURITY-PRIVATE_VLAN_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | 私有 VLAN community 主机端口与辅助 VLAN 关联 | `0010-SECURITY-PRIVATE_VLAN_FUN.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0010`
 - 用例标题：私有 VLAN community 主机端口与辅助 VLAN 关联
-- 所属特性 / 分组：`07-SECURITY` / `15-private_vlan`
+- 所属特性 / 分组：`07-SECURITY` / `15-private_vlan/func`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0010-SECURITY-PRIVATE_VLAN_FUN.test.ts`
@@ -110,13 +110,12 @@ end
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-12 |
+| 结论 | `Pass` |
+| 实际观测 | 运行配置包含 private-vlan host 与 100 community-vlan 200；`show private-vlan interface` 显示 community/100/200。 |
+| 证据 | `/tmp/opencode/test-runs/private-vlan-func-0010.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0030` | | | |
-
+| `0010` | `Pass` | community 主机端口与辅助 VLAN 200 关联正确 | `/tmp/opencode/test-runs/private-vlan-func-0010.log` |

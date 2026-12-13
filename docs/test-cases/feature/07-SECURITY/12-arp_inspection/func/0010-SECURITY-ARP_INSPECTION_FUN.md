@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0010 | ARP Inspection 支持源/目的 MAC 与 IP 三重校验开关 | `0010-SECURITY-ARP_INSPECTION_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | ARP Inspection 支持源/目的 MAC 与 IP 三重校验开关 | `0010-SECURITY-ARP_INSPECTION_FUN.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0010`
 - 用例标题：ARP Inspection 支持源/目的 MAC 与 IP 三重校验开关
-- 所属特性 / 分组：`07-SECURITY` / `12-arp_inspection`
+- 所属特性 / 分组：`07-SECURITY` / `12-arp_inspection/func`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0010-SECURITY-ARP_INSPECTION_FUN.test.ts`
@@ -104,13 +104,13 @@ end
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-12 |
+| 结论 | `Pass` |
+| 实际观测 | `show ip arp inspection` 显示源 MAC、目的 MAC、IP 校验均为 Enabled；PortA 显示 trusted。 |
+| 证据 | `/tmp/opencode/test-runs/arp-inspection-func-0010.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0040` | | | |
+| `0010` | `Pass` | 三重校验 Enabled，PortA trusted | `/tmp/opencode/test-runs/arp-inspection-func-0010.log` |
 

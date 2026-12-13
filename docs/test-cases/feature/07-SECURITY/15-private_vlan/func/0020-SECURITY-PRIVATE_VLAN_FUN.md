@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0020 | 私有 VLAN promiscuous 端口模式可配置并查询 | `0020-SECURITY-PRIVATE_VLAN_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0020 | 私有 VLAN promiscuous 端口模式可配置并查询 | `0020-SECURITY-PRIVATE_VLAN_FUN.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0020`
 - 用例标题：私有 VLAN promiscuous 端口模式可配置并查询
-- 所属特性 / 分组：`07-SECURITY` / `15-private_vlan`
+- 所属特性 / 分组：`07-SECURITY` / `15-private_vlan/func`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0020-SECURITY-PRIVATE_VLAN_FUN.test.ts`
@@ -99,13 +99,13 @@ end
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-12 |
+| 结论 | `Pass` |
+| 实际观测 | 运行配置包含 `switchport mode private-vlan promiscuous`；`show private-vlan` 显示 promiscuous 与 PortA。 |
+| 证据 | `/tmp/opencode/test-runs/private-vlan-func-0020.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0040` | | | |
+| `0020` | `Pass` | promiscuous 模式配置与查询均正确 | `/tmp/opencode/test-runs/private-vlan-func-0020.log` |
 

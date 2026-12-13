@@ -895,6 +895,7 @@
 - `07-SECURITY/12-arp_inspection/func/0010` 实机通过；文档从待执行更新为 Pass，补三重校验 Enabled 与 PortA trusted 的实际观测。证据：`/tmp/opencode/test-runs/arp-inspection-func-0010.log`。
 - `07-SECURITY/12-arp_inspection/func/0020` 实机通过；文档从待执行更新为 Pass，PortA 默认 untrusted 且无 VLAN 启用 ARP Inspection。证据：`/tmp/opencode/test-runs/arp-inspection-func-0020.log`。
 - `07-SECURITY/12-arp_inspection/func/0030` 实机通过；文档从待执行更新为 Pass，仅目的 MAC 校验开启。证据：`/tmp/opencode/test-runs/arp-inspection-func-0030.log`。
+- `07-SECURITY/12-arp_inspection/cli/0010` 实机通过；文档从待执行更新为 Pass，运行配置包含 `ip arp inspection vlan 2`。证据：`/tmp/opencode/test-runs/arp-inspection-cli-0010.log`。
 - `07-SECURITY/02-vlan_security/traffic/0010` 文档原先写“单设备 CLI、无需拓扑”，脚本实际使用 one-device 流量拓扑；已补拓扑、配置、MAC 表就绪、首个 MAC >0、第二个 MAC 0 的观测与清理，实机通过。注意该用例受 mac-limit 行为影响，首个 MAC 实测仅 1 个报文，不能收紧为 5。证据：`/tmp/opencode/test-runs/vlan-security-0010b.log`。
 - `07-SECURITY/03-time_range/traffic/0010` 文档原先写“单设备 CLI、无需拓扑”，脚本实际使用 one-device 流量拓扑；已补接口/ARP ReadyCheck、10/10 DSCP CS3 重标记观测、清理命令与执行结果，实机通过。证据：`/tmp/opencode/test-runs/time-range-0010.log`。
 - `07-SECURITY/13-dhcp_snooping/traffic/0010` 文档原先写“单设备 CLI、查询/操作型”，脚本实际发送 DHCP OFFER 并做 10/10 捕获；已补拓扑、报文构造、观测、无需清理说明与执行结果，实机通过。证据：`/tmp/opencode/test-runs/dhcp-snooping-0010.log`。

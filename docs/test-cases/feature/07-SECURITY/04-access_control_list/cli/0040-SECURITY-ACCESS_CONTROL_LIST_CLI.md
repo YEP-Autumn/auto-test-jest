@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0040 | ACL 规则可按名称查询显示 | `0040-SECURITY-ACCESS_CONTROL_LIST_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0040 | ACL 规则可按名称查询显示 | `0040-SECURITY-ACCESS_CONTROL_LIST_CLI.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0040`
 - 用例标题：ACL 规则可按名称查询显示
-- 所属特性 / 分组：`07-SECURITY` / `04-access_control_list`
+- 所属特性 / 分组：`07-SECURITY` / `04-access_control_list/cli`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0040-SECURITY-ACCESS_CONTROL_LIST_CLI.test.ts`
@@ -98,13 +98,13 @@ end
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-12 |
+| 结论 | `Pass` |
+| 实际观测 | `show access-list ip acl_apply` 包含 `ip access-list acl_apply` 与 `permit tcp any any`。 |
+| 证据 | `/tmp/opencode/test-runs/acl-cli-0040.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0040` | | | |
+| `0040` | `Pass` | ACL 按名称查询显示正确 | `/tmp/opencode/test-runs/acl-cli-0040.log` |
 

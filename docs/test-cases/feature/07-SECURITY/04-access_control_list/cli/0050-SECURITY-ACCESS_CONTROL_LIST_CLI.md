@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0050 | ACL 支持按序号删除单条规则 | `0050-SECURITY-ACCESS_CONTROL_LIST_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0050 | ACL 支持按序号删除单条规则 | `0050-SECURITY-ACCESS_CONTROL_LIST_CLI.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0050`
 - 用例标题：ACL 支持按序号删除单条规则
-- 所属特性 / 分组：`07-SECURITY` / `04-access_control_list`
+- 所属特性 / 分组：`07-SECURITY` / `04-access_control_list/cli`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0050-SECURITY-ACCESS_CONTROL_LIST_CLI.test.ts`
@@ -111,13 +111,13 @@ end
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-12 |
+| 结论 | `Pass` |
+| 实际观测 | 删除前显示 10/20 两条规则；`no sequence-num 10` 后仅保留 `20 deny udp any any`。 |
+| 证据 | `/tmp/opencode/test-runs/acl-cli-0050.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0050` | | | |
+| `0050` | `Pass` | 序号 10 删除后仅保留序号 20 | `/tmp/opencode/test-runs/acl-cli-0050.log` |
 

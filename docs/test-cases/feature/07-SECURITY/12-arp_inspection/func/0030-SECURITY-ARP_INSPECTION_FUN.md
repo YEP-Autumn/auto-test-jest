@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0030 | ARP Inspection 支持仅开启目的 MAC 校验 | `0030-SECURITY-ARP_INSPECTION_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0030 | ARP Inspection 支持仅开启目的 MAC 校验 | `0030-SECURITY-ARP_INSPECTION_FUN.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0030`
 - 用例标题：ARP Inspection 支持仅开启目的 MAC 校验
-- 所属特性 / 分组：`07-SECURITY` / `12-arp_inspection`
+- 所属特性 / 分组：`07-SECURITY` / `12-arp_inspection/func`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0030-SECURITY-ARP_INSPECTION_FUN.test.ts`
@@ -96,13 +96,13 @@ end
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-12 |
+| 结论 | `Pass` |
+| 实际观测 | `show ip arp inspection` 显示 Source MAC Disabled、Destination MAC Enabled、IP Address Disabled。 |
+| 证据 | `/tmp/opencode/test-runs/arp-inspection-func-0030.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0060` | | | |
+| `0030` | `Pass` | 仅目的 MAC 校验开启，其余关闭 | `/tmp/opencode/test-runs/arp-inspection-func-0030.log` |
 

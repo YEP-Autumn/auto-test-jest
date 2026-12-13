@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0020 | DHCP Snooping 可为已创建 VLAN 使能 | `0020-SECURITY-DHCP_SNOOPING_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0020 | DHCP Snooping 可为已创建 VLAN 使能 | `0020-SECURITY-DHCP_SNOOPING_CLI.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0020`
 - 用例标题：DHCP Snooping 可为已创建 VLAN 使能
-- 所属特性 / 分组：`07-SECURITY` / `13-dhcp_snooping`
+- 所属特性 / 分组：`07-SECURITY` / `13-dhcp_snooping/cli`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0020-SECURITY-DHCP_SNOOPING_CLI.test.ts`
@@ -102,13 +102,12 @@ end
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-12 |
+| 结论 | `Pass` |
+| 实际观测 | `show running-config | include dhcp snooping` 包含 `dhcp snooping vlan 120`。 |
+| 证据 | `/tmp/opencode/test-runs/dhcp-snooping-cli-0020.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0050` | | | |
-
+| `0020` | `Pass` | VLAN 120 成功使能 DHCP Snooping | `/tmp/opencode/test-runs/dhcp-snooping-cli-0020.log` |

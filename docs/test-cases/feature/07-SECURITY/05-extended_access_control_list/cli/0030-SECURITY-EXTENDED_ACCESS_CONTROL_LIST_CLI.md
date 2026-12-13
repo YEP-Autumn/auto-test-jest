@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0030 | 扩展 ACL 支持 TCP/UDP 端口匹配规则 | `0030-SECURITY-EXTENDED_ACCESS_CONTROL_LIST_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0030 | 扩展 ACL 支持 TCP/UDP 端口匹配规则 | `0030-SECURITY-EXTENDED_ACCESS_CONTROL_LIST_CLI.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0030`
 - 用例标题：扩展 ACL 支持 TCP/UDP 端口匹配规则
-- 所属特性 / 分组：`07-SECURITY` / `05-extended_access_control_list`
+- 所属特性 / 分组：`07-SECURITY` / `05-extended_access_control_list/cli`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0030-SECURITY-EXTENDED_ACCESS_CONTROL_LIST_CLI.test.ts`
@@ -99,13 +99,12 @@ end
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-12 |
+| 结论 | `Pass` |
+| 实际观测 | `show access-list ip acl_ext extend` 显示 TCP 80 permit 与 UDP 53 deny 两条规则。 |
+| 证据 | `/tmp/opencode/test-runs/ext-acl-cli-0030.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0040` | | | |
-
+| `0030` | `Pass` | TCP/UDP 端口匹配规则显示正确 | `/tmp/opencode/test-runs/ext-acl-cli-0030.log` |

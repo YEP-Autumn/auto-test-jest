@@ -7,7 +7,7 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0010 | IPv4 ACL extend 满参数 rule 组合 | `0010-SECURITY-EXTENDED_ACL_CLI.test.ts` | P1 / CLI | |
+| 0010 | IPv4 ACL extend 满参数 rule 组合 | `0010-SECURITY-EXTENDED_ACL_CLI.test.ts` | P1 / CLI | 通过 |
 
 ## 1. 基本信息（用例）
 
@@ -185,14 +185,14 @@ show time-range
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-12 |
+| 结论 | `Pass` |
+| 实际观测 | 17 条 IPv4 extend ACL 规则全部下发成功，`show running-config` 回显与脚本预期一致。 |
+| 证据 | `/tmp/opencode/test-runs/ext-acl-cli-0010.log` |
 | 关联缺陷 / 需求 | |
 
 逐条结果（与用例编号一一对应）：
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0010` | | | |
+| `0010` | `Pass` | 17 条满参数规则均写入运行配置 | `/tmp/opencode/test-runs/ext-acl-cli-0010.log` |

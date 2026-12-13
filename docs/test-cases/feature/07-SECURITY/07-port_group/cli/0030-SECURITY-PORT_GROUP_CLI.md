@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0030 | 端口组成员可添加与删除 | `0030-SECURITY-PORT_GROUP_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0030 | 端口组成员可添加与删除 | `0030-SECURITY-PORT_GROUP_CLI.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0030`
 - 用例标题：端口组成员可添加与删除
-- 所属特性 / 分组：`07-SECURITY` / `07-port_group`
+- 所属特性 / 分组：`07-SECURITY` / `07-port_group/cli`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0030-SECURITY-PORT_GROUP_CLI.test.ts`
@@ -114,13 +114,13 @@ end
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-12 |
+| 结论 | `Pass` |
+| 实际观测 | 初始包含 PortA/PortB；删除 PortB 后仅保留 PortA。 |
+| 证据 | `/tmp/opencode/test-runs/port-group-cli-0030.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0030` | | | |
+| `0030` | `Pass` | 成员端口可添加并删除 | `/tmp/opencode/test-runs/port-group-cli-0030.log` |
 

@@ -6,7 +6,7 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0010 | IPv6 ACL CLI 创建与删除后运行配置一致 | `0010-SECURITY-IPV6_ACCESS_CONTROL_LIST_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | IPv6 ACL CLI 创建与删除后运行配置一致 | `0010-SECURITY-IPV6_ACCESS_CONTROL_LIST_CLI.test.ts` | P1 / 功能 | `Blocked` |
 
 ## 1. 基本信息
 
@@ -79,6 +79,10 @@ end
 - 所有观测项均满足预期，脚本 `testHelper.result()` 为 true。
 - 清理完成后无本用例残留配置。
 
+> 执行状态：`Blocked`。当前设备/profile 不支持 `ipv6 access-list`，
+> 命令返回 `% Invalid input detected at '^' marker.`；脚本已标记 `test.skip`，
+> 待切换到支持 IPv6 ACL 的 profile/镜像后复测。
+
 ## 5. 清理与恢复
 
 DUTA：
@@ -98,13 +102,13 @@ end
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-12 |
+| 结论 | `Blocked` |
+| 实际观测 | `ipv6 access-list acl6_cli` 返回 `% Invalid input detected at '^' marker.`，当前设备/profile 不支持 IPv6 ACL。 |
+| 证据 | `/tmp/opencode/test-runs/ipv6-acl-cli-0010.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0010` | | | |
+| `0010` | `Blocked` | IPv6 ACL 命令不被当前 profile 支持 | `/tmp/opencode/test-runs/ipv6-acl-cli-0010.log` |
 

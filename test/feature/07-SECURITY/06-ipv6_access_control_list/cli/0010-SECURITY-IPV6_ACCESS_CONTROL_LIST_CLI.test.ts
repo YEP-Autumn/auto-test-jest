@@ -14,7 +14,10 @@ afterAll(async () => {
   }
 });
 
-test("IPv6 ACL CLI 创建与删除后运行配置一致", async () => {
+// Blocked：当前设备/profile 不支持 `ipv6 access-list`，
+// 命令返回 `% Invalid input detected at '^' marker.`。
+// 待切换到支持 IPv6 ACL 的 profile/镜像后恢复。
+test.skip("IPv6 ACL CLI 创建与删除后运行配置一致", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
     "ipv6 access-list acl6_cli",

@@ -846,6 +846,7 @@
 | `05-IP_ROUTE/03-ospf/02-ospf_lfa/func/0270` | `Blocked` | 当前设备/profile 下 `fast-reroute per-prefix enable` 返回 `% Invalid input`，setup 无法完成。 | 切换到支持 LFA 的 profile，或确认该镜像的 LFA 命令。 |
 | `14-IPV6_MULTICAST/05-mvr6/traffic/0010` | `Blocked` | 当前设备/profile 下 `mvr6 group ff3e::1 1` 返回 `% Specify Groups number reached profile limitation`，组表无法配置。 | 切换到支持 MVR6 group 的 profile 或释放组表资源。 |
 | `07-SECURITY/14-ip_source_guard/func/0020` | `Blocked` | 当前设备/profile 下 IPv6 source binding 容量为 0，`ip source binding ... ipv6 ...` 返回 `% The total ip source binding item is reach maximal number: 0`。 | 切换到支持 IPv6 binding 的 profile（如 `ipv6`）并重启后复测。 |
+| `07-SECURITY/06-ipv6_access_control_list/cli/0010` | `Blocked` | 当前设备/profile 下 `ipv6 access-list` 返回 `% Invalid input detected at '^' marker.`，IPv6 ACL 命令不可用。 | 切换到支持 IPv6 ACL 的 profile/镜像后复测。 |
 
 > 阻塞用例保留 `test.skip`，不计入有效通过覆盖；标题不附加环境状态备注。
 
@@ -901,6 +902,8 @@
 - `07-SECURITY/04-access_control_list/cli/0030` 实机通过；文档从待执行更新为 Pass，运行配置包含 `ip access-list acl2` 与 permit 规则。证据：`/tmp/opencode/test-runs/acl-cli-0030.log`。
 - `07-SECURITY/04-access_control_list/cli/0040` 实机通过；文档从待执行更新为 Pass，`show access-list ip acl_apply` 按名称显示规则。证据：`/tmp/opencode/test-runs/acl-cli-0040.log`。
 - `07-SECURITY/04-access_control_list/cli/0050` 实机通过；文档从待执行更新为 Pass，删除序号 10 后仅保留序号 20。证据：`/tmp/opencode/test-runs/acl-cli-0050.log`。
+- `07-SECURITY/06-ipv6_access_control_list/cli/0010` 实机执行发现 `ipv6 access-list` 不被当前设备/profile 支持，已标记 `test.skip`/`Blocked` 并记录恢复条件。证据：`/tmp/opencode/test-runs/ipv6-acl-cli-0010.log`。
+- `07-SECURITY/07-port_group/cli/0010` 实机通过；文档从待执行更新为 Pass，port-group 与成员接口写入运行配置。证据：`/tmp/opencode/test-runs/port-group-cli-0010.log`。
 - `07-SECURITY/02-vlan_security/traffic/0010` 文档原先写“单设备 CLI、无需拓扑”，脚本实际使用 one-device 流量拓扑；已补拓扑、配置、MAC 表就绪、首个 MAC >0、第二个 MAC 0 的观测与清理，实机通过。注意该用例受 mac-limit 行为影响，首个 MAC 实测仅 1 个报文，不能收紧为 5。证据：`/tmp/opencode/test-runs/vlan-security-0010b.log`。
 - `07-SECURITY/03-time_range/traffic/0010` 文档原先写“单设备 CLI、无需拓扑”，脚本实际使用 one-device 流量拓扑；已补接口/ARP ReadyCheck、10/10 DSCP CS3 重标记观测、清理命令与执行结果，实机通过。证据：`/tmp/opencode/test-runs/time-range-0010.log`。
 - `07-SECURITY/13-dhcp_snooping/traffic/0010` 文档原先写“单设备 CLI、查询/操作型”，脚本实际发送 DHCP OFFER 并做 10/10 捕获；已补拓扑、报文构造、观测、无需清理说明与执行结果，实机通过。证据：`/tmp/opencode/test-runs/dhcp-snooping-0010.log`。

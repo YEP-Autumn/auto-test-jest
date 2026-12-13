@@ -923,6 +923,7 @@
 - `07-SECURITY/13-dhcp_snooping/cli/0020` 实机通过；文档从待执行更新为 Pass，VLAN 120 成功使能 DHCP Snooping。证据：`/tmp/opencode/test-runs/dhcp-snooping-cli-0020.log`。
 - `07-SECURITY/13-dhcp_snooping/func/0010` 实机通过；文档从待执行更新为 Pass，PortA 信任端口出现在 trusted-sources 列表且运行配置一致。证据：`/tmp/opencode/test-runs/dhcp-snooping-func-0010.log`。
 - `07-SECURITY/13-dhcp_snooping/func/0020` 实机通过；文档从待执行更新为 Pass，option82 配置与统计查询均正常。证据：`/tmp/opencode/test-runs/dhcp-snooping-func-0020.log`。
+- `07-SECURITY/13-dhcp_snooping/neg/0010` 实机通过；文档从待执行更新为 Pass，不存在的 VLAN 3999 返回 `Vlan 3999 is not created`。证据：`/tmp/opencode/test-runs/dhcp-snooping-neg-0010.log`。
 - `07-SECURITY/06-ipv6_access_control_list/cli/0020` 实机确认与 0010 相同，`ipv6 access-list` 不被当前 profile 支持；已标记 `test.skip`/`Blocked`。证据：`/tmp/opencode/test-runs/ipv6-acl-cli-0020.log`。
 - `07-SECURITY/08-vlan_group/cli/0010` 实机通过；文档从待执行更新为 Pass，vlan-group 与成员 VLAN 写入运行配置。证据：`/tmp/opencode/test-runs/vlan-group-cli-0010.log`。
 - `07-SECURITY/08-vlan_group/cli/0020` 实机通过；文档从待执行更新为 Pass，VLAN 310/320 成功聚合到 `tc_vg`。证据：`/tmp/opencode/test-runs/vlan-group-cli-0020.log`。

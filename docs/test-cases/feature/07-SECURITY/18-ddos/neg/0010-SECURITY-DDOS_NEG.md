@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0010 | DDoS 最大计数支持 0 边界，超上限 100000 被拒绝 | `0010-SECURITY-DDOS_NEG.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | DDoS 最大计数支持 0 边界，超上限 100000 被拒绝 | `0010-SECURITY-DDOS_NEG.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0010`
 - 用例标题：DDoS 最大计数支持 0 边界，超上限 100000 被拒绝
-- 所属特性 / 分组：`07-SECURITY` / `18-ddos`
+- 所属特性 / 分组：`07-SECURITY` / `18-ddos/neg`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0010-SECURITY-DDOS_NEG.test.ts`
@@ -70,8 +70,7 @@ end
 ### 4.3 观测与预期
 
 - DUTA：执行 `show running-config | include intercept`，回显应匹配 `ip icmp intercept maxcount 0`。
-
-- DUTA：执行脚本中的自定义回调断言，返回 true 表示通过。
+- DUTA：再执行 `ip icmp intercept maxcount 100000`，必须返回 `Invalid input`，表示超上限被拒绝。
 
 ### 4.4 判定标准
 
@@ -98,13 +97,26 @@ end
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-12 |
+| 结论 | `Pass` |
+| 实际观测 | maxcount 0 写入运行配置；maxcount 100000 返回 `% Invalid input detected at '^' marker.`。 |
+| 证据 | `/tmp/opencode/test-runs/ddos-neg-0010.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
 | `0040` | | | |
 
+
+## 7. 执行结果
+
+| 项 | 内容 |
+| --- | --- |
+| 执行时间 / 执行人 | 2026-12-12 |
+| 结论 | `Pass` |
+| 实际观测 | maxcount 0 写入运行配置；maxcount 100000 返回 `% Invalid input detected at '^' marker.`。 |
+| 证据 | `/tmp/opencode/test-runs/ddos-neg-0010.log` |
+
+| 用例编号 | 结论 | 实际观测 | 证据 |
+| --- | --- | --- | --- |
+| `0010` | `Pass` | 0 边界可配，100000 被拒绝 | `/tmp/opencode/test-runs/ddos-neg-0010.log` |

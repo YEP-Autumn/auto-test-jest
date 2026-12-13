@@ -913,6 +913,7 @@
 - `07-SECURITY/09-copp/func/0020` 实机通过；文档从待执行更新为 Pass，`show policy-map` 显示 pm3/cm3/cp3 与 cir 1000。证据：`/tmp/opencode/test-runs/copp-func-0020.log`。
 - `07-SECURITY/09-copp/neg/0010` 实机通过；文档从待执行更新为 Pass，`police cir 999999999` 返回 Invalid input。证据：`/tmp/opencode/test-runs/copp-neg-0010.log`。
 - `07-SECURITY/03-time_range/neg/0030` 实机通过；文档从待执行更新为 Pass，开始时间晚于结束时间返回 `The start time is later than end time`。证据：`/tmp/opencode/test-runs/time-range-neg-0030.log`。
+- `07-SECURITY/01-port_security/neg/0010` 实机通过；文档从待执行更新为 Pass，errdisable 可配、非法 shutdown 动作被拒绝。证据：`/tmp/opencode/test-runs/port-security-neg-0010.log`。
 - `07-SECURITY/06-ipv6_access_control_list/cli/0020` 实机确认与 0010 相同，`ipv6 access-list` 不被当前 profile 支持；已标记 `test.skip`/`Blocked`。证据：`/tmp/opencode/test-runs/ipv6-acl-cli-0020.log`。
 - `07-SECURITY/08-vlan_group/cli/0010` 实机通过；文档从待执行更新为 Pass，vlan-group 与成员 VLAN 写入运行配置。证据：`/tmp/opencode/test-runs/vlan-group-cli-0010.log`。
 - `07-SECURITY/08-vlan_group/cli/0020` 实机通过；文档从待执行更新为 Pass，VLAN 310/320 成功聚合到 `tc_vg`。证据：`/tmp/opencode/test-runs/vlan-group-cli-0020.log`。

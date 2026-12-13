@@ -908,6 +908,7 @@
 - `07-SECURITY/07-port_group/cli/0020` 实机通过；文档从待执行更新为 Pass，PortA/PortB 批量绑定成功。证据：`/tmp/opencode/test-runs/port-group-cli-0020.log`。
 - `07-SECURITY/07-port_group/cli/0030` 实机通过；文档从待执行更新为 Pass，删除 PortB 后仅保留 PortA。证据：`/tmp/opencode/test-runs/port-group-cli-0030.log`。
 - `07-SECURITY/09-copp/cli/0010` 实机通过；文档从待执行更新为 Pass，控制面 ACL 与规则写入运行配置。证据：`/tmp/opencode/test-runs/copp-cli-0010.log`。
+- `07-SECURITY/07-port_group/neg/0010` 实机通过；文档从待执行更新为 Pass，33 字符名称返回 `% Invalid name: its length range is [1, 32]`。证据：`/tmp/opencode/test-runs/port-group-neg-0010.log`。
 - `07-SECURITY/06-ipv6_access_control_list/cli/0020` 实机确认与 0010 相同，`ipv6 access-list` 不被当前 profile 支持；已标记 `test.skip`/`Blocked`。证据：`/tmp/opencode/test-runs/ipv6-acl-cli-0020.log`。
 - `07-SECURITY/08-vlan_group/cli/0010` 实机通过；文档从待执行更新为 Pass，vlan-group 与成员 VLAN 写入运行配置。证据：`/tmp/opencode/test-runs/vlan-group-cli-0010.log`。
 - `07-SECURITY/08-vlan_group/cli/0020` 实机通过；文档从待执行更新为 Pass，VLAN 310/320 成功聚合到 `tc_vg`。证据：`/tmp/opencode/test-runs/vlan-group-cli-0020.log`。

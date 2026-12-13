@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0010 | COPP 非法 CIR 999999999 被拒绝 | `0010-SECURITY-COPP_NEG.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | COPP 非法 CIR 999999999 被拒绝 | `0010-SECURITY-COPP_NEG.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0010`
 - 用例标题：COPP 非法 CIR 999999999 被拒绝
-- 所属特性 / 分组：`07-SECURITY` / `09-copp`
+- 所属特性 / 分组：`07-SECURITY` / `09-copp/neg`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0010-SECURITY-COPP_NEG.test.ts`
@@ -53,9 +53,23 @@
 
 ## 4. 测试步骤与预期结果
 
-### 4.1 配置
+### 4.1 配置 / 操作
 
-本用例为查询/探测型用例，无配置命令。
+DUTA：
+
+```text
+configure terminal
+control-plane access-list cp4
+permit exception any
+exit
+class-map type control-plane cm4
+match access-group cp4
+exit
+policy-map type control-plane pm4
+class type control-plane cm4
+police cir 999999999
+end
+```
 
 ### 4.2 等待
 
@@ -63,17 +77,17 @@
 
 ### 4.3 观测与预期
 
-- DUTA：执行脚本中的自定义回调断言，返回 true 表示通过。
+- `police cir 999999999` 超出合法范围，必须返回 `Invalid input`。
+- 结束后删除 `pm4`、`cm4`、`cp4`，无残留。
 
 ### 4.4 判定标准
 
-- 所有配置命令被接受，无 `% Invalid input`、`% Incomplete command` 等错误。
-- 所有观测项均满足预期，脚本 `testHelper.result()` 为 true。
-- 清理完成后无本用例残留配置。
+- 非法 CIR 被设备拒绝。
+- 临时 policy-map、class-map 与 ACL 均在步骤内删除。
 
 ## 5. 清理与恢复
 
-本用例无配置，无需清理。
+脚本在步骤内执行 `no policy-map pm4`、`no class-map cm4`、`no control-plane access-list cp4`。
 
 ## 6. 备注
 
@@ -84,13 +98,13 @@
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-12 |
+| 结论 | `Pass` |
+| 实际观测 | `police cir 999999999` 返回 `% Invalid input detected at '^' marker.`。 |
+| 证据 | `/tmp/opencode/test-runs/copp-neg-0010.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0040` | | | |
+| `0010` | `Pass` | 非法 CIR 999999999 被拒绝 | `/tmp/opencode/test-runs/copp-neg-0010.log` |
 

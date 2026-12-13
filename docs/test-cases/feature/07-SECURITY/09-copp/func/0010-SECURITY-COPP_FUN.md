@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0010 | COPP 支持控制面 class-map 与 policy-map 限速策略 | `0010-SECURITY-COPP_FUN.test.ts` | P1 / 功能 | 待执行 |
+| 0010 | COPP 支持控制面 class-map 与 policy-map 限速策略 | `0010-SECURITY-COPP_FUN.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0010`
 - 用例标题：COPP 支持控制面 class-map 与 policy-map 限速策略
-- 所属特性 / 分组：`07-SECURITY` / `09-copp`
+- 所属特性 / 分组：`07-SECURITY` / `09-copp/func`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0010-SECURITY-COPP_FUN.test.ts`
@@ -106,13 +106,26 @@ end
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-12 |
+| 结论 | `Pass` |
+| 实际观测 | `show policy-map` 显示 pm_cp (control-plane)、cm_cp、match access-group cp_tc、policer cir 1000。 |
+| 证据 | `/tmp/opencode/test-runs/copp-func-0010.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
 | `0020` | | | |
 
+
+## 7. 执行结果
+
+| 项 | 内容 |
+| --- | --- |
+| 执行时间 / 执行人 | 2026-12-12 |
+| 结论 | `Pass` |
+| 实际观测 | `show policy-map` 显示 pm_cp (control-plane)、cm_cp、match access-group cp_tc、policer cir 1000。 |
+| 证据 | `/tmp/opencode/test-runs/copp-func-0010.log` |
+
+| 用例编号 | 结论 | 实际观测 | 证据 |
+| --- | --- | --- | --- |
+| `0010` | `Pass` | COPP 策略与限速显示正确 | `/tmp/opencode/test-runs/copp-func-0010.log` |

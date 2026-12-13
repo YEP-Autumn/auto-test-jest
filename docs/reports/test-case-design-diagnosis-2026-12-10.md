@@ -940,6 +940,7 @@
 - `07-SECURITY/19-key_chain/cli/0020` 实机通过；文档从待执行更新为 Pass，accept/send lifetime 显示正确。证据：`/tmp/opencode/test-runs/key-chain-cli-0020.log`。
 - `07-SECURITY/19-key_chain/cli/0030` 实机通过；文档从待执行更新为 Pass，两个 key 及其独立密钥显示正确。证据：`/tmp/opencode/test-runs/key-chain-cli-0030.log`。
 - `07-SECURITY/19-key_chain/cli/0040` 实机通过；文档从待执行更新为 Pass，key 0 与 accept/send lifetime 显示正确。证据：`/tmp/opencode/test-runs/key-chain-cli-0040.log`。
+- `07-SECURITY/19-key_chain/neg/0010` 实机通过；文档从待执行更新为 Pass，非法 key 9999 返回 Invalid input。证据：`/tmp/opencode/test-runs/key-chain-neg-0010.log`。
 - `07-SECURITY/06-ipv6_access_control_list/cli/0020` 实机确认与 0010 相同，`ipv6 access-list` 不被当前 profile 支持；已标记 `test.skip`/`Blocked`。证据：`/tmp/opencode/test-runs/ipv6-acl-cli-0020.log`。
 - `07-SECURITY/08-vlan_group/cli/0010` 实机通过；文档从待执行更新为 Pass，vlan-group 与成员 VLAN 写入运行配置。证据：`/tmp/opencode/test-runs/vlan-group-cli-0010.log`。
 - `07-SECURITY/08-vlan_group/cli/0020` 实机通过；文档从待执行更新为 Pass，VLAN 310/320 成功聚合到 `tc_vg`。证据：`/tmp/opencode/test-runs/vlan-group-cli-0020.log`。

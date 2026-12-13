@@ -936,6 +936,7 @@
 - `07-SECURITY/18-ddos/cli/0040` 实机通过；文档从待执行更新为 Pass，UDP/TCP 最大计数分别配置成功。证据：`/tmp/opencode/test-runs/ddos-cli-0040.log`。
 - `07-SECURITY/18-ddos/func/0010` 实机通过；用例增加 clear 后无非零计数残留的有效断言，文档从待执行更新为 Pass。证据：`/tmp/opencode/test-runs/ddos-func-0010b.log`。
 - `07-SECURITY/18-ddos/neg/0010` 实机通过；文档从待执行更新为 Pass，maxcount 0 可配、100000 被拒绝。证据：`/tmp/opencode/test-runs/ddos-neg-0010.log`。
+- `07-SECURITY/19-key_chain/cli/0010` 实机通过；文档从待执行更新为 Pass，`show key chain` 显示 test/key 1。证据：`/tmp/opencode/test-runs/key-chain-cli-0010.log`。
 - `07-SECURITY/06-ipv6_access_control_list/cli/0020` 实机确认与 0010 相同，`ipv6 access-list` 不被当前 profile 支持；已标记 `test.skip`/`Blocked`。证据：`/tmp/opencode/test-runs/ipv6-acl-cli-0020.log`。
 - `07-SECURITY/08-vlan_group/cli/0010` 实机通过；文档从待执行更新为 Pass，vlan-group 与成员 VLAN 写入运行配置。证据：`/tmp/opencode/test-runs/vlan-group-cli-0010.log`。
 - `07-SECURITY/08-vlan_group/cli/0020` 实机通过；文档从待执行更新为 Pass，VLAN 310/320 成功聚合到 `tc_vg`。证据：`/tmp/opencode/test-runs/vlan-group-cli-0020.log`。

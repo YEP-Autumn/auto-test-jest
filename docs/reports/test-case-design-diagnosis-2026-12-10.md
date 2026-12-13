@@ -907,6 +907,7 @@
 - `07-SECURITY/07-port_group/cli/0010` 实机通过；文档从待执行更新为 Pass，port-group 与成员接口写入运行配置。证据：`/tmp/opencode/test-runs/port-group-cli-0010.log`。
 - `07-SECURITY/06-ipv6_access_control_list/cli/0020` 实机确认与 0010 相同，`ipv6 access-list` 不被当前 profile 支持；已标记 `test.skip`/`Blocked`。证据：`/tmp/opencode/test-runs/ipv6-acl-cli-0020.log`。
 - `07-SECURITY/08-vlan_group/cli/0010` 实机通过；文档从待执行更新为 Pass，vlan-group 与成员 VLAN 写入运行配置。证据：`/tmp/opencode/test-runs/vlan-group-cli-0010.log`。
+- `07-SECURITY/08-vlan_group/cli/0020` 实机通过；文档从待执行更新为 Pass，VLAN 310/320 成功聚合到 `tc_vg`。证据：`/tmp/opencode/test-runs/vlan-group-cli-0020.log`。
 - `07-SECURITY/02-vlan_security/traffic/0010` 文档原先写“单设备 CLI、无需拓扑”，脚本实际使用 one-device 流量拓扑；已补拓扑、配置、MAC 表就绪、首个 MAC >0、第二个 MAC 0 的观测与清理，实机通过。注意该用例受 mac-limit 行为影响，首个 MAC 实测仅 1 个报文，不能收紧为 5。证据：`/tmp/opencode/test-runs/vlan-security-0010b.log`。
 - `07-SECURITY/03-time_range/traffic/0010` 文档原先写“单设备 CLI、无需拓扑”，脚本实际使用 one-device 流量拓扑；已补接口/ARP ReadyCheck、10/10 DSCP CS3 重标记观测、清理命令与执行结果，实机通过。证据：`/tmp/opencode/test-runs/time-range-0010.log`。
 - `07-SECURITY/13-dhcp_snooping/traffic/0010` 文档原先写“单设备 CLI、查询/操作型”，脚本实际发送 DHCP OFFER 并做 10/10 捕获；已补拓扑、报文构造、观测、无需清理说明与执行结果，实机通过。证据：`/tmp/opencode/test-runs/dhcp-snooping-0010.log`。

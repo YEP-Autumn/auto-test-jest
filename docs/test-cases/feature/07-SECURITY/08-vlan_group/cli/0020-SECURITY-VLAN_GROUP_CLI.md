@@ -6,13 +6,13 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0020 | VLAN 组支持将多个已存在 VLAN 聚合 | `0020-SECURITY-VLAN_GROUP_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0020 | VLAN 组支持将多个已存在 VLAN 聚合 | `0020-SECURITY-VLAN_GROUP_CLI.test.ts` | P1 / 功能 | 通过 |
 
 ## 1. 基本信息
 
 - 用例编号：`0020`
 - 用例标题：VLAN 组支持将多个已存在 VLAN 聚合
-- 所属特性 / 分组：`07-SECURITY` / `08-vlan_group`
+- 所属特性 / 分组：`07-SECURITY` / `08-vlan_group/cli`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
 - 关联：`0020-SECURITY-VLAN_GROUP_CLI.test.ts`
@@ -111,13 +111,13 @@ end
 
 | 项 | 内容 |
 | --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
+| 执行时间 / 执行人 | 2026-12-12 |
+| 结论 | `Pass` |
+| 实际观测 | `show running-config` 包含 `vlan-group tc_vg`、`member vlan 310`、`member vlan 320`。 |
+| 证据 | `/tmp/opencode/test-runs/vlan-group-cli-0020.log` |
 | 关联缺陷 / 需求 | |
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0020` | | | |
+| `0020` | `Pass` | 多个 VLAN 成功聚合到 tc_vg | `/tmp/opencode/test-runs/vlan-group-cli-0020.log` |
 

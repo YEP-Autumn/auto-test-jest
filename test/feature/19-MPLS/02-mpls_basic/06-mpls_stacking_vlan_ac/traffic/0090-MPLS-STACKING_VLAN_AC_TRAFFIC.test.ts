@@ -255,6 +255,53 @@ test("VPWS flex-vlan-range-group stacking VLAN AC 使用镜像抓包验证 NNI �
     exact_layer_types: [FieldType.VLAN],
   });
 
+  /** 范围外 VLAN 40 不应匹配 AC，也不应被 VPWS 转发 */
+  testHelper.startCapture(StreamPort.C);
+  testHelper.startCapture(StreamPort.B);
+  testHelper.addPktSender({
+    port: StreamPort.A,
+    packet: new PacketBuilder()
+      .setEthernet({
+        dst: "00:11:22:33:44:55",
+        src: "00:aa:bb:cc:dd:ee",
+        type: 0x8100,
+      })
+      .setVLAN({ vlan: 40, type: 0x0800 })
+      .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
+    transmit_param: {
+      mode: TransmitMode.STEP,
+      param: { step_count: 10 },
+    },
+  });
+
+  /** NNI 出方向不应出现范围外 VLAN 的 PW 封装报文 */
+  testHelper.addPktChecker({
+    port: StreamPort.C,
+    packet: new PacketBuilder()
+      .setEthernet({ type: 0x8847 })
+      .setMPLS({ s: 1 })
+      .setVLAN({ vlan: 200, type: 0x8100 })
+      .setVLAN({ vlan: 40, type: 0x0800 })
+      .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
+    expected_count: 0,
+    exact_layer_types: [FieldType.VLAN],
+  });
+
+  /** 对端出口同样不应收到范围外 VLAN 报文 */
+  testHelper.addPktChecker({
+    port: StreamPort.B,
+    packet: new PacketBuilder()
+      .setEthernet({
+        dst: "00:11:22:33:44:55",
+        src: "00:aa:bb:cc:dd:ee",
+        type: 0x8100,
+      })
+      .setVLAN({ vlan: 40, type: 0x0800 })
+      .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
+    expected_count: 0,
+    exact_layer_types: [FieldType.VLAN],
+  });
+
   testHelper.CleanConfigDutA([
     "configure terminal",
     "no monitor session 1",

@@ -129,12 +129,16 @@ end
   - 内层对应用户 VLAN；
   - 原始 IPv4 报文。
 - StreamPort.B 对应收到 10 个仅保留原用户 VLAN 的报文。
+- 范围外 VLAN 40 从 StreamPort.A 发送 10 个报文：
+  - StreamPort.C 收到 0 个该 VLAN 的 PW 封装镜像报文；
+  - StreamPort.B 收到 0 个该 VLAN 的用户报文。
 
 ### 4.4 判定标准
 
 - 配置命令均被接受，运行配置包含范围 stacking VLAN AC。
 - 范围内不同用户 VLAN 的 NNI 出方向镜像报文均携带 stacking VLAN 200 和各自用户 VLAN。
 - DUTB AC 出口仅保留对应用户 VLAN。
+- 范围外 VLAN 40 未被 AC 匹配，NNI 出方向与对端出口接收数量均为 0。
 - 清理后无 AC、VPWS、镜像会话、LDP、RIP、loopback、raw vlan group 残留。
 
 ## 5. 清理与恢复

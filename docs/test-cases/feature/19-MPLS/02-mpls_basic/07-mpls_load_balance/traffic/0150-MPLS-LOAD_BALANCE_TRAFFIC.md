@@ -424,7 +424,7 @@ show ip route
 | 证据 | `/tmp/opencode/test-runs/mpls-lb-0150-qinq.log`、`/tmp/opencode/test-runs/mpls-lb-0150-lacp.log` |
 | 关联缺陷 / 需求 | |
 
-逐条结果（与用例编号一一对应）：
+逐条结果：
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |

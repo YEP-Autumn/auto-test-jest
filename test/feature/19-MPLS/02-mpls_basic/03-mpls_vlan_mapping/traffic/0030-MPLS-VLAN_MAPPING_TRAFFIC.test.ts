@@ -56,7 +56,7 @@ function addVlanFlow(
 
 beforeAll(async () => {
   testHelper = await new TestHelper(
-    LinkConstraint.two_devices_topo_links_type_3,
+    LinkConstraint.three_devices_topo_links_type_1,
   ).init();
 });
 
@@ -184,7 +184,7 @@ test("支持在开启了vlan-translate功能的接口上配置vlan 类型mpls-vp
   ]);
 
   testHelper.ReadyCheckDutA("show ldp vpls", new RegExp("Up"), 60_000);
-  testHelper.ReadyCheckDutB("show ldp vpls", new RegExp("Up"), 60_000);
+  testHelper.ReadyCheckDutC("show ldp vpls", new RegExp("Up"), 60_000);
 
   /**
    * StreamPort.A 发送vlan tag 2的报文, StreamPort.B 可以收到

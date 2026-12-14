@@ -24,6 +24,13 @@ test("MPLS L2 Circuit VLAN 5000 越界被拒绝", async () => {
     return /Invalid input/.test(out);
   });
 
+  testHelper.CleanConfigDutA([
+    "configure terminal",
+    `interface ${Port.A}`,
+    "switchport mode access",
+    "end",
+  ]);
+
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();
 });

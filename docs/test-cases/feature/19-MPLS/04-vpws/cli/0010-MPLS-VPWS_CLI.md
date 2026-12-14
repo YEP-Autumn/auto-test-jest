@@ -1,4 +1,4 @@
-# VPWS show mpls vc-table 可查询到已配置实例
+# VPWS show mpls l2-circuit 可查询到已配置实例
 
 > 依据 `../../spec/test-case-template.md` 编写；本文档与脚本中的 `test()` 一一对应。
 
@@ -6,12 +6,12 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0010 | 支持配置 mpls l2-circuit 并通过 show mpls vc-table 查询 | `0010-MPLS-VPWS_CLI.test.ts` | P1 / CLI | 待执行 |
+| 0010 | 支持配置 mpls l2-circuit 并通过 show mpls l2-circuit 查询 | `0010-MPLS-VPWS_CLI.test.ts` | P1 / CLI | 待执行 |
 
 ## 1. 基本信息
 
 - 用例编号：`0010`
-- 用例标题：支持配置 mpls l2-circuit 并通过 show mpls vc-table 查询
+- 用例标题：支持配置 mpls l2-circuit 并通过 show mpls l2-circuit 查询
 - 所属特性 / 分组：`19-MPLS` / `04-vpws`
 - 级别 / 类型：P1 / CLI
 - 执行方式：自动化脚本
@@ -22,7 +22,7 @@
 | 标准 / 文档 | 条款 | 本用例验证的要求 |
 | --- | --- | --- |
 | 设备命令参考 | `mpls-l2-circuit`（19.4.2） | 配置二层虚电路 |
-| 设备命令参考 | `show mpls vc-table`（19.4.5） | 查询虚电路表项 |
+| 设备命令参考 | `show mpls l2-circuit` | 查询已配置的 VPWS 实例 |
 
 ### 1.2 能力前提
 
@@ -30,7 +30,7 @@
 | --- | --- | --- |
 | 设备 profile | `mpls` | 当前版本支持 VPWS |
 | 端口形态 | 无需业务端口 | 本用例只验证全局虚电路配置 |
-| 软件版本 | 支持 `show mpls vc-table` | 命令可执行并返回表项 |
+| 软件版本 | 支持 `show mpls l2-circuit` | 命令可执行并返回表项 |
 
 ## 2. 组网与拓扑
 
@@ -68,13 +68,13 @@ end
 
 | 观测命令 | 预期 |
 | --- | --- |
-| `show mpls vc-table` | 存在 VC-ID `200`、对端 `192.168.11.10` 的表项 |
+| `show mpls l2-circuit` | 存在名称 `t1`、VC-ID `200` 的实例 |
 | `show running-config \| include mpls l2-circuit` | 存在 `mpls l2-circuit t1 200 192.168.11.10 raw` |
 
 ### 4.3 判定标准
 
 - 配置命令被设备接受，无 `% Invalid input`、`% Incomplete command` 等错误。
-- `show mpls vc-table` 回显匹配 `200` 与 `192.168.11.10`。
+- `show mpls l2-circuit` 回显匹配 `t1` 与 `200`。
 - 清理后虚电路表项不再出现 `t1`。
 
 ## 5. 清理与恢复
@@ -89,7 +89,7 @@ end
 
 ## 6. 备注
 
-- 当前版本支持 `mpls-l2-circuit` 与 `show mpls vc-table`，本用例按正向 CLI 验证设计，不再使用“命令不支持”的描述。
+- 未绑定 AC 时 `show mpls vc-table` 为空，因此使用 `show mpls l2-circuit` 查询已配置实例。
 
 ## 7. 执行结果
 

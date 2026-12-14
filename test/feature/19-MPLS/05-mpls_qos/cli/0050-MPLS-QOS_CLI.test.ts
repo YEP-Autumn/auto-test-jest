@@ -14,16 +14,16 @@ afterAll(async () => {
   }
 });
 
-test("配置 MPLS LSP 模型与信任最外层 EXP 后运行配置包含对应条目", async () => {
+test("配置 MPLS pipe 模型与信任最外层 EXP 后运行配置包含对应条目", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
-    "mpls lsp-model uniform",
+    "mpls lsp-model pipe exp 5",
     "mpls trust topmost-exp",
     "end",
   ]);
 
   testHelper.ExecRetMatchDutA("show running-config | include mpls", [
-    "mpls lsp-model uniform",
+    "mpls lsp-model pipe exp 5",
     "mpls trust topmost-exp",
   ]);
 

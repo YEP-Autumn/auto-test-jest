@@ -86,8 +86,7 @@ DUTA：
 ```text
 configure terminal
 no router ldp
-interface loopback0
-no ip address
+no interface loopback 0
 end
 ```
 

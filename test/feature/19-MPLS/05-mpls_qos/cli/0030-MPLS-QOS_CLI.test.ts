@@ -22,6 +22,12 @@ test("MPLS QoS 拒绝超出 0-7 范围的 EXP 值 8", async () => {
     return /Invalid input/.test(output);
   });
 
+  testHelper.CleanConfigDutA([
+    "configure terminal",
+    "no mpls lsp-model",
+    "end",
+  ]);
+
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();
 });

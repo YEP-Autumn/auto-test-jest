@@ -14,14 +14,19 @@ afterAll(async () => {
   }
 });
 
-test("VPWS show mpls vc-table 可查询到已配置实例", async () => {
+test("VPWS show mpls l2-circuit 可查询到已配置实例", async () => {
   testHelper.ExecCustomDutA(async (dut: DutHandle) => {
     await dut.safeExec("configure terminal");
     await dut.safeExec("mpls l2-circuit t1 200 192.168.11.10 raw");
-    const output = await dut.safeExec("show mpls vc-table");
+    await dut.safeExec("end");
+
+    /** 未绑定 AC 时 vc-table 为空，需用 l2-circuit 查询已配置实例 */
+    const output = await dut.safeExec("show mpls l2-circuit");
+    await dut.safeExec("configure terminal");
     await dut.safeExec("no mpls l2-circuit t1");
     await dut.safeExec("end");
-    return /200.*?192\.168\.11\.10/.test(output);
+
+    return /t1\s+200/.test(output);
   });
 
   await testHelper.startTest();

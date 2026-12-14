@@ -137,7 +137,7 @@ test("测试MPLS L3VPN VRF ping 连通性并触发未知邻居 ARP", async () =>
    */
   testHelper.ExecRetMatchDutA(
     "ping vrf vpn1 -a 2.2.2.2 3.3.3.3",
-    new RegExp("0(?:\\.0)?% packet loss"),
+    " 0% packet loss",
   );
   testHelper.ExecConfigDutA(["ping vrf vpn1 -a 2.2.2.2 3.3.3.100"]);
 

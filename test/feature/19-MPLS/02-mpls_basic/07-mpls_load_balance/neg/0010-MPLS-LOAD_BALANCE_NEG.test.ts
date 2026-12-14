@@ -25,6 +25,13 @@ test("MPLS 负载分担非法字段被拒绝", async () => {
     return /Invalid input/.test(out);
   });
 
+  testHelper.CleanConfigDutA([
+    "configure terminal",
+    `interface ${Port.A}`,
+    "switchport",
+    "end",
+  ]);
+
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();
 });

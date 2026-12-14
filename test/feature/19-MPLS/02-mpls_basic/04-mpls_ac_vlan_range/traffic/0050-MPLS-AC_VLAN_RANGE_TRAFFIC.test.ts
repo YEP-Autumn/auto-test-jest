@@ -495,7 +495,6 @@ test("vlan range ac可以和qinq flex mode模式同时使用", async () => {
     "no mpls vpls v1",
     "no router rip",
     "no router ldp",
-    "no raw vlan group 1",
     "end",
   ]);
 

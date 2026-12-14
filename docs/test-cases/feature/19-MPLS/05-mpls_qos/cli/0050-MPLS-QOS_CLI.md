@@ -1,4 +1,4 @@
-# 配置 MPLS LSP 模型与信任最外层 EXP 后运行配置包含对应条目
+# 配置 MPLS pipe 模型与信任最外层 EXP 后运行配置包含对应条目
 
 > 依据 `../../spec/test-case-template.md` 编写；本文档与脚本中的 `test()` 一一对应。
 
@@ -6,12 +6,12 @@
 
 | 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
 | --- | --- | --- | --- | --- |
-| 0050 | 配置 MPLS LSP 模型与信任最外层 EXP 后运行配置包含对应条目 | `0050-MPLS-QOS_CLI.test.ts` | P1 / 功能 | 待执行 |
+| 0050 | 配置 MPLS pipe 模型与信任最外层 EXP 后运行配置包含对应条目 | `0050-MPLS-QOS_CLI.test.ts` | P1 / 功能 | 待执行 |
 
 ## 1. 基本信息
 
 - 用例编号：`0050`
-- 用例标题：配置 MPLS LSP 模型与信任最外层 EXP 后运行配置包含对应条目
+- 用例标题：配置 MPLS pipe 模型与信任最外层 EXP 后运行配置包含对应条目
 - 所属特性 / 分组：`19-MPLS` / `05-mpls_qos`
 - 级别 / 类型：P1 / 功能
 - 执行方式：自动化脚本
@@ -59,7 +59,7 @@ DUTA：
 
 ```text
 configure terminal
-mpls lsp-model uniform
+mpls lsp-model pipe exp 5
 mpls trust topmost-exp
 end
 ```

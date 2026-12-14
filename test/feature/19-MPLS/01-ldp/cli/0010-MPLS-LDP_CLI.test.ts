@@ -33,8 +33,7 @@ test("LDP 进程可创建并出现在运行配置中", async () => {
   testHelper.CleanConfigDutA([
     "configure terminal",
     "no router ldp",
-    "interface loopback0",
-    "no ip address",
+    "no interface loopback 0",
     "end",
   ]);
 

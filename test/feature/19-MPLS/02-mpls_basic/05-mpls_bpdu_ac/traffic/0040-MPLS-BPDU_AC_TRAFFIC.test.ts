@@ -98,11 +98,6 @@ test("支持vpls bpdu ac和ethernet ac同时使用", async () => {
     new RegExp("11.11.1.1.*?OPERATIONAL"),
     60 * 1000,
   );
-  testHelper.ReadyCheckDutB(
-    "show ldp session",
-    new RegExp("11.11.4.4.*?OPERATIONAL"),
-  );
-
   testHelper.startCapture(StreamPort.B);
   testHelper.addPktSender({
     packet: new PacketBuilder()

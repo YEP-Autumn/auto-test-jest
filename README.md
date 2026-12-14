@@ -469,8 +469,9 @@ npm run failed       # 按该配置重新执行（报告名带 -failed）
   文件 `NNNN-<模块>[-<子功能>].test.ts`、标题必须非空且为中文陈述句。
 - [测试用例脚本编写规范](docs/spec/test-script-convention.md)：文件结构、TestHelper 动作顺序、
   `expect` 语义、流量发送/抓包、清理与反例，编写脚本时对照本文。
-- [测试用例设计模板](docs/spec/test-case-template.md)：脚本编写前的用例设计模板，
-  含标准依据、能力前提、协议基线参数、观测面与判定标准；独立于测试框架，支持任意手段复测。
+- [测试用例设计文档编写说明](docs/spec/test-case-design-guide.md)：用例设计文档的章节约定、
+  逐章填写要求、观测面与判定标准；独立于测试框架，支持任意手段复测。
+- [测试用例设计模板](docs/spec/test-case-template.md)：可复制的用例设计文档结构，配合编写说明使用。
 - [提交信息规范](docs/spec/commit-convention.md)：Conventional Commits，格式
   `<type>(<scope>): <中文标题>`，由 `script/check-commit-msg.js` 校验。
 - [CI 集成说明](docs/spec/ci.md)：门禁范围、自托管 runner 接入方式。

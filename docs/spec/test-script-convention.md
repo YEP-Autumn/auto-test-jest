@@ -9,11 +9,12 @@
 | 文档 | 职责 | 示例 |
 |---|---|---|
 | [naming-convention.md](./naming-convention.md) | **目录与文件命名** | 目录 `NN-FEATURE/NN-sub_feature`、文件 `NNNN-FEATURE.test.ts`、标题非空 |
-| [test-case-template.md](./test-case-template.md) | **用例设计**（脚本编写前，面向人、任意手段可复现） | 步骤、预期、清理、标准依据、观测面 |
+| [test-case-design-guide.md](./test-case-design-guide.md) | **用例设计方法**（脚本编写前，面向人、任意手段可复现） | 章节约定、逐章填写要求、观测面、判定标准 |
+| [test-case-template.md](./test-case-template.md) | **用例设计结构**（复制后填写） | 步骤、预期、清理、标准依据、环境记录 |
 | 本文 | **脚本编写**（TestHelper、动作顺序、断言、占位符） | 文件结构、`startTest()`、`ExecRetMatchDutA` |
 
-三份文档的分工：先按模板完成用例设计，评审通过后按命名规范确定路径，最后按本文编写脚本。
-**本文约定脚本层写法；命名与用例设计分别由前两份文档约定。**
+各文档的分工：先按编写说明和模板完成用例设计，评审通过后按命名规范确定路径，最后按本文编写脚本。
+**本文约定脚本层写法；命名与用例设计分别由其它文档约定。**
 
 校验脚本：[`script/check-test-names.js`](../../script/check-test-names.js)（命名与空标题）
 

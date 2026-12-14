@@ -32,6 +32,7 @@
 [`commit-convention.md`](commit-convention.md)，测试脚本遵循
 [`test-script-convention.md`](test-script-convention.md)，用例命名遵循
 [`naming-convention.md`](naming-convention.md)，用例设计遵循
+[`test-case-design-guide.md`](test-case-design-guide.md) 与
 [`test-case-template.md`](test-case-template.md)，拓扑图绘制遵循
 [`ascii-topology-guide.md`](ascii-topology-guide.md)。
 

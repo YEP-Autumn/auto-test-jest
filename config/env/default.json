@@ -17,11 +17,13 @@
       "dut_e530_107",
       "dut_e530_108",
       "dut_e530_109",
-      "dut_e670_115",
-      "dut_e680_120",
+      "dut_e670_112",
       "dut_e670_113",
       "dut_e670_114",
-      "dut_e361_130"
+      "dut_e670_115",
+      "dut_e680_120",
+      "dut_e361_130",
+      "dut_e730_140"
     ],
     "list": [
       {
@@ -411,6 +413,42 @@
         }
       },
       {
+        "provider": "scapy",
+        "address": "\\Device\\NPF_{D0DB71B0-1C1E-419C-8360-20C25AF8A6E1}",
+        "topology": {
+          "device": "172.16.9.110",
+          "if_index": 23
+        },
+        "http": {
+          "host": "192.168.2.98",
+          "port": "8000"
+        }
+      },
+      {
+        "provider": "scapy",
+        "address": "\\Device\\NPF_{02DCC5B0-C8A6-4440-9362-21B78C286280}",
+        "topology": {
+          "device": "172.16.9.110",
+          "if_index": 24
+        },
+        "http": {
+          "host": "192.168.2.98",
+          "port": "8000"
+        }
+      },
+      {
+        "provider": "scapy",
+        "address": "\\Device\\NPF_{CD6CB24F-5008-4F71-8D48-2E92DB1DAA88}",
+        "topology": {
+          "device": "172.16.9.106",
+          "if_index": 32
+        },
+        "http": {
+          "host": "192.168.2.98",
+          "port": "8000"
+        }
+      },
+      {
         "provider": "renix",
         "address": "//172.16.254.11/3/13",
         "topology": {
@@ -456,30 +494,6 @@
         "topology": {
           "device": "172.16.9.110",
           "if_index": 48
-        }
-      },
-      {
-        "provider": "scapy",
-        "address": "\\Device\\NPF_{D0DB71B0-1C1E-419C-8360-20C25AF8A6E1}",
-        "topology": {
-          "device": "172.16.9.110",
-          "if_index": 23
-        }
-      },
-      {
-        "provider": "scapy",
-        "address": "\\Device\\NPF_{02DCC5B0-C8A6-4440-9362-21B78C286280}",
-        "topology": {
-          "device": "172.16.9.110",
-          "if_index": 24
-        }
-      },
-      {
-        "provider": "scapy",
-        "address": "\\Device\\NPF_{CD6CB24F-5008-4F71-8D48-2E92DB1DAA88}",
-        "topology": {
-          "device": "172.16.9.106",
-          "if_index": 32
         }
       },
       {

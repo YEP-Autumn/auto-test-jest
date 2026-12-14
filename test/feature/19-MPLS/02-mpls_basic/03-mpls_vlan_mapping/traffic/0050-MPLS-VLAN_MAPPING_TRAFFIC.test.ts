@@ -214,7 +214,7 @@ test("支持在开启了vlan-translate功能的接口上配置vlan + cvlan 类�
     "switchport",
     "exit",
     `interface ${Port.D}`,
-    "no mpls-vpls v1 vlan 2 cvlan 3",
+    "no mpls-vpls v1 vlan 2",
     "switchport mode access",
     "exit",
     `interface ${Port.B}`,

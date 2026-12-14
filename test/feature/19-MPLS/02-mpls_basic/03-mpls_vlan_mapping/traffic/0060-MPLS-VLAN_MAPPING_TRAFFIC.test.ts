@@ -252,7 +252,7 @@ test("支持在开启了flex模式的dot1q-tunnel接口上配置vlan + cvlan类�
     "switchport",
     "exit",
     `interface ${Port.D}`,
-    "no mpls-vpls v1 vlan 2 cvlan 3",
+    "no mpls-vpls v1 vlan 2",
     "switchport mode access",
     "exit",
     `interface ${Port.B}`,

@@ -1,48 +1,24 @@
 # ACL CLI 满参数 rule 字段矩阵
 
-> 本文依据 `docs/spec/test-case-template.md` 编写；文档中的子用例与脚本中的 `test.each()` 一一对应。
-> 本脚本用 `test.each` 覆盖 IPv4/IPv4 basic/MAC/MAC basic/MPLS/MPLS extend/ARP/control-plane/UDF 共 9 类 ACL 的满参数 rule 组合。
-
-## 0. 用例清单
-
-| 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
-| --- | --- | --- | --- | --- |
-| 0010.1 | IPv4 ACL（普通）满参数 rule 组合 | `0010-SECURITY-ACL_RULE_MATRIX_CLI.test.ts` | P1 / CLI | |
-| 0010.2 | IPv4 ACL basic 满参数 rule 组合 | `0010-SECURITY-ACL_RULE_MATRIX_CLI.test.ts` | P1 / CLI | |
-| 0010.3 | MAC ACL 满参数 rule 组合 | `0010-SECURITY-ACL_RULE_MATRIX_CLI.test.ts` | P1 / CLI | |
-| 0010.4 | MAC ACL basic 满参数 rule 组合 | `0010-SECURITY-ACL_RULE_MATRIX_CLI.test.ts` | P1 / CLI | |
-| 0010.5 | MPLS ACL 满参数 rule 组合 | `0010-SECURITY-ACL_RULE_MATRIX_CLI.test.ts` | P1 / CLI | |
-| 0010.6 | MPLS ACL extend 满参数 rule 组合 | `0010-SECURITY-ACL_RULE_MATRIX_CLI.test.ts` | P1 / CLI | |
-| 0010.7 | ARP ACL 满参数 rule 组合 | `0010-SECURITY-ACL_RULE_MATRIX_CLI.test.ts` | P1 / CLI | |
-| 0010.8 | control-plane ACL 满参数 exception 组合 | `0010-SECURITY-ACL_RULE_MATRIX_CLI.test.ts` | P1 / CLI | |
-| 0010.9 | user-define（UDF）ACL 满参数 rule 组合 | `0010-SECURITY-ACL_RULE_MATRIX_CLI.test.ts` | P1 / CLI | |
-
 ## 1. 基本信息
 
 - 用例编号：`0010`
 - 用例标题：ACL CLI 满参数 rule 字段矩阵
 - 所属特性 / 分组：`07-SECURITY` / `04-access_control_list` / `cli`
-- 级别 / 类型：P1 / CLI
-- 执行方式：自动化脚本
-- 关联：`test/feature/07-SECURITY/04-access_control_list/cli/`；设计模板见 [test-case-template.md](../../../../../spec/test-case-template.md)
+- 级别：P1
+- 类型：CLI
 
-### 1.1 标准依据
+### 1.1 能力前提
 
-| 标准 / 文档 | 条款 | 本用例验证的要求 |
-| --- | --- | --- |
-| 设备配置指导 | ACL 章节 | 各类 ACL 满参数 rule 可配置 |
-| 设备命令参考 | `show running-config` | ACL rule 的回显字段与顺序正确 |
-
-### 1.2 能力前提
-
-| 项 | 要求 | 说明 |
-| --- | --- | --- |
-| 设备 profile | `default` | IPv4/MAC/ARP/control-plane/UDF ACL 可用 |
-| 设备 profile | `mpls` | MPLS ACL 用例可用 |
+| 项 | 最低要求 |
+| --- | --- |
+| 设备型号 | 设备 profile：`mpls` |
+| 软件版本 | 无 |
+| License | 无 |
+| 端口数量 | 无 |
+| 测试仪端口数量 | 无 |
 
 ## 2. 组网与拓扑
-
-单设备 CLI 用例，无需额外拓扑：
 
 ```text
 +--------+
@@ -50,40 +26,60 @@
 +--------+
 ```
 
+单设备 CLI 用例，无需额外拓扑：
+
 ## 3. 预置条件
 
-- 设备可通过 Telnet/SSH 登录并进入全局配置模式。
-- 每个 case 独立创建 time-range/ACL，执行后按 case 的 cleanup 清理。
-- 每个 case 使用独立 `TestHelper`，避免跨 case 残留。
+### 3.1 初始状态
+
+- 初始状态：接口和业务配置处于默认状态
 
 ## 4. 测试步骤与预期结果
 
-对每个 case：
+### 4.1 配置
 
-1. 下发该 ACL 类型的满参数配置。
-2. `show running-config` 校验期望的 ACL 名称、rule 字段和回显顺序。
-3. 执行 cleanup，删除 ACL 和 time-range。
-4. 断言 `testHelper.result()` 为 true。
+本用例为参数矩阵型用例，无固定配置；按 4.2 对每个 case 下发满参数配置。
 
-判定标准：配置无 `% Invalid input`，running-config 包含所有期望字段，清理后无残留。
+### 4.2 执行步骤
 
-## 5. 清理与恢复
+| 阶段 | 动作 | 命令 / 触发方式 | 预期 |
+| --- | --- | --- | --- |
+| 观测 | 执行 `show running-config` | `show running-config` | 见 4.4 判据 |
+| 清理 | 清理 | 按第 5 章执行 | 无本用例残留 |
+
+### 4.4 观测与判定
+
+| 观测面 | 命令 / 方法 | 判据 |
+| --- | --- | --- |
+| 表项 / 配置面 | `show running-config` | 运行配置包含 ACL 名称、rule 字段与 time-range 配置 |
+| 恢复 / 资源面 | 第 5 章清理后检查 | 无本用例残留配置 |
+
+补充说明：
+
+- 本用例只验证 CLI 回显，不验证 ACL 数据面；数据面在 `traffic/` 用例中覆盖。
+
+## 5. 清理
 
 每个 case 的 cleanup 数组包含：
 
 - `no <acl-type> <name>`
 - `no time-range TC_TR_MAX`（如该 case 使用 time-range）
 
-## 6. 备注
+## 6. 执行与结果记录
 
-- 原实现是 0010-0090 九个复制脚本，现合并为 `test.each` + `acl-rule-cases.ts` fixture。
-- 本用例只验证 CLI 回显，不验证 ACL 数据面；数据面在 `traffic/` 用例中覆盖。
+- 结论：`Pass` / `Fail` / `Blocked`
 
-## 7. 执行结果
+逐项结果：
 
-| 项 | 内容 |
-| --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | 待执行 |
-| 实际观测 | |
-| 证据 | |
+| 步骤 / 观测项 | 预期 | 实际 | 结论 | 证据 |
+| --- | --- | --- | --- | --- |
+| 表项 / 配置面 | 见 4.4 判据 | | | |
+| 恢复 / 资源面 | 见 4.4 判据 | | | |
+
+子用例结果：
+
+| 用例编号 | 结论 | 实际观测 | 证据 |
+| --- | --- | --- | --- |
+| `0010` | | | |
+
+用例失败时保存回显、抓包文件和日志，并记录失败步骤。

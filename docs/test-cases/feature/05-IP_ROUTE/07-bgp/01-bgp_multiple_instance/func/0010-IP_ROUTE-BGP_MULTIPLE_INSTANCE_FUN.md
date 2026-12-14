@@ -1,39 +1,22 @@
 # BGP 多实例基础场景矩阵（不同 AS / 相同 AS / EBGP）
 
-> 本文依据 `docs/spec/test-case-template.md` 编写；文档中的子用例与脚本中的 `test.each()` 一一对应。
-
-## 0. 用例清单
-
-| 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
-| --- | --- | --- | --- | --- |
-| 0010.1 | 设备支持创建和删除多个BGP实例 | `0010-IP_ROUTE-BGP_MULTIPLE_INSTANCE_FUN.test.ts` | P1 / 功能 | |
-| 0010.2 | 设备支持使用相同的AS号创建多个BGP实例 | `0010-IP_ROUTE-BGP_MULTIPLE_INSTANCE_FUN.test.ts` | P1 / 功能 | |
-| 0010.3 | 测试BGP多实例支持建立EBGP | `0010-IP_ROUTE-BGP_MULTIPLE_INSTANCE_FUN.test.ts` | P1 / 功能 | |
-
 ## 1. 基本信息
 
 - 用例编号：`0010`
 - 用例标题：BGP 多实例基础场景矩阵（不同 AS / 相同 AS / EBGP）
 - 所属特性 / 分组：`05-IP_ROUTE` / `07-bgp` / `01-bgp_multiple_instance`
-- 级别 / 类型：P1 / 功能
-- 执行方式：自动化脚本
-- 关联：`test/feature/05-IP_ROUTE/07-bgp/01-bgp_multiple_instance/func/`
+- 级别：P1
+- 类型：功能
 
-### 1.1 标准依据
+### 1.1 能力前提
 
-| 标准 / 文档 | 条款 | 本用例验证的要求 |
-| --- | --- | --- |
-| RFC 4271 | BGP 实例与邻居 | 同一设备多个 BGP 实例可独立建立邻居 |
-| 设备配置指导 | BGP 多实例章节 | `router bgp <as> view <name>` 配置与删除 |
-| 设备命令参考 | `show ip bgp view` | 各 view 的邻居状态独立显示 |
-
-### 1.2 能力前提
-
-| 项 | 要求 | 说明 |
-| --- | --- | --- |
-| 设备 profile | `default` / `mpls` | IPv4 BGP |
-| 端口形态 | 两台设备，两个三层互联口 | PortA / PortC |
-| 测试仪端口 | 不需要 | 纯控制面 |
+| 项 | 最低要求 |
+| --- | --- |
+| 设备型号 | 设备 profile：`default` / `mpls`；测试仪端口：不需要 |
+| 软件版本 | 无 |
+| License | 无 |
+| 端口数量 | 两台设备，两个三层互联口 |
+| 测试仪端口数量 | 无 |
 
 ## 2. 组网与拓扑
 
@@ -49,39 +32,62 @@
 
 ## 3. 预置条件
 
-- DUTA PortA `1.1.1.1/24`、PortC `2.2.2.1/24`。
-- DUTB PortA `1.1.1.2/24`、PortC `2.2.2.2/24`。
-- 初始无 BGP 多实例配置。
+### 3.1 初始状态
+
+- 初始状态：接口和业务配置处于默认状态
 
 ## 4. 测试步骤与预期结果
 
-对每个 case：
+### 4.1 配置
 
-1. 在 DUTA/DUTB 分别创建两个 BGP 实例（view test1/test2）。
-2. 按 case 参数配置 `router bgp <as> view <name>` 与 `neighbor ... remote-as`。
-3. `clear bgp view` 后等待两个 view 的邻居均 `BGP state = Established`。
-4. 清理两个 view 和接口配置。
+本用例为参数矩阵型用例，无固定配置；按 4.2 的 case 参数逐条下发。
 
-判定标准：
+### 4.2 执行步骤
 
-- 两个 BGP view 均能独立建立邻居。
-- 相同 AS、不同 AS、EBGP 三种组合均符合预期。
-- 清理后无 BGP 实例残留。
+| 阶段 | 动作 | 命令 / 触发方式 | 预期 |
+| --- | --- | --- | --- |
+| 配置 | 在 DUTA/DUTB 创建两个 BGP 实例 | `router bgp <as> view test1`、`view test2` | 两个 view 创建成功 |
+| 配置 | 配置各 view 的 neighbor | `neighbor <ip> remote-as <as>` | 命令均被接受 |
+| 收敛 | 清空并等待邻居建立 | `clear bgp view`；等待两个 view 邻居 `BGP state = Established` | 两个 view 均 Established |
+| 观测 | 校验运行配置 | `show running-config` | 包含两个 view 与 neighbor 配置 |
+| 清理 | 清理 view 与接口配置 | 按第 5 章执行 | 无 BGP 实例残留 |
 
-## 5. 清理与恢复
+### 4.4 观测与判定
+
+| 观测面 | 命令 / 方法 | 判据 |
+| --- | --- | --- |
+| 功能面 | 按 4.2 步骤执行 | 两个 BGP view 均能独立建立邻居 |
+| 功能面 | 按 4.2 步骤执行 | 相同 AS、不同 AS、EBGP 三种组合均符合预期 |
+| 功能面 | 按 4.2 步骤执行 | 清理后无 BGP 实例残留 |
+| 表项 / 配置面 | `show running-config` | 运行配置包含两个 BGP view 及对应 neighbor 配置 |
+| 恢复 / 资源面 | 第 5 章清理后检查 | 无本用例残留配置 |
+
+补充说明：
+
+- 后续 AS-path/MED/Origin 等 best-path 规则可在 `02-bgp_best_path` 扩展。
+
+## 5. 清理
 
 删除两个 view、恢复 PortA/PortC 为二层口。
 
-## 6. 备注
+## 6. 执行与结果记录
 
-- 原实现是 0010/0020/0030 三个复制脚本，现合并为 `test.each` + 参数矩阵。
-- 后续 AS-path/MED/Origin 等 best-path 规则可在 `02-bgp_best_path` 扩展。
+- 结论：`Pass` / `Fail` / `Blocked`
 
-## 7. 执行结果
+逐项结果：
 
-| 项 | 内容 |
-| --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | 待执行 |
-| 实际观测 | |
-| 证据 | |
+| 步骤 / 观测项 | 预期 | 实际 | 结论 | 证据 |
+| --- | --- | --- | --- | --- |
+| 功能面 | 见 4.4 判据 | | | |
+| 功能面 | 见 4.4 判据 | | | |
+| 功能面 | 见 4.4 判据 | | | |
+| 表项 / 配置面 | 见 4.4 判据 | | | |
+| 恢复 / 资源面 | 见 4.4 判据 | | | |
+
+子用例结果：
+
+| 用例编号 | 结论 | 实际观测 | 证据 |
+| --- | --- | --- | --- |
+| `0010` | | | |
+
+用例失败时保存回显、抓包文件和日志，并记录失败步骤。

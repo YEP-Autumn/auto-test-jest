@@ -1,34 +1,22 @@
 # OVSDB 非法子命令被拒绝
 
-> 依据 `../../spec/test-case-template.md` 编写；本文档与脚本中的 `test()` 一一对应。
-
-## 0. 用例清单
-
-| 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
-| --- | --- | --- | --- | --- |
-| 0020 | OVSDB 非法子命令被拒绝 | `0020-NETWORK_VIRTUALIZATION-OVSDB_NEG.test.ts` | P1 / 反向 | 待执行 |
-
 ## 1. 基本信息
 
 - 用例编号：`0020`
 - 用例标题：OVSDB 非法子命令被拒绝
 - 所属特性 / 分组：`17-NETWORK_VIRTUALIZATION` / `05-ovsdb`
-- 级别 / 类型：P1 / 反向
-- 执行方式：自动化脚本
-- 关联：`test/feature/17-NETWORK_VIRTUALIZATION/05-ovsdb/neg/0020-NETWORK_VIRTUALIZATION-OVSDB_NEG.test.ts`
+- 级别：P1
+- 类型：反向
 
-### 1.1 标准依据
+### 1.1 能力前提
 
-| 标准 / 文档 | 条款 | 本用例验证的要求 |
-| --- | --- | --- |
-| 设备命令参考 | 17.2 OVSDB 命令 | 只接受 `ovsdb enable`、`ovsdb port enable` 等已定义子命令 |
-
-### 1.2 能力前提
-
-| 项 | 要求 | 说明 |
-| --- | --- | --- |
-| 设备 profile | `default` | 非法命令应在解析阶段被拒绝 |
-| 端口形态 | 无特殊要求 | 本用例只验证全局命令 |
+| 项 | 最低要求 |
+| --- | --- |
+| 设备型号 | 设备 profile：`default` |
+| 软件版本 | 无 |
+| License | 无 |
+| 端口数量 | 无特殊要求 |
+| 测试仪端口数量 | 无 |
 
 ## 2. 组网与拓扑
 
@@ -36,17 +24,9 @@
 
 ## 3. 预置条件
 
-### 3.1 协议基线参数
+### 3.1 初始状态
 
-| 参数 | 取值 | 说明 |
-| --- | --- | --- |
-| 命令模式 | 全局配置模式 | `configure terminal` |
-| 非法命令 | `ovsdb`、`openvswitch`、`ovsdb invalid-subcommand` | 均不是 COMMAND 手册定义的完整命令 |
-
-### 3.2 初始状态
-
-- 设备未配置 OVSDB。
-- 设备可通过 Telnet/SSH 登录，并可进入全局配置模式。
+- 初始状态：设备未配置 OVSDB；设备可通过 Telnet/SSH 登录，并可进入全局配置模式
 
 ## 4. 测试步骤与预期结果
 
@@ -62,39 +42,49 @@ ovsdb invalid-subcommand
 end
 ```
 
-### 4.2 观测与预期
+### 4.2 执行步骤
 
-| 观测项 | 预期 |
-| --- | --- |
-| `ovsdb` | 返回 `% Invalid input` 或 `% Incomplete command` |
-| `openvswitch` | 返回 `% Invalid input` |
-| `ovsdb invalid-subcommand` | 返回 `% Invalid input` |
+| 阶段 | 动作 | 命令 / 触发方式 | 预期 |
+| --- | --- | --- | --- |
+| 配置 | 下发配置 | 按 4.1 执行 | 命令均被接受 |
+| 观测 | `show running-config \| include ovsdb` | `show running-config \| include ovsdb` | 见 4.4 判据 |
+| 清理 | 清理 | 按第 5 章执行 | 无本用例残留 |
 
-### 4.3 判定标准
+### 4.4 观测与判定
+
+| 观测面 | 命令 / 方法 | 判据 |
+| --- | --- | --- |
+| 功能面 | `show running-config \| include ovsdb` | 上述非法命令均未被执行；`show running-config \| include ovsdb` 中不出现非法子命令 |
+| 恢复 / 资源面 | 第 5 章清理后检查 | 无本用例残留配置 |
+
+判定规则：
 
 - 上述非法命令均未被执行。
 - `show running-config \| include ovsdb` 中不出现非法子命令。
-- 脚本 `testHelper.result()` 为 true。
 
-## 5. 清理与恢复
+补充说明：
+
+- 本用例只验证非法子命令，不再断言 COMMAND 手册已定义的 `ovsdb enable` 不支持。
+
+## 5. 清理
 
 本用例无有效配置，无需清理。
 
-## 6. 备注
+## 6. 执行与结果记录
 
-- 本用例只验证非法子命令，不再断言 COMMAND 手册已定义的 `ovsdb enable` 不支持。
-- 设备能力不足时，`ovsdb enable` 由 0010 用例标记 Blocked。
+- 结论：`Pass` / `Fail` / `Blocked`
 
-## 7. 执行结果
+逐项结果：
 
-| 项 | 内容 |
-| --- | --- |
-| 执行时间 / 执行人 | |
-| 结论 | `Pass` / `Fail` / `Blocked` |
-| 实际观测 | |
-| 证据 | |
-| 关联缺陷 / 需求 | |
+| 步骤 / 观测项 | 预期 | 实际 | 结论 | 证据 |
+| --- | --- | --- | --- | --- |
+| 功能面 | 见 4.4 判据 |  |  |  |
+| 恢复 / 资源面 | 见 4.4 判据 |  |  |  |
+
+子用例结果：
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0020` | | | |
+| `0020` |  |  |  |
+
+用例失败时保存回显、抓包文件和日志，并记录失败步骤。

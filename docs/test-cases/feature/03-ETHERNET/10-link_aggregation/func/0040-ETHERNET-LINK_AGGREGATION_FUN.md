@@ -1,35 +1,22 @@
 # LACP passive 模式在 show lacp internal 显示 SP 标志
 
-> 依据 `../../spec/test-case-template.md` 编写；本文档与脚本中的 `test()` 一一对应。
-
-## 0. 用例清单
-
-| 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
-| --- | --- | --- | --- | --- |
-| 0040 | LACP passive 模式显示 SP 标志 | `0040-ETHERNET-LINK_AGGREGATION_FUN.test.ts` | P1 / 功能 | 通过 |
-
 ## 1. 基本信息
 
 - 用例编号：`0040`
-- 用例标题：LACP passive 模式在 `show lacp internal` 显示 SP 标志
+- 用例标题：LACP passive 模式在 show lacp internal 显示 SP 标志
 - 所属特性 / 分组：`03-ETHERNET` / `10-link_aggregation`
-- 级别 / 类型：P1 / 功能
-- 关联功能点：`F-ETH-LAG-01`（LACP 动态聚合模式与状态）
-- 关联脚本：`0040-ETHERNET-LINK_AGGREGATION_FUN.test.ts`
+- 级别：P1
+- 类型：功能
 
-### 1.1 标准依据
+### 1.1 能力前提
 
-| 标准 / 文档 | 条款 | 本用例验证的要求 |
-| --- | --- | --- |
-| IEEE 802.3ad / LACP | 端口被动模式 | Passive 端口等待对端发起协商 |
-| 设备命令参考 | `channel-group` / `show lacp internal` | 模式标志与端口状态显示正确 |
-
-### 1.2 能力前提
-
-| 项 | 要求 | 说明 |
-| --- | --- | --- |
-| 设备 profile | `default` | 支持 LACP |
-| 端口 | PortA 可用 | 端口 down 或不可用时标记 Blocked |
+| 项 | 最低要求 |
+| --- | --- |
+| 设备型号 | 设备 profile：`default` |
+| 软件版本 | 无 |
+| License | 无 |
+| 端口数量 | 无 |
+| 测试仪端口数量 | 无 |
 
 ## 2. 组网与拓扑
 
@@ -37,8 +24,9 @@
 
 ## 3. 预置条件
 
-- PortA 为默认二层端口。
-- 不存在 channel-group 1。
+### 3.1 初始状态
+
+- 初始状态：接口和业务配置处于默认状态
 
 ## 4. 测试步骤与预期结果
 
@@ -51,26 +39,32 @@ channel-group 1 mode passive
 end
 ```
 
-### 4.2 观测与预期
+### 4.2 执行步骤
 
-```text
-show lacp internal
-```
+| 阶段 | 动作 | 命令 / 触发方式 | 预期 |
+| --- | --- | --- | --- |
+| 配置 | 下发配置 | 按 4.1 执行 | 命令均被接受 |
+| 观测 | `show lacp internal` | `show lacp internal` | 见 4.4 判据 |
+| 清理 | 清理 | 按第 5 章执行 | 无本用例残留 |
 
-预期：
+### 4.4 观测与判定
 
-```text
-Channel group 1
-PortA     SP     indep     ...
-```
+| 观测面 | 命令 / 方法 | 判据 |
+| --- | --- | --- |
+| 功能面 | `show lacp internal` | `show lacp internal` 出现 Channel group 1；PortA 行标志为 `SP`，状态列为 `indep`；删除 channel-group 后配置清除 |
+| 恢复 / 资源面 | 第 5 章清理后检查 | 无本用例残留配置 |
 
-### 4.3 判定标准
+判定规则：
 
 - `show lacp internal` 出现 Channel group 1。
 - PortA 行标志为 `SP`，状态列为 `indep`。
 - 删除 channel-group 后配置清除。
 
-## 5. 清理与恢复
+补充说明：
+
+- 本用例验证被动模式标志，不要求对端设备。
+
+## 5. 清理
 
 ```text
 configure terminal
@@ -79,6 +73,21 @@ no channel-group
 end
 ```
 
-## 6. 备注
+## 6. 执行与结果记录
 
-- 本用例验证被动模式标志，不要求对端设备。
+- 结论：`Pass` / `Fail` / `Blocked`
+
+逐项结果：
+
+| 步骤 / 观测项 | 预期 | 实际 | 结论 | 证据 |
+| --- | --- | --- | --- | --- |
+| 功能面 | 见 4.4 判据 |  |  |  |
+| 恢复 / 资源面 | 见 4.4 判据 |  |  |  |
+
+子用例结果：
+
+| 用例编号 | 结论 | 实际观测 | 证据 |
+| --- | --- | --- | --- |
+| `0040` |  |  |  |
+
+用例失败时保存回显、抓包文件和日志，并记录失败步骤。

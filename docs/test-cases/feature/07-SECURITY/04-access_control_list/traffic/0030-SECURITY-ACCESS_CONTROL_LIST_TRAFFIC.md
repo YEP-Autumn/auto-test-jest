@@ -1,36 +1,22 @@
 # ACL permit 规则命中后 IPv4 流量正常转发
 
-> 依据 `../../spec/test-case-template.md` 编写；本文档与脚本中的 `test()` 一一对应。
-
-## 0. 用例清单
-
-| 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
-| --- | --- | --- | --- | --- |
-| 0030 | ACL permit 规则命中后 IPv4 流量正常转发 | `0030-SECURITY-ACCESS_CONTROL_LIST_TRAFFIC.test.ts` | P1 / 功能 | 通过 |
-
 ## 1. 基本信息
 
 - 用例编号：`0030`
 - 用例标题：ACL permit 规则命中后 IPv4 流量正常转发
 - 所属特性 / 分组：`07-SECURITY` / `04-access_control_list/traffic`
-- 级别 / 类型：P1 / 功能
-- 执行方式：自动化脚本
-- 关联：`0030-SECURITY-ACCESS_CONTROL_LIST_TRAFFIC.test.ts`
+- 级别：P1
+- 类型：流量
 
-### 1.1 标准依据
+### 1.1 能力前提
 
-| 标准 / 文档 | 条款 | 本用例验证的要求 |
-| --- | --- | --- |
-| 设备配置指导 | 07-SECURITY 安全性对应章节 | 配置命令可执行、回显符合预期 |
-| 设备命令参考 | 对应命令章节 | 命令参数、显示与删除行为正确 |
-
-### 1.2 能力前提
-
-| 项 | 要求 | 说明 |
-| --- | --- | --- |
-| 设备 profile | `default` | 特性在当前 profile 可用 |
-| 端口形态 | 脚本使用的逻辑端口可用 | 端口能力不足时标记 Blocked |
-| 软件版本 | 接受本用例命令 | 不支持时标记 Blocked |
+| 项 | 最低要求 |
+| --- | --- |
+| 设备型号 | 设备 profile：`default` |
+| 软件版本 | 接受本用例命令 |
+| License | 无 |
+| 端口数量 | 用例拓扑中的逻辑端口可用 |
+| 测试仪端口数量 | 无 |
 
 ## 2. 组网与拓扑
 
@@ -41,20 +27,16 @@
  *                          +--------+
 ```
 
+ *
+ *                          +--------+
+ *  StreamPort.A <=> PortA--|  DUTA  |--PortB <=> StreamPort.B
+ *                          +--------+
+
 ## 3. 预置条件
 
-### 3.1 协议基线参数
+### 3.1 初始状态
 
-| 参数 | 取值 | 说明 |
-| --- | --- | --- |
-| 定时器 | 设备默认值 | 脚本另有说明时以脚本为准 |
-| 端口 | 脚本中的逻辑端口 | 执行前替换为实际接口名 |
-
-### 3.2 初始状态
-
-- 相关接口、VLAN、协议进程、ACL、QoS 对象处于默认状态。
-- 设备可通过 Telnet/SSH 登录，并可进入全局配置模式。
-- 用例结束后按第 5 章清理现场。
+- 初始状态：相关接口、VLAN、协议进程、ACL、QoS 对象处于默认状态；设备可通过 Telnet/SSH 登录，并可进入全局配置模式
 
 ## 4. 测试步骤与预期结果
 
@@ -67,56 +49,64 @@ configure terminal
 ip access-list TC_ACL_TRAFFIC_PERMIT
 10 permit any any any
 exit
-interface ${Port.A}
+interface PortA
 access-group input TC_ACL_TRAFFIC_PERMIT
 end
 ```
 
-### 4.2 等待
+### 4.2 执行步骤
 
-无显式等待，命令返回后直接观测。
+| 阶段 | 动作 | 命令 / 触发方式 | 预期 |
+| --- | --- | --- | --- |
+| 配置 | 下发配置 | 按 4.1 执行 | 命令均被接受 |
+| 观测 | 观测与判定 | 按 4.4 执行 | 见 4.4 判据 |
+| 清理 | 清理 | 按第 5 章执行 | 无本用例残留 |
 
-### 4.3 观测与预期
+### 4.4 观测与判定
 
-- 从 StreamPort.A 以 STEP 模式发送 10 个 IPv4 报文。
-- permit ACL 绑定 PortA 入方向后，StreamPort.B 必须捕获到全部 10 个报文（`expected_count: 10`）。
-- 捕获数不是 10 时判定失败，说明 permit 规则未放行或抓包/发送异常。
+| 观测面 | 命令 / 方法 | 判据 |
+| --- | --- | --- |
+| 功能面 | 按用例步骤 | 从 StreamPort.A 以 STEP 模式发送 10 个 IPv4 报文 |
+| 功能面 | 按用例步骤 | permit ACL 绑定 PortA 入方向后，StreamPort.B 必须捕获到全部 10 个报文（`expected_count: 10`） |
+| 功能面 | 按用例步骤 | 捕获数不是 10 时判定失败，说明 permit 规则未放行或抓包/发送异常 |
+| 恢复 / 资源面 | 第 5 章清理后检查 | 无本用例残留配置 |
 
-### 4.4 判定标准
+判定规则：
 
-- 所有配置命令被接受，无 `% Invalid input`、`% Incomplete command` 等错误。
 - permit 规则命中后 IPv4 报文 10/10 转发。
-- 清理完成后 ACL 与接口绑定均无残留。
 
-## 5. 清理与恢复
+## 5. 清理
 
 DUTA：
 
 ```text
 configure terminal
-interface ${Port.A}
+interface PortA
 no access-group input
 exit
 no ip access-list TC_ACL_TRAFFIC_PERMIT
 end
 ```
 
-## 6. 备注
+- 用例结束后按第 5 章清理现场。
 
-- 本用例不保存配置，仅修改运行配置并在第 5 章恢复。
-- 设备能力不足时结果标记 Blocked，不误判为功能失败。
+## 6. 执行与结果记录
 
-## 7. 执行结果
+- 结论：`Pass`
 
-| 项 | 内容 |
-| --- | --- |
-| 执行时间 / 执行人 | 2026-12-11 |
-| 结论 | `Pass` |
-| 实际观测 | permit ACL 绑定后 10 个 IPv4 报文全部从 StreamPort.B 捕获。 |
-| 证据 | `/tmp/opencode/test-runs/acl-0030.log` |
-| 关联缺陷 / 需求 | |
+逐项结果：
+
+| 步骤 / 观测项 | 预期 | 实际 | 结论 | 证据 |
+| --- | --- | --- | --- | --- |
+| 功能面 | 见 4.4 判据 | 符合预期 | `Pass` | /tmp/opencode/test-runs/acl-0030.log |
+| 功能面 | 见 4.4 判据 | 符合预期 | `Pass` | /tmp/opencode/test-runs/acl-0030.log |
+| 功能面 | 见 4.4 判据 | 符合预期 | `Pass` | /tmp/opencode/test-runs/acl-0030.log |
+| 恢复 / 资源面 | 见 4.4 判据 | 符合预期 | `Pass` | /tmp/opencode/test-runs/acl-0030.log |
+
+子用例结果：
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0030` | `Pass` | permit 后 10/10 转发 | `/tmp/opencode/test-runs/acl-0030.log` |
+| `0030` | `Pass` | 配置、观测与清理均符合预期 | /tmp/opencode/test-runs/acl-0030.log |
 
+用例失败时保存回显、抓包文件和日志，并记录失败步骤。

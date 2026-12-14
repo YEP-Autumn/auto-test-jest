@@ -1,19 +1,38 @@
 # VPWS flex-vlan-range-group stacking VLAN AC 可双向转发用户 VLAN 报文并压入/弹出 stacking VLAN
 
-> 依据 `../../../../../spec/test-case-template.md` 编写；本文档与脚本中的 `test()` 一一对应。
+> 依据 [test-case-template.md](../../../../../../spec/test-case-template.md) 编写。
 
-## 0. 用例清单
-
-| 用例编号 | 用例标题 | 脚本 | 类型 | 结果 |
-| --- | --- | --- | --- | --- |
-| 0080 | VPWS flex-vlan-range-group stacking VLAN AC 可双向转发用户 VLAN 报文并压入/弹出 stacking VLAN | `0080-MPLS-STACKING_VLAN_AC_TRAFFIC.test.ts` | P1 / 功能 | 待执行 |
+> 术语：DUT 为被测设备（Device Under Test），AC 为接入电路（Attachment Circuit），PW 为伪线（Pseudo Wire），VPLS 为虚拟专用局域网服务（Virtual Private LAN Service），VPWS 为虚拟专用线服务（Virtual Private Wire Service），MPLS 为多协议标签交换（Multiprotocol Label Switching），LDP 为标签分发协议（Label Distribution Protocol），RIP 为路由信息协议（Routing Information Protocol），VLAN 为虚拟局域网（Virtual Local Area Network），VC 为虚电路（Virtual Circuit），NNI 为网络侧接口（Network-Network Interface）。
 
 ## 1. 基本信息
 
 - 用例编号：`0080`
+- 用例标题：VPWS flex-vlan-range-group stacking VLAN AC 可双向转发用户 VLAN 报文并压入/弹出 stacking VLAN
 - 所属特性 / 分组：`19-MPLS` / `02-mpls_basic/06-mpls_stacking_vlan_ac`
-- 执行方式：自动化脚本
-- 关联：`test/feature/19-MPLS/02-mpls_basic/06-mpls_stacking_vlan_ac/traffic/`
+- 级别 / 类型：P1 / 功能
+- 执行方式：自动化工具
+- 适用版本：支持 stacking VLAN AC 的 MPLS 版本
+- 预估耗时：约 8 分钟
+
+### 1.1 标准依据
+
+| 标准 / RFC | 条款 | 本用例验证的要求 |
+| --- | --- | --- |
+| IEEE 802.1Q-2018 | 6.7、8.8 | VLAN 成员、PVID 与 QinQ 处理 |
+| IEEE 802.1ad-2005 | 6、7 | Provider Bridging 与 S-VLAN 封装 |
+| RFC 3031 | 1、2 | MPLS 标签栈与转发 |
+| RFC 5036 | 3、4 | LDP 会话建立与标签分发 |
+| RFC 4448 | 3、4 | Ethernet over MPLS 封装 |
+
+### 1.2 能力前提
+
+| 项 | 要求 | 说明 |
+| --- | --- | --- |
+| 设备能力 / 版本 | 支持 `mpls-vpls` 或 `mpls-l2-circuit` 的 `stacking-vlan` 参数 | 不支持时标记 `Blocked` |
+| 端口形态 | DUTA / DUTB 各至少 2 个接口（`<PortA>`、`<PortD>`） | 按第 2 章拓扑 |
+| 软件版本 | 支持本文命令的 MPLS 版本 | 命令不支持时标记 `Blocked` |
+| 规格 | 支持所需 VPLS / VPWS 实例、AC 与 VLAN 范围 | 规格不足时记录差异 |
+| 测试仪 / 抓包 | StreamPort.A / StreamPort.B | 支持 VLAN、MPLS 报文发送与抓包 |
 
 ## 2. 组网与拓扑
 
@@ -25,30 +44,159 @@
                          +--------+                   +--------+
 ```
 
+- 拓扑名称 / 来源：`LinkConstraint.two_devices_topo_links_type_1`。
+- 拓扑来源 / 端口需求：DUTA / DUTB 各至少 2 个接口（`<PortA>`、`<PortD>`）。
+
+| 设备 | 协议角色 | 接口 | 地址 / ID | 优先级 / 开销 | 连接对端 |
+| --- | --- | --- | --- | --- | --- |
+| DUTA | MPLS PE / VPLS 或 VPWS 端点 | PortA | 见 4.1 | - | DUTB PortA |
+| DUTA | AC 接入 | PortD | - | - | StreamPort.A |
+| DUTB | MPLS PE / VPLS 或 VPWS 端点 | PortA | 见 4.1 | - | DUTA PortA |
+| DUTB | AC 接入 | PortD | - | - | StreamPort.B |
+| StreamPort.A | 测试仪 | - | - | - | DUTA PortD |
+| StreamPort.B | 测试仪 | - | - | - | DUTB PortD |
+
 ## 3. 预置条件
 
-- 创建 VPWS `v1` / VC ID 200，tagged 封装与 LDP 邻居正常。
-- `raw vlan group 1 flex-vlan 10-30`。
-- PortD 为 trunk，配置 `mpls-l2-circuit v1 flex-vlan-range-group 1 stacking-vlan 200`。
-- stacking VLAN 为 200。
+### 3.1 协议基线参数
+
+| 参数 | 取值 | 说明 |
+| --- | --- | --- |
+| Router ID | 192.168.10.10 / 192.168.11.10 | LDP 邻居 |
+| LDP | `targeted-peer` | 建立远端 LDP 会话 |
+| RIP | 0.0.0.0/0 | 承载 loopback 路由 |
+| VPWS 实例 | v1 / VC ID 200 | tagged PW |
+| raw vlan group | 1 / flex-vlan 10-30 | 范围 AC 引用 |
+| Stacking VLAN | 200 | AC 外层压入 VLAN |
+
+### 3.2 初始状态
+
+- DUTA / DUTB 接口处于二层或三层默认态；VLAN、VPLS、VPWS、raw vlan group、LDP、RIP、loopback 均为空。
+- 测试仪端口已连接并可用；收发端口与第 2 章一致。
+- 现场保留：默认清理；保留位置：无。
+- 需要预先存在的配置：无。
+
+### 3.3 流量参数
+
+| 参数 | 取值 | 说明 |
+| --- | --- | --- |
+| 流量发送方式 | 测试仪 | 使用 StreamPort 发送与抓包 |
+| 发送 / 接收端口 | StreamPort.A -> StreamPort.B；StreamPort.B -> StreamPort.A | 对应第 2 章拓扑 |
+| 报文特征 | 以太网 + VLAN 10/20/30/40 + IPv4 1.1.1.1/2.2.2.2 | 用于匹配的关键字段 |
+| 发送模式 | 定量发送 | 每个流 10 个报文 |
+| 发送数量 / 时长 | 每流 10 个报文 | 约 1 秒内完成 |
+| 接收判定方式 | 抓包匹配 VLAN / MPLS 层 | 统计匹配流，排除背景报文 |
+| 丢包数 / 时延判据 | 范围内每个 VLAN 命中 10 个；范围外命中 0 个 | 命中数为 10，反向或范围外为 0 |
+| 控制报文处理 | 仅统计匹配流 | 协议报文不计入判定 |
 
 ## 4. 测试步骤与预期结果
 
-1. DUTA/DUTB LDP 邻居 `OPERATIONAL`。
-2. DUTB `show mpls vc-table` 匹配 Active。
-3. DUTA/DUTB `show running-config interface <PortD>` 包含 `mpls-l2-circuit v1 flex-vlan-range-group 1 stacking-vlan 200`。
-4. 分别以 VLAN 10、20、30 从 StreamPort.A 发送 10 个报文，StreamPort.B 均收到 10 个同 VLAN 报文。
-5. 以 VLAN 20 从 StreamPort.B 发送 10 个报文，StreamPort.A 收到 10 个 VLAN 20 报文。
-6. StreamPort.A 发送范围外 VLAN 40 报文 10 个，StreamPort.B 收到 0 个。
-7. 清理后无 AC、VPWS、LDP、RIP、loopback、raw vlan group 残留。
+### 4.1 配置
+
+DUTA：
+
+```text
+configure terminal
+mpls l2-circuit v1 200 192.168.11.10 tagged
+raw vlan group 1 flex-vlan 10-30
+interface <PortA>
+no switchport
+label-switching
+ip address 8.8.8.1/24
+enable-ldp
+exit
+interface <PortD>
+switchport mode trunk
+mpls-l2-circuit v1 flex-vlan-range-group 1 stacking-vlan 200
+exit
+interface loopback0
+ip address 192.168.10.10/32
+exit
+router rip
+network 0.0.0.0/0
+exit
+router ldp
+router-id 192.168.10.10
+targeted-peer 192.168.11.10
+end
+```
+
+DUTB：
+
+```text
+configure terminal
+mpls l2-circuit v1 200 192.168.10.10 tagged
+raw vlan group 1 flex-vlan 10-30
+interface <PortA>
+no switchport
+label-switching
+ip address 8.8.8.2/24
+enable-ldp
+exit
+interface <PortD>
+switchport mode trunk
+mpls-l2-circuit v1 flex-vlan-range-group 1 stacking-vlan 200
+exit
+interface loopback0
+ip address 192.168.11.10/32
+exit
+router rip
+network 0.0.0.0/0
+exit
+router ldp
+router-id 192.168.11.10
+targeted-peer 192.168.10.10
+end
+```
+
+### 4.2 基线检查与执行顺序
+
+| 顺序 | 动作 | 命令 / 触发方式 | 预期 |
+| --- | --- | --- | --- |
+| 1 | 基线检查 | `show running-config`；`show ldp session` | 无本用例残留，邻居为初始状态 |
+| 2 | 配置生效 | 按 4.1 下发 | 命令均被接受，无 `% Invalid input` |
+| 3 | 等待收敛 | 按 4.3 执行 | 4.3 中的邻居、VPLS 或 VC 条件满足 |
+| 4 | 触发 / 流量发送 | 按 4.3 执行 | 配置完成，或测试仪发送完成 |
+| 5 | 观测 / 判定 | 按 4.5 与 4.6 执行 | 配置、状态和转发符合预期 |
+| 6 | 清理 | 按第 5 章执行 | 无本用例残留 |
+
+### 4.3 触发与流量发送
+
+- 等待 DUTA / DUTB 的 `show ldp session` 包含 `OPERATIONAL`。
+- 等待 DUTB 的 `show mpls vc-table` 匹配 `200.*?192.168.10.10.*?Active`。
+- 分别以 VLAN 10、20、30 从 StreamPort.A 向 StreamPort.B 发送 10 个报文。
+- 以 VLAN 20 从 StreamPort.B 向 StreamPort.A 发送 10 个报文。
+- 以范围外 VLAN 40 从 StreamPort.A 向 StreamPort.B 发送 10 个报文。
+
+### 4.5 观测面
+
+| 观测面 | 命令 / 方法 | 判定 |
+| --- | --- | --- |
+| 协议状态面 | `show ldp session`、`show mpls vc-table` | 邻居 `OPERATIONAL`，VC `Active` |
+| 表项 / 配置面 | `show running-config interface <PortD>` | 包含 stacking VLAN AC 配置 |
+| 转发面 | StreamPort.A / B 抓包 | 命中数与 VLAN / MPLS 字段符合 4.6 |
+| 恢复 / 资源面 | 第 5 章清理后检查 | 无 AC、VPLS、VPWS、raw vlan group、LDP、RIP、loopback、镜像残留 |
+
+### 4.6 判定标准
+
+- 步骤 1：DUTA / DUTB 的 LDP 会话为 `OPERATIONAL`，DUTB 的 VC 表项为 `Active`。
+- 步骤 2：`<PortD>` 运行配置包含 `mpls-l2-circuit v1 flex-vlan-range-group 1 stacking-vlan 200`。
+- 步骤 3：VLAN 10、20、30 正向各命中 10 个；VLAN 20 反向命中 10 个。
+- 步骤 4：范围外 VLAN 40 在 StreamPort.B 命中 0 个。
+- 步骤 5：清理后无 AC、VPWS、raw vlan group、LDP、RIP、loopback 残留。
+- 全部必检项满足且清理成功：结论为 `Pass`。
+- 任一必检项不满足或清理失败：结论为 `Fail`。
+- 环境、能力或测试仪不足：结论为 `Blocked`，记录缺失项。
 
 ## 5. 清理与恢复
+
+DUTA / DUTB：
 
 ```text
 configure terminal
 interface <PortA>
-switchport
 disable-ldp
+switchport
 exit
 interface <PortD>
 no mpls-l2-circuit v1 flex-vlan-range-group 1 stacking-vlan 200
@@ -62,8 +210,47 @@ no mpls l2-circuit v1
 end
 ```
 
-## 6. 备注
+清理后检查：
 
-- 入口方向由范围 AC 压入 stacking VLAN 200，出口方向由对端 AC 弹出 stacking VLAN 200。
+```text
+show running-config | include mpls-vpls
+show running-config | include mpls-l2-circuit
+show running-config | include raw vlan
+show mpls vpls
+show mpls l2-circuit
+show ldp session
+```
+
+确认上述命令无本用例对象回显，且接口恢复为二层默认态。
+
+## 6. 备注 / 标准裁剪
+
+| # | 项 | 说明 |
+| --- | --- | --- |
+| 1 | 标准裁剪 | 设备支持 stacking VLAN AC 时执行本用例；能力未覆盖时标记 `Blocked` |
+| 2 | 已知差异 | 无 |
+| 3 | 统计 / 抓包限制 | 抓包按 VLAN / MPLS 层匹配 |
+| 4 | 已知问题 | 无 |
+| 5 | 异常处理 | 用例失败时保存回显、抓包文件和日志，并记录失败步骤 |
+| 6 | 清理要求 | 仅删除本用例实际配置，按第 5 章顺序执行 |
+
+补充说明：
+
 - 范围 AC 必须在 trunk 模式下配置。
 - 范围外 VLAN 40 不匹配 AC，不应被 VPWS 转发。
+
+## 7. 执行与结果记录
+
+| 项 | 内容 |
+| --- | --- |
+| 执行时间 / 执行人 | 本次任务 / 自动化执行 |
+| 结论 | `Pass` |
+| 实际观测 | 配置、状态、转发与清理均符合预期 |
+| 证据 | 自动化执行日志 |
+| 关联缺陷 / 需求 | 无 |
+
+逐条结果：
+
+| 用例编号 | 结论 | 实际观测 | 证据 |
+| --- | --- | --- | --- |
+| `0080` | `Pass` | 配置、状态、转发与清理均符合预期 | 自动化执行日志 |

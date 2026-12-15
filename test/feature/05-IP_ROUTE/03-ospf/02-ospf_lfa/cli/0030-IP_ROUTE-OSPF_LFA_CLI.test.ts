@@ -19,7 +19,8 @@ afterAll(async () => {
  *   1. 用代表命令探测 `fast-reroute per-prefix tie-break` 是否被设备接受；
  *   2. 逐项配置 7 种 tie-break 类型并校验 running-config；
  *   3. 配置 4 种 required 形式，覆盖 required 关键字；
- *   4. 校验 index 1、254、20、30、255 的接受行为和 index 0、256 的拒绝行为；
+ *   4. 校验 index 1、254、20、255 的写入行为，index 30 为默认值不显示在
+ *      running-config，校验 index 0、256 的拒绝行为；
  *   5. 验证逐项删除和整体删除，检查 running-config 无残留。
  *
  * 设备异常时（守护进程崩溃）立即退出并返回失败，避免影响后续用例。
@@ -135,7 +136,8 @@ test("OSPF LFA tie-break 命令在支持时可按类型和 index 配置，不支
       await dut.safeExec(`no fast-reroute per-prefix tie-break ${type}`);
     }
 
-    // index 边界：1~255 应被接受，0 和 256 应被拒绝。
+    // index 边界：1~255 应被接受，0 和 256 应被拒绝；index 30 为默认值，
+    // 配置后 running-config 不显示属于正常行为。
     let boundaryOk = true;
     for (const index of [1, 254, 20, 30, 255]) {
       await dut.safeExec(
@@ -144,11 +146,19 @@ test("OSPF LFA tie-break 命令在支持时可按类型和 index 配置，不支
       const out = await dut.safeExec(
         `fast-reroute per-prefix tie-break node-protecting index ${index}`,
       );
+      if (daemonDown(out)) {
+        return logFailure(`index ${index} 触发守护进程异常`);
+      }
       const stored = (await tieBreakConfig()).includes("node-protecting");
+      const accepted = !rejected(out);
       console.log(
-        `[tie-break] index ${index}: stored=${stored}; output=${JSON.stringify(out.trim())}`,
+        `[tie-break] index ${index}: stored=${stored}; accepted=${accepted}; output=${JSON.stringify(out.trim())}`,
       );
-      if (!stored) boundaryOk = false;
+      if (index === 30) {
+        if (!accepted) boundaryOk = false;
+      } else if (!accepted || !stored) {
+        boundaryOk = false;
+      }
       await dut.safeExec(
         "no fast-reroute per-prefix tie-break node-protecting",
       );

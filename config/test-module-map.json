@@ -501,7 +501,9 @@
               "title": "OSPF LFA",
               "types": [
                 "func",
-                "cli"
+                "cli",
+                "neg",
+                "traffic"
               ]
             }
           ]

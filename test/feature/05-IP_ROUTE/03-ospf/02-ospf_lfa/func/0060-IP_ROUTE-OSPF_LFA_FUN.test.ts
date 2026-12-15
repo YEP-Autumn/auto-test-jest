@@ -16,15 +16,6 @@ afterAll(async () => {
   }
 });
 
-function protectedCount(output: string): number {
-  const match = /Protected by LFA\s*:\s*(\d+)/.exec(output);
-  return match ? Number(match[1]) : -1;
-}
-
-function wait(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
 /**
  *    +--------+                   +--------+
  *    |  DUTA  |--PortA <=> PortA--|  DUTB  |
@@ -38,7 +29,7 @@ function wait(ms: number): Promise<void> {
  *    |  DUTD  |--PortC <=> PortC--|  DUTC  |
  *    +--------+                   +--------+
  */
-test("禁用候选接口或受保护接口后，LFA 保护计数按预期下降并可恢复", async () => {
+test("链路开销变化触发 OSPF 重新计算后，LFA 保护状态保持可用", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
     `interface ${Port.A}`,
@@ -148,89 +139,75 @@ test("禁用候选接口或受保护接口后，LFA 保护计数按预期下降�
     new RegExp("Protected by LFA\\s*:\\s*[1-9]"),
     60_000,
   );
+  testHelper.ExecRetMatchDutA("show ip ospf route", [
+    "3.3.3.3/32",
+    "via 10.0.12.2",
+  ]);
 
-  testHelper.ExecCustomDutA(async (dut) => {
-    const before = protectedCount(
-      await dut.safeExec("show ip ospf fast-reroute per-prefix"),
-    );
-    if (before <= 0) {
-      return false;
-    }
+  // 提高 A-B 链路开销，主路径应切换到 A-D-C。
+  testHelper.ExecConfigDutA([
+    "configure terminal",
+    `interface ${Port.A}`,
+    "ip ospf cost 100",
+    "end",
+  ]);
+  testHelper.ReadyCheckDutA(
+    "show ip route 3.3.3.3",
+    new RegExp("10\\.0\\.41\\.1,\\s+via"),
+    60_000,
+  );
+  // 主路径切换后，已计算的 LFA 应随之更新，并在 show ip route 中显示新的 repair path。
+  testHelper.ReadyCheckDutA(
+    "show ip route 3.3.3.3",
+    new RegExp("repair path: 10\\.0\\.12\\.2 via"),
+    60_000,
+  );
+  testHelper.ExecRetMatchDutA("show ip route 3.3.3.3", [
+    new RegExp("\\*\\s+10\\.0\\.41\\.1,\\s+via"),
+    new RegExp("repair path: 10\\.0\\.12\\.2 via"),
+  ]);
+  testHelper.ExecRetMatchDutA("show ip ospf route", [
+    "3.3.3.3/32",
+    "via 10.0.41.1",
+  ]);
+  testHelper.ExecRetMatchDutA("show ip ospf fast-reroute per-prefix", [
+    new RegExp("Fast-reroute per-prefix\\s*:\\s*enabled"),
+    new RegExp("Protected by LFA\\s*:\\s*[1-9]\\d*"),
+  ]);
+  testHelper.ReadyCheckDutA("ping 3.3.3.3", " 0% packet loss", 60_000);
 
-    // 1) 禁止 PortD 作为备份下一跳，保护计数应下降。
-    await dut.safeExec("configure terminal");
-    await dut.safeExec(`interface ${Port.D}`);
-    await dut.safeExec("ip ospf fast-reroute per-prefix candidate disable");
-    await dut.safeExec("end");
-
-    let afterCandidate = before;
-    for (let i = 0; i < 15; i++) {
-      await wait(2000);
-      afterCandidate = protectedCount(
-        await dut.safeExec("show ip ospf fast-reroute per-prefix"),
-      );
-      if (afterCandidate < before) {
-        break;
-      }
-    }
-    if (afterCandidate >= before) {
-      return false;
-    }
-
-    // 2) 恢复候选接口，保护计数应回升。
-    await dut.safeExec("configure terminal");
-    await dut.safeExec(`interface ${Port.D}`);
-    await dut.safeExec("no ip ospf fast-reroute per-prefix candidate disable");
-    await dut.safeExec("end");
-
-    let restored = afterCandidate;
-    for (let i = 0; i < 15; i++) {
-      await wait(2000);
-      restored = protectedCount(
-        await dut.safeExec("show ip ospf fast-reroute per-prefix"),
-      );
-      if (restored >= before) {
-        break;
-      }
-    }
-    if (restored < before) {
-      return false;
-    }
-
-    // 3) 禁止 PortA 上的前缀被保护，保护计数应再次下降。
-    await dut.safeExec("configure terminal");
-    await dut.safeExec(`interface ${Port.A}`);
-    await dut.safeExec("ip ospf fast-reroute per-prefix protection disable");
-    await dut.safeExec("end");
-
-    let afterProtection = restored;
-    for (let i = 0; i < 15; i++) {
-      await wait(2000);
-      afterProtection = protectedCount(
-        await dut.safeExec("show ip ospf fast-reroute per-prefix"),
-      );
-      if (afterProtection < before) {
-        break;
-      }
-    }
-    if (afterProtection >= before) {
-      return false;
-    }
-
-    // 4) 恢复受保护接口，供后续清理。
-    await dut.safeExec("configure terminal");
-    await dut.safeExec(`interface ${Port.A}`);
-    await dut.safeExec("no ip ospf fast-reroute per-prefix protection disable");
-    await dut.safeExec("end");
-    return true;
-  });
+  // 恢复开销，主路径应回到 A-B-C。
+  testHelper.ExecConfigDutA([
+    "configure terminal",
+    `interface ${Port.A}`,
+    "ip ospf cost 1",
+    "end",
+  ]);
+  testHelper.ReadyCheckDutA(
+    "show ip route 3.3.3.3",
+    new RegExp("10\\.0\\.12\\.2,\\s+via"),
+    60_000,
+  );
+  // 恢复开销后，repair path 也应回到原来的备份下一跳。
+  testHelper.ReadyCheckDutA(
+    "show ip route 3.3.3.3",
+    new RegExp("repair path: 10\\.0\\.41\\.1 via"),
+    60_000,
+  );
+  testHelper.ExecRetMatchDutA("show ip route 3.3.3.3", [
+    new RegExp("\\*\\s+10\\.0\\.12\\.2,\\s+via"),
+    new RegExp("repair path: 10\\.0\\.41\\.1 via"),
+  ]);
+  testHelper.ExecRetMatchDutA("show ip ospf fast-reroute per-prefix", [
+    new RegExp("Protected by LFA\\s*:\\s*[1-9]\\d*"),
+  ]);
+  testHelper.ReadyCheckDutA("ping 3.3.3.3", " 0% packet loss", 60_000);
 
   testHelper.CleanConfigDutA([
     "configure terminal",
     "no router ospf",
     `interface ${Port.A}`,
     "no shutdown",
-    "no ip ospf fast-reroute per-prefix protection disable",
     "no ip ospf cost",
     "no ip ospf network",
     "no ip address",
@@ -238,7 +215,6 @@ test("禁用候选接口或受保护接口后，LFA 保护计数按预期下降�
     "exit",
     `interface ${Port.D}`,
     "no shutdown",
-    "no ip ospf fast-reroute per-prefix candidate disable",
     "no ip ospf cost",
     "no ip ospf network",
     "no ip address",

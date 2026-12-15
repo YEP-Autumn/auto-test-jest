@@ -1,9 +1,9 @@
-# 主路径不变时，LFA 备份下一跳随候选路径开销变化在 D/E 之间切换
+# LFA 保护随绕开主下一跳节点的备份路径出现由 link 升级为 link+node
 
 ## 1. 基本信息
 
 - 用例编号：`0080`
-- 用例标题：主路径不变时，LFA 备份下一跳随候选路径开销变化在 D/E 之间切换
+- 用例标题：LFA 保护随绕开主下一跳节点的备份路径出现由 link 升级为 link+node
 - 所属特性 / 分组：`05-IP_ROUTE` / `03-ospf` / `02-ospf_lfa`
 - 级别：P1
 - 类型：功能
@@ -21,24 +21,17 @@
 ## 2. 组网与拓扑
 
 ```text
-+--------+                   +--------+
-|  DUTB  |--PortB <=> PortA--|  DUTC  |--PortC
-+---+----+                   +---+----+    |
-    |                            |         |
-  PortA                        PortB       |
-    |                            |         |
-  PortA                        PortB       |
-    |                            |         |
-+---+----+                   +---+----+    |
-|  DUTA  |--PortB <=> PortA--|  DUTD  |    |
-+---+----+                   +--------+    |
-    |                                      |
-  PortC                                    |
-    |                                      |
-    |                                      |
-+---+----+                                 |
-|  DUTE  |--PortB <=> ---------------------+
-+--------+
+                             +--------+                   +--------+
+    +------------ <=> PortC--|  DUTB  |--PortB <=> PortA--|  DUTC  |
+    |                        +---+----+                   +---+----+
+    |                            |                            |
+    |                          PortA                        PortB
+    |                            |                            |
+  PortB                        PortA                        PortB
+    |                            |                            |
++---+----+                   +---+----+                   +---+----+
+|  DUTD  |--PortA <=> PortB--|  DUTA  |--PortC <=> PortA--|  DUTE  |
++--------+                   +---+----+                   +--------+
 ```
 
 | 设备 | 接口 | 对端设备 | 对端接口 |
@@ -46,9 +39,9 @@
 | DUTA | PortA | DUTB | PortA |
 | DUTB | PortB | DUTC | PortA |
 | DUTA | PortB | DUTD | PortA |
-| DUTD | PortB | DUTC | PortB |
+| DUTD | PortB | DUTB | PortC |
 | DUTA | PortC | DUTE | PortA |
-| DUTE | PortB | DUTC | PortC |
+| DUTE | PortB | DUTC | PortB |
 
 ## 3. 预置条件
 
@@ -80,7 +73,7 @@ interface PortC
 no switchport
 ip address 10.0.15.1/24
 ip ospf network point-to-point
-ip ospf cost 20
+ip ospf cost 5
 exit
 interface loopback0
 ip address 1.1.1.1/32
@@ -111,6 +104,12 @@ ip address 10.0.23.1/24
 ip ospf network point-to-point
 ip ospf cost 1
 exit
+interface PortC
+no switchport
+ip address 10.0.24.2/24
+ip ospf network point-to-point
+ip ospf cost 10
+exit
 interface loopback0
 ip address 2.2.2.2/32
 exit
@@ -118,6 +117,7 @@ router ospf
 router-id 2.2.2.2
 network 10.0.12.0/24 area 0
 network 10.0.23.0/24 area 0
+network 10.0.24.0/24 area 0
 network 2.2.2.2/32 area 0
 fast-reroute per-prefix enable
 exit
@@ -135,15 +135,9 @@ ip ospf network point-to-point
 exit
 interface PortB
 no switchport
-ip address 10.0.34.2/24
-ip ospf network point-to-point
-ip ospf cost 10
-exit
-interface PortC
-no switchport
 ip address 10.0.35.2/24
 ip ospf network point-to-point
-ip ospf cost 20
+ip ospf cost 5
 exit
 interface loopback0
 ip address 3.3.3.3/32
@@ -151,7 +145,6 @@ exit
 router ospf
 router-id 3.3.3.3
 network 10.0.23.0/24 area 0
-network 10.0.34.0/24 area 0
 network 10.0.35.0/24 area 0
 network 3.3.3.3/32 area 0
 fast-reroute per-prefix enable
@@ -171,7 +164,7 @@ ip ospf cost 10
 exit
 interface PortB
 no switchport
-ip address 10.0.34.1/24
+ip address 10.0.24.1/24
 ip ospf network point-to-point
 ip ospf cost 10
 exit
@@ -181,7 +174,7 @@ exit
 router ospf
 router-id 4.4.4.4
 network 10.0.14.0/24 area 0
-network 10.0.34.0/24 area 0
+network 10.0.24.0/24 area 0
 network 4.4.4.4/32 area 0
 fast-reroute per-prefix enable
 exit
@@ -196,13 +189,14 @@ interface PortA
 no switchport
 ip address 10.0.15.2/24
 ip ospf network point-to-point
-ip ospf cost 20
+ip ospf cost 5
 exit
 interface PortB
 no switchport
 ip address 10.0.35.1/24
 ip ospf network point-to-point
-ip ospf cost 20
+ip ospf cost 5
+shutdown
 exit
 interface loopback0
 ip address 5.5.5.5/32
@@ -229,21 +223,26 @@ end
 | 基线 | 等待就绪并检查 | DUTE：`show ip ospf neighbor` | 在 120s 内轮询，回显包含 `Full` |
 | 基线 | 等待就绪并检查 | DUTA：`show ip ospf route` | 在 90s 内轮询，回显包含 `3.3.3.3/32` |
 | 基线 | 等待就绪并检查 | DUTA：`show ip ospf fast-reroute per-prefix` | 在 90s 内轮询，回显包含 `Protected by LFA`，且其后的保护前缀计数为大于 0 的整数 |
-| 基线 | 等待就绪并检查 | DUTA：`show ip route 3.3.3.3` | 在 90s 内轮询，回显包含 `repair path: 10.0.14.2 via` |
+| 基线 | 等待就绪并检查 | DUTA：`show ip ospf fast-reroute per-prefix` | 在 120s 内轮询，回显包含 `3.3.3.3/32`、`link`、`2.2.2.2`、`10.0.14.2` |
+| 基线 | 查询并校验 | DUTA：`show ip ospf fast-reroute per-prefix` | 回显同时包含 `3.3.3.3/32`、`link`、`2.2.2.2`、`10.0.14.2` |
+| 基线 | 查询并校验 | DUTA：`show ip ospf fast-reroute per-prefix` | 回显不包含 `3.3.3.3/32`、`link+node` |
 | 基线 | 查询并校验 | DUTA：`show ip route 3.3.3.3` | 回显同时包含 `10.0.12.2,`、`via`；`repair path: 10.0.14.2 via` |
-| 基线 | 查询并校验 | DUTA：`show ip ospf fast-reroute per-prefix` | 回显中 `3.3.3.3/32` 所在行依次包含 `3.3.3.3/32`、`2.2.2.2`、`10.0.14.2` |
 | 基线 | 等待就绪并检查 | DUTA：`ping 3.3.3.3` | 在 60s 内轮询，回显包含 `0% packet loss` |
-| 触发 | 下发触发/恢复配置 | DUTD：`interface PortB；ip ospf cost 100` | 命令均被接受，设备进入下一观测状态 |
-| 观测 | 等待就绪并检查 | DUTA：`show ip ospf fast-reroute per-prefix` | 在 90s 内轮询，回显中 `3.3.3.3/32` 所在行依次包含 `3.3.3.3/32`、`2.2.2.2`、`10.0.15.2` |
+| 触发 | 下发触发/恢复配置 | DUTE：`interface PortB；no shutdown` | 命令均被接受，设备进入下一观测状态 |
+| 观测 | 等待就绪并检查 | DUTC：`show ip ospf neighbor` | 在 120s 内轮询，回显包含 `5.5.5.5` |
+| 观测 | 等待就绪并检查 | DUTE：`show ip ospf neighbor` | 在 120s 内轮询，回显包含 `3.3.3.3` |
+| 观测 | 等待就绪并检查 | DUTA：`show ip ospf fast-reroute per-prefix` | 在 120s 内轮询，回显包含 `3.3.3.3/32`、`link+node`、`2.2.2.2`、`10.0.15.2` |
+| 观测 | 查询并校验 | DUTA：`show ip ospf fast-reroute per-prefix` | 回显同时包含 `3.3.3.3/32`、`link+node`、`2.2.2.2`、`10.0.15.2` |
+| 观测 | 查询并校验 | DUTA：`show ip ospf fast-reroute per-prefix` | 回显不包含同一行依次包含 `3.3.3.3/32`、`2.2.2.2`、`10.0.14.2` 的 LFA 表项 |
 | 观测 | 等待就绪并检查 | DUTA：`show ip route 3.3.3.3` | 在 90s 内轮询，回显包含 `repair path: 10.0.15.2 via` |
 | 观测 | 查询并校验 | DUTA：`show ip route 3.3.3.3` | 回显同时包含 `10.0.12.2,`、`via`；`repair path: 10.0.15.2 via` |
-| 观测 | 查询并校验 | DUTA：`show ip ospf fast-reroute per-prefix` | 回显中 `3.3.3.3/32` 所在行依次包含 `3.3.3.3/32`、`2.2.2.2`、`10.0.15.2` |
-| 观测 | 查询并校验 | DUTA：`show ip ospf fast-reroute per-prefix` | 回显不包含同一行依次包含 `3.3.3.3/32`、`2.2.2.2`、`10.0.14.2` 的 LFA 表项 |
 | 观测 | 等待就绪并检查 | DUTA：`ping 3.3.3.3` | 在 60s 内轮询，回显包含 `0% packet loss` |
-| 触发 | 下发触发/恢复配置 | DUTD：`interface PortB；ip ospf cost 10` | 命令均被接受，设备进入下一观测状态 |
+| 触发 | 下发触发/恢复配置 | DUTE：`interface PortB；shutdown` | 命令均被接受，设备进入下一观测状态 |
+| 观测 | 等待就绪并检查 | DUTC：`show ip ospf neighbor` | 在 120s 内轮询，回显不包含 `5.5.5.5` |
+| 观测 | 等待就绪并检查 | DUTA：`show ip ospf fast-reroute per-prefix` | 在 120s 内轮询，回显包含 `3.3.3.3/32`、`link`、`2.2.2.2`、`10.0.14.2` |
+| 观测 | 查询并校验 | DUTA：`show ip ospf fast-reroute per-prefix` | 回显同时包含 `3.3.3.3/32`、`link`、`2.2.2.2`、`10.0.14.2` |
 | 观测 | 等待就绪并检查 | DUTA：`show ip route 3.3.3.3` | 在 90s 内轮询，回显包含 `repair path: 10.0.14.2 via` |
 | 观测 | 查询并校验 | DUTA：`show ip route 3.3.3.3` | 回显同时包含 `10.0.12.2,`、`via`；`repair path: 10.0.14.2 via` |
-| 观测 | 查询并校验 | DUTA：`show ip ospf fast-reroute per-prefix` | 回显中 `3.3.3.3/32` 所在行依次包含 `3.3.3.3/32`、`2.2.2.2`、`10.0.14.2` |
 | 观测 | 等待就绪并检查 | DUTA：`ping 3.3.3.3` | 在 60s 内轮询，回显包含 `0% packet loss` |
 | 清理 | 清理并检查残留 | 按第 5 章执行清理命令与清理后检查 | 清理命令均执行成功，无本用例残留配置 |
 
@@ -258,15 +257,20 @@ end
 | 协议状态面 | DUTE：`show ip ospf neighbor` | 在 120s 内轮询，回显包含 `Full` |
 | 协议状态面 | DUTA：`show ip ospf route` | 在 90s 内轮询，回显包含 `3.3.3.3/32` |
 | 协议状态面 | DUTA：`show ip ospf fast-reroute per-prefix` | 在 90s 内轮询，回显包含 `Protected by LFA`，且其后的保护前缀计数为大于 0 的整数 |
-| 表项面 | DUTA：`show ip route 3.3.3.3` | 在 90s 内轮询，回显包含 `repair path: 10.0.14.2 via` |
+| 协议状态面 | DUTA：`show ip ospf fast-reroute per-prefix` | 在 120s 内轮询，回显包含 `3.3.3.3/32`、`link`、`2.2.2.2`、`10.0.14.2` |
+| 协议状态面 | DUTA：`show ip ospf fast-reroute per-prefix` | 回显同时包含 `3.3.3.3/32`、`link`、`2.2.2.2`、`10.0.14.2` |
+| 协议状态面 | DUTA：`show ip ospf fast-reroute per-prefix` | 回显不包含 `3.3.3.3/32`、`link+node` |
 | 表项面 | DUTA：`show ip route 3.3.3.3` | 回显同时包含 `10.0.12.2,`、`via`；`repair path: 10.0.14.2 via` |
-| 协议状态面 | DUTA：`show ip ospf fast-reroute per-prefix` | 回显中 `3.3.3.3/32` 所在行依次包含 `3.3.3.3/32`、`2.2.2.2`、`10.0.14.2` |
 | 转发面 | DUTA：`ping 3.3.3.3` | 在 60s 内轮询，回显包含 `0% packet loss` |
-| 协议状态面 | DUTA：`show ip ospf fast-reroute per-prefix` | 在 90s 内轮询，回显中 `3.3.3.3/32` 所在行依次包含 `3.3.3.3/32`、`2.2.2.2`、`10.0.15.2` |
+| 协议状态面 | DUTC：`show ip ospf neighbor` | 在 120s 内轮询，回显包含 `5.5.5.5` |
+| 协议状态面 | DUTE：`show ip ospf neighbor` | 在 120s 内轮询，回显包含 `3.3.3.3` |
+| 协议状态面 | DUTA：`show ip ospf fast-reroute per-prefix` | 在 120s 内轮询，回显包含 `3.3.3.3/32`、`link+node`、`2.2.2.2`、`10.0.15.2` |
+| 协议状态面 | DUTA：`show ip ospf fast-reroute per-prefix` | 回显同时包含 `3.3.3.3/32`、`link+node`、`2.2.2.2`、`10.0.15.2` |
+| 协议状态面 | DUTA：`show ip ospf fast-reroute per-prefix` | 回显不包含同一行依次包含 `3.3.3.3/32`、`2.2.2.2`、`10.0.14.2` 的 LFA 表项 |
 | 表项面 | DUTA：`show ip route 3.3.3.3` | 在 90s 内轮询，回显包含 `repair path: 10.0.15.2 via` |
 | 表项面 | DUTA：`show ip route 3.3.3.3` | 回显同时包含 `10.0.12.2,`、`via`；`repair path: 10.0.15.2 via` |
-| 协议状态面 | DUTA：`show ip ospf fast-reroute per-prefix` | 回显中 `3.3.3.3/32` 所在行依次包含 `3.3.3.3/32`、`2.2.2.2`、`10.0.15.2` |
-| 协议状态面 | DUTA：`show ip ospf fast-reroute per-prefix` | 回显不包含同一行依次包含 `3.3.3.3/32`、`2.2.2.2`、`10.0.14.2` 的 LFA 表项 |
+| 协议状态面 | DUTC：`show ip ospf neighbor` | 在 120s 内轮询，回显不包含 `5.5.5.5` |
+| 表项面 | DUTA：`show ip route 3.3.3.3` | 在 90s 内轮询，回显包含 `repair path: 10.0.14.2 via` |
 | 恢复 / 资源面 | 第 5 章清理后检查 | 清理命令均执行成功，`show running-config` 回显中不含本用例新增配置对象（残留对象数 = 0） |
 
 判定规则：
@@ -325,6 +329,13 @@ no ip ospf network
 no ip address
 switchport
 exit
+interface PortC
+no shutdown
+no ip ospf cost
+no ip ospf network
+no ip address
+switchport
+exit
 no interface loopback0
 end
 ```
@@ -341,13 +352,6 @@ no ip address
 switchport
 exit
 interface PortB
-no shutdown
-no ip ospf cost
-no ip ospf network
-no ip address
-switchport
-exit
-interface PortC
 no shutdown
 no ip ospf cost
 no ip ospf network
@@ -425,21 +429,26 @@ end
 | 步骤：基线 / 等待就绪并检查 | 在 120s 内轮询，回显包含 `Full` |  |  |  |
 | 步骤：基线 / 等待就绪并检查 | 在 90s 内轮询，回显包含 `3.3.3.3/32` |  |  |  |
 | 步骤：基线 / 等待就绪并检查 | 在 90s 内轮询，回显包含 `Protected by LFA`，且其后的保护前缀计数为大于 0 的整数 |  |  |  |
-| 步骤：基线 / 等待就绪并检查 | 在 90s 内轮询，回显包含 `repair path: 10.0.14.2 via` |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 120s 内轮询，回显包含 `3.3.3.3/32`、`link`、`2.2.2.2`、`10.0.14.2` |  |  |  |
+| 步骤：基线 / 查询并校验 | 回显同时包含 `3.3.3.3/32`、`link`、`2.2.2.2`、`10.0.14.2` |  |  |  |
+| 步骤：基线 / 查询并校验 | 回显不包含 `3.3.3.3/32`、`link+node` |  |  |  |
 | 步骤：基线 / 查询并校验 | 回显同时包含 `10.0.12.2,`、`via`；`repair path: 10.0.14.2 via` |  |  |  |
-| 步骤：基线 / 查询并校验 | 回显中 `3.3.3.3/32` 所在行依次包含 `3.3.3.3/32`、`2.2.2.2`、`10.0.14.2` |  |  |  |
 | 步骤：基线 / 等待就绪并检查 | 在 60s 内轮询，回显包含 `0% packet loss` |  |  |  |
 | 步骤：触发 / 下发触发/恢复配置 | 命令均被接受，设备进入下一观测状态 |  |  |  |
-| 步骤：观测 / 等待就绪并检查 | 在 90s 内轮询，回显中 `3.3.3.3/32` 所在行依次包含 `3.3.3.3/32`、`2.2.2.2`、`10.0.15.2` |  |  |  |
+| 步骤：观测 / 等待就绪并检查 | 在 120s 内轮询，回显包含 `5.5.5.5` |  |  |  |
+| 步骤：观测 / 等待就绪并检查 | 在 120s 内轮询，回显包含 `3.3.3.3` |  |  |  |
+| 步骤：观测 / 等待就绪并检查 | 在 120s 内轮询，回显包含 `3.3.3.3/32`、`link+node`、`2.2.2.2`、`10.0.15.2` |  |  |  |
+| 步骤：观测 / 查询并校验 | 回显同时包含 `3.3.3.3/32`、`link+node`、`2.2.2.2`、`10.0.15.2` |  |  |  |
+| 步骤：观测 / 查询并校验 | 回显不包含同一行依次包含 `3.3.3.3/32`、`2.2.2.2`、`10.0.14.2` 的 LFA 表项 |  |  |  |
 | 步骤：观测 / 等待就绪并检查 | 在 90s 内轮询，回显包含 `repair path: 10.0.15.2 via` |  |  |  |
 | 步骤：观测 / 查询并校验 | 回显同时包含 `10.0.12.2,`、`via`；`repair path: 10.0.15.2 via` |  |  |  |
-| 步骤：观测 / 查询并校验 | 回显中 `3.3.3.3/32` 所在行依次包含 `3.3.3.3/32`、`2.2.2.2`、`10.0.15.2` |  |  |  |
-| 步骤：观测 / 查询并校验 | 回显不包含同一行依次包含 `3.3.3.3/32`、`2.2.2.2`、`10.0.14.2` 的 LFA 表项 |  |  |  |
 | 步骤：观测 / 等待就绪并检查 | 在 60s 内轮询，回显包含 `0% packet loss` |  |  |  |
 | 步骤：触发 / 下发触发/恢复配置 | 命令均被接受，设备进入下一观测状态 |  |  |  |
+| 步骤：观测 / 等待就绪并检查 | 在 120s 内轮询，回显不包含 `5.5.5.5` |  |  |  |
+| 步骤：观测 / 等待就绪并检查 | 在 120s 内轮询，回显包含 `3.3.3.3/32`、`link`、`2.2.2.2`、`10.0.14.2` |  |  |  |
+| 步骤：观测 / 查询并校验 | 回显同时包含 `3.3.3.3/32`、`link`、`2.2.2.2`、`10.0.14.2` |  |  |  |
 | 步骤：观测 / 等待就绪并检查 | 在 90s 内轮询，回显包含 `repair path: 10.0.14.2 via` |  |  |  |
 | 步骤：观测 / 查询并校验 | 回显同时包含 `10.0.12.2,`、`via`；`repair path: 10.0.14.2 via` |  |  |  |
-| 步骤：观测 / 查询并校验 | 回显中 `3.3.3.3/32` 所在行依次包含 `3.3.3.3/32`、`2.2.2.2`、`10.0.14.2` |  |  |  |
 | 步骤：观测 / 等待就绪并检查 | 在 60s 内轮询，回显包含 `0% packet loss` |  |  |  |
 | 步骤：清理 / 清理并检查残留 | 清理命令均执行成功，无本用例残留配置 |  |  |  |
 | 观测：协议状态面 / DUTA：`show ip ospf neighbor` | 在 120s 内轮询，回显包含 `Full` |  |  |  |
@@ -449,15 +458,20 @@ end
 | 观测：协议状态面 / DUTE：`show ip ospf neighbor` | 在 120s 内轮询，回显包含 `Full` |  |  |  |
 | 观测：协议状态面 / DUTA：`show ip ospf route` | 在 90s 内轮询，回显包含 `3.3.3.3/32` |  |  |  |
 | 观测：协议状态面 / DUTA：`show ip ospf fast-reroute per-prefix` | 在 90s 内轮询，回显包含 `Protected by LFA`，且其后的保护前缀计数为大于 0 的整数 |  |  |  |
-| 观测：表项面 / DUTA：`show ip route 3.3.3.3` | 在 90s 内轮询，回显包含 `repair path: 10.0.14.2 via` |  |  |  |
+| 观测：协议状态面 / DUTA：`show ip ospf fast-reroute per-prefix` | 在 120s 内轮询，回显包含 `3.3.3.3/32`、`link`、`2.2.2.2`、`10.0.14.2` |  |  |  |
+| 观测：协议状态面 / DUTA：`show ip ospf fast-reroute per-prefix` | 回显同时包含 `3.3.3.3/32`、`link`、`2.2.2.2`、`10.0.14.2` |  |  |  |
+| 观测：协议状态面 / DUTA：`show ip ospf fast-reroute per-prefix` | 回显不包含 `3.3.3.3/32`、`link+node` |  |  |  |
 | 观测：表项面 / DUTA：`show ip route 3.3.3.3` | 回显同时包含 `10.0.12.2,`、`via`；`repair path: 10.0.14.2 via` |  |  |  |
-| 观测：协议状态面 / DUTA：`show ip ospf fast-reroute per-prefix` | 回显中 `3.3.3.3/32` 所在行依次包含 `3.3.3.3/32`、`2.2.2.2`、`10.0.14.2` |  |  |  |
 | 观测：转发面 / DUTA：`ping 3.3.3.3` | 在 60s 内轮询，回显包含 `0% packet loss` |  |  |  |
-| 观测：协议状态面 / DUTA：`show ip ospf fast-reroute per-prefix` | 在 90s 内轮询，回显中 `3.3.3.3/32` 所在行依次包含 `3.3.3.3/32`、`2.2.2.2`、`10.0.15.2` |  |  |  |
+| 观测：协议状态面 / DUTC：`show ip ospf neighbor` | 在 120s 内轮询，回显包含 `5.5.5.5` |  |  |  |
+| 观测：协议状态面 / DUTE：`show ip ospf neighbor` | 在 120s 内轮询，回显包含 `3.3.3.3` |  |  |  |
+| 观测：协议状态面 / DUTA：`show ip ospf fast-reroute per-prefix` | 在 120s 内轮询，回显包含 `3.3.3.3/32`、`link+node`、`2.2.2.2`、`10.0.15.2` |  |  |  |
+| 观测：协议状态面 / DUTA：`show ip ospf fast-reroute per-prefix` | 回显同时包含 `3.3.3.3/32`、`link+node`、`2.2.2.2`、`10.0.15.2` |  |  |  |
+| 观测：协议状态面 / DUTA：`show ip ospf fast-reroute per-prefix` | 回显不包含同一行依次包含 `3.3.3.3/32`、`2.2.2.2`、`10.0.14.2` 的 LFA 表项 |  |  |  |
 | 观测：表项面 / DUTA：`show ip route 3.3.3.3` | 在 90s 内轮询，回显包含 `repair path: 10.0.15.2 via` |  |  |  |
 | 观测：表项面 / DUTA：`show ip route 3.3.3.3` | 回显同时包含 `10.0.12.2,`、`via`；`repair path: 10.0.15.2 via` |  |  |  |
-| 观测：协议状态面 / DUTA：`show ip ospf fast-reroute per-prefix` | 回显中 `3.3.3.3/32` 所在行依次包含 `3.3.3.3/32`、`2.2.2.2`、`10.0.15.2` |  |  |  |
-| 观测：协议状态面 / DUTA：`show ip ospf fast-reroute per-prefix` | 回显不包含同一行依次包含 `3.3.3.3/32`、`2.2.2.2`、`10.0.14.2` 的 LFA 表项 |  |  |  |
+| 观测：协议状态面 / DUTC：`show ip ospf neighbor` | 在 120s 内轮询，回显不包含 `5.5.5.5` |  |  |  |
+| 观测：表项面 / DUTA：`show ip route 3.3.3.3` | 在 90s 内轮询，回显包含 `repair path: 10.0.14.2 via` |  |  |  |
 | 观测：恢复 / 资源面 / 第 5 章清理后检查 | 清理命令均执行成功，`show running-config` 回显中不含本用例新增配置对象（残留对象数 = 0） |  |  |  |
 
 用例失败时保存回显、抓包文件和日志，并记录失败步骤。

@@ -4,7 +4,7 @@
 
 - 用例编号：`0160`
 - 用例标题：不依赖 BFD 时本地接口 shutdown 的 LFA 切换时间小于 50ms
-- 所属特性 / 分组：`05-IP_ROUTE` / `OSPF配置` / `OSPF LFA`
+- 所属特性 / 分组：`05-IP_ROUTE` / `03-ospf` / `02-ospf_lfa`
 - 级别：P2
 - 类型：功能
 
@@ -12,96 +12,349 @@
 
 | 项 | 最低要求 |
 | --- | --- |
-| 设备型号 | 按实际执行环境填写；拓扑后端：能建立四设备环及测试仪接入链路；测试仪：支持 burst 发送与抓包计数 |
-| 软件版本 | 无 |
+| 设备型号 | 设备 profile：`default`；支持本用例所需端口与特性 |
+| 软件版本 | 支持本用例特性的软件版本，且接受 4.1 中全部命令 |
 | License | 无 |
 | 端口数量 | 每台 DUT 至少 2 个三层接口 |
-| 测试仪端口数量 | 无 |
+| 测试仪端口数量 | 2 个（StreamPort.A、StreamPort.B） |
 
 ## 2. 组网与拓扑
 
 ```text
-                          +--------+                   +--------+
-  StreamPort.A <=> PortB--|  DUTA  |--PortA <=> PortA--|  DUTB  |
-                          +---+----+                   +---+----+
-                              |                            |
-                            PortD                        PortB
-                              |                            |
-                            PortD                        PortB
-                              |                            |
-                          +---+----+                   +---+----+
-                          |  DUTD  |--PortC <=> PortC--|  DUTC  |
-                          +--------+                   +---+----+
-                                                           |
-                                                          PortA
-                                                           |
-                                                      StreamPort.B
+                        +--------+                   +--------+
+StreamPort.A <=> PortB--|  DUTA  |--PortA <=> PortA--|  DUTB  |
+                        +---+----+                   +---+----+
+                            |                            |
+                          PortD                        PortB
+                            |                            |
+                          PortD                        PortB
+                            |                            |
+                        +---+----+                   +---+----+
+                        |  DUTD  |--PortC <=> PortC--|  DUTC  |
+                        +--------+                   +---+----+
+                                                         |
+                                                        PortA
+                                                         |
+                                                    StreamPort.B
 ```
 
-| 链路                      | 网段            | 端点地址                               | 开销    |
-| ------------------------- | --------------- | -------------------------------------- | ------- |
-| 逻辑端口 A ↔ DUTA PortB | 198.51.100.0/24 | A 侧 198.51.100.1，测试仪 198.51.100.2 | 1       |
-| A-B                       | 10.0.12.0/24    | A=10.0.12.1，B=10.0.12.2               | 1 / 1   |
-| B-C                       | 10.0.23.0/24    | B=10.0.23.1，C=10.0.23.2               | 1 / 1   |
-| C-D                       | 10.0.34.0/24    | C=10.0.34.1，D=10.0.34.2               | 1 / 1   |
-| D-A                       | 10.0.41.0/24    | D=10.0.41.1，A=10.0.41.2               | 10 / 10 |
-| DUTC PortA ↔ 逻辑端口 B | 203.0.113.0/24  | C 侧 203.0.113.1，测试仪 203.0.113.2   | 1       |
-| Loopback0                 | 主机路由        | A=1.1.1.1/32，B=2.2.2.2/32，C=3.3.3.3/32，D=4.4.4.4/32 | 1 |
+| 设备 | 接口 | 对端设备 | 对端接口 |
+| --- | --- | --- | --- |
+| 测试仪 | StreamPort.A | DUTA | PortB |
+| DUTA | PortA | DUTB | PortA |
+| DUTB | PortB | DUTC | PortB |
+| DUTC | PortC | DUTD | PortC |
+| DUTD | PortD | DUTA | PortD |
+| DUTC | PortA | 测试仪 | StreamPort.B |
 
 ## 3. 预置条件
 
 ### 3.1 初始状态
 
-- 初始状态：接口处于默认二层状态；OSPF、Loopback、L3 地址、静态 ARP 和 LFA 配置为空；拓扑后端已建立四设备环及两个测试仪接入链路
+- 初始状态：DUT 接口处于默认二层状态；本用例涉及的 VLAN、VRF、协议进程、静态路由、ACL、QoS 对象及隧道均为空；测试仪端口（StreamPort.A、StreamPort.B）已按第 2 章拓扑连接；设备可通过管理网或带内口登录并进入全局配置模式。
 
 ## 4. 测试步骤与预期结果
 
 ### 4.1 配置
 
-四台设备的接口、Loopback 与 OSPF 配置与 [0110](0110-IP_ROUTE-OSPF_LFA.md) 的 4.1 相同，并删除全部 `bfd interval` 和 `ip ospf bfd` 命令。DUTA 增加测试仪接入口 `198.51.100.1/24`，DUTC 增加测试仪出口 `203.0.113.1/24` 和静态 ARP `arp 203.0.113.2 0002.0002.0002`。
+DUTA：
+
+```text
+configure terminal
+interface PortA
+no switchport
+no shutdown
+ip address 10.0.12.1/24
+ip ospf network point-to-point
+exit
+interface PortB
+no switchport
+no shutdown
+ip address 198.51.100.1/24
+exit
+interface PortD
+no switchport
+no shutdown
+ip address 10.0.41.2/24
+ip ospf network point-to-point
+ip ospf cost 10
+exit
+interface loopback0
+ip address 1.1.1.1/32
+no shutdown
+exit
+router ospf
+network 10.0.12.0/24 area 0
+network 10.0.41.0/24 area 0
+network 1.1.1.1/32 area 0
+fast-reroute per-prefix enable
+exit
+end
+```
+
+DUTB：
+
+```text
+configure terminal
+interface PortA
+no switchport
+no shutdown
+ip address 10.0.12.2/24
+ip ospf network point-to-point
+exit
+interface PortB
+no switchport
+no shutdown
+ip address 10.0.23.1/24
+ip ospf network point-to-point
+exit
+interface loopback0
+ip address 2.2.2.2/32
+no shutdown
+exit
+router ospf
+network 10.0.12.0/24 area 0
+network 10.0.23.0/24 area 0
+network 2.2.2.2/32 area 0
+fast-reroute per-prefix enable
+exit
+end
+```
+
+DUTC：
+
+```text
+configure terminal
+interface PortA
+no switchport
+no shutdown
+ip address 203.0.113.1/24
+exit
+interface PortB
+no switchport
+no shutdown
+ip address 10.0.23.2/24
+ip ospf network point-to-point
+exit
+interface PortC
+no switchport
+no shutdown
+ip address 10.0.34.1/24
+ip ospf network point-to-point
+exit
+interface loopback0
+ip address 3.3.3.3/32
+no shutdown
+exit
+arp 203.0.113.2 0002.0002.0002
+router ospf
+network 10.0.23.0/24 area 0
+network 10.0.34.0/24 area 0
+network 203.0.113.0/24 area 0
+network 3.3.3.3/32 area 0
+fast-reroute per-prefix enable
+exit
+end
+```
+
+DUTD：
+
+```text
+configure terminal
+interface PortC
+no switchport
+no shutdown
+ip address 10.0.34.2/24
+ip ospf network point-to-point
+exit
+interface PortD
+no switchport
+no shutdown
+ip address 10.0.41.1/24
+ip ospf network point-to-point
+ip ospf cost 10
+exit
+interface loopback0
+ip address 4.4.4.4/32
+no shutdown
+exit
+router ospf
+network 10.0.34.0/24 area 0
+network 10.0.41.0/24 area 0
+network 4.4.4.4/32 area 0
+fast-reroute per-prefix enable
+exit
+end
+```
 
 ### 4.2 执行步骤
 
 | 阶段 | 动作 | 命令 / 触发方式 | 预期 |
 | --- | --- | --- | --- |
-| 邻居基线检查 | 邻居基线检查 | `show ip ospf neighbor` | 四台设备的两条邻居均为 `Full` |
-| 主路径基线 | 主路径基线 | `show ip route 203.0.113.2` | 下一跳为 `10.0.12.2` |
-| LFA 明细基线 | LFA 明细基线 | `show ip ospf fast-reroute per-prefix` | 目标前缀的备份下一跳为 `10.0.41.1` |
-| 启动流量发送与抓包 | 启动流量发送与抓包 | 见 4.3 | 发送 5000 个报文，接收端开始计数 |
-| 本地接口 shutdown | 本地接口 shutdown | 见 4.3 | 路由切换到 `10.0.41.1`，丢包少于 50 个 |
-| 清理 | 清理 | 按第 5 章执行 | 无本用例残留 |
-| 观测 | 观测与判定 | 按 4.4 执行 | 见 4.4 判据 |
+| 基线 | 下发初始配置 | 按 4.1 在 DUTA、DUTB、DUTC、DUTD 下发配置 | 所有配置命令均被接受，无错误回显 |
+| 基线 | 等待就绪并检查 | DUTA：`show ip ospf neighbor` | 在 120s 内轮询，回显同一行依次包含 `2.2.2.2`、整数与 `Full` |
+| 基线 | 等待就绪并检查 | DUTA：`show ip ospf neighbor` | 在 120s 内轮询，回显同一行依次包含 `4.4.4.4`、整数与 `Full` |
+| 基线 | 等待就绪并检查 | DUTB：`show ip ospf neighbor` | 在 120s 内轮询，回显同一行依次包含 `1.1.1.1`、整数与 `Full` |
+| 基线 | 等待就绪并检查 | DUTB：`show ip ospf neighbor` | 在 120s 内轮询，回显同一行依次包含 `3.3.3.3`、整数与 `Full` |
+| 基线 | 等待就绪并检查 | DUTC：`show ip ospf neighbor` | 在 120s 内轮询，回显同一行依次包含 `2.2.2.2`、整数与 `Full` |
+| 基线 | 等待就绪并检查 | DUTC：`show ip ospf neighbor` | 在 120s 内轮询，回显同一行依次包含 `4.4.4.4`、整数与 `Full` |
+| 基线 | 等待就绪并检查 | DUTD：`show ip ospf neighbor` | 在 120s 内轮询，回显同一行依次包含 `3.3.3.3`、整数与 `Full` |
+| 基线 | 等待就绪并检查 | DUTD：`show ip ospf neighbor` | 在 120s 内轮询，回显同一行依次包含 `1.1.1.1`、整数与 `Full` |
+| 基线 | 等待就绪并检查 | DUTD：`show ip route 203.0.113.2` | 在 120s 内轮询，回显包含 `10.0.34.1,`、`via` |
+| 基线 | 等待就绪并检查 | DUTA：`show ip route 203.0.113.2` | 在 90s 内轮询，回显包含 `10.0.12.2,`、`via` |
+| 基线 | 等待就绪并检查 | DUTA：`show ip ospf fast-reroute per-prefix` | 在 120s 内轮询，回显包含 `203.0.113.0/24`、`10.0.41.1` |
+| 发送 | 开启抓包 | StreamPort.B 开始抓包 | 抓包会话启动并进入监听状态 |
+| 发送 | 发送流量 | StreamPort.A 按 4.3 参数发送报文 | 报文按 4.3 参数发送并进入统计 |
+| 等待 | 固定等待 | 等待 1s | 等待期间保持流量与设备状态，等待结束后继续观测 |
+| 触发 | 下发触发/恢复配置 | DUTA：`interface PortA；shutdown` | 命令均被接受，设备进入下一观测状态 |
+| 观测 | 等待就绪并检查 | DUTA：`show ip route 203.0.113.2` | 在 90s 内轮询，回显包含 `10.0.41.1,`、`via` |
+| 观测 | 等待就绪并检查 | DUTA：`ping 3.3.3.3` | 在 60s 内轮询，回显包含 `0% packet loss` |
+| 等待 | 固定等待 | 等待 12s | 等待期间保持流量与设备状态，等待结束后继续观测 |
+| 观测 | 停止流量发送 | 停止 StreamPort.A 发送 | 发送停止，接收计数统计完成 |
+| 观测 | 校验接收报文 | StreamPort.B 抓包匹配与计数检查 | 匹配报文数量 大于 4950 个，报文字段满足 4.4 协议报文面判据 |
+| 恢复 | 下发触发/恢复配置 | DUTA：`interface PortA；no shutdown` | 命令均被接受，设备进入下一观测状态 |
+| 等待 | 固定等待 | 等待 5s | 等待期间保持流量与设备状态，等待结束后继续观测 |
+| 清理 | 清理并检查残留 | 按第 5 章执行清理命令与清理后检查 | 清理命令均执行成功，无本用例残留配置 |
 
 ### 4.3 流量参数
 
-- 发送方式：无
-- 发送端口：
-- 接收端口：-
-- 报文特征（含帧长）：无；帧长按测试仪默认
-- 发送模式与速率：无
-- 发送数量 / 时长：无
+- 发送方式：测试仪
+- 发送端口：StreamPort.A
+- 接收端口：StreamPort.B
+- 报文特征（含帧长）：发送报文：Ethernet 目的 MAC DUTA 路由 MAC，源 MAC 00:00:00:44:55:66，类型 0x0800；IPv4 198.51.100.2 → 203.0.113.2，协议 UDP；UDP 1234 → 5678。接收匹配报文：IPv4 198.51.100.2 → 203.0.113.2；帧长：显式指定字段之外按测试仪默认帧长封装
+- 发送模式与速率：BURST 突发发送，burst 数量 5000，每 burst 1 包，间隔 1ms，速率 5000 帧/s
+- 发送数量 / 时长：BURST 共发送 5000 个 burst（每 burst 1 包）；接收匹配数量大于 4950 个；中途等待 1s；中途等待 12s；中途等待 5s
 
 ### 4.4 观测与判定
 
 | 观测面 | 命令 / 方法 | 判据 |
 | --- | --- | --- |
-| 协议状态面 | `show ip ospf neighbor` | 故障前四台设备的两条邻居均为 `Full`；故障后 A-B 邻居中断 |
-| LFA 明细面 | `show ip ospf fast-reroute per-prefix` | 目标前缀存在备份下一跳 `10.0.41.1` |
-| 表项面 | `show ip route 203.0.113.2` | 故障前 `10.0.12.2`；故障后 `10.0.41.1` |
-| 转发面 | 逻辑端口 B 抓包统计、`ping 3.3.3.3` | 接收匹配大于 4950 个（丢包小于 50 个）；`ping 3.3.3.3` 丢包率为 0% |
-| 测量面 | 1 包/ms 折算 | 丢包数近似等于切换中断毫秒数 |
-| 恢复 / 资源面 | 第 5 章清理后检查 | 无本用例残留配置 |
+| 协议状态面 | DUTA：`show ip ospf neighbor` | 在 120s 内轮询，回显同一行依次包含 `2.2.2.2`、整数与 `Full` |
+| 协议状态面 | DUTA：`show ip ospf neighbor` | 在 120s 内轮询，回显同一行依次包含 `4.4.4.4`、整数与 `Full` |
+| 协议状态面 | DUTB：`show ip ospf neighbor` | 在 120s 内轮询，回显同一行依次包含 `1.1.1.1`、整数与 `Full` |
+| 协议状态面 | DUTB：`show ip ospf neighbor` | 在 120s 内轮询，回显同一行依次包含 `3.3.3.3`、整数与 `Full` |
+| 协议状态面 | DUTC：`show ip ospf neighbor` | 在 120s 内轮询，回显同一行依次包含 `2.2.2.2`、整数与 `Full` |
+| 协议状态面 | DUTC：`show ip ospf neighbor` | 在 120s 内轮询，回显同一行依次包含 `4.4.4.4`、整数与 `Full` |
+| 协议状态面 | DUTD：`show ip ospf neighbor` | 在 120s 内轮询，回显同一行依次包含 `3.3.3.3`、整数与 `Full` |
+| 协议状态面 | DUTD：`show ip ospf neighbor` | 在 120s 内轮询，回显同一行依次包含 `1.1.1.1`、整数与 `Full` |
+| 表项面 | DUTD：`show ip route 203.0.113.2` | 在 120s 内轮询，回显包含 `10.0.34.1,`、`via` |
+| 表项面 | DUTA：`show ip route 203.0.113.2` | 在 90s 内轮询，回显包含 `10.0.12.2,`、`via` |
+| 协议状态面 | DUTA：`show ip ospf fast-reroute per-prefix` | 在 120s 内轮询，回显包含 `203.0.113.0/24`、`10.0.41.1` |
+| 表项面 | DUTA：`show ip route 203.0.113.2` | 在 90s 内轮询，回显包含 `10.0.41.1,`、`via` |
+| 转发面 | DUTA：`ping 3.3.3.3` | 在 60s 内轮询，回显包含 `0% packet loss` |
+| 协议报文面 | StreamPort.B 抓包字段匹配 | 期望接收报文：IPv4 198.51.100.2 → 203.0.113.2 |
+| 转发面 | StreamPort.B 抓包计数统计 | 匹配报文数量 大于 4950 个 |
+| 恢复 / 资源面 | 第 5 章清理后检查 | 清理命令均执行成功，`show running-config` 回显中不含本用例新增配置对象（残留对象数 = 0） |
 
 判定规则：
 
-- 4.2 步骤 1 至 3 全部满足：四台设备的两条邻居均为 `Full`，主路径下一跳为 `10.0.12.2`，目标前缀的备份下一跳为 `10.0.41.1`。
-- 4.3 流量发送满足：接收匹配大于 4950 个，丢包小于 50 个，折算切换中断时间小于 50ms；切换后 `203.0.113.2` 下一跳为 `10.0.41.1`，`ping 3.3.3.3` 丢包率为 0%。
+- 4.2 执行步骤全部成功且 4.4 各观测面判据全部满足、清理无残留时，结论为 `Pass`。
+- 任一必检项不满足或清理失败时，结论为 `Fail`。
+- 环境、设备能力或测试仪不满足 1.1 最低要求时，结论为 `Blocked`，记录缺失项并在环境具备后补测。
 
 ## 5. 清理
 
-四台设备删除 OSPF 进程、Loopback、接口地址和静态 ARP，恢复接口二层状态。本用例仅验证故障切换，回切不作为判定项。
+DUTA：
 
-- 现场保留：默认清理。
+```text
+configure terminal
+no router ospf
+interface PortA
+no shutdown
+no ip ospf network
+no ip address
+switchport
+exit
+interface PortB
+no shutdown
+no ip address
+switchport
+exit
+interface PortD
+no shutdown
+no ip ospf cost
+no ip ospf network
+no ip address
+switchport
+exit
+no interface loopback0
+end
+```
+
+DUTB：
+
+```text
+configure terminal
+no router ospf
+interface PortA
+no shutdown
+no ip ospf network
+no ip address
+switchport
+exit
+interface PortB
+no shutdown
+no ip ospf network
+no ip address
+switchport
+exit
+no interface loopback0
+end
+```
+
+DUTC：
+
+```text
+configure terminal
+no router ospf
+interface PortA
+no shutdown
+no ip address
+switchport
+exit
+interface PortB
+no shutdown
+no ip ospf network
+no ip address
+switchport
+exit
+interface PortC
+no shutdown
+no ip ospf network
+no ip address
+switchport
+exit
+no arp 203.0.113.2
+no interface loopback0
+end
+```
+
+DUTD：
+
+```text
+configure terminal
+no router ospf
+interface PortC
+no shutdown
+no ip ospf network
+no ip address
+switchport
+exit
+interface PortD
+no shutdown
+no ip ospf cost
+no ip ospf network
+no ip address
+switchport
+exit
+no interface loopback0
+end
+```
+
+清理后检查：
+
+- 在 DUTA、DUTB、DUTC、DUTD 执行 `show running-config`，确认 4.1 与 4.2 中新增的配置对象均已删除，残留对象数 = 0。
+- 清理命令返回成功，无 `% Invalid input`、`% Incomplete command` 等错误回显。
 
 ## 6. 执行与结果记录
 
@@ -111,17 +364,45 @@
 
 | 步骤 / 观测项 | 预期 | 实际 | 结论 | 证据 |
 | --- | --- | --- | --- | --- |
-| 协议状态面 | 见 4.4 判据 |  |  |  |
-| LFA 明细面 | 见 4.4 判据 |  |  |  |
-| 表项面 | 见 4.4 判据 |  |  |  |
-| 转发面 | 见 4.4 判据 |  |  |  |
-| 测量面 | 见 4.4 判据 |  |  |  |
-| 恢复 / 资源面 | 见 4.4 判据 |  |  |  |
-
-子用例结果：
-
-| 用例编号 | 结论 | 实际观测 | 证据 |
-| --- | --- | --- | --- |
-| `0160` |  |  |  |
+| 步骤：基线 / 下发初始配置 | 所有配置命令均被接受，无错误回显 |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 120s 内轮询，回显同一行依次包含 `2.2.2.2`、整数与 `Full` |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 120s 内轮询，回显同一行依次包含 `4.4.4.4`、整数与 `Full` |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 120s 内轮询，回显同一行依次包含 `1.1.1.1`、整数与 `Full` |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 120s 内轮询，回显同一行依次包含 `3.3.3.3`、整数与 `Full` |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 120s 内轮询，回显同一行依次包含 `2.2.2.2`、整数与 `Full` |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 120s 内轮询，回显同一行依次包含 `4.4.4.4`、整数与 `Full` |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 120s 内轮询，回显同一行依次包含 `3.3.3.3`、整数与 `Full` |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 120s 内轮询，回显同一行依次包含 `1.1.1.1`、整数与 `Full` |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 120s 内轮询，回显包含 `10.0.34.1,`、`via` |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 90s 内轮询，回显包含 `10.0.12.2,`、`via` |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 120s 内轮询，回显包含 `203.0.113.0/24`、`10.0.41.1` |  |  |  |
+| 步骤：发送 / 开启抓包 | 抓包会话启动并进入监听状态 |  |  |  |
+| 步骤：发送 / 发送流量 | 报文按 4.3 参数发送并进入统计 |  |  |  |
+| 步骤：等待 / 固定等待 | 等待期间保持流量与设备状态，等待结束后继续观测 |  |  |  |
+| 步骤：触发 / 下发触发/恢复配置 | 命令均被接受，设备进入下一观测状态 |  |  |  |
+| 步骤：观测 / 等待就绪并检查 | 在 90s 内轮询，回显包含 `10.0.41.1,`、`via` |  |  |  |
+| 步骤：观测 / 等待就绪并检查 | 在 60s 内轮询，回显包含 `0% packet loss` |  |  |  |
+| 步骤：等待 / 固定等待 | 等待期间保持流量与设备状态，等待结束后继续观测 |  |  |  |
+| 步骤：观测 / 停止流量发送 | 发送停止，接收计数统计完成 |  |  |  |
+| 步骤：观测 / 校验接收报文 | 匹配报文数量 大于 4950 个，报文字段满足 4.4 协议报文面判据 |  |  |  |
+| 步骤：恢复 / 下发触发/恢复配置 | 命令均被接受，设备进入下一观测状态 |  |  |  |
+| 步骤：等待 / 固定等待 | 等待期间保持流量与设备状态，等待结束后继续观测 |  |  |  |
+| 步骤：清理 / 清理并检查残留 | 清理命令均执行成功，无本用例残留配置 |  |  |  |
+| 观测：协议状态面 / DUTA：`show ip ospf neighbor` | 在 120s 内轮询，回显同一行依次包含 `2.2.2.2`、整数与 `Full` |  |  |  |
+| 观测：协议状态面 / DUTA：`show ip ospf neighbor` | 在 120s 内轮询，回显同一行依次包含 `4.4.4.4`、整数与 `Full` |  |  |  |
+| 观测：协议状态面 / DUTB：`show ip ospf neighbor` | 在 120s 内轮询，回显同一行依次包含 `1.1.1.1`、整数与 `Full` |  |  |  |
+| 观测：协议状态面 / DUTB：`show ip ospf neighbor` | 在 120s 内轮询，回显同一行依次包含 `3.3.3.3`、整数与 `Full` |  |  |  |
+| 观测：协议状态面 / DUTC：`show ip ospf neighbor` | 在 120s 内轮询，回显同一行依次包含 `2.2.2.2`、整数与 `Full` |  |  |  |
+| 观测：协议状态面 / DUTC：`show ip ospf neighbor` | 在 120s 内轮询，回显同一行依次包含 `4.4.4.4`、整数与 `Full` |  |  |  |
+| 观测：协议状态面 / DUTD：`show ip ospf neighbor` | 在 120s 内轮询，回显同一行依次包含 `3.3.3.3`、整数与 `Full` |  |  |  |
+| 观测：协议状态面 / DUTD：`show ip ospf neighbor` | 在 120s 内轮询，回显同一行依次包含 `1.1.1.1`、整数与 `Full` |  |  |  |
+| 观测：表项面 / DUTD：`show ip route 203.0.113.2` | 在 120s 内轮询，回显包含 `10.0.34.1,`、`via` |  |  |  |
+| 观测：表项面 / DUTA：`show ip route 203.0.113.2` | 在 90s 内轮询，回显包含 `10.0.12.2,`、`via` |  |  |  |
+| 观测：协议状态面 / DUTA：`show ip ospf fast-reroute per-prefix` | 在 120s 内轮询，回显包含 `203.0.113.0/24`、`10.0.41.1` |  |  |  |
+| 观测：表项面 / DUTA：`show ip route 203.0.113.2` | 在 90s 内轮询，回显包含 `10.0.41.1,`、`via` |  |  |  |
+| 观测：转发面 / DUTA：`ping 3.3.3.3` | 在 60s 内轮询，回显包含 `0% packet loss` |  |  |  |
+| 观测：协议报文面 / StreamPort.B 抓包字段匹配 | 期望接收报文：IPv4 198.51.100.2 → 203.0.113.2 |  |  |  |
+| 观测：转发面 / StreamPort.B 抓包计数统计 | 匹配报文数量 大于 4950 个 |  |  |  |
+| 观测：恢复 / 资源面 / 第 5 章清理后检查 | 清理命令均执行成功，`show running-config` 回显中不含本用例新增配置对象（残留对象数 = 0） |  |  |  |
 
 用例失败时保存回显、抓包文件和日志，并记录失败步骤。

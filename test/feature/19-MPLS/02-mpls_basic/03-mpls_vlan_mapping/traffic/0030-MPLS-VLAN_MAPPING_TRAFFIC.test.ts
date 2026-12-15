@@ -56,7 +56,7 @@ function addVlanFlow(
 
 beforeAll(async () => {
   testHelper = await new TestHelper(
-    LinkConstraint.three_devices_topo_links_type_1,
+    LinkConstraint.three_devices_topo_links_type_2,
   ).init();
 });
 
@@ -68,11 +68,15 @@ afterAll(async () => {
 
 /**
  *
- *                          +--------+
- *  StreamPort.A <=> PortD--|        |                    +--------+
- *                          |  DUTA  | --PortA <=> PortA--|  DUTB  |--PortD <=> StreamPort.B
- *  StreamPort.C <=> PortB--|        |                    +--------+
- *                          +--------+
+ *                          +--------+                   +--------+
+ *  StreamPort.A <=> PortD--|        |                   |        |
+ *                          |  DUTA  |--PortA <=> PortA--|  DUTB  |--PortB--+
+ *  StreamPort.C <=> PortB--|        |                   |        |         |
+ *                          +--------+                   +--------+         |
+ *                                                                          |
+ *                                                       +--------+         |
+ *                              StreamPort.B <=> PortD--|  DUTC  |--PortB--+
+ *                                                       +--------+
  */
 test("支持在开启了vlan-translate功能的接口上配置vlan 类型mpls-vpls ac", async () => {
   testHelper.ExecConfigDutA([

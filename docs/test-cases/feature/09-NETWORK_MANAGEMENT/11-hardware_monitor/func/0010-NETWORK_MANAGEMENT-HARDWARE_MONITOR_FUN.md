@@ -13,9 +13,9 @@
 | 项 | 最低要求 |
 | --- | --- |
 | 设备型号 | 设备 profile：`default` |
-| 软件版本 | 接受本用例命令 |
+| 软件版本 | 支持本用例特性的软件版本，且接受 4.1 中全部命令 |
 | License | 无 |
-| 端口数量 | 用例拓扑中的逻辑端口可用 |
+| 端口数量 | 按拓扑配置所需接口 |
 | 测试仪端口数量 | 无 |
 
 ## 2. 组网与拓扑
@@ -26,7 +26,7 @@
 
 ### 3.1 初始状态
 
-- 初始状态：相关接口、VLAN、协议进程、ACL、QoS 对象处于默认状态；设备可通过 Telnet/SSH 登录，并可进入全局配置模式
+- 初始状态：DUT 接口处于默认二层状态；本用例涉及的 VLAN、VRF、协议进程、静态路由、ACL、QoS 对象及隧道均为空；测试仪端口（无）已按第 2 章拓扑连接；设备可通过管理网或带内口登录并进入全局配置模式。
 
 ## 4. 测试步骤与预期结果
 
@@ -40,35 +40,40 @@ hardware buffer-monitor micro-burst enable
 end
 ```
 
-DUTA：
-
-```text
-configure terminal
-no hardware buffer-monitor micro-burst enable
-end
-```
-
 ### 4.2 执行步骤
 
 | 阶段 | 动作 | 命令 / 触发方式 | 预期 |
 | --- | --- | --- | --- |
-| 配置 | 下发配置 | 按 4.1 执行 | 命令均被接受 |
-| 观测 | 观测与判定 | 按 4.4 执行 | 见 4.4 判据 |
-| 清理 | 清理 | 按第 5 章执行 | 无本用例残留 |
+| 基线 | 下发初始配置 | 按 4.1 在 DUTA 下发配置 | 所有配置命令均被接受，无错误回显 |
+| 基线 | 查询并校验 | DUTA：`show hardware buffer-monitor status` | 回显同时包含 `Hardware buffer micro-burst event: enable` |
+| 触发 | 下发触发/恢复配置 | DUTA：`no hardware buffer-monitor micro-burst enable` | 命令均被接受，设备进入下一观测状态 |
+| 观测 | 查询并校验 | DUTA：`show hardware buffer-monitor status` | 回显同时包含 `Hardware buffer micro-burst event: disable`；`Port buffer monitor` |
+| 清理 | 清理并检查残留 | 按第 5 章执行清理命令与清理后检查 | 清理命令均执行成功，无本用例残留配置 |
 
 ### 4.4 观测与判定
 
 | 观测面 | 命令 / 方法 | 判据 |
 | --- | --- | --- |
-| 功能面 | `show hardware buffer-monitor status` | 回显应匹配 `Hardware buffer micro-burst event: enable` |
-| 功能面 | `show hardware buffer-monitor status` | 回显应匹配 `Hardware buffer micro-burst event: disable / Port       buffer monitor` |
-| 恢复 / 资源面 | 第 5 章清理后检查 | 无本用例残留配置 |
+| 协议状态面 | DUTA：`show hardware buffer-monitor status` | 回显同时包含 `Hardware buffer micro-burst event: enable` |
+| 协议状态面 | DUTA：`show hardware buffer-monitor status` | 回显同时包含 `Hardware buffer micro-burst event: disable`；`Port buffer monitor` |
+| 表项面 | DUTA：配置表项检查 | 4.1 中新增的配置对象已建立并写入设备运行配置/表项，无错误回显 |
+| 计数 / 告警面 | DUTA：告警与日志检查 | 设备无新增异常告警或错误日志 |
+| 恢复 / 资源面 | 第 5 章清理后检查 | 清理命令均执行成功，`show running-config` 回显中不含本用例新增配置对象（残留对象数 = 0） |
+
+判定规则：
+
+- 4.2 执行步骤全部成功且 4.4 各观测面判据全部满足、清理无残留时，结论为 `Pass`。
+- 任一必检项不满足或清理失败时，结论为 `Fail`。
+- 环境、设备能力或测试仪不满足 1.1 最低要求时，结论为 `Blocked`，记录缺失项并在环境具备后补测。
 
 ## 5. 清理
 
-本用例无配置，无需清理。
+本用例在 4.2 中执行 `configure terminal`、`no hardware buffer-monitor micro-burst enable`、`end` 关闭微突发监测事件，流程结束时恢复默认关闭状态，无需额外清理命令。
 
-- 用例结束后按第 5 章清理现场。
+清理后检查：
+
+- 在 DUTA 执行 `show hardware buffer-monitor status`，确认回显包含 `Hardware buffer micro-burst event: disable`。
+- 在 DUTA 执行 `show running-config`，确认设备配置与 3.1 初始状态一致，无本用例残留对象。
 
 ## 6. 执行与结果记录
 
@@ -78,14 +83,15 @@ end
 
 | 步骤 / 观测项 | 预期 | 实际 | 结论 | 证据 |
 | --- | --- | --- | --- | --- |
-| 功能面 | 见 4.4 判据 |  |  |  |
-| 功能面 | 见 4.4 判据 |  |  |  |
-| 恢复 / 资源面 | 见 4.4 判据 |  |  |  |
-
-子用例结果：
-
-| 用例编号 | 结论 | 实际观测 | 证据 |
-| --- | --- | --- | --- |
-| `0010` |  |  |  |
+| 步骤：基线 / 下发初始配置 | 所有配置命令均被接受，无错误回显 |  |  |  |
+| 步骤：基线 / 查询并校验 | 回显同时包含 `Hardware buffer micro-burst event: enable` |  |  |  |
+| 步骤：触发 / 下发触发/恢复配置 | 命令均被接受，设备进入下一观测状态 |  |  |  |
+| 步骤：观测 / 查询并校验 | 回显同时包含 `Hardware buffer micro-burst event: disable`；`Port buffer monitor` |  |  |  |
+| 步骤：清理 / 清理并检查残留 | 清理命令均执行成功，无本用例残留配置 |  |  |  |
+| 观测：协议状态面 / DUTA：`show hardware buffer-monitor status` | 回显同时包含 `Hardware buffer micro-burst event: enable` |  |  |  |
+| 观测：协议状态面 / DUTA：`show hardware buffer-monitor status` | 回显同时包含 `Hardware buffer micro-burst event: disable`；`Port buffer monitor` |  |  |  |
+| 观测：表项面 / DUTA：配置表项检查 | 4.1 中新增的配置对象已建立并写入设备运行配置/表项，无错误回显 |  |  |  |
+| 观测：计数 / 告警面 / DUTA：告警与日志检查 | 设备无新增异常告警或错误日志 |  |  |  |
+| 观测：恢复 / 资源面 / 第 5 章清理后检查 | 清理命令均执行成功，`show running-config` 回显中不含本用例新增配置对象（残留对象数 = 0） |  |  |  |
 
 用例失败时保存回显、抓包文件和日志，并记录失败步骤。

@@ -35,7 +35,7 @@ test("l2 ping forward enable 可在接口配置并查询", async () => {
   testHelper.CleanConfigDutA([
     "configure terminal",
     `interface ${Port.A}`,
-    "l2 ping forward enable",
+    "no l2 ping forward enable",
     "no l2 ping response enable",
     "end",
   ]);

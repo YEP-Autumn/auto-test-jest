@@ -91,38 +91,38 @@ test.skip("MVR6 将源 VLAN 的 IPv6 组播流量复制到接收 VLAN 的静态�
     expected_count: 10,
   });
 
-  testHelper.ExecCustomDutA(async (dut) => {
-    await dut.safeExec("configure terminal");
-    await dut.safeExec(`interface ${Port.A}`);
-    await dut.safeExec("no mvr6 type");
-    await dut.safeExec("no switchport access vlan");
-    await dut.safeExec("switchport mode access");
-    await dut.safeExec("exit");
-    await dut.safeExec(`interface ${Port.B}`);
-    await dut.safeExec("no mvr6 type");
-    await dut.safeExec("no switchport access vlan");
-    await dut.safeExec("switchport mode access");
-    await dut.safeExec("exit");
-    await dut.safeExec("no mvr6 group ff3e::1 1");
-    await dut.safeExec("no mvr6 source-address");
-    await dut.safeExec("no mvr6");
-    await dut.safeExec(
+  testHelper.CleanConfigDutA(
+    [
+      "configure terminal",
+      `interface ${Port.A}`,
+      "no mvr6 type",
+      "no switchport access vlan",
+      "switchport mode access",
+      "exit",
+      `interface ${Port.B}`,
+      "no mvr6 type",
+      "no switchport access vlan",
+      "switchport mode access",
+      "exit",
+      "no mvr6 group ff3e::1 1",
+      "no mvr6 source-address",
+      "no mvr6",
       `no ipv6 mld snooping vlan 10 static-group ff3e::1 interface ${Port.B}`,
-    );
-    await dut.safeExec("no ipv6 mld snooping vlan 10");
-    await dut.safeExec("no ipv6 mld snooping vlan 111");
-    await dut.safeExec("no ipv6 mld snooping");
-    await dut.safeExec("no interface vlan111");
-    await dut.safeExec("no interface vlan10");
-    await dut.safeExec("vlan database");
-    await dut.safeExec("no vlan 111");
-    await dut.safeExec("no vlan 10");
-    await dut.safeExec("exit");
-    await dut.safeExec("ipv6 multicast-routing");
-    await dut.safeExec("no ipv6 enable");
-    await dut.safeExec("end");
-    return true;
-  }, true);
+      "no ipv6 mld snooping vlan 10",
+      "no ipv6 mld snooping vlan 111",
+      "no ipv6 mld snooping",
+      "no interface vlan111",
+      "no interface vlan10",
+      "vlan database",
+      "no vlan 111",
+      "no vlan 10",
+      "exit",
+      "ipv6 multicast-routing",
+      "no ipv6 enable",
+      "end",
+    ],
+    true,
+  );
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

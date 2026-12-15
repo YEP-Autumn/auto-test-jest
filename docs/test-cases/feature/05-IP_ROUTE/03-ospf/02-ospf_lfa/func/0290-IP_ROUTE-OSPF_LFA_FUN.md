@@ -4,7 +4,7 @@
 
 - 用例编号：`0290`
 - 用例标题：ASBR 外部路由汇总后只发布聚合前缀，删除汇总后恢复明细
-- 所属特性 / 分组：`05-IP_ROUTE` / `OSPF配置` / `OSPF LFA`
+- 所属特性 / 分组：`05-IP_ROUTE` / `03-ospf` / `02-ospf_lfa`
 - 级别：P1
 - 类型：功能
 
@@ -26,27 +26,68 @@
 +--------+                   +--------+                   +--------+
 ```
 
-拓扑名称 / 来源：`three_devices_topo_links_type_4`（内置拓扑）。
-- `172.16.0.0/16`
-- `172.17.0.0/16`
-
 | 设备 | 接口 | 对端设备 | 对端接口 |
 | --- | --- | --- | --- |
-| DUTA | Area 0 内部路由器 | Area 0 |  |
-| DUTA | Loopback0 | Area 0 |  |
-| DUTB | ABR | Area 0 / Area 1 |  |
-| DUTC | ASBR | Area 1 |  |
-| DUTC | Loopback0 | Area 1 |  |
+| DUTA | PortA | DUTB | PortA |
+| DUTB | PortB | DUTC | PortB |
 
 ## 3. 预置条件
 
 ### 3.1 初始状态
 
-- 初始状态：接口处于默认二层状态；OSPF 进程、Loopback、静态路由和 LFA 配置为空；拓扑后端已建立并启用对应链路
+- 初始状态：DUT 接口处于默认二层状态；本用例涉及的 VLAN、VRF、协议进程、静态路由、ACL、QoS 对象及隧道均为空；测试仪端口（无）已按第 2 章拓扑连接；设备可通过管理网或带内口登录并进入全局配置模式。
 
 ## 4. 测试步骤与预期结果
 
 ### 4.1 配置
+
+DUTA：
+
+```text
+configure terminal
+interface PortA
+no switchport
+ip address 10.0.12.1/24
+ip ospf network point-to-point
+exit
+interface loopback0
+ip address 1.1.1.1/32
+exit
+router ospf
+network 10.0.12.0/24 area 0
+network 1.1.1.1/32 area 0
+fast-reroute per-prefix enable
+exit
+end
+```
+
+DUTB：
+
+```text
+configure terminal
+interface PortA
+no switchport
+ip address 10.0.12.2/24
+ip ospf network point-to-point
+exit
+interface PortB
+no switchport
+ip address 10.0.23.1/24
+ip ospf network point-to-point
+exit
+interface loopback0
+ip address 2.2.2.2/32
+exit
+router ospf
+network 10.0.12.0/24 area 0
+network 10.0.23.0/24 area 1
+network 2.2.2.2/32 area 0
+fast-reroute per-prefix enable
+exit
+end
+```
+
+DUTC：
 
 ```text
 configure terminal
@@ -74,23 +115,83 @@ end
 
 | 阶段 | 动作 | 命令 / 触发方式 | 预期 |
 | --- | --- | --- | --- |
-| 观测 | `show ip ospf neighbor` | 基线检查：`show ip ospf neighbor` | 三台设备邻居为 `Full` |
-| 观测 | `show ip ospf route` | 检查汇总路由：`show ip ospf route` | 包含 `E2 172.16.0.0/15` |
-| 观测 | `show ip ospf route` | 检查明细撤销：`show ip ospf route` | 不包含 `E2 172.16.0.0/16` 和 `E2 172.17.0.0/16` |
-| 观测 | `show ip route 172.16.0.0/15` | 检查路由表：`show ip route 172.16.0.0/15` | 下一跳为 `10.0.12.2`，via DUTB |
-| 基线 | DUTC `no summary-address 172.16.0.0/15` | 删除汇总：DUTC `no summary-address 172.16.0.0/15` | 聚合前缀撤销 |
-| 观测 | `show ip ospf route` | 检查明细恢复：`show ip ospf route` | 包含 `E2 172.16.0.0/16` 和 `E2 172.17.0.0/16` |
-| 基线 | DUTC `summary-address 172.16.0.0/15` | 重新配置汇总：DUTC `summary-address 172.16.0.0/15` | 聚合前缀恢复，明细再次撤销 |
-| 基线 | 第 5 章 | 清理：第 5 章 | 邻居、路由和配置回到基线 |
+| 基线 | 下发初始配置 | 按 4.1 在 DUTA、DUTB、DUTC 下发配置 | 所有配置命令均被接受，无错误回显 |
+| 基线 | 等待就绪并检查 | DUTA：`show ip ospf neighbor` | 在 90s 内轮询，回显包含 `Full` |
+| 基线 | 等待就绪并检查 | DUTB：`show ip ospf neighbor` | 在 90s 内轮询，回显包含 `Full` |
+| 基线 | 等待就绪并检查 | DUTC：`show ip ospf neighbor` | 在 90s 内轮询，回显包含 `Full` |
+| 基线 | 等待就绪并检查 | DUTA：`show ip ospf route` | 在 90s 内轮询，回显包含 `E2`、`172.16.0.0/15` |
+| 基线 | 等待就绪并检查 | DUTA：`show ip ospf route` | 在 60s 内轮询，回显不包含 `E2` 与 `172.16.0.0/16` 或 `172.17.0.0/16` 网段 |
+| 基线 | 等待就绪并检查 | DUTA：`show ip route 172.16.0.0/15` | 在 60s 内轮询，回显包含 `10.0.12.2,`、`via` |
+| 触发 | 下发触发/恢复配置 | DUTC：`router ospf；no summary-address 172.16.0.0/15；exit` | 命令均被接受，设备进入下一观测状态 |
+| 观测 | 等待就绪并检查 | DUTA：`show ip ospf route` | 在 90s 内轮询，回显包含 `E2`、`172.16.0.0/16` |
+| 观测 | 等待就绪并检查 | DUTA：`show ip ospf route` | 在 90s 内轮询，回显包含 `E2`、`172.17.0.0/16` |
+| 观测 | 等待就绪并检查 | DUTA：`show ip ospf route` | 在 60s 内轮询，回显不包含 `E2`、`172.16.0.0/15` |
+| 触发 | 下发触发/恢复配置 | DUTC：`router ospf；summary-address 172.16.0.0/15；exit` | 命令均被接受，设备进入下一观测状态 |
+| 观测 | 等待就绪并检查 | DUTA：`show ip ospf route` | 在 90s 内轮询，回显包含 `E2`、`172.16.0.0/15` |
+| 观测 | 等待就绪并检查 | DUTA：`show ip ospf route` | 在 60s 内轮询，回显不包含 `E2` 与 `172.16.0.0/16` 或 `172.17.0.0/16` 网段 |
+| 清理 | 清理并检查残留 | 按第 5 章执行清理命令与清理后检查 | 清理命令均执行成功，无本用例残留配置 |
 
 ### 4.4 观测与判定
 
 | 观测面 | 命令 / 方法 | 判据 |
 | --- | --- | --- |
-| 表项 / 配置面 | `show running-config` | 回显包含：协议状态面：`show ip ospf neighbor`，邻居 `Full`；表项面：`show ip ospf route`，聚合与明细按步骤出现/消失；路由表面：`show ip route 172.16.0.0/15`，下一跳指向 ABR；配置面：`show running-config \，include summary-address` |
-| 恢复 / 资源面 | 第 5 章清理后检查 | 无本用例残留配置 |
+| 协议状态面 | DUTA：`show ip ospf neighbor` | 在 90s 内轮询，回显包含 `Full` |
+| 协议状态面 | DUTB：`show ip ospf neighbor` | 在 90s 内轮询，回显包含 `Full` |
+| 协议状态面 | DUTC：`show ip ospf neighbor` | 在 90s 内轮询，回显包含 `Full` |
+| 协议状态面 | DUTA：`show ip ospf route` | 在 90s 内轮询，回显包含 `E2`、`172.16.0.0/15` |
+| 协议状态面 | DUTA：`show ip ospf route` | 在 60s 内轮询，回显不包含 `E2` 与 `172.16.0.0/16` 或 `172.17.0.0/16` 网段 |
+| 表项面 | DUTA：`show ip route 172.16.0.0/15` | 在 60s 内轮询，回显包含 `10.0.12.2,`、`via` |
+| 协议状态面 | DUTA：`show ip ospf route` | 在 90s 内轮询，回显包含 `E2`、`172.16.0.0/16` |
+| 协议状态面 | DUTA：`show ip ospf route` | 在 90s 内轮询，回显包含 `E2`、`172.17.0.0/16` |
+| 协议状态面 | DUTA：`show ip ospf route` | 在 60s 内轮询，回显不包含 `E2`、`172.16.0.0/15` |
+| 计数 / 告警面 | DUTA：告警与日志检查 | 设备无新增异常告警或错误日志 |
+| 恢复 / 资源面 | 第 5 章清理后检查 | 清理命令均执行成功，`show running-config` 回显中不含本用例新增配置对象（残留对象数 = 0） |
+
+判定规则：
+
+- 4.2 执行步骤全部成功且 4.4 各观测面判据全部满足、清理无残留时，结论为 `Pass`。
+- 任一必检项不满足或清理失败时，结论为 `Fail`。
+- 环境、设备能力或测试仪不满足 1.1 最低要求时，结论为 `Blocked`，记录缺失项并在环境具备后补测。
 
 ## 5. 清理
+
+DUTA：
+
+```text
+configure terminal
+no router ospf
+interface PortA
+no shutdown
+no ip ospf network
+no ip address
+switchport
+exit
+no interface loopback0
+end
+```
+
+DUTB：
+
+```text
+configure terminal
+no router ospf
+interface PortA
+no shutdown
+no ip ospf network
+no ip address
+switchport
+exit
+interface PortB
+no shutdown
+no ip ospf network
+no ip address
+switchport
+exit
+no interface loopback0
+end
+```
+
+DUTC：
 
 ```text
 configure terminal
@@ -107,15 +208,10 @@ no interface loopback0
 end
 ```
 
-DUTA、DUTB 按各自接口和 Loopback 对称清理。
-
 清理后检查：
 
-```text
-show running-config | include router ospf
-show running-config | include summary-address
-show ip ospf neighbor
-```
+- 在 DUTA、DUTB、DUTC 执行 `show running-config`，确认 4.1 与 4.2 中新增的配置对象均已删除，残留对象数 = 0。
+- 清理命令返回成功，无 `% Invalid input`、`% Incomplete command` 等错误回显。
 
 ## 6. 执行与结果记录
 
@@ -125,13 +221,31 @@ show ip ospf neighbor
 
 | 步骤 / 观测项 | 预期 | 实际 | 结论 | 证据 |
 | --- | --- | --- | --- | --- |
-| 表项 / 配置面 | 见 4.4 判据 | | | |
-| 恢复 / 资源面 | 见 4.4 判据 | | | |
-
-子用例结果：
-
-| 用例编号 | 结论 | 实际观测 | 证据 |
-| --- | --- | --- | --- |
-| `0290` | | | |
+| 步骤：基线 / 下发初始配置 | 所有配置命令均被接受，无错误回显 |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 90s 内轮询，回显包含 `Full` |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 90s 内轮询，回显包含 `Full` |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 90s 内轮询，回显包含 `Full` |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 90s 内轮询，回显包含 `E2`、`172.16.0.0/15` |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 60s 内轮询，回显不包含 `E2` 与 `172.16.0.0/16` 或 `172.17.0.0/16` 网段 |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 60s 内轮询，回显包含 `10.0.12.2,`、`via` |  |  |  |
+| 步骤：触发 / 下发触发/恢复配置 | 命令均被接受，设备进入下一观测状态 |  |  |  |
+| 步骤：观测 / 等待就绪并检查 | 在 90s 内轮询，回显包含 `E2`、`172.16.0.0/16` |  |  |  |
+| 步骤：观测 / 等待就绪并检查 | 在 90s 内轮询，回显包含 `E2`、`172.17.0.0/16` |  |  |  |
+| 步骤：观测 / 等待就绪并检查 | 在 60s 内轮询，回显不包含 `E2`、`172.16.0.0/15` |  |  |  |
+| 步骤：触发 / 下发触发/恢复配置 | 命令均被接受，设备进入下一观测状态 |  |  |  |
+| 步骤：观测 / 等待就绪并检查 | 在 90s 内轮询，回显包含 `E2`、`172.16.0.0/15` |  |  |  |
+| 步骤：观测 / 等待就绪并检查 | 在 60s 内轮询，回显不包含 `E2` 与 `172.16.0.0/16` 或 `172.17.0.0/16` 网段 |  |  |  |
+| 步骤：清理 / 清理并检查残留 | 清理命令均执行成功，无本用例残留配置 |  |  |  |
+| 观测：协议状态面 / DUTA：`show ip ospf neighbor` | 在 90s 内轮询，回显包含 `Full` |  |  |  |
+| 观测：协议状态面 / DUTB：`show ip ospf neighbor` | 在 90s 内轮询，回显包含 `Full` |  |  |  |
+| 观测：协议状态面 / DUTC：`show ip ospf neighbor` | 在 90s 内轮询，回显包含 `Full` |  |  |  |
+| 观测：协议状态面 / DUTA：`show ip ospf route` | 在 90s 内轮询，回显包含 `E2`、`172.16.0.0/15` |  |  |  |
+| 观测：协议状态面 / DUTA：`show ip ospf route` | 在 60s 内轮询，回显不包含 `E2` 与 `172.16.0.0/16` 或 `172.17.0.0/16` 网段 |  |  |  |
+| 观测：表项面 / DUTA：`show ip route 172.16.0.0/15` | 在 60s 内轮询，回显包含 `10.0.12.2,`、`via` |  |  |  |
+| 观测：协议状态面 / DUTA：`show ip ospf route` | 在 90s 内轮询，回显包含 `E2`、`172.16.0.0/16` |  |  |  |
+| 观测：协议状态面 / DUTA：`show ip ospf route` | 在 90s 内轮询，回显包含 `E2`、`172.17.0.0/16` |  |  |  |
+| 观测：协议状态面 / DUTA：`show ip ospf route` | 在 60s 内轮询，回显不包含 `E2`、`172.16.0.0/15` |  |  |  |
+| 观测：计数 / 告警面 / DUTA：告警与日志检查 | 设备无新增异常告警或错误日志 |  |  |  |
+| 观测：恢复 / 资源面 / 第 5 章清理后检查 | 清理命令均执行成功，`show running-config` 回显中不含本用例新增配置对象（残留对象数 = 0） |  |  |  |
 
 用例失败时保存回显、抓包文件和日志，并记录失败步骤。

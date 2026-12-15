@@ -4,7 +4,7 @@
 
 - 用例编号：`0060`
 - 用例标题：禁用候选接口或受保护接口后，LFA 保护计数按预期下降并可恢复
-- 所属特性 / 分组：`05-IP_ROUTE` / `OSPF配置` / `OSPF LFA`
+- 所属特性 / 分组：`05-IP_ROUTE` / `03-ospf` / `02-ospf_lfa`
 - 级别：P1
 - 类型：功能
 
@@ -12,8 +12,8 @@
 
 | 项 | 最低要求 |
 | --- | --- |
-| 设备型号 | 按实际执行环境填写；拓扑后端：能建立对应拓扑 |
-| 软件版本 | 接受本用例命令 |
+| 设备型号 | 设备 profile：`default`；支持本用例所需端口与特性 |
+| 软件版本 | 支持本用例特性的软件版本，且接受 4.1 中全部命令 |
 | License | 无 |
 | 端口数量 | 按拓扑需要 2~4 个三层接口 |
 | 测试仪端口数量 | 无 |
@@ -21,32 +21,31 @@
 ## 2. 组网与拓扑
 
 ```text
-   +--------+                   +--------+
-   |  DUTA  |--PortA <=> PortA--|  DUTB  |
-   +--------+                   +--------+
-       |                            |
-     PortD                        PortB
-       |                            |
-     PortD                        PortB
-       |                            |
-   +--------+                   +--------+
-   |  DUTD  |--PortC <=> PortC--|  DUTC  |
-   +--------+                   +--------+
++--------+                   +--------+
+|  DUTA  |--PortA <=> PortA--|  DUTB  |
++--------+                   +--------+
+    |                            |
+  PortD                        PortB
+    |                            |
+  PortD                        PortB
+    |                            |
++--------+                   +--------+
+|  DUTD  |--PortC <=> PortC--|  DUTC  |
++--------+                   +--------+
 ```
 
-| 链路 | 网段 | 端点地址 | 开销 |
+| 设备 | 接口 | 对端设备 | 对端接口 |
 | --- | --- | --- | --- |
-| A-B | 10.0.12.0/24 | A=10.0.12.1，B=10.0.12.2 | 1 |
-| B-C | 10.0.23.0/24 | B=10.0.23.1，C=10.0.23.2 | 1 |
-| C-D | 10.0.34.0/24 | C=10.0.34.1，D=10.0.34.2 | 1 |
-| D-A | 10.0.41.0/24 | D=10.0.41.1，A=10.0.41.2 | 10 |
-| Loopback0 | 主机路由 | A=1.1.1.1/32，B=2.2.2.2/32，C=3.3.3.3/32，D=4.4.4.4/32 | 1 |
+| DUTA | PortA | DUTB | PortA |
+| DUTB | PortB | DUTC | PortB |
+| DUTD | PortC | DUTC | PortC |
+| DUTD | PortD | DUTA | PortD |
 
 ## 3. 预置条件
 
 ### 3.1 初始状态
 
-- 初始状态：接口处于默认二层状态；OSPF 进程、Loopback、L3 地址和 LFA 配置为空；拓扑后端已建立并启用对应链路
+- 初始状态：DUT 接口处于默认二层状态；本用例涉及的 VLAN、VRF、协议进程、静态路由、ACL、QoS 对象及隧道均为空；测试仪端口（无）已按第 2 章拓扑连接；设备可通过管理网或带内口登录并进入全局配置模式。
 
 ## 4. 测试步骤与预期结果
 
@@ -163,46 +162,117 @@ end
 
 | 阶段 | 动作 | 命令 / 触发方式 | 预期 |
 | --- | --- | --- | --- |
-| 邻居基线检查 | 邻居基线检查 | `show ip ospf neighbor` | DUTA 邻居状态为 `Full` |
-| LFA 使能检查 | LFA 使能检查 | `show ip ospf fast-reroute per-prefix` | `Fast-reroute per-prefix : enabled` |
-| 基线保护计数 | 基线保护计数 | `show ip ospf fast-reroute per-prefix` | `Protected by LFA` 大于 0，记录基线值 P0 |
-| 周期 1 触发 | 周期 1 触发 | 见 4.3.1 | 保护计数 P1 小于 P0 |
-| 周期 1 恢复 | 周期 1 恢复 | 见 4.4.1 | 保护计数恢复到 P0 |
-| 周期 2 触发 | 周期 2 触发 | 见 4.3.2 | 保护计数 P2 小于 P0 |
-| 周期 2 恢复 | 周期 2 恢复 | 见 4.4.2 | 保护计数恢复到 P0 |
-| 恢复 | 恢复候选接口 | DUTA `PortD` 执行 `no ... candidate disable` | `Protected by LFA` 计数恢复到 P0 |
-| 恢复 | 恢复动作 | 命令 | 预期 |
-| 恢复 | 恢复受保护接口 | DUTA `PortA` 执行 `no ... protection disable` | `Protected by LFA` 计数恢复到 P0 |
-| 清理 | 清理 | 按第 5 章执行 | 无本用例残留 |
-| 观测 | 观测与判定 | 按 4.4 执行 | 见 4.4 判据 |
+| 基线 | 下发初始配置 | 按 4.1 在 DUTA、DUTB、DUTC、DUTD 下发配置 | 所有配置命令均被接受，无错误回显 |
+| 基线 | 等待就绪并检查 | DUTA：`show ip ospf neighbor` | 在 90s 内轮询，回显包含 `Full` |
+| 基线 | 等待就绪并检查 | DUTB：`show ip ospf neighbor` | 在 90s 内轮询，回显包含 `Full` |
+| 基线 | 等待就绪并检查 | DUTC：`show ip ospf neighbor` | 在 90s 内轮询，回显包含 `Full` |
+| 基线 | 等待就绪并检查 | DUTD：`show ip ospf neighbor` | 在 90s 内轮询，回显包含 `Full` |
+| 基线 | 等待就绪并检查 | DUTA：`show ip ospf route` | 在 60s 内轮询，回显包含 `3.3.3.3/32` |
+| 基线 | 等待就绪并检查 | DUTA：`show ip ospf fast-reroute per-prefix` | 在 60s 内轮询，回显包含 `Protected by LFA`，且其后的保护前缀计数为大于 0 的整数 |
+| 观测 | 记录初始保护计数 | DUTA：`show ip ospf fast-reroute per-prefix` | 回显中 `Protected by LFA` 保护前缀计数 > 0 |
+| 触发 | 禁用候选接口 PortD | DUTA：`configure terminal`；`interface PortD`；`ip ospf fast-reroute per-prefix candidate disable`；`end`；随后以 2s 间隔轮询 `show ip ospf fast-reroute per-prefix`（最多 15 次，总时长 30s） | 30s 内 `Protected by LFA` 保护前缀计数低于禁用前基线 |
+| 恢复 | 恢复候选接口 PortD | DUTA：`configure terminal`；`interface PortD`；`no ip ospf fast-reroute per-prefix candidate disable`；`end`；随后以 2s 间隔轮询 `show ip ospf fast-reroute per-prefix`（最多 15 次，总时长 30s） | 30s 内 `Protected by LFA` 保护前缀计数回升至不低于禁用前基线 |
+| 触发 | 禁用受保护接口 PortA 的保护 | DUTA：`configure terminal`；`interface PortA`；`ip ospf fast-reroute per-prefix protection disable`；`end`；随后以 2s 间隔轮询 `show ip ospf fast-reroute per-prefix`（最多 15 次，总时长 30s） | 30s 内 `Protected by LFA` 保护前缀计数低于基线 |
+| 恢复 | 恢复受保护接口 PortA | DUTA：`configure terminal`；`interface PortA`；`no ip ospf fast-reroute per-prefix protection disable`；`end` | 配置删除命令均被接受，无错误回显 |
+| 清理 | 清理并检查残留 | 按第 5 章执行清理命令与清理后检查 | 清理命令均执行成功，无本用例残留配置 |
 
 ### 4.4 观测与判定
 
 | 观测面 | 命令 / 方法 | 判据 |
 | --- | --- | --- |
-| 协议状态面 | `show ip ospf neighbor` | 两个周期前后 DUTA 邻居保持 `Full` |
-| LFA 汇总面 | `show ip ospf fast-reroute per-prefix` | 基线 `Protected by LFA` 大于 0；周期 1、周期 2 计数均小于 P0，恢复后回到 P0 |
-| 表项面 | `show ip ospf route` | `3.3.3.3/32` 始终存在，主下一跳为 `10.0.12.2` |
-| 转发面 | `ping 3.3.3.3` | 两个周期前后均为 `0% packet loss` |
-| 恢复 / 资源面 | 第 5 章清理后检查 | 无本用例残留配置 |
+| 协议状态面 | DUTA：`show ip ospf neighbor` | 在 90s 内轮询，回显包含 `Full` |
+| 协议状态面 | DUTB：`show ip ospf neighbor` | 在 90s 内轮询，回显包含 `Full` |
+| 协议状态面 | DUTC：`show ip ospf neighbor` | 在 90s 内轮询，回显包含 `Full` |
+| 协议状态面 | DUTD：`show ip ospf neighbor` | 在 90s 内轮询，回显包含 `Full` |
+| 协议状态面 | DUTA：`show ip ospf route` | 在 60s 内轮询，回显包含 `3.3.3.3/32` |
+| 协议状态面 | DUTA：`show ip ospf fast-reroute per-prefix` | 在 60s 内轮询，回显包含 `Protected by LFA`，且其后的保护前缀计数为大于 0 的整数 |
+| 协议状态面 | DUTA：`show ip ospf fast-reroute per-prefix` | 初始 `Protected by LFA` 保护前缀计数 > 0；禁用 PortD 候选接口后 30s 内计数低于基线；恢复后 30s 内计数回升至不低于基线；禁用 PortA 保护后 30s 内计数低于基线；恢复 PortA 保护配置成功 |
+| 表项面 | DUTA、DUTB、DUTC、DUTD：配置表项检查 | 4.1 中新增的配置对象已建立并写入设备运行配置/表项，无错误回显 |
+| 计数 / 告警面 | DUTA：告警与日志检查 | 设备无新增异常告警或错误日志 |
+| 恢复 / 资源面 | 第 5 章清理后检查 | 清理命令均执行成功，`show running-config` 回显中不含本用例新增配置对象（残留对象数 = 0） |
 
 判定规则：
 
-- 4.2 步骤 1 至 3 满足：邻居 `Full`，LFA 使能，基线 `Protected by LFA` 大于 0。
-- 4.3.1 与 4.4.1 满足：禁用候选接口后计数 P1 小于 P0，恢复后计数回到 P0。
-- 4.3.2 与 4.4.2 满足：禁用受保护接口后计数 P2 小于 P0，恢复后计数回到 P0。
-- 4.5 中邻居保持 `Full`，`3.3.3.3/32` 主下一跳保持 `10.0.12.2`，`ping 3.3.3.3` 丢包率为 0%。
+- 4.2 执行步骤全部成功且 4.4 各观测面判据全部满足、清理无残留时，结论为 `Pass`。
+- 任一必检项不满足或清理失败时，结论为 `Fail`。
+- 环境、设备能力或测试仪不满足 1.1 最低要求时，结论为 `Blocked`，记录缺失项并在环境具备后补测。
 
 ## 5. 清理
 
-以 DUTA 为例，DUTB/DUTC/DUTD 按各自接口和 Loopback 对称执行：
+DUTA：
 
 ```text
 configure terminal
 no router ospf
 interface PortA
 no shutdown
+no ip ospf fast-reroute per-prefix protection disable
 no ip ospf cost
+no ip ospf network
+no ip address
+switchport
+exit
+interface PortD
+no shutdown
+no ip ospf fast-reroute per-prefix candidate disable
+no ip ospf cost
+no ip ospf network
+no ip address
+switchport
+exit
+no interface loopback0
+end
+```
+
+DUTB：
+
+```text
+configure terminal
+no router ospf
+interface PortA
+no shutdown
+no ip ospf network
+no ip address
+switchport
+exit
+interface PortB
+no shutdown
+no ip ospf network
+no ip address
+switchport
+exit
+no interface loopback0
+end
+```
+
+DUTC：
+
+```text
+configure terminal
+no router ospf
+interface PortB
+no shutdown
+no ip ospf network
+no ip address
+switchport
+exit
+interface PortC
+no shutdown
+no ip ospf network
+no ip address
+switchport
+exit
+no interface loopback0
+end
+```
+
+DUTD：
+
+```text
+configure terminal
+no router ospf
+interface PortC
+no shutdown
 no ip ospf network
 no ip address
 switchport
@@ -220,14 +290,8 @@ end
 
 清理后检查：
 
-```text
-show running-config | include router ospf
-show running-config | include fast-reroute
-show ip ospf processes-count
-show ip ospf neighbor
-```
-
-- 现场保留：默认清理。
+- 在 DUTA、DUTB、DUTC、DUTD 执行 `show running-config`，确认 4.1 与 4.2 中新增的配置对象均已删除，残留对象数 = 0。
+- 清理命令返回成功，无 `% Invalid input`、`% Incomplete command` 等错误回显。
 
 ## 6. 执行与结果记录
 
@@ -237,16 +301,28 @@ show ip ospf neighbor
 
 | 步骤 / 观测项 | 预期 | 实际 | 结论 | 证据 |
 | --- | --- | --- | --- | --- |
-| 协议状态面 | 见 4.4 判据 |  |  |  |
-| LFA 汇总面 | 见 4.4 判据 |  |  |  |
-| 表项面 | 见 4.4 判据 |  |  |  |
-| 转发面 | 见 4.4 判据 |  |  |  |
-| 恢复 / 资源面 | 见 4.4 判据 |  |  |  |
-
-子用例结果：
-
-| 用例编号 | 结论 | 实际观测 | 证据 |
-| --- | --- | --- | --- |
-| `0060` |  |  |  |
+| 步骤：基线 / 下发初始配置 | 所有配置命令均被接受，无错误回显 |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 90s 内轮询，回显包含 `Full` |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 90s 内轮询，回显包含 `Full` |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 90s 内轮询，回显包含 `Full` |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 90s 内轮询，回显包含 `Full` |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 60s 内轮询，回显包含 `3.3.3.3/32` |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 60s 内轮询，回显包含 `Protected by LFA`，且其后的保护前缀计数为大于 0 的整数 |  |  |  |
+| 步骤：观测 / 记录初始保护计数 | 回显中 `Protected by LFA` 保护前缀计数 > 0 |  |  |  |
+| 步骤：触发 / 禁用候选接口 PortD | 30s 内 `Protected by LFA` 保护前缀计数低于禁用前基线 |  |  |  |
+| 步骤：恢复 / 恢复候选接口 PortD | 30s 内 `Protected by LFA` 保护前缀计数回升至不低于禁用前基线 |  |  |  |
+| 步骤：触发 / 禁用受保护接口 PortA 的保护 | 30s 内 `Protected by LFA` 保护前缀计数低于基线 |  |  |  |
+| 步骤：恢复 / 恢复受保护接口 PortA | 配置删除命令均被接受，无错误回显 |  |  |  |
+| 步骤：清理 / 清理并检查残留 | 清理命令均执行成功，无本用例残留配置 |  |  |  |
+| 观测：协议状态面 / DUTA：`show ip ospf neighbor` | 在 90s 内轮询，回显包含 `Full` |  |  |  |
+| 观测：协议状态面 / DUTB：`show ip ospf neighbor` | 在 90s 内轮询，回显包含 `Full` |  |  |  |
+| 观测：协议状态面 / DUTC：`show ip ospf neighbor` | 在 90s 内轮询，回显包含 `Full` |  |  |  |
+| 观测：协议状态面 / DUTD：`show ip ospf neighbor` | 在 90s 内轮询，回显包含 `Full` |  |  |  |
+| 观测：协议状态面 / DUTA：`show ip ospf route` | 在 60s 内轮询，回显包含 `3.3.3.3/32` |  |  |  |
+| 观测：协议状态面 / DUTA：`show ip ospf fast-reroute per-prefix` | 在 60s 内轮询，回显包含 `Protected by LFA`，且其后的保护前缀计数为大于 0 的整数 |  |  |  |
+| 观测：协议状态面 / DUTA：`show ip ospf fast-reroute per-prefix` | 初始 `Protected by LFA` 保护前缀计数 > 0；禁用 PortD 候选接口后 30s 内计数低于基线；恢复后 30s 内计数回升至不低于基线；禁用 PortA 保护后 30s 内计数低于基线；恢复 PortA 保护配置成功 |  |  |  |
+| 观测：表项面 / DUTA、DUTB、DUTC、DUTD：配置表项检查 | 4.1 中新增的配置对象已建立并写入设备运行配置/表项，无错误回显 |  |  |  |
+| 观测：计数 / 告警面 / DUTA：告警与日志检查 | 设备无新增异常告警或错误日志 |  |  |  |
+| 观测：恢复 / 资源面 / 第 5 章清理后检查 | 清理命令均执行成功，`show running-config` 回显中不含本用例新增配置对象（残留对象数 = 0） |  |  |  |
 
 用例失败时保存回显、抓包文件和日志，并记录失败步骤。

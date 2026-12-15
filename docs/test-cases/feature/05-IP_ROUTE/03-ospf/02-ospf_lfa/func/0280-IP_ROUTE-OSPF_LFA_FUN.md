@@ -4,7 +4,7 @@
 
 - 用例编号：`0280`
 - 用例标题：多区域 ABR 汇总、外部 Type-1/Type-2 与默认路由正确发布但不受 LFA 保护，单 ABR 故障后撤销
-- 所属特性 / 分组：`05-IP_ROUTE` / `OSPF配置` / `OSPF LFA`
+- 所属特性 / 分组：`05-IP_ROUTE` / `03-ospf` / `02-ospf_lfa`
 - 级别：P1
 - 类型：功能
 
@@ -12,8 +12,8 @@
 
 | 项 | 最低要求 |
 | --- | --- |
-| 设备型号 | 按实际执行环境填写；拓扑后端：能建立对应拓扑 |
-| 软件版本 | 接受本用例命令 |
+| 设备型号 | 设备 profile：`default`；支持本用例所需端口与特性 |
+| 软件版本 | 支持本用例特性的软件版本，且接受 4.1 中全部命令 |
 | License | 无 |
 | 端口数量 | 按拓扑需要 2~4 个三层接口 |
 | 测试仪端口数量 | 无 |
@@ -26,17 +26,16 @@
 +--------+                   +--------+                   +--------+
 ```
 
-| 链路 | 网段 | 端点地址 | 开销 |
+| 设备 | 接口 | 对端设备 | 对端接口 |
 | --- | --- | --- | --- |
-| A-B | 10.0.12.0/24 | A=10.0.12.1，B=10.0.12.2 | 1 |
-| B-C | 10.0.23.0/24 | B=10.0.23.1，C=10.0.23.2 | 1 |
-| Loopback0 | 主机路由 | A=1.1.1.1/32，B=2.2.2.2/32，C=3.3.3.3/32 | 1 |
+| DUTA | PortA | DUTB | PortA |
+| DUTB | PortB | DUTC | PortB |
 
 ## 3. 预置条件
 
 ### 3.1 初始状态
 
-- 初始状态：接口处于默认二层状态；OSPF 进程、Loopback、L3 地址和 LFA 配置为空；拓扑后端已建立并启用对应链路
+- 初始状态：DUT 接口处于默认二层状态；本用例涉及的 VLAN、VRF、协议进程、静态路由、ACL、QoS 对象及隧道均为空；测试仪端口（无）已按第 2 章拓扑连接；设备可通过管理网或带内口登录并进入全局配置模式。
 
 ## 4. 测试步骤与预期结果
 
@@ -120,43 +119,55 @@ end
 
 | 阶段 | 动作 | 命令 / 触发方式 | 预期 |
 | --- | --- | --- | --- |
-| 邻居 | 邻居 | `show ip ospf neighbor` | A/B、B/C 邻居 `Full` |
-| 区域间汇总 | 区域间汇总 | `show ip ospf route` | 存在 `IA 3.3.0.0/16` |
-| Type-1 外部路由 | Type-1 外部路由 | `show ip ospf route` | 存在 `E1 172.17.0.0/16` |
-| Type-2 外部路由 | Type-2 外部路由 | `show ip ospf route` | 存在 `E2 172.16.1.1/32` |
-| 默认路由 | 默认路由 | `show ip ospf route` | 存在 `E2 0.0.0.0/0` |
-| LFA 汇总 | LFA 汇总 | `show ip ospf fast-reroute per-prefix` | `Area 0.0.0.0`；`Fast-reroute per-prefix : enabled`；`LFA prefixes` 大于 0 |
-| 无虚假保护 | 无虚假保护 | `show ip ospf fast-reroute per-prefix` | `Protected by LFA : 0`（单 ABR/ASBR 路径没有备份） |
-| 连通性 | 连通性 | `ping 3.3.3.3` | `0% packet loss` |
-| 恢复 | 链路恢复 | DUTA `PortA` 执行 `no shutdown` | 区域间、外部和默认路由重新出现 |
-| 恢复 | 区域间路由 | `show ip route 3.3.0.0/16` | 下一跳为 `10.0.12.2, via` |
-| 恢复 | 默认路由 | `show ip route 0.0.0.0/0` | 存在 `0.0.0.0/0` |
-| 恢复 | 连通性 | `ping 3.3.3.3` | `0% packet loss` |
-| 清理 | 清理 | 按第 5 章执行 | 无本用例残留 |
-| 观测 | 观测与判定 | 按 4.4 执行 | 见 4.4 判据 |
+| 基线 | 下发初始配置 | 按 4.1 在 DUTA、DUTB、DUTC 下发配置 | 所有配置命令均被接受，无错误回显 |
+| 基线 | 等待就绪并检查 | DUTA：`show ip ospf neighbor` | 在 90s 内轮询，回显包含 `Full` |
+| 基线 | 等待就绪并检查 | DUTB：`show ip ospf neighbor` | 在 90s 内轮询，回显包含 `Full` |
+| 基线 | 等待就绪并检查 | DUTC：`show ip ospf neighbor` | 在 90s 内轮询，回显包含 `Full` |
+| 基线 | 等待就绪并检查 | DUTA：`show ip ospf route` | 在 60s 内轮询，回显包含 `3.3.0.0/16` |
+| 基线 | 等待就绪并检查 | DUTA：`show ip ospf route` | 在 90s 内轮询，回显包含 `E1`、`172.17.0.0/16` |
+| 基线 | 查询并校验 | DUTA：`show ip ospf route` | 回显同时包含 `IA`、`3.3.0.0/16`；`E1`、`172.17.0.0/16`；`E2`、`172.16.1.1/32`；`E2`、`0.0.0.0/0` |
+| 基线 | 查询并校验 | DUTA：`show ip ospf fast-reroute per-prefix` | 回显同时包含 `Area 0.0.0.0` 与 `Fast-reroute per-prefix`、`enabled`；`LFA prefixes` 的取值大于 0；`Protected by LFA` 的取值 = 0 |
+| 基线 | 等待就绪并检查 | DUTA：`ping 3.3.3.3` | 在 60s 内轮询，回显包含 `0% packet loss` |
+| 触发 | 下发触发/恢复配置 | DUTA：`interface PortA；shutdown` | 命令均被接受，设备进入下一观测状态 |
+| 观测 | 等待就绪并检查 | DUTA：`show ip route 3.3.0.0/16` | 在 30s 内轮询，回显不包含 `3.3.0.0/16` |
+| 观测 | 查询并校验 | DUTA：`show ip route 3.3.0.0/16` | 回显包含 `% Network not in table` |
+| 观测 | 查询并校验 | DUTA：`show ip route 172.17.0.0/16` | 回显包含 `% Network not in table` |
+| 观测 | 查询并校验 | DUTA：`show ip route 0.0.0.0/0` | 回显包含 `% Network not in table` |
+| 恢复 | 下发触发/恢复配置 | DUTA：`interface PortA；no shutdown` | 命令均被接受，设备进入下一观测状态 |
+| 观测 | 等待就绪并检查 | DUTA：`show ip route 3.3.0.0/16` | 在 60s 内轮询，回显包含 `10.0.12.2,`、`via` |
+| 观测 | 等待就绪并检查 | DUTA：`show ip route 0.0.0.0/0` | 在 60s 内轮询，回显包含 `0.0.0.0/0` |
+| 观测 | 等待就绪并检查 | DUTA：`ping 3.3.3.3` | 在 60s 内轮询，回显包含 `0% packet loss` |
+| 清理 | 清理并检查残留 | 按第 5 章执行清理命令与清理后检查 | 清理命令均执行成功，无本用例残留配置 |
 
 ### 4.4 观测与判定
 
 | 观测面 | 命令 / 方法 | 判据 |
 | --- | --- | --- |
-| 协议状态面 | `show ip ospf neighbor` | A/B、B/C 邻居 `Full` |
-| 表项面 | `show ip route`、`show ip ospf route` | 区域间、外部和默认路由存在，故障后撤销，恢复后重新出现 |
-| 计数 / 告警面 | `show ip ospf fast-reroute per-prefix` | `Protected by LFA : 0`，且 `LFA prefixes` 大于 0 |
-| 转发面 | `ping 3.3.3.3` | 丢包率 = 0% |
-| 恢复 / 资源面 | 恢复后的路由回显 | 区域间、外部和默认路由恢复 |
+| 协议状态面 | DUTA：`show ip ospf neighbor` | 在 90s 内轮询，回显包含 `Full` |
+| 协议状态面 | DUTB：`show ip ospf neighbor` | 在 90s 内轮询，回显包含 `Full` |
+| 协议状态面 | DUTC：`show ip ospf neighbor` | 在 90s 内轮询，回显包含 `Full` |
+| 协议状态面 | DUTA：`show ip ospf route` | 在 60s 内轮询，回显包含 `3.3.0.0/16` |
+| 协议状态面 | DUTA：`show ip ospf route` | 在 90s 内轮询，回显包含 `E1`、`172.17.0.0/16` |
+| 协议状态面 | DUTA：`show ip ospf route` | 回显同时包含 `IA`、`3.3.0.0/16`；`E1`、`172.17.0.0/16`；`E2`、`172.16.1.1/32`；`E2`、`0.0.0.0/0` |
+| 协议状态面 | DUTA：`show ip ospf fast-reroute per-prefix` | 回显同时包含 `Area 0.0.0.0` 与 `Fast-reroute per-prefix`、`enabled`；`LFA prefixes` 的取值大于 0；`Protected by LFA` 的取值 = 0 |
+| 转发面 | DUTA：`ping 3.3.3.3` | 在 60s 内轮询，回显包含 `0% packet loss` |
+| 表项面 | DUTA：`show ip route 3.3.0.0/16` | 在 30s 内轮询，回显不包含 `3.3.0.0/16` |
+| 表项面 | DUTA：`show ip route 3.3.0.0/16` | 回显包含 `% Network not in table` |
+| 表项面 | DUTA：`show ip route 172.17.0.0/16` | 回显包含 `% Network not in table` |
+| 表项面 | DUTA：`show ip route 0.0.0.0/0` | 回显包含 `% Network not in table` |
+| 表项面 | DUTA：`show ip route 3.3.0.0/16` | 在 60s 内轮询，回显包含 `10.0.12.2,`、`via` |
+| 表项面 | DUTA：`show ip route 0.0.0.0/0` | 在 60s 内轮询，回显包含 `0.0.0.0/0` |
+| 恢复 / 资源面 | 第 5 章清理后检查 | 清理命令均执行成功，`show running-config` 回显中不含本用例新增配置对象（残留对象数 = 0） |
 
 判定规则：
 
-- 步骤 1：`show ip ospf neighbor` 中 A/B、B/C 邻居均为 `Full`。
-- 步骤 2：`show ip ospf route` 同时存在 `IA 3.3.0.0/16`、`E1 172.17.0.0/16`、`E2 172.16.1.1/32` 和 `E2 0.0.0.0/0`。
-- 步骤 3：`show ip ospf fast-reroute per-prefix` 显示 `Area 0.0.0.0`、`Fast-reroute per-prefix : enabled`、`LFA prefixes` 大于 0，且 `Protected by LFA : 0`。
-- 步骤 4：`ping 3.3.3.3` 丢包率 = 0%。
-- 步骤 5：关闭 `PortA` 后，`show ip route 3.3.0.0/16`、`show ip route 172.17.0.0/16`、`show ip route 0.0.0.0/0` 均返回 `% Network not in table`。
-- 步骤 6：恢复 `PortA` 后，`show ip route 3.3.0.0/16` 的下一跳为 `10.0.12.2, via`；`show ip route 0.0.0.0/0` 中存在 `0.0.0.0/0`；区域间、外部和默认路由重新出现；`ping 3.3.3.3` 丢包率 = 0%。
+- 4.2 执行步骤全部成功且 4.4 各观测面判据全部满足、清理无残留时，结论为 `Pass`。
+- 任一必检项不满足或清理失败时，结论为 `Fail`。
+- 环境、设备能力或测试仪不满足 1.1 最低要求时，结论为 `Blocked`，记录缺失项并在环境具备后补测。
 
 ## 5. 清理
 
-DUTA/DUTB/DUTC 按各自接口、Loopback 和静态路由对称执行，以 DUTA 为例：
+DUTA：
 
 ```text
 configure terminal
@@ -171,24 +182,48 @@ no interface loopback0
 end
 ```
 
-DUTC 额外执行：
+DUTB：
 
 ```text
 configure terminal
+no router ospf
+interface PortA
+no shutdown
+no ip ospf network
+no ip address
+switchport
+exit
+interface PortB
+no shutdown
+no ip ospf network
+no ip address
+switchport
+exit
+no interface loopback0
+end
+```
+
+DUTC：
+
+```text
+configure terminal
+no router ospf
 no ip route 172.17.0.0/16 null0
+interface PortB
+no shutdown
+no ip ospf network
+no ip address
+switchport
+exit
+no interface loopback0
 no interface loopback1
 end
 ```
 
 清理后检查：
 
-```text
-show running-config | include router ospf
-show running-config | include fast-reroute
-show ip ospf processes-count
-```
-
-- 现场保留：默认清理。
+- 在 DUTA、DUTB、DUTC 执行 `show running-config`，确认 4.1 与 4.2 中新增的配置对象均已删除，残留对象数 = 0。
+- 清理命令返回成功，无 `% Invalid input`、`% Incomplete command` 等错误回显。
 
 ## 6. 执行与结果记录
 
@@ -198,16 +233,39 @@ show ip ospf processes-count
 
 | 步骤 / 观测项 | 预期 | 实际 | 结论 | 证据 |
 | --- | --- | --- | --- | --- |
-| 协议状态面 | 见 4.4 判据 |  |  |  |
-| 表项面 | 见 4.4 判据 |  |  |  |
-| 计数 / 告警面 | 见 4.4 判据 |  |  |  |
-| 转发面 | 见 4.4 判据 |  |  |  |
-| 恢复 / 资源面 | 见 4.4 判据 |  |  |  |
-
-子用例结果：
-
-| 用例编号 | 结论 | 实际观测 | 证据 |
-| --- | --- | --- | --- |
-| `0280` |  |  |  |
+| 步骤：基线 / 下发初始配置 | 所有配置命令均被接受，无错误回显 |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 90s 内轮询，回显包含 `Full` |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 90s 内轮询，回显包含 `Full` |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 90s 内轮询，回显包含 `Full` |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 60s 内轮询，回显包含 `3.3.0.0/16` |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 90s 内轮询，回显包含 `E1`、`172.17.0.0/16` |  |  |  |
+| 步骤：基线 / 查询并校验 | 回显同时包含 `IA`、`3.3.0.0/16`；`E1`、`172.17.0.0/16`；`E2`、`172.16.1.1/32`；`E2`、`0.0.0.0/0` |  |  |  |
+| 步骤：基线 / 查询并校验 | 回显同时包含 `Area 0.0.0.0` 与 `Fast-reroute per-prefix`、`enabled`；`LFA prefixes` 的取值大于 0；`Protected by LFA` 的取值 = 0 |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 60s 内轮询，回显包含 `0% packet loss` |  |  |  |
+| 步骤：触发 / 下发触发/恢复配置 | 命令均被接受，设备进入下一观测状态 |  |  |  |
+| 步骤：观测 / 等待就绪并检查 | 在 30s 内轮询，回显不包含 `3.3.0.0/16` |  |  |  |
+| 步骤：观测 / 查询并校验 | 回显包含 `% Network not in table` |  |  |  |
+| 步骤：观测 / 查询并校验 | 回显包含 `% Network not in table` |  |  |  |
+| 步骤：观测 / 查询并校验 | 回显包含 `% Network not in table` |  |  |  |
+| 步骤：恢复 / 下发触发/恢复配置 | 命令均被接受，设备进入下一观测状态 |  |  |  |
+| 步骤：观测 / 等待就绪并检查 | 在 60s 内轮询，回显包含 `10.0.12.2,`、`via` |  |  |  |
+| 步骤：观测 / 等待就绪并检查 | 在 60s 内轮询，回显包含 `0.0.0.0/0` |  |  |  |
+| 步骤：观测 / 等待就绪并检查 | 在 60s 内轮询，回显包含 `0% packet loss` |  |  |  |
+| 步骤：清理 / 清理并检查残留 | 清理命令均执行成功，无本用例残留配置 |  |  |  |
+| 观测：协议状态面 / DUTA：`show ip ospf neighbor` | 在 90s 内轮询，回显包含 `Full` |  |  |  |
+| 观测：协议状态面 / DUTB：`show ip ospf neighbor` | 在 90s 内轮询，回显包含 `Full` |  |  |  |
+| 观测：协议状态面 / DUTC：`show ip ospf neighbor` | 在 90s 内轮询，回显包含 `Full` |  |  |  |
+| 观测：协议状态面 / DUTA：`show ip ospf route` | 在 60s 内轮询，回显包含 `3.3.0.0/16` |  |  |  |
+| 观测：协议状态面 / DUTA：`show ip ospf route` | 在 90s 内轮询，回显包含 `E1`、`172.17.0.0/16` |  |  |  |
+| 观测：协议状态面 / DUTA：`show ip ospf route` | 回显同时包含 `IA`、`3.3.0.0/16`；`E1`、`172.17.0.0/16`；`E2`、`172.16.1.1/32`；`E2`、`0.0.0.0/0` |  |  |  |
+| 观测：协议状态面 / DUTA：`show ip ospf fast-reroute per-prefix` | 回显同时包含 `Area 0.0.0.0` 与 `Fast-reroute per-prefix`、`enabled`；`LFA prefixes` 的取值大于 0；`Protected by LFA` 的取值 = 0 |  |  |  |
+| 观测：转发面 / DUTA：`ping 3.3.3.3` | 在 60s 内轮询，回显包含 `0% packet loss` |  |  |  |
+| 观测：表项面 / DUTA：`show ip route 3.3.0.0/16` | 在 30s 内轮询，回显不包含 `3.3.0.0/16` |  |  |  |
+| 观测：表项面 / DUTA：`show ip route 3.3.0.0/16` | 回显包含 `% Network not in table` |  |  |  |
+| 观测：表项面 / DUTA：`show ip route 172.17.0.0/16` | 回显包含 `% Network not in table` |  |  |  |
+| 观测：表项面 / DUTA：`show ip route 0.0.0.0/0` | 回显包含 `% Network not in table` |  |  |  |
+| 观测：表项面 / DUTA：`show ip route 3.3.0.0/16` | 在 60s 内轮询，回显包含 `10.0.12.2,`、`via` |  |  |  |
+| 观测：表项面 / DUTA：`show ip route 0.0.0.0/0` | 在 60s 内轮询，回显包含 `0.0.0.0/0` |  |  |  |
+| 观测：恢复 / 资源面 / 第 5 章清理后检查 | 清理命令均执行成功，`show running-config` 回显中不含本用例新增配置对象（残留对象数 = 0） |  |  |  |
 
 用例失败时保存回显、抓包文件和日志，并记录失败步骤。

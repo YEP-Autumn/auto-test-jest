@@ -26,12 +26,14 @@ test("sFlow 端口采样率配置在 show sflow 中显示", async () => {
 
   testHelper.ExecRetMatchDutA("show sflow", [`${Port.A}`, "2048"]);
 
-  testHelper.ExecCustomDutA(async (dut: DutHandle) => {
-    await dut.safeExec("configure terminal");
-    await dut.safeExec("no sflow enable");
-    await dut.safeExec("end");
-    return true;
-  }, true);
+  testHelper.CleanConfigDutA([
+    "configure terminal",
+    `interface ${Port.A}`,
+    "no sflow flow-sampling rate",
+    "exit",
+    "no sflow enable",
+    "end",
+  ]);
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

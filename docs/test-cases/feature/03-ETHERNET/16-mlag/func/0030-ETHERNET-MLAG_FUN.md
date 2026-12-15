@@ -13,24 +13,37 @@
 | 项 | 最低要求 |
 | --- | --- |
 | 设备型号 | 设备 profile：`default` |
-| 软件版本 | 接受本用例命令 |
+| 软件版本 | 支持本用例特性的软件版本，且接受 4.1 中全部命令 |
 | License | 无 |
-| 端口数量 | 用例拓扑中的逻辑端口可用 |
+| 端口数量 | 至少 2 个可配置接口 |
 | 测试仪端口数量 | 无 |
 
 ## 2. 组网与拓扑
 
-单设备 CLI 用例，无需额外拓扑；设备通过管理网或带内口登录。
+```text
++--------+                   +--------+
+|        |--PortA <=> PortA--|        |
+|  DUTA  |                   |  DUTB  |
+|        |--PortB <=> PortB--|        |
++--------+                   +--------+
+```
+
+| 设备 | 接口 | 对端设备 | 对端接口 |
+| --- | --- | --- | --- |
+| DUTA | PortA | DUTB | PortA |
+| DUTA | PortB | DUTB | PortB |
 
 ## 3. 预置条件
 
 ### 3.1 初始状态
 
-- 初始状态：接口和业务配置处于默认状态
+- 初始状态：DUT 接口处于默认二层状态；本用例涉及的 VLAN、VRF、协议进程、静态路由、ACL、QoS 对象及隧道均为空；本用例不使用测试仪端口；设备可通过管理网或带内口登录并进入全局配置模式。
 
 ## 4. 测试步骤与预期结果
 
 ### 4.1 配置
+
+DUTA：
 
 ```text
 configure terminal
@@ -40,40 +53,91 @@ exit
 interface PortB
 no switchport
 ip address 10.0.0.1/24
+exit
 mlag configuration
 peer-address 10.0.0.2
 peer-link PortA
 end
-show mlag
+```
+
+DUTB：
+
+```text
+configure terminal
+interface PortA
+switchport mode trunk
+exit
+interface PortB
+no switchport
+ip address 10.0.0.2/24
+exit
+mlag configuration
+peer-address 10.0.0.1
+peer-link PortA
+end
 ```
 
 ### 4.2 执行步骤
 
 | 阶段 | 动作 | 命令 / 触发方式 | 预期 |
 | --- | --- | --- | --- |
-| 配置 | 下发配置 | 按 4.1 执行 | 命令均被接受 |
-| 观测 | 执行设备查询，检查回显 | 执行设备查询，检查回显 | 见 4.4 判据 |
-| 清理 | 清理 | 按第 5 章执行 | 无本用例残留 |
+| 基线 | 下发初始配置 | 按 4.1 在 DUTA、DUTB 下发配置 | 所有配置命令均被接受，无错误回显 |
+| 基线 | 等待就绪并检查 | DUTA：`show mlag peer` | 在 60s 内轮询，回显包含 `MLAG state = Established` |
+| 基线 | 等待就绪并检查 | DUTB：`show mlag peer` | 在 60s 内轮询，回显包含 `MLAG state = Established` |
+| 基线 | 查询并校验 | DUTA：`show mlag` | 回显包含 `MLAG` |
+| 清理 | 清理并检查残留 | 按第 5 章执行清理命令与清理后检查 | 清理命令均执行成功，无本用例残留配置 |
 
 ### 4.4 观测与判定
 
 | 观测面 | 命令 / 方法 | 判据 |
 | --- | --- | --- |
-| 功能面 | 执行设备查询，检查回显 | 正向用例：命令被接受，查询/显示结果与预期一致；负向用例：非法参数被设备拒绝，且不产生残留配置 |
-| 恢复 / 资源面 | 第 5 章清理后检查 | 无本用例残留配置 |
+| 表项面 | DUTA：`show mlag peer` | 在 60s 内轮询，回显包含 `MLAG state = Established` |
+| 表项面 | DUTB：`show mlag peer` | 在 60s 内轮询，回显包含 `MLAG state = Established` |
+| 表项面 | DUTA：`show mlag` | 回显包含 `MLAG` |
+| 协议状态面 | DUTA、DUTB：按 4.1 下发配置命令 | 所有配置命令均被接受，未出现 `% Invalid input`、`% Incomplete command` 等错误回显 |
+| 计数 / 告警面 | DUTA：`show logging` | 执行 4.2 与 4.4 操作期间无新增 Error 级别日志或异常告警记录 |
+| 恢复 / 资源面 | 第 5 章清理后检查 | 清理命令均执行成功，`show running-config` 回显中不含本用例新增配置对象（残留对象数 = 0） |
 
 判定规则：
 
-- 正向用例：命令被接受，查询/显示结果与预期一致。
-- 负向用例：非法参数被设备拒绝，且不产生残留配置。
-
-补充说明：
-
-- 本用例为自有功能点体系中的场景，不绑定外部清单编号。
+- 4.2 执行步骤全部成功且 4.4 各观测面判据全部满足、清理无残留时，结论为 `Pass`。
+- 任一必检项不满足或清理失败时，结论为 `Fail`。
+- 环境、设备能力或测试仪不满足 1.1 最低要求时，结论为 `Blocked`，记录缺失项并在环境具备后补测。
 
 ## 5. 清理
 
-执行人员应在设备上删除本用例创建的配置；如异常中断，按 4.1 中的命令逐条 `no` 删除。
+DUTA：
+
+```text
+configure terminal
+no mlag configuration
+interface PortA
+switchport mode access
+exit
+interface PortB
+no ip address
+switchport
+end
+```
+
+DUTB：
+
+```text
+configure terminal
+no mlag configuration
+interface PortA
+switchport mode access
+exit
+interface PortB
+no ip address
+switchport
+end
+```
+
+清理后检查：
+
+- 在 DUTA、DUTB 执行 `show running-config`，确认 4.1 与 4.2 中新增的配置对象均已删除，残留对象数 = 0。
+- 清理命令返回成功，无 `% Invalid input`、`% Incomplete command` 等错误回显。
 
 ## 6. 执行与结果记录
 
@@ -83,13 +147,16 @@ show mlag
 
 | 步骤 / 观测项 | 预期 | 实际 | 结论 | 证据 |
 | --- | --- | --- | --- | --- |
-| 功能面 | 见 4.4 判据 |  |  |  |
-| 恢复 / 资源面 | 见 4.4 判据 |  |  |  |
-
-子用例结果：
-
-| 用例编号 | 结论 | 实际观测 | 证据 |
-| --- | --- | --- | --- |
-| `0030` |  |  |  |
+| 步骤：基线 / 下发初始配置 | 所有配置命令均被接受，无错误回显 |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 60s 内轮询，回显包含 `MLAG state = Established` |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 60s 内轮询，回显包含 `MLAG state = Established` |  |  |  |
+| 步骤：基线 / 查询并校验 | 回显包含 `MLAG` |  |  |  |
+| 步骤：清理 / 清理并检查残留 | 清理命令均执行成功，无本用例残留配置 |  |  |  |
+| 观测：表项面 / DUTA：`show mlag peer` | 在 60s 内轮询，回显包含 `MLAG state = Established` |  |  |  |
+| 观测：表项面 / DUTB：`show mlag peer` | 在 60s 内轮询，回显包含 `MLAG state = Established` |  |  |  |
+| 观测：表项面 / DUTA：`show mlag` | 回显包含 `MLAG` |  |  |  |
+| 观测：协议状态面 / DUTA、DUTB：按 4.1 下发配置命令 | 所有配置命令均被接受，未出现 `% Invalid input`、`% Incomplete command` 等错误回显 |  |  |  |
+| 观测：计数 / 告警面 / DUTA：`show logging` | 执行 4.2 与 4.4 操作期间无新增 Error 级别日志或异常告警记录 |  |  |  |
+| 观测：恢复 / 资源面 / 第 5 章清理后检查 | 清理命令均执行成功，`show running-config` 回显中不含本用例新增配置对象（残留对象数 = 0） |  |  |  |
 
 用例失败时保存回显、抓包文件和日志，并记录失败步骤。

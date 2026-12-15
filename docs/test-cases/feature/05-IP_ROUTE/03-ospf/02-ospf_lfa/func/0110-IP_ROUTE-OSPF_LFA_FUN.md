@@ -4,7 +4,7 @@
 
 - 用例编号：`0110`
 - 用例标题：OSPF LFA + BFD 保护切换时 1 包/ms 流量丢包少于 50 个
-- 所属特性 / 分组：`05-IP_ROUTE` / `OSPF配置` / `OSPF LFA`
+- 所属特性 / 分组：`05-IP_ROUTE` / `03-ospf` / `02-ospf_lfa`
 - 级别：P1
 - 类型：功能
 
@@ -12,47 +12,46 @@
 
 | 项 | 最低要求 |
 | --- | --- |
-| 设备型号 | 按实际执行环境填写；拓扑后端：能建立四设备环及测试仪接入链路；测试仪：支持 burst 发送与抓包计数 |
-| 软件版本 | 接受本用例命令 |
+| 设备型号 | 设备 profile：`default`；支持本用例所需端口与特性 |
+| 软件版本 | 支持本用例特性的软件版本，且接受 4.1 中全部命令 |
 | License | 无 |
 | 端口数量 | 每台 DUT 至少 2 个三层接口 |
-| 测试仪端口数量 | 无 |
+| 测试仪端口数量 | 2 个（StreamPort.A、StreamPort.B） |
 
 ## 2. 组网与拓扑
 
 ```text
-                          +--------+                   +--------+
-  StreamPort.A <=> PortB--|  DUTA  |--PortA <=> PortA--|  DUTB  |
-                          +---+----+                   +---+----+
-                              |                            |
-                            PortD                        PortB
-                              |                            |
-                            PortD                        PortB
-                              |                            |
-                          +---+----+                   +---+----+
-                          |  DUTD  |--PortC <=> PortC--|  DUTC  |
-                          +--------+                   +---+----+
-                                                           |
-                                                          PortA
-                                                           |
-                                                      StreamPort.B
+                        +--------+                   +--------+
+StreamPort.A <=> PortB--|  DUTA  |--PortA <=> PortA--|  DUTB  |
+                        +---+----+                   +---+----+
+                            |                            |
+                          PortD                        PortB
+                            |                            |
+                          PortD                        PortB
+                            |                            |
+                        +---+----+                   +---+----+
+                        |  DUTD  |--PortC <=> PortC--|  DUTC  |
+                        +--------+                   +---+----+
+                                                         |
+                                                        PortA
+                                                         |
+                                                    StreamPort.B
 ```
 
-| 链路 | 网段 | 端点地址 | 开销 |
+| 设备 | 接口 | 对端设备 | 对端接口 |
 | --- | --- | --- | --- |
-| 逻辑端口 A ↔ DUTA PortB | 198.51.100.0/24 | A 侧 198.51.100.1，测试仪 198.51.100.2 | 1 |
-| A-B | 10.0.12.0/24 | A=10.0.12.1，B=10.0.12.2 | 1 / 1 |
-| B-C | 10.0.23.0/24 | B=10.0.23.1，C=10.0.23.2 | 1 / 1 |
-| C-D | 10.0.34.0/24 | C=10.0.34.1，D=10.0.34.2 | 1 / 1 |
-| D-A | 10.0.41.0/24 | D=10.0.41.1，A=10.0.41.2 | 10 / 10 |
-| DUTC PortA ↔ 逻辑端口 B | 203.0.113.0/24 | C 侧 203.0.113.1，测试仪 203.0.113.2 | 1 |
-| Loopback0 | 主机路由 | A=1.1.1.1/32，B=2.2.2.2/32，C=3.3.3.3/32，D=4.4.4.4/32 | 1 |
+| 测试仪 | StreamPort.A | DUTA | PortB |
+| DUTA | PortA | DUTB | PortA |
+| DUTB | PortB | DUTC | PortB |
+| DUTC | PortC | DUTD | PortC |
+| DUTD | PortD | DUTA | PortD |
+| DUTC | PortA | 测试仪 | StreamPort.B |
 
 ## 3. 预置条件
 
 ### 3.1 初始状态
 
-- 初始状态：接口处于默认二层状态；OSPF 进程、Loopback、L3 地址、接口开销、静态 ARP 和 LFA 配置为空；拓扑后端已建立并启用四设备环及两个测试仪接入链路
+- 初始状态：DUT 接口处于默认二层状态；本用例涉及的 VLAN、VRF、协议进程、静态路由、ACL、QoS 对象及隧道均为空；测试仪端口（StreamPort.A、StreamPort.B）已按第 2 章拓扑连接；设备可通过管理网或带内口登录并进入全局配置模式。
 
 ## 4. 测试步骤与预期结果
 
@@ -209,46 +208,68 @@ end
 
 | 阶段 | 动作 | 命令 / 触发方式 | 预期 |
 | --- | --- | --- | --- |
-| 邻居基线检查 | 邻居基线检查 | `show ip ospf neighbor` | 四台设备邻居均为 `Full` |
-| BFD 会话基线 | BFD 会话基线 | `show bfd session detail` | 四台设备各两条 OSPF BFD 会话均为 `Session State : Up` |
-| 主路径基线 | 主路径基线 | `show ip route 203.0.113.2` | 下一跳为 `10.0.12.2` |
-| LFA 保护基线 | LFA 保护基线 | `show ip ospf fast-reroute per-prefix` | 目标前缀 `203.0.113.0/24` 出现在明细表，且备份下一跳为 `10.0.41.1` |
-| 启动流量发送与抓包 | 启动流量发送与抓包 | 见 4.3 | 发送 5000 个报文，接收端开始计数 |
-| 注入 A-B 主链路故障 | 注入 A-B 主链路故障 | 见 4.3 | 流量切换到 A-D-C，丢包少于 50 个 |
-| 恢复 A-B 主链路 | 恢复 A-B 主链路 | 见 4.4 | 路由回切到 `10.0.12.2` |
-| 恢复 | A-B 主链路恢复 | DUTA `PortA` 执行 `no shutdown` | `203.0.113.2` 下一跳回到 `10.0.12.2` |
-| 清理 | 清理 | 按第 5 章执行 | 无本用例残留 |
-| 观测 | 观测与判定 | 按 4.4 执行 | 见 4.4 判据 |
+| 基线 | 下发初始配置 | 按 4.1 在 DUTA、DUTB、DUTC、DUTD 下发配置 | 所有配置命令均被接受，无错误回显 |
+| 基线 | 等待就绪并检查 | DUTA：`show ip ospf neighbor` | 在 90s 内轮询，回显包含 `Full` |
+| 基线 | 等待就绪并检查 | DUTB：`show ip ospf neighbor` | 在 90s 内轮询，回显包含 `Full` |
+| 基线 | 等待就绪并检查 | DUTC：`show ip ospf neighbor` | 在 90s 内轮询，回显包含 `Full` |
+| 基线 | 等待就绪并检查 | DUTD：`show ip ospf neighbor` | 在 90s 内轮询，回显包含 `Full` |
+| 基线 | 等待就绪并检查 | DUTA：`show bfd session detail` | 在 90s 内轮询，回显包含 `Session State : Up` |
+| 基线 | 等待就绪并检查 | DUTB：`show bfd session detail` | 在 90s 内轮询，回显包含 `Session State : Up` |
+| 基线 | 等待就绪并检查 | DUTC：`show bfd session detail` | 在 90s 内轮询，回显包含 `Session State : Up` |
+| 基线 | 等待就绪并检查 | DUTD：`show bfd session detail` | 在 90s 内轮询，回显包含 `Session State : Up` |
+| 基线 | 等待就绪并检查 | DUTA：`show ip route 203.0.113.2` | 在 90s 内轮询，回显包含 `10.0.12.2,`、`via` |
+| 基线 | 等待就绪并检查 | DUTA：`show ip ospf fast-reroute per-prefix` | 在 120s 内轮询，回显包含 `203.0.113.0/24`、`10.0.41.1` |
+| 发送 | 开启抓包 | StreamPort.B 开始抓包 | 抓包会话启动并进入监听状态 |
+| 发送 | 发送流量 | StreamPort.A 按 4.3 参数发送报文 | 报文按 4.3 参数发送并进入统计 |
+| 等待 | 固定等待 | 等待 1s | 等待期间保持流量与设备状态，等待结束后继续观测 |
+| 触发 | 下发触发/恢复配置 | DUTA：`interface PortA；shutdown` | 命令均被接受，设备进入下一观测状态 |
+| 观测 | 等待就绪并检查 | DUTA：`show ip route 203.0.113.2` | 在 90s 内轮询，回显包含 `10.0.41.1,`、`via` |
+| 观测 | 等待就绪并检查 | DUTA：`ping 3.3.3.3` | 在 60s 内轮询，回显包含 `0% packet loss` |
+| 等待 | 固定等待 | 等待 12s | 等待期间保持流量与设备状态，等待结束后继续观测 |
+| 观测 | 停止流量发送 | 停止 StreamPort.A 发送 | 发送停止，接收计数统计完成 |
+| 观测 | 校验接收报文 | StreamPort.B 抓包匹配与计数检查 | 匹配报文数量 大于 4950 个，报文字段满足 4.4 协议报文面判据 |
+| 恢复 | 下发触发/恢复配置 | DUTA：`interface PortA；no shutdown` | 命令均被接受，设备进入下一观测状态 |
+| 观测 | 等待就绪并检查 | DUTA：`show ip route 203.0.113.2` | 在 90s 内轮询，回显包含 `10.0.12.2,`、`via` |
+| 清理 | 清理并检查残留 | 按第 5 章执行清理命令与清理后检查 | 清理命令均执行成功，无本用例残留配置 |
 
 ### 4.3 流量参数
 
-- 发送方式：无
-- 发送端口：
-- 接收端口：-
-- 报文特征（含帧长）：无；帧长按测试仪默认
-- 发送模式与速率：Burst，每 burst 1 个包，burst 间隔 1ms
-- 发送数量 / 时长：无
+- 发送方式：测试仪
+- 发送端口：StreamPort.A
+- 接收端口：StreamPort.B
+- 报文特征（含帧长）：发送报文：Ethernet 目的 MAC DUTA 路由 MAC，源 MAC 00:00:00:44:55:66，类型 0x0800；IPv4 198.51.100.2 → 203.0.113.2，协议 UDP；UDP 1234 → 5678。接收匹配报文：IPv4 198.51.100.2 → 203.0.113.2；帧长：显式指定字段之外按测试仪默认帧长封装
+- 发送模式与速率：BURST 突发发送，burst 数量 5000，每 burst 1 包，间隔 1ms，速率 5000 帧/s
+- 发送数量 / 时长：BURST 共发送 5000 个 burst（每 burst 1 包）；接收匹配数量大于 4950 个；中途等待 1s；中途等待 12s
 
 ### 4.4 观测与判定
 
 | 观测面 | 命令 / 方法 | 判据 |
 | --- | --- | --- |
-| 协议状态面 | `show ip ospf neighbor` | 故障前四台设备邻居均为 `Full`；故障后 A-B 邻居中断；恢复后邻居重新为 `Full` |
-| BFD 会话面 | `show bfd session detail` | 故障前各条 OSPF BFD 会话为 `Session State : Up` |
-| LFA 明细面 | `show ip ospf fast-reroute per-prefix` | `203.0.113.0/24` 出现在明细表，备份下一跳为 `10.0.41.1` |
-| 表项面 | `show ip route 203.0.113.2` | 故障前 `10.0.12.2`；故障后 `10.0.41.1`；恢复后 `10.0.12.2` |
-| 转发面 | 逻辑端口 B 抓包统计 | 发送 5000 个，接收匹配大于 4950 个，丢包小于 50 个 |
-| 恢复 / 资源面 | 恢复后再次查询路由 | `203.0.113.2` 下一跳回到 `10.0.12.2` |
+| 协议状态面 | DUTA：`show ip ospf neighbor` | 在 90s 内轮询，回显包含 `Full` |
+| 协议状态面 | DUTB：`show ip ospf neighbor` | 在 90s 内轮询，回显包含 `Full` |
+| 协议状态面 | DUTC：`show ip ospf neighbor` | 在 90s 内轮询，回显包含 `Full` |
+| 协议状态面 | DUTD：`show ip ospf neighbor` | 在 90s 内轮询，回显包含 `Full` |
+| 协议状态面 | DUTA：`show bfd session detail` | 在 90s 内轮询，回显包含 `Session State : Up` |
+| 协议状态面 | DUTB：`show bfd session detail` | 在 90s 内轮询，回显包含 `Session State : Up` |
+| 协议状态面 | DUTC：`show bfd session detail` | 在 90s 内轮询，回显包含 `Session State : Up` |
+| 协议状态面 | DUTD：`show bfd session detail` | 在 90s 内轮询，回显包含 `Session State : Up` |
+| 表项面 | DUTA：`show ip route 203.0.113.2` | 在 90s 内轮询，回显包含 `10.0.12.2,`、`via` |
+| 协议状态面 | DUTA：`show ip ospf fast-reroute per-prefix` | 在 120s 内轮询，回显包含 `203.0.113.0/24`、`10.0.41.1` |
+| 表项面 | DUTA：`show ip route 203.0.113.2` | 在 90s 内轮询，回显包含 `10.0.41.1,`、`via` |
+| 转发面 | DUTA：`ping 3.3.3.3` | 在 60s 内轮询，回显包含 `0% packet loss` |
+| 协议报文面 | StreamPort.B 抓包字段匹配 | 期望接收报文：IPv4 198.51.100.2 → 203.0.113.2 |
+| 转发面 | StreamPort.B 抓包计数统计 | 匹配报文数量 大于 4950 个 |
+| 恢复 / 资源面 | 第 5 章清理后检查 | 清理命令均执行成功，`show running-config` 回显中不含本用例新增配置对象（残留对象数 = 0） |
 
 判定规则：
 
-- 4.2 步骤 1 至 4 全部满足：邻居 `Full`，BFD 会话 `Up`，主路径下一跳为 `10.0.12.2`，`203.0.113.0/24` 的备份下一跳为 `10.0.41.1`。
-- 4.3 流量发送满足：发送 5000 个，接收匹配大于 4950 个，丢包小于 50 个，折算切换中断时间小于 50ms；切换后 `203.0.113.2` 下一跳为 `10.0.41.1`。
-- 4.4 恢复后 `203.0.113.2` 下一跳回到 `10.0.12.2`。
+- 4.2 执行步骤全部成功且 4.4 各观测面判据全部满足、清理无残留时，结论为 `Pass`。
+- 任一必检项不满足或清理失败时，结论为 `Fail`。
+- 环境、设备能力或测试仪不满足 1.1 最低要求时，结论为 `Blocked`，记录缺失项并在环境具备后补测。
 
 ## 5. 清理
 
-DUTA/DUTB/DUTC/DUTD 按各自接口、开销、静态 ARP 和 Loopback 对称执行，以 DUTA 为例：
+DUTA：
 
 ```text
 configure terminal
@@ -279,21 +300,93 @@ no interface loopback0
 end
 ```
 
-DUTC 还需要执行 `no arp 203.0.113.2`。
+DUTB：
+
+```text
+configure terminal
+no router ospf
+interface PortA
+no shutdown
+no ip ospf bfd
+no bfd interval
+no ip ospf network
+no ip address
+switchport
+exit
+interface PortB
+no shutdown
+no ip ospf bfd
+no bfd interval
+no ip ospf network
+no ip address
+switchport
+exit
+no interface loopback0
+end
+```
+
+DUTC：
+
+```text
+configure terminal
+no router ospf
+interface PortA
+no shutdown
+no ip ospf network
+no ip address
+switchport
+exit
+interface PortB
+no shutdown
+no ip ospf bfd
+no bfd interval
+no ip ospf network
+no ip address
+switchport
+exit
+interface PortC
+no shutdown
+no ip ospf bfd
+no bfd interval
+no ip ospf network
+no ip address
+switchport
+exit
+no arp 203.0.113.2
+no interface loopback0
+end
+```
+
+DUTD：
+
+```text
+configure terminal
+no router ospf
+interface PortC
+no shutdown
+no ip ospf bfd
+no bfd interval
+no ip ospf network
+no ip address
+switchport
+exit
+interface PortD
+no shutdown
+no ip ospf cost
+no ip ospf bfd
+no bfd interval
+no ip ospf network
+no ip address
+switchport
+exit
+no interface loopback0
+end
+```
 
 清理后检查：
 
-```text
-show running-config | include router ospf
-show running-config | include fast-reroute
-show running-config | include ip ospf cost
-show running-config | include ip ospf bfd
-show running-config | include bfd interval
-show running-config | include arp 203.0.113.2
-show ip ospf processes-count
-```
-
-- 现场保留：默认清理。
+- 在 DUTA、DUTB、DUTC、DUTD 执行 `show running-config`，确认 4.1 与 4.2 中新增的配置对象均已删除，残留对象数 = 0。
+- 清理命令返回成功，无 `% Invalid input`、`% Incomplete command` 等错误回显。
 
 ## 6. 执行与结果记录
 
@@ -303,17 +396,43 @@ show ip ospf processes-count
 
 | 步骤 / 观测项 | 预期 | 实际 | 结论 | 证据 |
 | --- | --- | --- | --- | --- |
-| 协议状态面 | 见 4.4 判据 |  |  |  |
-| BFD 会话面 | 见 4.4 判据 |  |  |  |
-| LFA 明细面 | 见 4.4 判据 |  |  |  |
-| 表项面 | 见 4.4 判据 |  |  |  |
-| 转发面 | 见 4.4 判据 |  |  |  |
-| 恢复 / 资源面 | 见 4.4 判据 |  |  |  |
-
-子用例结果：
-
-| 用例编号 | 结论 | 实际观测 | 证据 |
-| --- | --- | --- | --- |
-| `0110` |  |  |  |
+| 步骤：基线 / 下发初始配置 | 所有配置命令均被接受，无错误回显 |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 90s 内轮询，回显包含 `Full` |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 90s 内轮询，回显包含 `Full` |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 90s 内轮询，回显包含 `Full` |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 90s 内轮询，回显包含 `Full` |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 90s 内轮询，回显包含 `Session State : Up` |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 90s 内轮询，回显包含 `Session State : Up` |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 90s 内轮询，回显包含 `Session State : Up` |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 90s 内轮询，回显包含 `Session State : Up` |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 90s 内轮询，回显包含 `10.0.12.2,`、`via` |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 120s 内轮询，回显包含 `203.0.113.0/24`、`10.0.41.1` |  |  |  |
+| 步骤：发送 / 开启抓包 | 抓包会话启动并进入监听状态 |  |  |  |
+| 步骤：发送 / 发送流量 | 报文按 4.3 参数发送并进入统计 |  |  |  |
+| 步骤：等待 / 固定等待 | 等待期间保持流量与设备状态，等待结束后继续观测 |  |  |  |
+| 步骤：触发 / 下发触发/恢复配置 | 命令均被接受，设备进入下一观测状态 |  |  |  |
+| 步骤：观测 / 等待就绪并检查 | 在 90s 内轮询，回显包含 `10.0.41.1,`、`via` |  |  |  |
+| 步骤：观测 / 等待就绪并检查 | 在 60s 内轮询，回显包含 `0% packet loss` |  |  |  |
+| 步骤：等待 / 固定等待 | 等待期间保持流量与设备状态，等待结束后继续观测 |  |  |  |
+| 步骤：观测 / 停止流量发送 | 发送停止，接收计数统计完成 |  |  |  |
+| 步骤：观测 / 校验接收报文 | 匹配报文数量 大于 4950 个，报文字段满足 4.4 协议报文面判据 |  |  |  |
+| 步骤：恢复 / 下发触发/恢复配置 | 命令均被接受，设备进入下一观测状态 |  |  |  |
+| 步骤：观测 / 等待就绪并检查 | 在 90s 内轮询，回显包含 `10.0.12.2,`、`via` |  |  |  |
+| 步骤：清理 / 清理并检查残留 | 清理命令均执行成功，无本用例残留配置 |  |  |  |
+| 观测：协议状态面 / DUTA：`show ip ospf neighbor` | 在 90s 内轮询，回显包含 `Full` |  |  |  |
+| 观测：协议状态面 / DUTB：`show ip ospf neighbor` | 在 90s 内轮询，回显包含 `Full` |  |  |  |
+| 观测：协议状态面 / DUTC：`show ip ospf neighbor` | 在 90s 内轮询，回显包含 `Full` |  |  |  |
+| 观测：协议状态面 / DUTD：`show ip ospf neighbor` | 在 90s 内轮询，回显包含 `Full` |  |  |  |
+| 观测：协议状态面 / DUTA：`show bfd session detail` | 在 90s 内轮询，回显包含 `Session State : Up` |  |  |  |
+| 观测：协议状态面 / DUTB：`show bfd session detail` | 在 90s 内轮询，回显包含 `Session State : Up` |  |  |  |
+| 观测：协议状态面 / DUTC：`show bfd session detail` | 在 90s 内轮询，回显包含 `Session State : Up` |  |  |  |
+| 观测：协议状态面 / DUTD：`show bfd session detail` | 在 90s 内轮询，回显包含 `Session State : Up` |  |  |  |
+| 观测：表项面 / DUTA：`show ip route 203.0.113.2` | 在 90s 内轮询，回显包含 `10.0.12.2,`、`via` |  |  |  |
+| 观测：协议状态面 / DUTA：`show ip ospf fast-reroute per-prefix` | 在 120s 内轮询，回显包含 `203.0.113.0/24`、`10.0.41.1` |  |  |  |
+| 观测：表项面 / DUTA：`show ip route 203.0.113.2` | 在 90s 内轮询，回显包含 `10.0.41.1,`、`via` |  |  |  |
+| 观测：转发面 / DUTA：`ping 3.3.3.3` | 在 60s 内轮询，回显包含 `0% packet loss` |  |  |  |
+| 观测：协议报文面 / StreamPort.B 抓包字段匹配 | 期望接收报文：IPv4 198.51.100.2 → 203.0.113.2 |  |  |  |
+| 观测：转发面 / StreamPort.B 抓包计数统计 | 匹配报文数量 大于 4950 个 |  |  |  |
+| 观测：恢复 / 资源面 / 第 5 章清理后检查 | 清理命令均执行成功，`show running-config` 回显中不含本用例新增配置对象（残留对象数 = 0） |  |  |  |
 
 用例失败时保存回显、抓包文件和日志，并记录失败步骤。

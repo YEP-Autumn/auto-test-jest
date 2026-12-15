@@ -4,7 +4,7 @@
 
 - 用例编号：`0180`
 - 用例标题：测试MPLS VPWS 中间节点支持agg接口对MPLS内层src mac进行负载均衡
-- 所属特性 / 分组：`19-MPLS` / `MPLS配置` / `MPLS 负载分担`
+- 所属特性 / 分组：`19-MPLS` / `02-mpls_basic` / `07-mpls_load_balance`
 - 级别：P1
 - 类型：流量
 
@@ -12,40 +12,46 @@
 
 | 项 | 最低要求 |
 | --- | --- |
-| 设备型号 | 设备 profile：`mpls`；DUTA/DUTB/DUTC 组成 VPWS 网络 |
+| 设备型号 | 设备 profile：`mpls`；DUTA、DUTB、DUTC 组成 VPWS 网络 |
 | 软件版本 | 支持 `mpls-l2-circuit`、LDP、static-channel-group |
 | License | 支持 MPLS 负载分担相关命令 |
 | 端口数量 | DUTA/DUTB/DUTC 共至少 4 个接口 |
-| 测试仪端口数量 | 1 个（StreamPort.B） |
+| 测试仪端口数量 | 2 个（StreamPort.A、StreamPort.B） |
 
 ## 2. 组网与拓扑
 
 ```text
-                         +--------+                   +--------+
- StreamPort.A <=> PortD--|  DUTA  |--PortA <=> PortA--|  DUTB  |--PortB
-                         |        |--PortC <=> PortC--|        |    |
-                         +--------+                   +--------+    |
-                                                                    |
-                                                      +--------+    |
-                              StreamPort.B <=> PortD--|  DUTC  |--PortB
-                                                      +--------+
+                        +--------+                   +--------+
+                        |        |--PortA <=> PortA--|        |
+StreamPort.A <=> PortD--|  DUTA  |                   |  DUTB  |--PortB--+
+                        |        |--PortC <=> PortC--|        |         |
+                        +--------+                   +--------+         |
+                                                                        |
+                                                     +--------+         |
+                             StreamPort.B <=> PortD--|  DUTC  |--PortB--+
+                                                     +--------+
 ```
+
+| 设备 | 接口 | 对端设备 | 对端接口 |
+| --- | --- | --- | --- |
+| 测试仪 | StreamPort.A | DUTA | PortD |
+| DUTA | PortA | DUTB | PortA |
+| DUTA | PortC | DUTB | PortC |
+| DUTB | PortB | DUTC | PortB |
+| DUTC | PortD | 测试仪 | StreamPort.B |
 
 ## 3. 预置条件
 
 ### 3.1 初始状态
 
-- 初始状态：设备接口为默认态，VLAN、VPLS、VPWS、LDP、RIP、loopback 均为空；测试仪端口已连接；默认清理现场，无需预先配置
+- 初始状态：DUT 接口处于默认二层状态；本用例涉及的 VLAN、VRF、协议进程、静态路由、ACL、QoS 对象及隧道均为空；测试仪端口（StreamPort.A、StreamPort.B）已按第 2 章拓扑连接；设备可通过管理网或带内口登录并进入全局配置模式。
 
 ## 4. 测试步骤与预期结果
 
 ### 4.1 配置
 
-DUTB：
-```text
-clear counters
-```
 DUTA：
+
 ```text
 configure terminal
 interface PortA
@@ -78,7 +84,9 @@ targeted-peer 11.11.4.4
 transport-address 11.11.1.1
 end
 ```
+
 DUTB：
+
 ```text
 configure terminal
 interface PortB
@@ -109,9 +117,6 @@ exit
 router ldp
 router-id 11.11.2.2
 end
-```
-DUTB：
-```text
 configure terminal
 no mpls parser control-word exist
 interface PortB
@@ -124,7 +129,9 @@ hash-value global
 port-channel select mpls
 end
 ```
+
 DUTC：
+
 ```text
 configure terminal
 interface PortB
@@ -155,38 +162,48 @@ end
 
 | 阶段 | 动作 | 命令 / 触发方式 | 预期 |
 | --- | --- | --- | --- |
-| 配置 | 下发 DUTB 计数器清零 | 按 4.1 执行 | 计数清零 |
-| 配置 | 配置 DUTA | 按 4.1 执行 | 命令均被接受 |
-| 配置 | 配置 DUTB | 按 4.1 执行 | 命令均被接受 |
-| 配置 | 配置 DUTC | 按 4.1 执行 | 命令均被接受 |
-| 等待 | 固定等待 30 秒 | 无 | 等待结束 |
-| 等待 | DUTB LDP 邻居就绪 | `show ldp session` | 11.11.1.1 与 11.11.4.4 均为 OPERATIONAL |
-| 等待 | DUTA/DUTC VC 就绪 | `show ldp mpls-l2-circuit` | Up ethernet |
-| 发送 | 发送负载分担流量 | StreamPort.B 发送 STEP 1200 报文 | 见 4.4 判据 |
-| 观测 | 检查成员链路计数 | `show interface PortA` / `show interface PortC` | 两条成员链路 Transmitted unicast 均大于 500 |
-| 清理 | 清理 DUTA/DUTB/DUTC | 按第 5 章执行 | 无本用例残留 |
+| 基线 | 清除历史统计（建立计数基线） | DUTB：`clear counters` | 命令执行成功，接口历史发送计数清零，后续以清零后的计数作为负载分担判定基线 |
+| 基线 | 下发初始配置 | 按 4.1 在 DUTA、DUTB、DUTC 下发配置 | 所有配置命令均被接受，无错误回显 |
+| 基线 | 等待就绪并检查 | DUTB：`show ldp session` | 在 60s 内轮询，回显包含 `11.11.1.1`、`OPERATIONAL` |
+| 基线 | 等待就绪并检查 | DUTB：`show ldp session` | 在 90s 内轮询，回显包含 `11.11.4.4`、`OPERATIONAL` |
+| 基线 | 等待就绪并检查 | DUTA：`show ldp mpls-l2-circuit` | 在 60s 内轮询，回显包含 `UP`、`Ethernet` |
+| 基线 | 等待就绪并检查 | DUTC：`show ldp mpls-l2-circuit` | 在 60s 内轮询，回显包含 `UP`、`Ethernet` |
+| 发送 | 发送流量 | StreamPort.B 按 4.3 参数发送报文 | 报文按 4.3 参数发送并进入统计 |
+| 观测 | 校验接口发送计数 | DUTB：`show interface PortA`；`show interface PortC` | 清除统计后，DUTB 上 `show interface PortA` 与 `show interface PortC` 回显均可解析 `Transmitted 单播计数`；PortA 发送单播计数 > 500、PortC 发送单播计数 > 500、两端口合计 > 1000，且两端口较小计数 / 合计 >= 0.1 |
+| 清理 | 清理并检查残留 | 按第 5 章执行清理命令与清理后检查 | 清理命令均执行成功，无本用例残留配置 |
 
 ### 4.3 流量参数
 
 - 发送方式：测试仪
 - 发送端口：StreamPort.B
-- 接收端口：DUTB 成员链路 PortA / PortC（端口统计）
-- 报文特征（含帧长）：Ethernet + VLAN 2 + IPv4 1.1.1.1 → 2.2.2.2；源 MAC 递增；帧长按测试仪默认
-- 发送模式与速率：STEP，1200 个报文
-- 发送数量 / 时长：1200 个报文
+- 接收端口：无
+- 报文特征（含帧长）：Ethernet 目的 MAC 00:00:01:00:00:ee，源 MAC 00:00:00:00:00:66，类型 0x8100；VLAN 2，内层类型 0x0800；IPv4 1.1.1.1 → 2.2.2.2；帧长：显式指定字段之外按测试仪默认帧长封装
+- 发送模式与速率：STEP 步进发送，发送数量 1200 包；字段修改：EthernetII_MAC_SRC 起始值 00:00:00:01:00:ce，Increment 步长 1，变化 1200 次
+- 发送数量 / 时长：STEP 发送 1200 包
 
 ### 4.4 观测与判定
 
 | 观测面 | 命令 / 方法 | 判据 |
 | --- | --- | --- |
-| 协议状态面 | `show ldp session` | DUTB 的 11.11.1.1 与 11.11.4.4 均为 `OPERATIONAL` |
-| 表项面 | `show ldp mpls-l2-circuit` | DUTA / DUTC 的 VC 为 `Up ethernet` |
-| 转发面 | `show interface PortA`、`show interface PortC` | 成员链路 `Transmitted unicast` 均大于 500，流量按内层源 MAC 分担 |
-| 恢复 / 资源面 | 第 5 章清理后检查 | 无本用例残留配置 |
+| 协议状态面 | DUTB：`show ldp session` | 在 60s 内轮询，回显包含 `11.11.1.1`、`OPERATIONAL` |
+| 协议状态面 | DUTB：`show ldp session` | 在 90s 内轮询，回显包含 `11.11.4.4`、`OPERATIONAL` |
+| 协议状态面 | DUTA：`show ldp mpls-l2-circuit` | 在 60s 内轮询，回显包含 `UP`、`Ethernet` |
+| 协议状态面 | DUTC：`show ldp mpls-l2-circuit` | 在 60s 内轮询，回显包含 `UP`、`Ethernet` |
+| 表项面 | DUTA、DUTB、DUTC：配置表项检查 | 4.1 中新增的配置对象已建立并写入设备运行配置/表项，无错误回显 |
+| 计数 / 告警面 | DUTA：告警与日志检查 | 设备无新增异常告警或错误日志 |
+| 恢复 / 资源面 | 第 5 章清理后检查 | 清理命令均执行成功，`show running-config` 回显中不含本用例新增配置对象（残留对象数 = 0） |
+| 转发面 | DUTB：`show interface PortA`；`show interface PortC` | 清除统计后，DUTB 上 `show interface PortA` 与 `show interface PortC` 回显均可解析 `Transmitted 单播计数`；PortA 发送单播计数 > 500、PortC 发送单播计数 > 500、两端口合计 > 1000，且两端口较小计数 / 合计 >= 0.1 |
+
+判定规则：
+
+- 4.2 执行步骤全部成功且 4.4 各观测面判据全部满足、清理无残留时，结论为 `Pass`。
+- 任一必检项不满足或清理失败时，结论为 `Fail`。
+- 环境、设备能力或测试仪不满足 1.1 最低要求时，结论为 `Blocked`，记录缺失项并在环境具备后补测。
 
 ## 5. 清理
 
 DUTA：
+
 ```text
 configure terminal
 interface PortA
@@ -207,7 +224,9 @@ no router rip
 no router ldp
 end
 ```
+
 DUTB：
+
 ```text
 configure terminal
 mpls parser control-word exist
@@ -219,13 +238,10 @@ no port-channel select
 exit
 no hash-field mpls
 end
-```
-DUTB：
-```text
 configure terminal
 interface PortB
-switchport
 disable-ldp
+switchport
 exit
 interface PortA
 no static-channel-group
@@ -240,12 +256,14 @@ no router rip
 no router ldp
 end
 ```
+
 DUTC：
+
 ```text
 configure terminal
 interface PortB
-switchport
 disable-ldp
+switchport
 exit
 interface PortD
 no mpls-l2-circuit t1 vlan 2
@@ -258,6 +276,11 @@ no router ldp
 end
 ```
 
+清理后检查：
+
+- 在 DUTA、DUTB、DUTC 执行 `show running-config`，确认 4.1 与 4.2 中新增的配置对象均已删除，残留对象数 = 0。
+- 清理命令返回成功，无 `% Invalid input`、`% Incomplete command` 等错误回显。
+
 ## 6. 执行与结果记录
 
 - 结论：`Pass` / `Fail` / `Blocked`
@@ -266,15 +289,22 @@ end
 
 | 步骤 / 观测项 | 预期 | 实际 | 结论 | 证据 |
 | --- | --- | --- | --- | --- |
-| 协议状态面 | 见 4.4 判据 | | | |
-| 表项面 | 见 4.4 判据 | | | |
-| 转发面 | 见 4.4 判据 | | | |
-| 恢复 / 资源面 | 见 4.4 判据 | | | |
-
-子用例结果：
-
-| 用例编号 | 结论 | 实际观测 | 证据 |
-| --- | --- | --- | --- |
-| `0180` | | | |
+| 步骤：基线 / 清除历史统计（建立计数基线） | 命令执行成功，接口历史发送计数清零，后续以清零后的计数作为负载分担判定基线 |  |  |  |
+| 步骤：基线 / 下发初始配置 | 所有配置命令均被接受，无错误回显 |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 60s 内轮询，回显包含 `11.11.1.1`、`OPERATIONAL` |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 90s 内轮询，回显包含 `11.11.4.4`、`OPERATIONAL` |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 60s 内轮询，回显包含 `UP`、`Ethernet` |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 60s 内轮询，回显包含 `UP`、`Ethernet` |  |  |  |
+| 步骤：发送 / 发送流量 | 报文按 4.3 参数发送并进入统计 |  |  |  |
+| 步骤：观测 / 校验接口发送计数 | 清除统计后，DUTB 上 `show interface PortA` 与 `show interface PortC` 回显均可解析 `Transmitted 单播计数`；PortA 发送单播计数 > 500、PortC 发送单播计数 > 500、两端口合计 > 1000，且两端口较小计数 / 合计 >= 0.1 |  |  |  |
+| 步骤：清理 / 清理并检查残留 | 清理命令均执行成功，无本用例残留配置 |  |  |  |
+| 观测：协议状态面 / DUTB：`show ldp session` | 在 60s 内轮询，回显包含 `11.11.1.1`、`OPERATIONAL` |  |  |  |
+| 观测：协议状态面 / DUTB：`show ldp session` | 在 90s 内轮询，回显包含 `11.11.4.4`、`OPERATIONAL` |  |  |  |
+| 观测：协议状态面 / DUTA：`show ldp mpls-l2-circuit` | 在 60s 内轮询，回显包含 `UP`、`Ethernet` |  |  |  |
+| 观测：协议状态面 / DUTC：`show ldp mpls-l2-circuit` | 在 60s 内轮询，回显包含 `UP`、`Ethernet` |  |  |  |
+| 观测：表项面 / DUTA、DUTB、DUTC：配置表项检查 | 4.1 中新增的配置对象已建立并写入设备运行配置/表项，无错误回显 |  |  |  |
+| 观测：计数 / 告警面 / DUTA：告警与日志检查 | 设备无新增异常告警或错误日志 |  |  |  |
+| 观测：恢复 / 资源面 / 第 5 章清理后检查 | 清理命令均执行成功，`show running-config` 回显中不含本用例新增配置对象（残留对象数 = 0） |  |  |  |
+| 观测：转发面 / DUTB：`show interface PortA`；`show interface PortC` | 清除统计后，DUTB 上 `show interface PortA` 与 `show interface PortC` 回显均可解析 `Transmitted 单播计数`；PortA 发送单播计数 > 500、PortC 发送单播计数 > 500、两端口合计 > 1000，且两端口较小计数 / 合计 >= 0.1 |  |  |  |
 
 用例失败时保存回显、抓包文件和日志，并记录失败步骤。

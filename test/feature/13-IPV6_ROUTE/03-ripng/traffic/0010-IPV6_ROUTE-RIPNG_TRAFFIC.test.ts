@@ -102,40 +102,44 @@ test("RIPng 学到的 IPv6 前缀可跨设备转发流量", async () => {
     expected_count: 10,
   });
 
-  testHelper.ExecCustomDutA(async (dut) => {
-    await dut.safeExec("configure terminal");
-    await dut.safeExec("no router ipv6 rip");
-    await dut.safeExec(`interface ${Port.D}`);
-    await dut.safeExec("no ipv6 router rip");
-    await dut.safeExec("no ipv6 address");
-    await dut.safeExec("switchport");
-    await dut.safeExec("exit");
-    await dut.safeExec(`interface ${Port.A}`);
-    await dut.safeExec("no ipv6 router rip");
-    await dut.safeExec("no ipv6 address");
-    await dut.safeExec("switchport");
-    await dut.safeExec("no ipv6 enable");
-    await dut.safeExec("end");
-    return true;
-  }, true);
+  testHelper.CleanConfigDutA(
+    [
+      "configure terminal",
+      "no router ipv6 rip",
+      `interface ${Port.D}`,
+      "no ipv6 router rip",
+      "no ipv6 address",
+      "switchport",
+      "exit",
+      `interface ${Port.A}`,
+      "no ipv6 router rip",
+      "no ipv6 address",
+      "switchport",
+      "no ipv6 enable",
+      "end",
+    ],
+    true,
+  );
 
-  testHelper.ExecCustomDutB(async (dut) => {
-    await dut.safeExec("configure terminal");
-    await dut.safeExec("no ipv6 neighbor 2001:20::10");
-    await dut.safeExec("no router ipv6 rip");
-    await dut.safeExec(`interface ${Port.D}`);
-    await dut.safeExec("no ipv6 router rip");
-    await dut.safeExec("no ipv6 address");
-    await dut.safeExec("switchport");
-    await dut.safeExec("exit");
-    await dut.safeExec(`interface ${Port.A}`);
-    await dut.safeExec("no ipv6 router rip");
-    await dut.safeExec("no ipv6 address");
-    await dut.safeExec("switchport");
-    await dut.safeExec("no ipv6 enable");
-    await dut.safeExec("end");
-    return true;
-  }, true);
+  testHelper.CleanConfigDutB(
+    [
+      "configure terminal",
+      "no ipv6 neighbor 2001:20::10",
+      "no router ipv6 rip",
+      `interface ${Port.D}`,
+      "no ipv6 router rip",
+      "no ipv6 address",
+      "switchport",
+      "exit",
+      `interface ${Port.A}`,
+      "no ipv6 router rip",
+      "no ipv6 address",
+      "switchport",
+      "no ipv6 enable",
+      "end",
+    ],
+    true,
+  );
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

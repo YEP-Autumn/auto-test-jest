@@ -13,20 +13,31 @@
 | 项 | 最低要求 |
 | --- | --- |
 | 设备型号 | 设备 profile：`default` |
-| 软件版本 | 接受本用例命令 |
+| 软件版本 | 支持本用例特性的软件版本，且接受 4.1 中全部命令 |
 | License | 无 |
-| 端口数量 | 用例拓扑中的逻辑端口可用 |
+| 端口数量 | 至少 2 个可配置接口 |
 | 测试仪端口数量 | 无 |
 
 ## 2. 组网与拓扑
 
-单设备 CLI 用例，无需额外拓扑；设备通过管理网或带内口登录。
+```text
++--------+                   +--------+
+|        |--PortA <=> PortA--|        |
+|  DUTA  |                   |  DUTB  |
+|        |--PortB <=> PortB--|        |
++--------+                   +--------+
+```
+
+| 设备 | 接口 | 对端设备 | 对端接口 |
+| --- | --- | --- | --- |
+| DUTA | PortA | DUTB | PortA |
+| DUTA | PortB | DUTB | PortB |
 
 ## 3. 预置条件
 
 ### 3.1 初始状态
 
-- 初始状态：相关接口、VLAN、协议进程、ACL、QoS 对象处于默认状态；设备可通过 Telnet/SSH 登录，并可进入全局配置模式
+- 初始状态：DUT 接口处于默认二层状态；本用例涉及的 VLAN、VRF、协议进程、静态路由、ACL、QoS 对象及隧道均为空；测试仪端口（无）已按第 2 章拓扑连接；设备可通过管理网或带内口登录并进入全局配置模式。
 
 ## 4. 测试步骤与预期结果
 
@@ -38,14 +49,29 @@ DUTA：
 configure terminal
 interface PortA
 no switchport
-ip address 192.168.11.1/24
+ip address 10.0.12.1/24
 exit
-interface tunnel8
+interface tunnel1
 tunnel mode gre
 tunnel source PortA
-tunnel destination 192.168.21.1
-tunnel gre key 100
-ip address 192.192.168.8/24
+tunnel destination 10.0.12.2
+ip address 192.168.1.1/30
+end
+```
+
+DUTB：
+
+```text
+configure terminal
+interface PortA
+no switchport
+ip address 10.0.12.2/24
+exit
+interface tunnel1
+tunnel mode gre
+tunnel source PortA
+tunnel destination 10.0.12.1
+ip address 192.168.1.2/30
 end
 ```
 
@@ -53,16 +79,29 @@ end
 
 | 阶段 | 动作 | 命令 / 触发方式 | 预期 |
 | --- | --- | --- | --- |
-| 配置 | 下发配置 | 按 4.1 执行 | 命令均被接受 |
-| 观测 | 观测与判定 | 按 4.4 执行 | 见 4.4 判据 |
-| 清理 | 清理 | 按第 5 章执行 | 无本用例残留 |
+| 基线 | 下发初始配置 | 按 4.1 在 DUTA、DUTB 下发配置 | 所有配置命令均被接受，无错误回显 |
+| 基线 | 等待就绪并检查 | DUTA：`show interface tunnel1` | 在 20s 内轮询，回显包含 `Interface current state: UP` |
+| 基线 | 等待就绪并检查 | DUTB：`show interface tunnel1` | 在 20s 内轮询，回显包含 `Interface current state: UP` |
+| 基线 | 等待就绪并检查 | DUTA：`ping 192.168.1.2` | 在 20s 内轮询，回显包含 `0% packet loss` |
+| 基线 | 等待就绪并检查 | DUTB：`ping 192.168.1.1` | 在 20s 内轮询，回显包含 `0% packet loss` |
+| 清理 | 清理并检查残留 | 按第 5 章执行清理命令与清理后检查 | 清理命令均执行成功，无本用例残留配置 |
 
 ### 4.4 观测与判定
 
 | 观测面 | 命令 / 方法 | 判据 |
 | --- | --- | --- |
-| 功能面 | `show interface tunnel8` | 回显应匹配 `Tunnel GRE key enable: 100 / Tunnel GRE keepalive disable / Tunnel TTL 254 / packets input / packets output` |
-| 恢复 / 资源面 | 第 5 章清理后检查 | 无本用例残留配置 |
+| 协议状态面 | DUTA：`show interface tunnel1` | 在 20s 内轮询，回显包含 `Interface current state: UP` |
+| 协议状态面 | DUTB：`show interface tunnel1` | 在 20s 内轮询，回显包含 `Interface current state: UP` |
+| 转发面 | DUTA：`ping 192.168.1.2` | 在 20s 内轮询，回显包含 `0% packet loss` |
+| 转发面 | DUTB：`ping 192.168.1.1` | 在 20s 内轮询，回显包含 `0% packet loss` |
+| 表项面 | DUTA、DUTB：配置表项检查 | 4.1 中新增的配置对象已建立并写入设备运行配置/表项，无错误回显 |
+| 恢复 / 资源面 | 第 5 章清理后检查 | 清理命令均执行成功，`show running-config` 回显中不含本用例新增配置对象（残留对象数 = 0） |
+
+判定规则：
+
+- 4.2 执行步骤全部成功且 4.4 各观测面判据全部满足、清理无残留时，结论为 `Pass`。
+- 任一必检项不满足或清理失败时，结论为 `Fail`。
+- 环境、设备能力或测试仪不满足 1.1 最低要求时，结论为 `Blocked`，记录缺失项并在环境具备后补测。
 
 ## 5. 清理
 
@@ -70,14 +109,28 @@ DUTA：
 
 ```text
 configure terminal
-no interface tunnel8
+no interface tunnel1
 interface PortA
 no ip address
 switchport
 end
 ```
 
-- 用例结束后按第 5 章清理现场。
+DUTB：
+
+```text
+configure terminal
+no interface tunnel1
+interface PortA
+no ip address
+switchport
+end
+```
+
+清理后检查：
+
+- 在 DUTA、DUTB 执行 `show running-config`，确认 4.1 与 4.2 中新增的配置对象均已删除，残留对象数 = 0。
+- 清理命令返回成功，无 `% Invalid input`、`% Incomplete command` 等错误回显。
 
 ## 6. 执行与结果记录
 
@@ -87,13 +140,17 @@ end
 
 | 步骤 / 观测项 | 预期 | 实际 | 结论 | 证据 |
 | --- | --- | --- | --- | --- |
-| 功能面 | 见 4.4 判据 |  |  |  |
-| 恢复 / 资源面 | 见 4.4 判据 |  |  |  |
-
-子用例结果：
-
-| 用例编号 | 结论 | 实际观测 | 证据 |
-| --- | --- | --- | --- |
-| `0020` |  |  |  |
+| 步骤：基线 / 下发初始配置 | 所有配置命令均被接受，无错误回显 |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 20s 内轮询，回显包含 `Interface current state: UP` |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 20s 内轮询，回显包含 `Interface current state: UP` |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 20s 内轮询，回显包含 `0% packet loss` |  |  |  |
+| 步骤：基线 / 等待就绪并检查 | 在 20s 内轮询，回显包含 `0% packet loss` |  |  |  |
+| 步骤：清理 / 清理并检查残留 | 清理命令均执行成功，无本用例残留配置 |  |  |  |
+| 观测：协议状态面 / DUTA：`show interface tunnel1` | 在 20s 内轮询，回显包含 `Interface current state: UP` |  |  |  |
+| 观测：协议状态面 / DUTB：`show interface tunnel1` | 在 20s 内轮询，回显包含 `Interface current state: UP` |  |  |  |
+| 观测：转发面 / DUTA：`ping 192.168.1.2` | 在 20s 内轮询，回显包含 `0% packet loss` |  |  |  |
+| 观测：转发面 / DUTB：`ping 192.168.1.1` | 在 20s 内轮询，回显包含 `0% packet loss` |  |  |  |
+| 观测：表项面 / DUTA、DUTB：配置表项检查 | 4.1 中新增的配置对象已建立并写入设备运行配置/表项，无错误回显 |  |  |  |
+| 观测：恢复 / 资源面 / 第 5 章清理后检查 | 清理命令均执行成功，`show running-config` 回显中不含本用例新增配置对象（残留对象数 = 0） |  |  |  |
 
 用例失败时保存回显、抓包文件和日志，并记录失败步骤。

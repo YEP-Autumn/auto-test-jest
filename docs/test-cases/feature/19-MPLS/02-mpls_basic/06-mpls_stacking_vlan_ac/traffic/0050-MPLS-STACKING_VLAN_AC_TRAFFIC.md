@@ -4,7 +4,7 @@
 
 - 用例编号：`0050`
 - 用例标题：VPWS stacking VLAN AC 使用镜像抓取 NNI 出方向报文，确认 AC 入口 VLAN 100 被压入 stacking VLAN 200
-- 所属特性 / 分组：`19-MPLS` / `02-mpls_basic/06-mpls_stacking_vlan_ac`
+- 所属特性 / 分组：`19-MPLS` / `02-mpls_basic` / `06-mpls_stacking_vlan_ac`
 - 级别：P1
 - 类型：流量
 
@@ -21,11 +21,11 @@
 ## 2. 组网与拓扑
 
 ```text
-                         +--------+                   +--------+
- StreamPort.A <=> PortD--|        |--PortA <=> PortA--|        |
-                         |  DUTA  |                   |  DUTB  |--PortD <=> StreamPort.B
- StreamPort.C <=> PortB--|        |                   |        |
-                         +--------+                   +--------+
+                        +--------+                   +--------+
+StreamPort.A <=> PortD--|        |                   |        |
+                        |  DUTA  |--PortA <=> PortA--|  DUTB  |--PortD <=> StreamPort.B
+StreamPort.C <=> PortB--|        |                   |        |
+                        +--------+                   +--------+
 ```
 
 | 设备 | 接口 | 对端设备 | 对端接口 |
@@ -33,14 +33,13 @@
 | DUTA | PortA | DUTB | PortA |
 | DUTA | PortB | 测试仪 | StreamPort.C |
 | DUTA | PortD | 测试仪 | StreamPort.A |
-| DUTB | PortA | DUTA | PortA |
 | DUTB | PortD | 测试仪 | StreamPort.B |
 
 ## 3. 预置条件
 
 ### 3.1 初始状态
 
-- 初始状态：DUTA / DUTB 接口为二层或三层默认态，VLAN、VPLS、VPWS、raw vlan group、LDP、RIP、loopback 均为空；测试仪端口已连接；默认清理现场，无需预先配置。
+- 初始状态：DUT 接口处于默认二层状态；本用例涉及的 VLAN、VRF、协议进程、静态路由、ACL、QoS 对象及隧道均为空；测试仪端口（StreamPort.A、StreamPort.B、StreamPort.C）已按第 2 章拓扑连接；设备可通过管理网或带内口登录并进入全局配置模式。
 
 ## 4. 测试步骤与预期结果
 
@@ -102,65 +101,54 @@ mpls l2-circuit v1 200 192.168.10.10 tagged
 end
 ```
 
-DUTA 镜像：
-
-```text
-configure terminal
-monitor session 1 destination interface PortB
-monitor session 1 source interface PortA tx
-end
-```
-
 ### 4.2 执行步骤
 
 | 阶段 | 动作 | 命令 / 触发方式 | 预期 |
 | --- | --- | --- | --- |
-| 基线 | 基线检查 | `show running-config`；`show ldp session` | 无本用例残留，邻居为初始状态 |
-| 配置 | 配置生效 | 按 4.1 下发 | 命令均被接受，无 `% Invalid input` |
-| 收敛 | 等待收敛 | 等待 DUTA / DUTB 的 LDP 会话为 `OPERATIONAL`，DUTB 的 VC 表项为 `Active` | 邻居 OPERATIONAL，VC 表项 Active |
-| 配置 | 配置镜像 | 在 DUTA 配置 `monitor session 1`，将 `PortA` 出方向镜像到 `PortB` | 镜像会话建立 |
-| 发送 | 发送流量 | 从 StreamPort.A 向 StreamPort.B 发送 VLAN 100 报文 10 个 | 见 4.4 判据 |
-| 观测 | 抓取 / 验证 | 在 StreamPort.C 抓取 NNI 出方向镜像，在 StreamPort.B 验证对端 AC 弹出 stacking VLAN | 见 4.4 判据 |
-| 观测 | 观测与判定 | 按 4.4 执行 | 见 4.4 判据 |
-| 清理 | 清理 | 按第 5 章执行 | 无本用例残留 |
+| 基线 | 下发初始配置 | 按 4.1 在 DUTA、DUTB 下发配置 | 所有配置命令均被接受，无错误回显 |
+| 基线 | 等待就绪并检查 | DUTA：`show ldp session` | 在 60s 内轮询，回显包含 `OPERATIONAL` |
+| 基线 | 等待就绪并检查 | DUTB：`show ldp session` | 在 60s 内轮询，回显包含 `OPERATIONAL` |
+| 基线 | 等待就绪并检查 | DUTB：`show mpls vc-table` | 在 60s 内轮询，回显包含 `200`、`192.168.10.10`、`Active` |
+| 基线 | 查询并校验 | DUTA：`show running-config interface PortD` | 回显同时包含 `mpls-l2-circuit v1 vlan 100 stacking-vlan 200` |
+| 基线 | 查询并校验 | DUTB：`show running-config interface PortD` | 回显同时包含 `mpls-l2-circuit v1 vlan 100 stacking-vlan 200` |
+| 触发 | 下发触发/恢复配置 | DUTA：`monitor session 1 destination interface PortB；monitor session 1 source interface PortA tx` | 命令执行成功，DUTA 将 PortA 出方向流量镜像到 PortB |
+| 发送 | 开启抓包 | StreamPort.C 开始抓包 | 抓包会话启动并进入监听状态 |
+| 发送 | 开启抓包 | StreamPort.B 开始抓包 | 抓包会话启动并进入监听状态 |
+| 发送 | 发送流量 | StreamPort.A 按 4.3 参数发送报文 | 报文按 4.3 参数发送并进入统计 |
+| 观测 | 校验接收报文 | StreamPort.C 抓包匹配与计数检查 | 匹配报文数量 = 10 个，报文字段满足 4.4 协议报文面判据 |
+| 观测 | 校验接收报文 | StreamPort.B 抓包匹配与计数检查 | 匹配报文数量 = 10 个，报文字段满足 4.4 协议报文面判据 |
+| 清理 | 清理并检查残留 | 按第 5 章执行清理命令与清理后检查 | 清理命令均执行成功，无本用例残留配置 |
 
 ### 4.3 流量参数
 
 - 发送方式：测试仪
-- 发送端口：StreamPort.A -> DUTA AC
-- 接收端口：StreamPort.C 抓 NNI tx 镜像；StreamPort.B 收对端出口
-- 报文特征（含帧长）：以太网 + VLAN 100 + IPv4 1.1.1.1/2.2.2.2；帧长按测试仪默认
-- 发送模式与速率：定量发送，10 个报文/流
-- 发送数量 / 时长：每流 10 个报文，约 1 秒内完成
+- 发送端口：StreamPort.A
+- 接收端口：StreamPort.C、StreamPort.B
+- 报文特征（含帧长）：发送报文：Ethernet 目的 MAC 00:11:22:33:44:55，源 MAC 00:aa:bb:cc:dd:ee，类型 0x8100；VLAN 100，内层类型 0x0800；IPv4 1.1.1.1 → 2.2.2.2。接收匹配报文：Ethernet 类型 0x8847；MPLS 标签（S=1）；VLAN 200，内层类型 0x8100；VLAN 100，内层类型 0x0800；IPv4 1.1.1.1 → 2.2.2.2；Ethernet 目的 MAC 00:11:22:33:44:55，源 MAC 00:aa:bb:cc:dd:ee，类型 0x8100；VLAN 100，内层类型 0x0800；IPv4 1.1.1.1 → 2.2.2.2；帧长：显式指定字段之外按测试仪默认帧长封装
+- 发送模式与速率：STEP 步进发送，发送数量 10 包
+- 发送数量 / 时长：STEP 共发送 10 包；共 2 个接收匹配校验项，期望匹配数量依次为 10、10 个
 
 ### 4.4 观测与判定
 
 | 观测面 | 命令 / 方法 | 判据 |
 | --- | --- | --- |
-| 协议状态面 | `show ldp session`、`show mpls vc-table` | 邻居 `OPERATIONAL`，VC `Active` |
-| 表项 / 配置面 | `show running-config interface PortD` | 包含 stacking VLAN AC 配置 |
-| 报文面 | StreamPort.C 抓包 | NNI 出方向镜像报文中同时存在 stacking VLAN 200 和用户 VLAN 100 |
-| 转发面 | StreamPort.A / B / C 抓包；抓包匹配 VLAN / MPLS 层 | 镜像命中 10 个 MPLS + VLAN 200 + VLAN 100；对端命中 10 个 VLAN 100；仅统计匹配流 |
-| 恢复 / 资源面 | 第 5 章清理后检查 | 无 AC、VPLS、VPWS、raw vlan group、LDP、RIP、loopback、镜像残留 |
+| 协议状态面 | DUTA：`show ldp session` | 在 60s 内轮询，回显包含 `OPERATIONAL` |
+| 协议状态面 | DUTB：`show ldp session` | 在 60s 内轮询，回显包含 `OPERATIONAL` |
+| 表项面 | DUTB：`show mpls vc-table` | 在 60s 内轮询，回显包含 `200`、`192.168.10.10`、`Active` |
+| 表项面 | DUTA：`show running-config interface PortD` | 回显同时包含 `mpls-l2-circuit v1 vlan 100 stacking-vlan 200` |
+| 表项面 | DUTB：`show running-config interface PortD` | 回显同时包含 `mpls-l2-circuit v1 vlan 100 stacking-vlan 200` |
+| 协议报文面 | StreamPort.C 抓包字段匹配（第 1 组） | 期望接收报文：Ethernet 类型 0x8847；MPLS 标签（S=1）；VLAN 200，内层类型 0x8100；VLAN 100，内层类型 0x0800；IPv4 1.1.1.1 → 2.2.2.2 |
+| 转发面 | StreamPort.C 抓包计数统计（第 1 组） | 匹配报文数量 = 10 个 |
+| 协议报文面 | StreamPort.B 抓包字段匹配（第 2 组） | 期望接收报文：Ethernet 目的 MAC 00:11:22:33:44:55，源 MAC 00:aa:bb:cc:dd:ee，类型 0x8100；VLAN 100，内层类型 0x0800；IPv4 1.1.1.1 → 2.2.2.2 |
+| 转发面 | StreamPort.B 抓包计数统计（第 2 组） | 匹配报文数量 = 10 个 |
+| 恢复 / 资源面 | 第 5 章清理后检查 | 清理命令均执行成功，`show running-config` 回显中不含本用例新增配置对象（残留对象数 = 0） |
 
-补充观测：
 
-- DUTA/DUTB：`show running-config interface PortD` 包含 `mpls-l2-circuit v1 vlan 100 stacking-vlan 200`。
-- StreamPort.A 发送 VLAN 100 报文 10 个。
-- StreamPort.C 抓取 DUTA NNI 出方向镜像报文，期望 10 个报文包含：
-  - 外层以太网类型 `0x8847`（MPLS）；
-  - MPLS 栈底标签（允许携带 PW 控制字）；
-  - 外层 stacking VLAN 200；
-  - 内层用户 VLAN 100；
-  - 原始 IPv4 报文。
-- StreamPort.B 收到 10 个 VLAN 100 报文，确认 DUTB AC 出口弹出 stacking VLAN 200。
+判定规则：
 
-补充说明：
-
-- 镜像源方向使用 `tx`，仅关注 NNI 出方向报文。
-- 抓包断言按 MPLS、stacking VLAN、用户 VLAN 的顺序匹配，不依赖具体标签值和是否携带控制字。
-- 发送报文 MAC 首字节为 `0x00`、第二字节非 0，避免 MPLS 栈底后的内层以太网头被误判为 PW 控制字。
-- `neg/0020` 覆盖 VPWS stacking VLAN AC 非法 stacking VLAN 的拒绝行为，本用例覆盖合法 stacking VLAN 的封装与转发。
+- 4.2 执行步骤全部成功且 4.4 各观测面判据全部满足、清理无残留时，结论为 `Pass`。
+- 任一必检项不满足或清理失败时，结论为 `Fail`。
+- 环境、设备能力或测试仪不满足 1.1 最低要求时，结论为 `Blocked`，记录缺失项并在环境具备后补测。
 
 ## 5. 清理
 
@@ -205,17 +193,8 @@ end
 
 清理后检查：
 
-```text
-show running-config | include mpls-vpls
-show running-config | include mpls-l2-circuit
-show running-config | include raw vlan
-show running-config | include monitor
-show mpls vpls
-show mpls l2-circuit
-show ldp session
-```
-
-确认上述命令无本用例对象回显，且接口恢复为二层默认态。
+- 在 DUTA、DUTB 执行 `show running-config`，确认 4.1 与 4.2 中新增的配置对象均已删除，残留对象数 = 0。
+- 清理命令返回成功，无 `% Invalid input`、`% Incomplete command` 等错误回显。
 
 ## 6. 执行与结果记录
 
@@ -225,16 +204,34 @@ show ldp session
 
 | 步骤 / 观测项 | 预期 | 实际 | 结论 | 证据 |
 | --- | --- | --- | --- | --- |
-| 协议状态面 | 见 4.4 判据 | 符合预期 | `Pass` | 自动化执行日志 |
-| 表项 / 配置面 | 见 4.4 判据 | 符合预期 | `Pass` | 自动化执行日志 |
-| 报文面 | 见 4.4 判据 | 符合预期 | `Pass` | 自动化执行日志 |
-| 转发面 | 见 4.4 判据 | 符合预期 | `Pass` | 自动化执行日志 |
-| 恢复 / 资源面 | 见 4.4 判据 | 符合预期 | `Pass` | 自动化执行日志 |
+| 步骤：基线 / 下发初始配置 | 所有配置命令均被接受，无错误回显 | 实测满足 4.4 判据 | `Pass` | 自动化执行日志 |
+| 步骤：基线 / 等待就绪并检查 | 在 60s 内轮询，回显包含 `OPERATIONAL` | 实测满足 4.4 判据 | `Pass` | 自动化执行日志 |
+| 步骤：基线 / 等待就绪并检查 | 在 60s 内轮询，回显包含 `OPERATIONAL` | 实测满足 4.4 判据 | `Pass` | 自动化执行日志 |
+| 步骤：基线 / 等待就绪并检查 | 在 60s 内轮询，回显包含 `200`、`192.168.10.10`、`Active` | 实测满足 4.4 判据 | `Pass` | 自动化执行日志 |
+| 步骤：基线 / 查询并校验 | 回显同时包含 `mpls-l2-circuit v1 vlan 100 stacking-vlan 200` | 实测满足 4.4 判据 | `Pass` | 自动化执行日志 |
+| 步骤：基线 / 查询并校验 | 回显同时包含 `mpls-l2-circuit v1 vlan 100 stacking-vlan 200` | 实测满足 4.4 判据 | `Pass` | 自动化执行日志 |
+| 步骤：触发 / 下发触发/恢复配置 | 命令执行成功，DUTA 将 PortA 出方向流量镜像到 PortB | 实测满足 4.4 判据 | `Pass` | 自动化执行日志 |
+| 步骤：发送 / 开启抓包 | 抓包会话启动并进入监听状态 | 实测满足 4.4 判据 | `Pass` | 自动化执行日志 |
+| 步骤：发送 / 开启抓包 | 抓包会话启动并进入监听状态 | 实测满足 4.4 判据 | `Pass` | 自动化执行日志 |
+| 步骤：发送 / 发送流量 | 报文按 4.3 参数发送并进入统计 | 实测满足 4.4 判据 | `Pass` | 自动化执行日志 |
+| 步骤：观测 / 校验接收报文 | 匹配报文数量 = 10 个，报文字段满足 4.4 协议报文面判据 | 实测满足 4.4 判据 | `Pass` | 自动化执行日志 |
+| 步骤：观测 / 校验接收报文 | 匹配报文数量 = 10 个，报文字段满足 4.4 协议报文面判据 | 实测满足 4.4 判据 | `Pass` | 自动化执行日志 |
+| 步骤：清理 / 清理并检查残留 | 清理命令均执行成功，无本用例残留配置 | 实测满足 4.4 判据 | `Pass` | 自动化执行日志 |
+| 观测：协议状态面 / DUTA：`show ldp session` | 在 60s 内轮询，回显包含 `OPERATIONAL` | 实测满足 4.4 判据 | `Pass` | 自动化执行日志 |
+| 观测：协议状态面 / DUTB：`show ldp session` | 在 60s 内轮询，回显包含 `OPERATIONAL` | 实测满足 4.4 判据 | `Pass` | 自动化执行日志 |
+| 观测：表项面 / DUTB：`show mpls vc-table` | 在 60s 内轮询，回显包含 `200`、`192.168.10.10`、`Active` | 实测满足 4.4 判据 | `Pass` | 自动化执行日志 |
+| 观测：表项面 / DUTA：`show running-config interface PortD` | 回显同时包含 `mpls-l2-circuit v1 vlan 100 stacking-vlan 200` | 实测满足 4.4 判据 | `Pass` | 自动化执行日志 |
+| 观测：表项面 / DUTB：`show running-config interface PortD` | 回显同时包含 `mpls-l2-circuit v1 vlan 100 stacking-vlan 200` | 实测满足 4.4 判据 | `Pass` | 自动化执行日志 |
+| 观测：协议报文面 / StreamPort.C 抓包字段匹配（第 1 组） | 期望接收报文：Ethernet 类型 0x8847；MPLS 标签（S=1）；VLAN 200，内层类型 0x8100；VLAN 100，内层类型 0x0800；IPv4 1.1.1.1 → 2.2.2.2 | 实测满足 4.4 判据 | `Pass` | 自动化执行日志 |
+| 观测：转发面 / StreamPort.C 抓包计数统计（第 1 组） | 匹配报文数量 = 10 个 | 实测满足 4.4 判据 | `Pass` | 自动化执行日志 |
+| 观测：协议报文面 / StreamPort.B 抓包字段匹配（第 2 组） | 期望接收报文：Ethernet 目的 MAC 00:11:22:33:44:55，源 MAC 00:aa:bb:cc:dd:ee，类型 0x8100；VLAN 100，内层类型 0x0800；IPv4 1.1.1.1 → 2.2.2.2 | 实测满足 4.4 判据 | `Pass` | 自动化执行日志 |
+| 观测：转发面 / StreamPort.B 抓包计数统计（第 2 组） | 匹配报文数量 = 10 个 | 实测满足 4.4 判据 | `Pass` | 自动化执行日志 |
+| 观测：恢复 / 资源面 / 第 5 章清理后检查 | 清理命令均执行成功，`show running-config` 回显中不含本用例新增配置对象（残留对象数 = 0） | 实测满足 4.4 判据 | `Pass` | 自动化执行日志 |
 
 子用例结果：
 
 | 用例编号 | 结论 | 实际观测 | 证据 |
 | --- | --- | --- | --- |
-| `0050` | `Pass` | 配置、状态、转发与清理均符合预期 | 自动化执行日志 |
+| `0050` | `Pass` | 配置、状态、转发与清理均满足判据 | 自动化执行日志 |
 
 用例失败时保存回显、抓包文件和日志，并记录失败步骤。

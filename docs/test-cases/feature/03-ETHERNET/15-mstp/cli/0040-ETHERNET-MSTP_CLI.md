@@ -13,9 +13,9 @@
 | 项 | 最低要求 |
 | --- | --- |
 | 设备型号 | 设备 profile：`default` |
-| 软件版本 | 接受本用例命令 |
+| 软件版本 | 支持本用例特性的软件版本，且接受 4.1 中全部命令 |
 | License | 无 |
-| 端口数量 | 用例拓扑中的逻辑端口可用 |
+| 端口数量 | 至少 1 个可配置接口 |
 | 测试仪端口数量 | 无 |
 
 ## 2. 组网与拓扑
@@ -26,7 +26,7 @@
 
 ### 3.1 初始状态
 
-- 初始状态：相关接口、VLAN、协议进程、ACL、QoS 对象处于默认状态；设备可通过 Telnet/SSH 登录，并可进入全局配置模式
+- 初始状态：DUT 接口处于默认二层状态；本用例涉及的 VLAN、VRF、协议进程、静态路由、ACL、QoS 对象及隧道均为空；本用例不使用测试仪端口；设备可通过管理网或带内口登录并进入全局配置模式。
 
 ## 4. 测试步骤与预期结果
 
@@ -47,17 +47,26 @@ end
 
 | 阶段 | 动作 | 命令 / 触发方式 | 预期 |
 | --- | --- | --- | --- |
-| 配置 | 下发配置 | 按 4.1 执行 | 命令均被接受 |
-| 观测 | 观测与判定 | 按 4.4 执行 | 见 4.4 判据 |
-| 清理 | 清理 | 按第 5 章执行 | 无本用例残留 |
+| 基线 | 下发初始配置 | 按 4.1 在 DUTA 下发配置 | 所有配置命令均被接受，无错误回显 |
+| 基线 | 查询并校验 | DUTA：`show running-config \| include spanning-tree` | 回显同时包含 `spanning-tree hello-time 1`；`spanning-tree max-age 6`；`spanning-tree forward-time 4` |
+| 基线 | 查询并校验 | DUTA：`show spanning-tree interface PortA` | 回显同时包含 `Forward Delay 4 - Hello Time 1 - Max Age 6` |
+| 清理 | 清理并检查残留 | 按第 5 章执行清理命令与清理后检查 | 清理命令均执行成功，无本用例残留配置 |
 
 ### 4.4 观测与判定
 
 | 观测面 | 命令 / 方法 | 判据 |
 | --- | --- | --- |
-| 功能面 | `show running-config \| include spanning-tree` | 回显应匹配 `spanning-tree hello-time 1 / spanning-tree max-age 6 / spanning-tree forward-time 4` |
-| 功能面 | `show spanning-tree interface PortA` | 回显应匹配 `Forward Delay 4 - Hello Time 1 - Max Age 6` |
-| 恢复 / 资源面 | 第 5 章清理后检查 | 无本用例残留配置 |
+| 表项面 | DUTA：`show running-config \| include spanning-tree` | 回显同时包含 `spanning-tree hello-time 1`；`spanning-tree max-age 6`；`spanning-tree forward-time 4` |
+| 表项面 | DUTA：`show spanning-tree interface PortA` | 回显同时包含 `Forward Delay 4 - Hello Time 1 - Max Age 6` |
+| 协议状态面 | DUTA：按 4.1 下发配置命令 | 所有配置命令均被接受，未出现 `% Invalid input`、`% Incomplete command` 等错误回显 |
+| 计数 / 告警面 | DUTA：`show logging` | 执行 4.2 与 4.4 操作期间无新增 Error 级别日志或异常告警记录 |
+| 恢复 / 资源面 | 第 5 章清理后检查 | 清理命令均执行成功，`show running-config` 回显中不含本用例新增配置对象（残留对象数 = 0） |
+
+判定规则：
+
+- 4.2 执行步骤全部成功且 4.4 各观测面判据全部满足、清理无残留时，结论为 `Pass`。
+- 任一必检项不满足或清理失败时，结论为 `Fail`。
+- 环境、设备能力或测试仪不满足 1.1 最低要求时，结论为 `Blocked`，记录缺失项并在环境具备后补测。
 
 ## 5. 清理
 
@@ -72,8 +81,10 @@ spanning-tree mode rstp
 end
 ```
 
-- 本用例不保存配置，仅修改运行配置并在第 5 章恢复。
-- 用例结束后按第 5 章清理现场。
+清理后检查：
+
+- 在 DUTA 执行 `show running-config`，确认 4.1 与 4.2 中新增的配置对象均已删除，残留对象数 = 0。
+- 清理命令返回成功，无 `% Invalid input`、`% Incomplete command` 等错误回显。
 
 ## 6. 执行与结果记录
 
@@ -83,14 +94,14 @@ end
 
 | 步骤 / 观测项 | 预期 | 实际 | 结论 | 证据 |
 | --- | --- | --- | --- | --- |
-| 功能面 | 见 4.4 判据 |  |  |  |
-| 功能面 | 见 4.4 判据 |  |  |  |
-| 恢复 / 资源面 | 见 4.4 判据 |  |  |  |
-
-子用例结果：
-
-| 用例编号 | 结论 | 实际观测 | 证据 |
-| --- | --- | --- | --- |
-| `0040` |  |  |  |
+| 步骤：基线 / 下发初始配置 | 所有配置命令均被接受，无错误回显 |  |  |  |
+| 步骤：基线 / 查询并校验 | 回显同时包含 `spanning-tree hello-time 1`；`spanning-tree max-age 6`；`spanning-tree forward-time 4` |  |  |  |
+| 步骤：基线 / 查询并校验 | 回显同时包含 `Forward Delay 4 - Hello Time 1 - Max Age 6` |  |  |  |
+| 步骤：清理 / 清理并检查残留 | 清理命令均执行成功，无本用例残留配置 |  |  |  |
+| 观测：表项面 / DUTA：`show running-config \| include spanning-tree` | 回显同时包含 `spanning-tree hello-time 1`；`spanning-tree max-age 6`；`spanning-tree forward-time 4` |  |  |  |
+| 观测：表项面 / DUTA：`show spanning-tree interface PortA` | 回显同时包含 `Forward Delay 4 - Hello Time 1 - Max Age 6` |  |  |  |
+| 观测：协议状态面 / DUTA：按 4.1 下发配置命令 | 所有配置命令均被接受，未出现 `% Invalid input`、`% Incomplete command` 等错误回显 |  |  |  |
+| 观测：计数 / 告警面 / DUTA：`show logging` | 执行 4.2 与 4.4 操作期间无新增 Error 级别日志或异常告警记录 |  |  |  |
+| 观测：恢复 / 资源面 / 第 5 章清理后检查 | 清理命令均执行成功，`show running-config` 回显中不含本用例新增配置对象（残留对象数 = 0） |  |  |  |
 
 用例失败时保存回显、抓包文件和日志，并记录失败步骤。

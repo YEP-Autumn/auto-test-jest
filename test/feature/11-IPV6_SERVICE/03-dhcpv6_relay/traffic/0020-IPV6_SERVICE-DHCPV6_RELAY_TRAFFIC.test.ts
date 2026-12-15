@@ -311,10 +311,7 @@ test("DHCPv6 中继通过 Prefix Delegation 学习客户端路由", async () => 
     "end",
   ]);
 
-  testHelper.ExecCustomDutA(async (handle) => {
-    await handle.exec("clear dhcpv6 relay pd route");
-    return true;
-  }, true);
+  testHelper.CleanConfigDutA(["clear dhcpv6 relay pd route"], true);
 
   await testHelper.startTest();
 

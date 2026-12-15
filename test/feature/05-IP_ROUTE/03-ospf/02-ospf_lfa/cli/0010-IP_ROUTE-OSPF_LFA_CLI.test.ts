@@ -25,7 +25,7 @@ afterAll(async () => {
  *   Switch(config-if)# ip ospf fast-reroute per-prefix candidate disable
  *   % This can't be configured for L2 interface.
  */
-test("OSPF LFA 的全局使能、接口角色配置与 L2 接口拒绝行为符合预期", async () => {
+test("配置 OSPF LFA 全局使能与接口角色后，运行配置正确写入且 L2 接口配置被拒绝", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
     `interface ${Port.A}`,

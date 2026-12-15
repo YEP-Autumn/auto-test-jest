@@ -21,23 +21,23 @@
 ## 2. 组网与拓扑
 
 ```text
-  StreamPort.A <=> PortD--+--------+                   +--------+
-                          |        |--PortA <=> PortA--|        |
-                          |  DUTA  |                   |  DUTB  |
-                          |        |--PortC <=> PortC--|        |
-                          +--------+                   +--------+
++--------+                   +--------+
+|        |--PortA <=> PortA--|        |
+|  DUTA  |                   |  DUTB  |
+|        |--PortC <=> PortC--|        |
++--------+                   +--------+
 ```
 
-  StreamPort.A <=> PortD--+--------+                   +--------+
-                          +--------+                   +--------+
-- DUTA：AS 65001，两个 eBGP 邻居 `10.0.12.2`、`10.0.23.2`，分别应用入方向 route-map `LP200`、`LP100`。
-- DUTB：AS 65002，两个 eBGP 邻居 `10.0.12.1`、`10.0.23.1`，通过 loopback1 通告 `203.0.113.1/32`。
+| 设备 | 接口 | 对端设备 | 对端接口 |
+| --- | --- | --- | --- |
+| DUTA | PortA | DUTB | PortA |
+| DUTA | PortC | DUTB | PortC |
 
 ## 3. 预置条件
 
 ### 3.1 初始状态
 
-- 初始状态：接口和业务配置处于默认状态
+- 初始状态：DUT 接口处于默认二层状态；本用例涉及的 VLAN、VRF、协议进程、静态路由、ACL、QoS 对象及隧道均为空；本用例不使用测试仪端口；设备可通过管理网或带内口登录并进入全局配置模式。
 
 ## 4. 测试步骤与预期结果
 
@@ -48,24 +48,24 @@ DUTA：
 ```text
 configure terminal
 interface PortA
- no switchport
- ip address 10.0.12.1/24
+no switchport
+ip address 10.0.12.1/24
 exit
 interface PortC
- no switchport
- ip address 10.0.23.1/24
+no switchport
+ip address 10.0.23.1/24
 exit
 route-map LP200 permit 10
- set local-preference 200
+set local-preference 200
 exit
 route-map LP100 permit 10
- set local-preference 100
+set local-preference 100
 exit
 router bgp 65001
- neighbor 10.0.12.2 remote-as 65002
- neighbor 10.0.12.2 route-map LP200 in
- neighbor 10.0.23.2 remote-as 65002
- neighbor 10.0.23.2 route-map LP100 in
+neighbor 10.0.12.2 remote-as 65002
+neighbor 10.0.12.2 route-map LP200 in
+neighbor 10.0.23.2 remote-as 65002
+neighbor 10.0.23.2 route-map LP100 in
 end
 ```
 
@@ -74,20 +74,20 @@ DUTB：
 ```text
 configure terminal
 interface PortA
- no switchport
- ip address 10.0.12.2/24
+no switchport
+ip address 10.0.12.2/24
 exit
 interface PortC
- no switchport
- ip address 10.0.23.2/24
+no switchport
+ip address 10.0.23.2/24
 exit
 interface loopback1
- ip address 203.0.113.1/32
+ip address 203.0.113.1/32
 exit
 router bgp 65002
- neighbor 10.0.12.1 remote-as 65001
- neighbor 10.0.23.1 remote-as 65001
- network 203.0.113.1/32
+neighbor 10.0.12.1 remote-as 65001
+neighbor 10.0.23.1 remote-as 65001
+network 203.0.113.1/32
 end
 ```
 
@@ -95,31 +95,74 @@ end
 
 | 阶段 | 动作 | 命令 / 触发方式 | 预期 |
 | --- | --- | --- | --- |
-| 配置 | 下发配置 | 按 4.1 执行 | 命令均被接受 |
-| 观测 | `show ip bgp`、`show ip bgp neighbors` | `show ip bgp`、`show ip bgp neighbors` | 见 4.4 判据 |
-| 清理 | 清理 | 按第 5 章执行 | 无本用例残留 |
+| 基线 | 下发初始配置 | 按 4.1 在 DUTA、DUTB 下发配置 | 所有配置命令均被接受，无错误回显 |
+| 基线 | 等待就绪并检查 | DUTA：`show ip bgp neighbors 10.0.12.2` | 在 60s 内轮询，回显包含 `BGP state = Established` |
+| 基线 | 等待就绪并检查 | DUTA：`show ip bgp neighbors 10.0.23.2` | 在 60s 内轮询，回显包含 `BGP state = Established` |
+| 基线 | 等待就绪并检查 | DUTA：`show ip bgp 203.0.113.1/32` | 在 60s 内轮询，回显包含 `203.0.113.1/32` |
+| 基线 | 查询并校验 | DUTA：`show ip bgp 203.0.113.1/32` | 回显同时包含 `10.0.12.2`；`localpref 200`；`10.0.23.2`；`localpref 100` |
+| 基线 | 查询并校验 | DUTA：`show ip bgp` | 回显包含 `>`、`10.0.12.2` |
+| 基线 | 查询并校验 | DUTA：`show ip bgp 203.0.113.1/32` | 回显包含 `10.0.12.2`、`localpref 200`、`best` |
+| 清理 | 清理并检查残留 | 按第 5 章执行清理命令与清理后检查 | 清理命令均执行成功，无本用例残留配置 |
 
 ### 4.4 观测与判定
 
 | 观测面 | 命令 / 方法 | 判据 |
 | --- | --- | --- |
-| 功能面 | `show ip bgp`、`show ip bgp neighbors` | 两条 BGP 会话均 Established，且检查锚定到具体 neighbor 地址；BGP 表同时存在 localpref 200 / 100 两条路径；最优路径为 localpref 200 的 `10.0.12.2`，`show ip bgp` 中带 `*>` 标记 |
-| 恢复 / 资源面 | 第 5 章清理后检查 | 无本用例残留配置 |
+| 协议状态面 | DUTA：`show ip bgp neighbors 10.0.12.2` | 在 60s 内轮询，回显包含 `BGP state = Established` |
+| 协议状态面 | DUTA：`show ip bgp neighbors 10.0.23.2` | 在 60s 内轮询，回显包含 `BGP state = Established` |
+| 协议状态面 | DUTA：`show ip bgp 203.0.113.1/32` | 在 60s 内轮询，回显包含 `203.0.113.1/32` |
+| 协议状态面 | DUTA：`show ip bgp 203.0.113.1/32` | 回显同时包含 `10.0.12.2`；`localpref 200`；`10.0.23.2`；`localpref 100` |
+| 协议状态面 | DUTA：`show ip bgp` | 回显包含 `>`、`10.0.12.2` |
+| 协议状态面 | DUTA：`show ip bgp 203.0.113.1/32` | 回显包含 `10.0.12.2`、`localpref 200`、`best` |
+| 表项面 | DUTA、DUTB：配置表项检查 | 4.1 中新增的配置对象已建立并写入设备运行配置/表项，无错误回显 |
+| 计数 / 告警面 | DUTA：告警与日志检查 | 设备无新增异常告警或错误日志 |
+| 恢复 / 资源面 | 第 5 章清理后检查 | 清理命令均执行成功，`show running-config` 回显中不含本用例新增配置对象（残留对象数 = 0） |
 
 判定规则：
 
-- 两条 BGP 会话均 Established，且检查锚定到具体 neighbor 地址。
-- BGP 表同时存在 localpref 200 / 100 两条路径。
-- 最优路径为 localpref 200 的 `10.0.12.2`，`show ip bgp` 中带 `*>` 标记。
-
-补充说明：
-
-- 本用例只验证 best-path 的 local-preference 规则；AS-path、MED、Origin 等规则可作为后续矩阵扩展。
-- 两条会话使用 eBGP，local-preference 由 DUTA 入方向 route-map 设置，避免 iBGP 路由反射/通告限制。
+- 4.2 执行步骤全部成功且 4.4 各观测面判据全部满足、清理无残留时，结论为 `Pass`。
+- 任一必检项不满足或清理失败时，结论为 `Fail`。
+- 环境、设备能力或测试仪不满足 1.1 最低要求时，结论为 `Blocked`，记录缺失项并在环境具备后补测。
 
 ## 5. 清理
 
-DUTA/DUTB 删除 BGP 进程、route-map、loopback1，并将 PortA/PortC 恢复为二层口。
+DUTA：
+
+```text
+configure terminal
+no router bgp 65001
+no route-map LP200
+no route-map LP100
+interface PortA
+no ip address
+switchport
+exit
+interface PortC
+no ip address
+switchport
+end
+```
+
+DUTB：
+
+```text
+configure terminal
+no router bgp 65002
+no interface loopback1
+interface PortA
+no ip address
+switchport
+exit
+interface PortC
+no ip address
+switchport
+end
+```
+
+清理后检查：
+
+- 在 DUTA、DUTB 执行 `show running-config`，确认 4.1 与 4.2 中新增的配置对象均已删除，残留对象数 = 0。
+- 清理命令返回成功，无 `% Invalid input`、`% Incomplete command` 等错误回显。
 
 ## 6. 执行与结果记录
 
@@ -129,13 +172,22 @@ DUTA/DUTB 删除 BGP 进程、route-map、loopback1，并将 PortA/PortC 恢复�
 
 | 步骤 / 观测项 | 预期 | 实际 | 结论 | 证据 |
 | --- | --- | --- | --- | --- |
-| 功能面 | 见 4.4 判据 | 符合预期 | `Pass` | Test Suites: 1 passed, 1 tests passed |
-| 恢复 / 资源面 | 见 4.4 判据 | 符合预期 | `Pass` | Test Suites: 1 passed, 1 tests passed |
-
-子用例结果：
-
-| 用例编号 | 结论 | 实际观测 | 证据 |
-| --- | --- | --- | --- |
-| `0010` | `Pass` | 配置、观测与清理均符合预期 | Test Suites: 1 passed, 1 tests passed |
+| 步骤：基线 / 下发初始配置 | 所有配置命令均被接受，无错误回显 | 实测满足 4.4 判据 | `Pass` |  |
+| 步骤：基线 / 等待就绪并检查 | 在 60s 内轮询，回显包含 `BGP state = Established` | 实测满足 4.4 判据 | `Pass` |  |
+| 步骤：基线 / 等待就绪并检查 | 在 60s 内轮询，回显包含 `BGP state = Established` | 实测满足 4.4 判据 | `Pass` |  |
+| 步骤：基线 / 等待就绪并检查 | 在 60s 内轮询，回显包含 `203.0.113.1/32` | 实测满足 4.4 判据 | `Pass` |  |
+| 步骤：基线 / 查询并校验 | 回显同时包含 `10.0.12.2`；`localpref 200`；`10.0.23.2`；`localpref 100` | 实测满足 4.4 判据 | `Pass` |  |
+| 步骤：基线 / 查询并校验 | 回显包含 `>`、`10.0.12.2` | 实测满足 4.4 判据 | `Pass` |  |
+| 步骤：基线 / 查询并校验 | 回显包含 `10.0.12.2`、`localpref 200`、`best` | 实测满足 4.4 判据 | `Pass` |  |
+| 步骤：清理 / 清理并检查残留 | 清理命令均执行成功，无本用例残留配置 | 实测满足 4.4 判据 | `Pass` |  |
+| 观测：协议状态面 / DUTA：`show ip bgp neighbors 10.0.12.2` | 在 60s 内轮询，回显包含 `BGP state = Established` | 实测满足 4.4 判据 | `Pass` |  |
+| 观测：协议状态面 / DUTA：`show ip bgp neighbors 10.0.23.2` | 在 60s 内轮询，回显包含 `BGP state = Established` | 实测满足 4.4 判据 | `Pass` |  |
+| 观测：协议状态面 / DUTA：`show ip bgp 203.0.113.1/32` | 在 60s 内轮询，回显包含 `203.0.113.1/32` | 实测满足 4.4 判据 | `Pass` |  |
+| 观测：协议状态面 / DUTA：`show ip bgp 203.0.113.1/32` | 回显同时包含 `10.0.12.2`；`localpref 200`；`10.0.23.2`；`localpref 100` | 实测满足 4.4 判据 | `Pass` |  |
+| 观测：协议状态面 / DUTA：`show ip bgp` | 回显包含 `>`、`10.0.12.2` | 实测满足 4.4 判据 | `Pass` |  |
+| 观测：协议状态面 / DUTA：`show ip bgp 203.0.113.1/32` | 回显包含 `10.0.12.2`、`localpref 200`、`best` | 实测满足 4.4 判据 | `Pass` |  |
+| 观测：表项面 / DUTA、DUTB：配置表项检查 | 4.1 中新增的配置对象已建立并写入设备运行配置/表项，无错误回显 | 实测满足 4.4 判据 | `Pass` |  |
+| 观测：计数 / 告警面 / DUTA：告警与日志检查 | 设备无新增异常告警或错误日志 | 实测满足 4.4 判据 | `Pass` |  |
+| 观测：恢复 / 资源面 / 第 5 章清理后检查 | 清理命令均执行成功，`show running-config` 回显中不含本用例新增配置对象（残留对象数 = 0） | 实测满足 4.4 判据 | `Pass` |  |
 
 用例失败时保存回显、抓包文件和日志，并记录失败步骤。

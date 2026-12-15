@@ -42,7 +42,7 @@ test("IGMP Snooping 支持 VLAN 级 fast-leave 与 querier", async () => {
     "no ip igmp snooping vlan 1 fast-leave",
     "no ip igmp snooping vlan 1 querier",
     "no ip igmp snooping vlan 1",
-    "no ip igmp snooping",
+    "ip igmp snooping",
     "end",
   ]);
 

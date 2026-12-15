@@ -30,7 +30,7 @@ test("BHM 使能后显示模块心跳状态与重激活信息", async () => {
 
   testHelper.CleanConfigDutA([
     "configure terminal",
-    "no heart-beat-monitor enable",
+    "heart-beat-monitor enable",
     "end",
   ]);
 

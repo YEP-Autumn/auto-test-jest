@@ -37,6 +37,7 @@ test("配置 IPv6 静态路由后运行配置包含对应路由", async () => {
     `interface ${Port.A}`,
     "no ipv6 address 2001:1::1/64",
     "switchport",
+    "no ipv6 enable",
     "end",
   ]);
 

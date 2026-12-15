@@ -30,7 +30,7 @@ test("EFD syslog 与 notify 目的可配置并查询", async () => {
   testHelper.CleanConfigDutA([
     "configure terminal",
     "no efd notify enable",
-    "no efd syslog enable",
+    "efd syslog enable",
     "end",
   ]);
 

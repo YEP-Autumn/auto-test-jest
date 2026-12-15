@@ -95,7 +95,7 @@ test("l2protocol stp tunnel 将带 VLAN 的 STP 报文封装为 tunnel-dmac 并�
     await dut.safeExec("vlan database");
     await dut.safeExec("no vlan 100");
     await dut.safeExec("exit");
-    await dut.safeExec("spanning-tree enable");
+    await dut.safeExec("no spanning-tree enable");
     await dut.safeExec("end");
     return true;
   }, true);

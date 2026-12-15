@@ -37,6 +37,7 @@ test("PIMv6-SM 支持静态 RP 与 PIMv6-SSM 配置", async () => {
     "configure terminal",
     "no ipv6 pim ssm",
     "no ipv6 pim rp-address 2001::1",
+    "no ipv6 enable",
     "end",
   ]);
 

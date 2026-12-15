@@ -53,6 +53,7 @@ test("隧道接口显示封装、传输 MTU 与收发计数", async () => {
     "tunnel disable",
     "no ip address",
     "switchport",
+    "no ipv6 enable",
     "end",
   ]);
 

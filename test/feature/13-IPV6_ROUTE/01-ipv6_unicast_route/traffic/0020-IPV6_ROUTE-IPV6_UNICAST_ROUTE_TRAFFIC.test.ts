@@ -106,6 +106,7 @@ test("删除 IPv6 静态路由后目标前缀流量不再转发", async () => {
     `interface ${Port.A}`,
     "no ipv6 address 3020::1/64",
     "switchport",
+    "no ipv6 enable",
     "end",
   ]);
 

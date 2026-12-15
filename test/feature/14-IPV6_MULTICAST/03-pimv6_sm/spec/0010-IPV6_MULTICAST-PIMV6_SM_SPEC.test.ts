@@ -43,7 +43,7 @@ test("PIMv6-SM 支持 sparse-mode、静态 RP 与 SPT 阈值", async () => {
     "no ipv6 address 2001:db8:2::1/64",
     "switchport",
     "exit",
-    "no ipv6 multicast-routing",
+    "ipv6 multicast-routing",
     "end",
   ]);
 

@@ -24,6 +24,7 @@ test("非法 MLD 版本 3 被拒绝", async () => {
     const output = await dut.safeExec("ipv6 mld version 3");
     await dut.safeExec("no ipv6 address 2001:db8:3::1/64");
     await dut.safeExec("switchport");
+    await dut.safeExec("no ipv6 enable");
     await dut.safeExec("end");
     return /Invalid input/.test(output);
   });

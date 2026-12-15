@@ -32,7 +32,7 @@ test("使能 IGMP Snooping 与 fast-leave 后全局状态显示对应功能", as
     "configure terminal",
     "no ip igmp snooping fast-leave",
     "no ip igmp snooping vlan 1",
-    "no ip igmp snooping",
+    "ip igmp snooping",
     "end",
   ]);
 

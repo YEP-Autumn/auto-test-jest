@@ -57,7 +57,7 @@ test("MVR VLAN 需先配置 VLAN 接口，配置后显示 Multicast VLAN", async
     "vlan database",
     "no vlan 100",
     "exit",
-    "no ip igmp snooping",
+    "ip igmp snooping",
     "ip multicast-routing",
     "end",
   ]);

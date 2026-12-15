@@ -33,6 +33,7 @@ test("配置 RIPng 基本定时器后协议状态显示对应时间参数", asyn
   testHelper.CleanConfigDutA([
     "configure terminal",
     "no router ipv6 rip",
+    "no ipv6 enable",
     "end",
   ]);
 

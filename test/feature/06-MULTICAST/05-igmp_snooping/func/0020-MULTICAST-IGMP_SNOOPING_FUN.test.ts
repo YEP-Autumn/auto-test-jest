@@ -41,7 +41,7 @@ test("IGMP Snooping 支持查询参数与静态组配置", async () => {
     "no ip igmp snooping query-max-response-time",
     "no ip igmp snooping query-interval",
     "no ip igmp snooping vlan 1",
-    "no ip igmp snooping",
+    "ip igmp snooping",
     "end",
   ]);
 

@@ -114,6 +114,7 @@ test("RIPng 学到的 IPv6 前缀可跨设备转发流量", async () => {
     await dut.safeExec("no ipv6 router rip");
     await dut.safeExec("no ipv6 address");
     await dut.safeExec("switchport");
+    await dut.safeExec("no ipv6 enable");
     await dut.safeExec("end");
     return true;
   }, true);
@@ -131,6 +132,7 @@ test("RIPng 学到的 IPv6 前缀可跨设备转发流量", async () => {
     await dut.safeExec("no ipv6 router rip");
     await dut.safeExec("no ipv6 address");
     await dut.safeExec("switchport");
+    await dut.safeExec("no ipv6 enable");
     await dut.safeExec("end");
     return true;
   }, true);

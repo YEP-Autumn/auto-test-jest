@@ -178,6 +178,7 @@ test("ERPS 主链路故障后保护端口放开并继续转发流量", async () 
     "vlan database",
     "no vlan 100",
     "exit",
+    "ip igmp snooping",
     "end",
   ]);
 

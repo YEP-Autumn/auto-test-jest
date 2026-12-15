@@ -38,6 +38,7 @@ test("show ipv6 interface 显示链路本地、全球地址与 ND 参数", async
     "no ipv6 nd dad attempts",
     "no ipv6 address 2001:db8:2::1/64",
     "switchport",
+    "no ipv6 enable",
     "end",
   ]);
 

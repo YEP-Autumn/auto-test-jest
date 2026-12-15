@@ -22,6 +22,7 @@ test("非法 RIPng 定时器参数被拒绝", async () => {
     const output = await dut.safeExec("timers basic 0 0 0");
     await dut.safeExec("exit");
     await dut.safeExec("no router ipv6 rip");
+    await dut.safeExec("no ipv6 enable");
     await dut.safeExec("end");
     return /Invalid input/.test(output);
   });

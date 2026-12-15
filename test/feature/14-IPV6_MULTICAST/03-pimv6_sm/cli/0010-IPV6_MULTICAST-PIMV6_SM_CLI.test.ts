@@ -45,6 +45,7 @@ test("三层接口使能 PIMv6-SM 并配置 RP 后运行配置包含对应命令
     "no ipv6 pim sparse-mode",
     "no ipv6 address 2001:1::1/64",
     "switchport",
+    "no ipv6 enable",
     "end",
   ]);
 

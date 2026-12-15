@@ -21,7 +21,7 @@ test("MVR 组播 VLAN 超出范围被拒绝", async () => {
     const out = await dut.safeExec("mvr vlan 5000");
     await dut.safeExec("end");
     await dut.safeExec("configure terminal");
-    await dut.safeExec("no ip igmp snooping");
+    await dut.safeExec("ip igmp snooping");
     await dut.safeExec("end");
     return /Invalid input/.test(out);
   });

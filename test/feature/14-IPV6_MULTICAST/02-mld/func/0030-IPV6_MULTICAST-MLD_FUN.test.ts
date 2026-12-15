@@ -40,6 +40,7 @@ test("MLD 接口限制与组记录状态可查询", async () => {
     "no ipv6 mld limit",
     "no ipv6 address 2001:db8:2::1/64",
     "switchport",
+    "no ipv6 enable",
     "end",
   ]);
 

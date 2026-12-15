@@ -48,7 +48,7 @@ test("MVR 支持源地址配置与组数量配置", async () => {
     "vlan database",
     "no vlan 10",
     "exit",
-    "no ip igmp snooping",
+    "ip igmp snooping",
     "ip multicast-routing",
     "end",
   ]);

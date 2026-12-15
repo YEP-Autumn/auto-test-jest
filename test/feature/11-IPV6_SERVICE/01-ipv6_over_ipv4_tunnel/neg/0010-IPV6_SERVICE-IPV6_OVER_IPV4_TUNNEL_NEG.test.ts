@@ -32,6 +32,7 @@ test("非法隧道目的地址与非法隧道模式被拒绝", async () => {
     await dut.safeExec("tunnel disable");
     await dut.safeExec("no ip address");
     await dut.safeExec("switchport");
+    await dut.safeExec("no ipv6 enable");
     await dut.safeExec("end");
     return /Invalid input|Invalid IPv4/.test(badDest);
   });

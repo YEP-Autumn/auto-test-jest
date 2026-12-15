@@ -45,7 +45,7 @@ test("配置 MVR 与组播组后 show mvr 显示运行状态与组数量", async
     "vlan database",
     "no vlan 10",
     "exit",
-    "no ip igmp snooping",
+    "ip igmp snooping",
     "ip multicast-routing",
     "end",
   ]);

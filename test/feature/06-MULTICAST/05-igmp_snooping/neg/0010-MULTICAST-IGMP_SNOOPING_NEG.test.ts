@@ -19,7 +19,7 @@ test("非法 IGMP Snooping 版本被拒绝", async () => {
     await dut.safeExec("configure terminal");
     await dut.safeExec("ip igmp snooping");
     const output = await dut.safeExec("ip igmp snooping version 4");
-    await dut.safeExec("no ip igmp snooping");
+    await dut.safeExec("ip igmp snooping");
     await dut.safeExec("end");
     return /Invalid input/.test(output);
   });

@@ -41,6 +41,7 @@ test("NDP 支持 RA 间隔、DAD 次数与可达时间配置", async () => {
     "no ipv6 nd reachable-time",
     "no ipv6 address 2001:db8:1::1/64",
     "switchport",
+    "no ipv6 enable",
     "end",
   ]);
 

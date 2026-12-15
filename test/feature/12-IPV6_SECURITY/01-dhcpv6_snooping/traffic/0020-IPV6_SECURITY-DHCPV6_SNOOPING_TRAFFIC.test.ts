@@ -140,6 +140,7 @@ test("DHCPv6 Snooping 在非信任端口丢弃 DHCPv6 ADVERTISE", async () => {
     "vlan database",
     "no vlan 2",
     "exit",
+    "ipv6 multicast-routing",
     "no ipv6 enable",
     "end",
   ]);

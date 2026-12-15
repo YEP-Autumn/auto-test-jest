@@ -52,6 +52,7 @@ test("IPv6 PBR 支持 IPv6 ACL 匹配与下一跳策略", async () => {
     "exit",
     "no route-map rmap_p6",
     "no ipv6 access-list acl_p6",
+    "no ipv6 enable",
     "end",
   ]);
 

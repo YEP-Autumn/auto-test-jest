@@ -149,6 +149,10 @@ test("跨设备路径上 ACL 命中的 UDP 流量被丢弃", async () => {
     `interface ${Port.D}`,
     "no switchport access vlan",
     "switchport mode access",
+    "exit",
+    "vlan database",
+    "no vlan 10",
+    "exit",
     "end",
   ]);
 

@@ -49,6 +49,7 @@ test("手动 IPv6 over IPv4 隧道显示 IPv6/IP 封装与目的地址", async (
     "tunnel disable",
     "no ip address",
     "switchport",
+    "no ipv6 enable",
     "end",
   ]);
 

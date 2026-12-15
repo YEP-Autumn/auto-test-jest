@@ -39,7 +39,7 @@ test("MVR 使能并配置组后 show mvr 显示运行状态", async () => {
     "configure terminal",
     "no mvr group 239.1.1.1",
     "no mvr",
-    "no ip igmp snooping",
+    "ip igmp snooping",
     "ip multicast-routing",
     "end",
   ]);

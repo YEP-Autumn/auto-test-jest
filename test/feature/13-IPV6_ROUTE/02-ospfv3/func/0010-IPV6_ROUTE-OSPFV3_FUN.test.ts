@@ -35,6 +35,7 @@ test("创建 OSPFv3 进程并配置 router-id 后协议状态可查询", async (
   testHelper.CleanConfigDutA([
     "configure terminal",
     "no router ipv6 ospf 100",
+    "no ipv6 enable",
     "end",
   ]);
 

@@ -32,7 +32,8 @@ test("使能组播路由后 show ip mroute 显示组播路由表", async () => {
 
   testHelper.CleanConfigDutA([
     "configure terminal",
-    "no ip multicast-routing",
+    // 设备默认已使能组播路由；no 会留下显式配置行，恢复默认需重新使能。
+    "ip multicast-routing",
     "end",
   ]);
 

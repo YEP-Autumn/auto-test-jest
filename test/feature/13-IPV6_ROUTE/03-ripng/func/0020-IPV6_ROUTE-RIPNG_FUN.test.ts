@@ -35,6 +35,7 @@ test("RIPng 支持静态路由重发布与定时器配置", async () => {
   testHelper.CleanConfigDutA([
     "configure terminal",
     "no router ipv6 rip",
+    "no ipv6 enable",
     "end",
   ]);
 

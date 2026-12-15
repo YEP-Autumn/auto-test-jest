@@ -47,6 +47,7 @@ test("配置 IPv6 PBR 后接口策略路由与路由图可查询", async () => {
     "exit",
     "no route-map rmap",
     "no ipv6 access-list acl1",
+    "no ipv6 enable",
     "end",
   ]);
 

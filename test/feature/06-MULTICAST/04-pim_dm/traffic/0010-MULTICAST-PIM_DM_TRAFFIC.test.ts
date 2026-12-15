@@ -140,7 +140,7 @@ test("PIM-DM 将组播流量跨设备泛洪到接收侧端口", async () => {
     "no ip address",
     "switchport",
     "exit",
-    "no ip multicast-routing",
+    "ip multicast-routing",
     "end",
   ]);
 
@@ -161,7 +161,7 @@ test("PIM-DM 将组播流量跨设备泛洪到接收侧端口", async () => {
     "no ip address",
     "switchport",
     "exit",
-    "no ip multicast-routing",
+    "ip multicast-routing",
     "end",
   ]);
 

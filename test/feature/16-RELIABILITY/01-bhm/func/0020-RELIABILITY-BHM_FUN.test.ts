@@ -28,7 +28,7 @@ test("BHM 心跳监控使能后显示各协议模块状态", async () => {
 
   testHelper.CleanConfigDutA([
     "configure terminal",
-    "no heart-beat-monitor enable",
+    "heart-beat-monitor enable",
     "end",
   ]);
 

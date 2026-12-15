@@ -112,13 +112,14 @@ test("MVR 将源 VLAN 组播流量复制到接收 VLAN 的静态组成员端口"
     `no ip igmp snooping vlan 10 static-group 238.255.0.1 interface ${Port.B}`,
     "no ip igmp snooping vlan 10",
     "no ip igmp snooping vlan 111",
-    "no ip igmp snooping",
+    "ip igmp snooping",
     "no interface vlan111",
     "no interface vlan10",
     "vlan database",
     "no vlan 111",
     "no vlan 10",
     "exit",
+    "ip multicast-routing",
     "end",
   ]);
 

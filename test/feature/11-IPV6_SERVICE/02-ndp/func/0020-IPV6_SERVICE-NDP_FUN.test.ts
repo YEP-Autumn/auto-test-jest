@@ -49,6 +49,7 @@ test("NDP 支持 RA 间隔、生命周期、前缀与可达时间配置", async 
     "no ipv6 nd reachable-time",
     "no ipv6 address 3000::1/64",
     "switchport",
+    "no ipv6 enable",
     "end",
   ]);
 

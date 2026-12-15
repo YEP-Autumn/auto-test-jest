@@ -80,6 +80,8 @@ test("设备对 VLAN 接口地址的 ARP 请求返回 ARP 应答", async () => {
     "configure terminal",
     "interface vlan1",
     "no ip address",
+    "exit",
+    "no interface vlan1",
     "end",
   ]);
 

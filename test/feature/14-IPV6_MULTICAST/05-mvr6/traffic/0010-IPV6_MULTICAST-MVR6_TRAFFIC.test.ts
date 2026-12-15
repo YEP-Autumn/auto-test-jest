@@ -119,6 +119,7 @@ test.skip("MVR6 将源 VLAN 的 IPv6 组播流量复制到接收 VLAN 的静态�
     await dut.safeExec("no vlan 10");
     await dut.safeExec("exit");
     await dut.safeExec("ipv6 multicast-routing");
+    await dut.safeExec("no ipv6 enable");
     await dut.safeExec("end");
     return true;
   }, true);

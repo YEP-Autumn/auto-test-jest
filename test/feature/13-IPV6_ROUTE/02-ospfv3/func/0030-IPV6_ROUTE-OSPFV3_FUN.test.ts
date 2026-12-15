@@ -31,6 +31,7 @@ test("show ipv6 ospf 显示进程 ID 与路由器 ID", async () => {
   testHelper.CleanConfigDutA([
     "configure terminal",
     "no router ipv6 ospf 201",
+    "no ipv6 enable",
     "end",
   ]);
 

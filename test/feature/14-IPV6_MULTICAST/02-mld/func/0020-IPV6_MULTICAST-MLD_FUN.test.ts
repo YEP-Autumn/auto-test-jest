@@ -41,6 +41,7 @@ test("MLD 支持版本、查询间隔与健壮变量配置", async () => {
     "no ipv6 mld version",
     "no ipv6 address 2001:db8:1::1/64",
     "switchport",
+    "no ipv6 enable",
     "end",
   ]);
 

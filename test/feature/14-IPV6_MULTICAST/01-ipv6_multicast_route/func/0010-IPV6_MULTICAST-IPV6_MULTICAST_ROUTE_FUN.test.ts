@@ -29,7 +29,7 @@ test("使能 IPv6 组播路由后 show ipv6 mroute 显示路由表", async () =>
 
   testHelper.CleanConfigDutA([
     "configure terminal",
-    "no ipv6 multicast-routing",
+    "ipv6 multicast-routing",
     "end",
   ]);
 

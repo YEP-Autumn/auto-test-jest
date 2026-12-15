@@ -106,6 +106,7 @@ test("IPv6 PBR 将命中 ACL 的流量按策略下一跳转发", async () => {
     "no ipv6 neighbor 3040::2",
     "no route-map rmap_p6_traffic",
     "no ipv6 access-list acl_p6_traffic",
+    "no ipv6 enable",
     "end",
   ]);
 

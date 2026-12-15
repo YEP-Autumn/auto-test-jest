@@ -29,8 +29,8 @@ test("使能 BHM 心跳监控后 show heart-beat-monitor 显示监控状态", as
 
   testHelper.CleanConfigDutA([
     "configure terminal",
-    "no heart-beat-monitor enable",
-    "no sysmon enable",
+    "heart-beat-monitor enable",
+    "sysmon enable",
     "end",
   ]);
 

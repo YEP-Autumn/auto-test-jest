@@ -49,7 +49,7 @@ test("PIM-SM 支持 sparse-mode、hello 间隔、DR 优先级与 RP 配置", asy
     "no ip address",
     "switchport",
     "exit",
-    "no ip multicast-routing",
+    "ip multicast-routing",
     "end",
   ]);
 

@@ -33,6 +33,7 @@ test("OSPFv3 进程支持 router-id 与管理距离配置", async () => {
   testHelper.CleanConfigDutA([
     "configure terminal",
     "no router ipv6 ospf 200",
+    "no ipv6 enable",
     "end",
   ]);
 

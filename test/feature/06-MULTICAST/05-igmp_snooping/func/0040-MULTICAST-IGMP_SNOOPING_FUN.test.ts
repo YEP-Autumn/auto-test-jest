@@ -33,7 +33,7 @@ test("IGMP Snooping 版本与全局参数可配置查询", async () => {
     "configure terminal",
     "no ip igmp snooping max-member-num",
     "no ip igmp snooping version",
-    "no ip igmp snooping",
+    "ip igmp snooping",
     "end",
   ]);
 

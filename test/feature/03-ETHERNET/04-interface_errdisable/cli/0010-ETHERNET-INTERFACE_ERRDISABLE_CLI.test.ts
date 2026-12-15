@@ -37,6 +37,13 @@ test("使能 link-flap 检测后 errdisable 检测状态显示 Enabled", async (
     new RegExp("link-flap\\s+Disabled"),
   );
 
+  // 恢复设备默认（默认 enabled）：仅执行 no 会留下显式的 no 配置行。
+  testHelper.CleanConfigDutA([
+    "configure terminal",
+    "errdisable detect reason link-flap",
+    "end",
+  ]);
+
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();
 });

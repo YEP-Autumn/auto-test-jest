@@ -63,7 +63,7 @@ test("IGMP Snooping 静态组将组播流量转发到成员端口", async () => 
     "configure terminal",
     `no ip igmp snooping vlan 1 static-group 239.1.1.1 interface ${Port.B}`,
     "no ip igmp snooping vlan 1",
-    "no ip igmp snooping",
+    "ip igmp snooping",
     "end",
   ]);
 

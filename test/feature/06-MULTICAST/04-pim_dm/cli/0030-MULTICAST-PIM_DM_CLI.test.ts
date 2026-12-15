@@ -37,7 +37,7 @@ test("PIM-DM 支持 dense-mode 配置", async () => {
     "no ip address",
     "switchport",
     "exit",
-    "no ip multicast-routing",
+    "ip multicast-routing",
     "end",
   ]);
 

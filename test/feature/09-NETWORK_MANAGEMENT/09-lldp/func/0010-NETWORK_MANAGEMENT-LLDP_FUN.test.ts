@@ -38,7 +38,7 @@ test("LLDP 支持接口 txrx 使能并显示全局状态", async () => {
   testHelper.CleanConfigDutA([
     "configure terminal",
     `interface ${Port.A}`,
-    "lldp disable",
+    "lldp enable txrx",
     "exit",
     lldpWasEnabled ? "lldp enable" : "lldp disable",
     "end",

@@ -19,6 +19,7 @@ test("非法 OSPFv3 进程号 0 被拒绝", async () => {
     await dut.safeExec("configure terminal");
     await dut.safeExec("ipv6 enable");
     const output = await dut.safeExec("router ipv6 ospf 0");
+    await dut.safeExec("no ipv6 enable");
     await dut.safeExec("end");
     return /Invalid input/.test(output);
   });

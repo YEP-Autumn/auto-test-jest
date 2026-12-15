@@ -47,6 +47,7 @@ test("IPv6 over IPv4 隧道支持静态 IPv6 路由下一跳", async () => {
     "tunnel disable",
     "no ip address",
     "switchport",
+    "no ipv6 enable",
     "end",
   ]);
 

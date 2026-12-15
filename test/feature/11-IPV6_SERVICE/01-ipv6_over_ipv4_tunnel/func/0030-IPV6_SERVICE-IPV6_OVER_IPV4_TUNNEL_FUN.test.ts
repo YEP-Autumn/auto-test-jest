@@ -48,6 +48,7 @@ test("6to4 IPv6 over IPv4 隧道显示 6to4 封装", async () => {
     "tunnel disable",
     "no ip address",
     "switchport",
+    "no ipv6 enable",
     "end",
   ]);
 

@@ -105,6 +105,7 @@ test("IPv6 静态路由将流量按下一跳送出目的接口", async () => {
     `interface ${Port.A}`,
     "no ipv6 address 3020::1/64",
     "switchport",
+    "no ipv6 enable",
     "end",
   ]);
 

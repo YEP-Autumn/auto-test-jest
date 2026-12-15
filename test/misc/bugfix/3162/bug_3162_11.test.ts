@@ -154,6 +154,7 @@ test("非VRF中的router-id的重新选择, 影响所有非VRF BGP实例的route
     "switchport",
     "exit",
     "no router bgp 100",
+    "no router bgp 200 view test",
     "end",
   ]);
 
@@ -166,6 +167,7 @@ test("非VRF中的router-id的重新选择, 影响所有非VRF BGP实例的route
     "switchport",
     "exit",
     "no router bgp 100",
+    "no router bgp 200 view test",
     "end",
   ]);
 

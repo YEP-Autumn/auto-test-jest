@@ -144,6 +144,10 @@ test("跨设备路径上 QoS 将 AF11 流量重标记为 CS3 后转发", async (
     `interface ${Port.D}`,
     "no switchport access vlan",
     "switchport mode access",
+    "exit",
+    "vlan database",
+    "no vlan 10",
+    "exit",
     "end",
   ]);
 

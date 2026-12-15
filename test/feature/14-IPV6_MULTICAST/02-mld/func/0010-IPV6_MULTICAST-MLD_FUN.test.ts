@@ -46,6 +46,7 @@ test("三层接口配置 MLD 版本与查询间隔后接口状态显示对应参
     "no ipv6 pim sparse-mode",
     "no ipv6 address 2001:1::1/64",
     "switchport",
+    "no ipv6 enable",
     "end",
   ]);
 

@@ -57,6 +57,7 @@ test("支持在VLAN子接口上配置DHCPv6 Relay", async () => {
     "exit",
     "no dhcpv6-server 1",
     "no dhcpv6 relay",
+    "no ipv6 enable",
     "end",
   ]);
 

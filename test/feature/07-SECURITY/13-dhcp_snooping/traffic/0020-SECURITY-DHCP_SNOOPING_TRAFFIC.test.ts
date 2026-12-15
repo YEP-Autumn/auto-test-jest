@@ -128,7 +128,7 @@ test("DHCP Snooping 在非信任端口丢弃 DHCP OFFER", async () => {
     "configure terminal",
     "no dhcp snooping vlan 2",
     "no dhcp snooping",
-    "no dhcp snooping verify mac-address",
+    "dhcp snooping verify mac-address",
     "service dhcp disable",
     `interface ${Port.A}`,
     "no switchport access vlan",

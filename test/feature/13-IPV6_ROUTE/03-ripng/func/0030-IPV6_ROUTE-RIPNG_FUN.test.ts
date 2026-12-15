@@ -43,6 +43,7 @@ test("RIPng 支持静态路由重发布与接口使能", async () => {
     "switchport",
     "exit",
     "no router ipv6 rip",
+    "no ipv6 enable",
     "end",
   ]);
 

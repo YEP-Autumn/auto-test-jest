@@ -2,6 +2,8 @@
  * PacketChecker 的字段匹配：期望 PacketLayer 与实际抓包层逐字段比较。
  */
 
+import { rawPayloadBytes } from "./model";
+
 /**
  * 将IP地址字符串转换为32位整数
  * 例如: "192.168.1.1" -> 3232235777
@@ -222,13 +224,19 @@ export function matchRaw(field: any, actualField: any): boolean {
     console.log("RAW field is null.");
     return false;
   }
-  if (field.raw.payload !== actualField.raw.payload) {
+  const expected = rawPayloadBytes(field.raw);
+  const actual = rawPayloadBytes(actualField.raw);
+  if (!expected.equals(actual)) {
     console.log(
-      `[mismatch] RAW.payload: expected=${field.raw.payload}, actual=${actualField.raw.payload}`,
+      `[mismatch] RAW.payload: expected=${fmtRaw(field.raw)}, actual=${fmtRaw(actualField.raw)}`,
     );
     return false;
   }
   return true;
+}
+
+function fmtRaw(raw: any): string {
+  return `${raw?.encoding ?? "utf8"}:${raw?.payload ?? ""}`;
 }
 
 /**

@@ -22,10 +22,9 @@ import { StreamPortResolver } from "@/utils/runtime/traffic/resolver";
 import { BackendRegistry } from "@/utils/runtime/traffic/registry";
 import { TrafficSession } from "@/utils/runtime/traffic/session";
 
-/** 全局 HTTP 服务端默认值，模拟 `traffic.http` */
+/** 全局 HTTP 服务端默认值，模拟 `traffic.backends.httpRenix` */
 export const DEFAULT_HTTP: HttpServerEndpoint = {
-  host: "172.16.9.1",
-  port: "8001",
+  baseUrl: "http://172.16.9.1:8001",
   username: "test",
   password: "autotest",
 };
@@ -106,7 +105,7 @@ export class FakeBackend implements TrafficBackend {
   ): Promise<TransmitHandle> {
     this.sends.push({ port, packet, options });
     return {
-      runId: 0,
+      runId: "0",
       port,
       frames: 1,
       durationMs: 0,
@@ -116,7 +115,7 @@ export class FakeBackend implements TrafficBackend {
       stop: async () => {
         this.handleStops += 1;
       },
-      state: async () => 6,
+      state: async () => "stopped",
     };
   }
 

@@ -11,7 +11,7 @@
 import fs from "fs";
 import path from "path";
 import { PROVIDER_IDS } from "../../domain/traffic/provider";
-import { AppConfigJson, StreamControlConfigJson } from "./schema";
+import { AppConfigJson } from "./schema";
 
 const CONFIG_DIR = path.resolve(__dirname, "../../../config/env");
 const DEFAULT_FILE = path.join(CONFIG_DIR, "default.json");
@@ -101,6 +101,9 @@ function optionalNonEmptyString(
 function validateTopo(value: unknown): void {
   if (!isRecord(value)) fail("topo", "必须是对象");
   requireString(value.name, "topo.name");
+  optionalBoolean(value.enabled, "topo.enabled");
+  // 禁用拓扑后端时不需要连接参数，允许只写 { "enabled": false }。
+  if (value.enabled === false) return;
   if (!isRecord(value.backend)) fail("topo.backend", "必须是对象");
   requireString(value.backend.host, "topo.backend.host");
   requireString(value.backend.port, "topo.backend.port");
@@ -191,38 +194,35 @@ function validateDut(value: unknown): void {
   });
 }
 
-function validateStreamControl(value: unknown): void {
-  if (!isRecord(value)) fail("traffic.streamControl", "必须是对象");
-  requireString(value.host, "traffic.streamControl.host");
-  requireString(value.port, "traffic.streamControl.port");
-  optionalBoolean(value.tls, "traffic.streamControl.tls");
-  optionalBoolean(value.tlsInsecure, "traffic.streamControl.tlsInsecure");
-  optionalString(value.ca, "traffic.streamControl.ca");
-  optionalString(value.cert, "traffic.streamControl.cert");
-  optionalString(value.key, "traffic.streamControl.key");
-  optionalString(value.token, "traffic.streamControl.token");
-  optionalBoolean(value.debugCapture, "traffic.streamControl.debugCapture");
-  if (value.batchCaptureMin !== undefined) {
-    const threshold = requireNumber(
-      value.batchCaptureMin,
-      "traffic.streamControl.batchCaptureMin",
-    );
-    if (threshold < 0) {
-      fail("traffic.streamControl.batchCaptureMin", "必须大于等于 0");
-    }
-  }
+function validateHttpStreamLinux(value: unknown): void {
+  if (!isRecord(value)) fail("traffic.backends.httpStreamLinux", "必须是对象");
+  requireString(value.baseUrl, "traffic.backends.httpStreamLinux.baseUrl");
+  optionalString(value.token, "traffic.backends.httpStreamLinux.token");
 }
 
 function validateTraffic(value: unknown): void {
   if (!isRecord(value)) fail("traffic", "必须是对象");
 
-  if (!isRecord(value.http)) fail("traffic.http", "必须是对象");
-  requireString(value.http.host, "traffic.http.host");
-  requireString(value.http.port, "traffic.http.port");
-  requireString(value.http.username, "traffic.http.username");
-  requireString(value.http.password, "traffic.http.password");
+  if (!isRecord(value.backends)) fail("traffic.backends", "必须是对象");
+  const backends = value.backends;
 
-  validateStreamControl(value.streamControl);
+  if (!isRecord(backends.httpRenix)) {
+    fail("traffic.backends.httpRenix", "必须是对象");
+  }
+  requireString(
+    backends.httpRenix.baseUrl,
+    "traffic.backends.httpRenix.baseUrl",
+  );
+  requireString(
+    backends.httpRenix.username,
+    "traffic.backends.httpRenix.username",
+  );
+  requireString(
+    backends.httpRenix.password,
+    "traffic.backends.httpRenix.password",
+  );
+
+  validateHttpStreamLinux(backends.httpStreamLinux);
 
   if (!Array.isArray(value.ports) || value.ports.length === 0) {
     fail("traffic.ports", "必须是非空数组");
@@ -237,15 +237,23 @@ function validateTraffic(value: unknown): void {
       fail(`${prefix}.provider`, `必须是 ${PROVIDER_IDS.join(" / ")} 之一`);
     }
     requireString(port.address, `${prefix}.address`);
-    if (port.http !== undefined) {
-      if (!isRecord(port.http)) fail(`${prefix}.http`, "必须是对象");
+    if (port.httpRenix !== undefined) {
+      if (!isRecord(port.httpRenix)) fail(`${prefix}.httpRenix`, "必须是对象");
       if (port.provider === "stream-linux") {
-        fail(`${prefix}.http`, "stream-linux 不支持 http 覆盖");
+        fail(`${prefix}.httpRenix`, "stream-linux 不支持 httpRenix 覆盖");
       }
-      optionalNonEmptyString(port.http.host, `${prefix}.http.host`);
-      optionalNonEmptyString(port.http.port, `${prefix}.http.port`);
-      optionalNonEmptyString(port.http.username, `${prefix}.http.username`);
-      optionalNonEmptyString(port.http.password, `${prefix}.http.password`);
+      optionalNonEmptyString(
+        port.httpRenix.baseUrl,
+        `${prefix}.httpRenix.baseUrl`,
+      );
+      optionalNonEmptyString(
+        port.httpRenix.username,
+        `${prefix}.httpRenix.username`,
+      );
+      optionalNonEmptyString(
+        port.httpRenix.password,
+        `${prefix}.httpRenix.password`,
+      );
     }
     if (!isRecord(port.topology)) fail(`${prefix}.topology`, "必须是对象");
     requireString(port.topology.device, `${prefix}.topology.device`);

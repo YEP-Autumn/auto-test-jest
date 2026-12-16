@@ -24,7 +24,7 @@ StreamPort.A <=> StreamPort.B
 npx jest -i --config=config/jest.default-example.config.cjs \
   test/examples/stream/stream-port
 
-# 只运行收发包功能用例（需要测试仪 + 拓扑后端）
+# 只运行收发包功能用例（需要测试仪；拓扑后端可选，端口全互联时可用 topo.enabled=false）
 npx jest -i --config=config/jest.default-example.config.cjs \
   test/examples/stream --testPathIgnorePatterns='stream-port-'
 
@@ -51,7 +51,7 @@ StreamPortResolver
 TrafficSession
   │  预约、串行化、能力校验、调用后端
   ▼
-Renix HTTP / Scapy HTTP / streamcontrol gRPC
+Renix HTTP / Scapy HTTP / stream-linux HTTP
 ```
 
 测试脚本里**只出现** `StreamPort` 令牌，不出现 provider、测试仪 IP、NPF 设备名、
@@ -70,7 +70,7 @@ Renix HTTP / Scapy HTTP / streamcontrol gRPC
 
 - 数组第 0 项 = `StreamPort.A`，第 1 项 = `StreamPort.B`，最多到 `StreamPort.J`。
 - 调整数组顺序即可换端口，测试代码不变。
-- `traffic.ports[].http` 只覆盖该端口的 HTTP 服务端，未写字段回退到 `traffic.http`。
+- `traffic.ports[].httpRenix` 只覆盖该端口的 Renix/Scapy HTTP 服务端，未写字段回退到 `traffic.backends.httpRenix`。
 
 ## 常用写法
 
@@ -122,7 +122,10 @@ test("A 发包，B 抓包并按字段校验", async () => {
 
 ## 用例清单
 
-### 收发包功能（测试仪 + 拓扑后端）
+### 收发包功能（测试仪；拓扑后端可选）
+
+端口已物理全互联时，可在 `config/env/local.json` 设置 `topo.enabled=false`，
+并直接用 `traffic.ports` 指向 `stream-linux` 端口，不需要拓扑后端。
 
 | 文件                              | 用例数 | 覆盖内容                                                                 |
 | --------------------------------- | ------ | ------------------------------------------------------------------------ |

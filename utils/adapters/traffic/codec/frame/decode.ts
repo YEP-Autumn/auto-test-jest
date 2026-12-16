@@ -47,7 +47,7 @@ function layer(type: FieldType, field: Record<string, any>): PacketLayer {
 function rawLayer(payload: Buffer): PacketLayer | null {
   if (payload.length === 0) return null;
   return layer(FieldType.RAW, {
-    raw: { payload: payload.toString("base64") },
+    raw: { payload: payload.toString("base64"), encoding: "base64" },
   });
 }
 
@@ -169,7 +169,17 @@ function decodeIpv4Payload(
       const udpLayer = decodeUdp(payload);
       layers.push(udpLayer);
       const snmp = decodeSnmpFromUdp(payload, udpLayer);
-      if (snmp) layers.push(snmp);
+      if (snmp) {
+        layers.push(snmp);
+      } else {
+        const udpLen = payload.readUInt16BE(4);
+        const end = Math.min(
+          payload.length,
+          udpLen >= 8 ? udpLen : payload.length,
+        );
+        const raw = rawLayer(payload.subarray(8, end));
+        if (raw) layers.push(raw);
+      }
     } else if (protocol === IPPROTO_ICMP && payload.length >= 4) {
       layers.push(decodeIcmp(payload));
     } else {

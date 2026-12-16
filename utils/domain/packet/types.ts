@@ -2,7 +2,7 @@
  * 报文发送相关的公共类型。
  *
  * 这些类型原先定义在 comm/components.ts，为了让 stream backend（Renix HTTP、
- * streamcontrol gRPC 等）不依赖测试组件层，统一下沉到这里；components.ts 会
+ * stream-linux http-stream-linux HTTP 等）不依赖测试组件层，统一下沉到这里；components.ts 会
  * 原样 re-export，保持既有测试代码的 import 路径不变。
  */
 

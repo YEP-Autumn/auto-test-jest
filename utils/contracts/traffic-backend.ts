@@ -46,10 +46,14 @@ export interface SendOptions {
   timeoutMs?: number;
 }
 
+/** 一次发送的状态；不同后端可返回自己的字符串状态 */
+export type TransmitState =
+  "pending" | "running" | "paused" | "stopped" | "failed";
+
 /** 一次已启动的发送。用于异步发送、显式等待和提前停止。 */
 export interface TransmitHandle {
-  /** gRPC run id；Renix/Scapy 等无 run 概念的后端为 0 */
-  readonly runId: number;
+  /** 后端运行标识；Renix/Scapy 等无 run 概念的后端为 "0" */
+  readonly runId: string;
   readonly port: BackendEndpoint;
   readonly frames: number;
   readonly durationMs: number;
@@ -57,8 +61,8 @@ export interface TransmitHandle {
   wait(timeoutMs?: number): Promise<void>;
   /** 提前停止当前发送 */
   stop(): Promise<void>;
-  /** 查询当前 run 状态；不支持的后端返回 6 (DONE) */
-  state(): Promise<number>;
+  /** 查询当前 run 状态；不支持的后端返回 "stopped" */
+  state(): Promise<TransmitState>;
 }
 
 /**
@@ -76,9 +80,9 @@ export interface TrafficBackend {
   /** 释放连接（端口释放由会话层显式处理） */
   close(): Promise<void>;
 
-  /** 预约/占用端口（Renix：port_reserve；gRPC：OpenPort） */
+  /** 预约/占用端口（Renix：port_reserve；http-stream-linux：POST /ports/{id}/open） */
   reservePort(port: BackendEndpoint): Promise<void>;
-  /** 释放端口（Renix：port_release；gRPC：ClosePort） */
+  /** 释放端口（Renix：port_release；http-stream-linux：POST /ports/{id}/close） */
   releasePort(port: BackendEndpoint): Promise<void>;
 
   /** 停止该端口上的发送 */

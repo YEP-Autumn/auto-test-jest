@@ -2,8 +2,8 @@
  * 后端起注册表 / 工厂。
  *
  * 按“实际服务端”惰性创建并初始化适配器：
- * - renix / scapy 按 host + port 区分，同一服务端共用 transport，只登录一次；
- * - stream-linux 仍然全局只有一个 gRPC 网关。
+ * - renix / scapy 按 baseUrl 区分，同一服务端共用 transport，只登录一次；
+ * - stream-linux 使用 http-stream-linux HTTP/JSON 控制面，按 baseUrl 区分。
  *
  * 组合根可以注入自定义 factory（测试替身）。
  */
@@ -14,9 +14,10 @@ import type {
   ProviderId,
   TrafficBackend,
 } from "../../contracts/traffic-backend";
-import { RenixHttpBackend } from "../../adapters/traffic/http/renix";
-import { StreamControlBackend } from "../../adapters/traffic/streamcontrol/backend";
-import { HttpTrafficTransport } from "../../adapters/traffic/http/transport";
+import { RenixHttpBackend } from "../../adapters/traffic/http-renix/renix";
+import { HttpStreamLinuxBackend } from "../../adapters/traffic/http-stream-linux/backend";
+import { HttpTrafficTransport } from "../../adapters/traffic/http-renix/transport";
+import { HttpStreamLinuxConfig } from "../config/backends";
 import { httpServerURLs } from "../config/http-server";
 
 export type BackendFactory = () => TrafficBackend;
@@ -25,21 +26,23 @@ export interface BackendRegistryOptions {
   factories?: Partial<Record<ProviderId, BackendFactory>>;
   /** renix / scapy 共用；按实际服务端创建，默认使用全局配置 */
   httpFactory?: (server: HttpServerEndpoint) => TrafficBackend;
-  /** stream-linux 工厂；默认使用全局配置 */
-  grpcFactory?: () => TrafficBackend;
+  /** stream-linux http-stream-linux 工厂；默认使用全局配置 */
+  httpStreamLinuxFactory?: () => TrafficBackend;
 }
 
-/** 后端实例的唯一 key：HTTP 按服务端，gRPC 全局唯一 */
+/** 后端实例的唯一 key：HTTP 按服务端，http-stream-linux 按 baseUrl */
 function backendKey(endpoint: BackendEndpoint, custom: boolean): string {
   if (custom) return `custom:${endpoint.provider}`;
-  if (endpoint.provider === "stream-linux") return "stream-linux";
+  if (endpoint.provider === "stream-linux") {
+    return `http-stream-linux:${HttpStreamLinuxConfig.baseUrl}`;
+  }
   const server = endpoint.http;
   if (!server) {
     throw new Error(
       `HTTP 端口缺少服务端配置：${endpoint.provider} ${endpoint.address}`,
     );
   }
-  return `http:${server.host}:${server.port}`;
+  return `http:${server.baseUrl}`;
 }
 
 export class BackendRegistry {
@@ -47,7 +50,7 @@ export class BackendRegistry {
   private readonly pending = new Map<string, Promise<TrafficBackend>>();
   private readonly factories: Partial<Record<ProviderId, BackendFactory>>;
   private readonly httpFactory: (server: HttpServerEndpoint) => TrafficBackend;
-  private readonly grpcFactory: () => TrafficBackend;
+  private readonly httpStreamLinuxFactory: () => TrafficBackend;
 
   constructor(options: BackendRegistryOptions = {}) {
     this.factories = options.factories ?? {};
@@ -64,8 +67,8 @@ export class BackendRegistry {
           }),
         );
       });
-    this.grpcFactory =
-      options.grpcFactory ?? (() => new StreamControlBackend());
+    this.httpStreamLinuxFactory =
+      options.httpStreamLinuxFactory ?? (() => new HttpStreamLinuxBackend());
   }
 
   async get(endpoint: BackendEndpoint): Promise<TrafficBackend> {
@@ -134,7 +137,7 @@ export class BackendRegistry {
         return this.httpFactory(server);
       }
       case "stream-linux":
-        return this.grpcFactory();
+        return this.httpStreamLinuxFactory();
       default:
         throw new Error(`未知的流量后端：${String(endpoint.provider)}`);
     }

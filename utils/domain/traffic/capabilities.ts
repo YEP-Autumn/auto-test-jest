@@ -12,7 +12,7 @@ export type TrafficCapabilityName =
 
 export interface TrafficCapabilities {
   provider: ProviderId;
-  transport: "http" | "grpc";
+  transport: "http";
   supports: Record<TrafficCapabilityName, boolean>;
   /** 同时可运行的 run 数；无硬限制时为空 */
   maxConcurrentRuns?: number;
@@ -41,13 +41,13 @@ const CAPABILITIES: Record<ProviderId, TrafficCapabilities> = {
   },
   "stream-linux": {
     provider: "stream-linux",
-    transport: "grpc",
+    transport: "http",
     supports: {
       modifiers: true,
       fixedLength: true,
-      // 新网关/引擎支持 frames_per_burst + burst_gap（feature=traffic-burst-gap）
+      // http-stream-linux 原生支持 framesPerBurst + burstGapMs
       burstGap: true,
-      // 抓包停止后优先走 Capture.Download + FileService.Download + pcap
+      // 抓包停止后通过 /captures/{id}/download 下载 pcap
       batchCapture: true,
     },
     maxConcurrentRuns: 4,

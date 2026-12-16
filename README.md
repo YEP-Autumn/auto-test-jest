@@ -85,9 +85,9 @@ Renix 测试仪或 Scapy 网卡收发/抓取报文，通过**拓扑后端（topo
 │   ├── shared/                 # sleep / Port / 日志前缀
 │   ├── domain/                 # 纯领域：packet / traffic / topology
 │   ├── contracts/              # TrafficBackend / ITransport 契约
-│   ├── adapters/               # DUT、Renix、streamcontrol、TopoApi
+│   ├── adapters/               # DUT、Renix、http-stream-linux、TopoApi
 │   ├── runtime/                # 配置、动作、会话、拓扑目录、TestHelper
-│   └── rpc/                    # Thrift / gRPC IDL 与生成物（gen-* 被忽略）
+│   └── rpc/                    # Thrift IDL 与生成物（gen-* 被忽略）
 ├── test-report/                # jest-html-reporter 产物
 ├── jest.config.cjs             # 根配置（默认仅匹配 test/demo.test.ts）
 ├── babel.config.js             # babel-jest 的 TS 转译配置
@@ -228,7 +228,7 @@ npm run docs:index
 
 - `config/env/default.json`：仓库默认配置，提交到版本库
   - 拓扑后端地址/账号
-  - 流量后端地址、TLS/token
+  - 流量后端 baseUrl/账号/token
   - DUT 清单与端口映射
   - `streamPorts` 逻辑端口配置
 - `config/env/local.json`：本机覆盖配置，已被 `.gitignore` 忽略
@@ -249,9 +249,14 @@ DUT 连接行为默认值（`shellPrompt`、分页正则、超时、缓冲区、
   通过 `portList`（如 `eth-0-1 ~ eth-0-4`，最多支持 6 个端口）和 `portMapping`
   （`{ device, if_index }`，指向拓扑/流量收发后端里的真实端口）描述物理连接。
   4 口设备与 6 口设备可以混用；`portList` 超过 6 项会在配置加载时直接报错。
-- `traffic.ports` 定义测试仪/Scapy 端口；测试代码使用 `@/utils` 的 `StreamPort.A/B/...` 逻辑端口令牌，
-  provider/address 在 `startTest()` 时由 `runtime/config/traffic.ts` 的 `streamPorts` 解析。
+- `traffic.backends` 保存后端级配置：`httpRenix`（Renix/Scapy HTTP 服务端）和
+  `httpStreamLinux`（stream-linux HTTP/JSON 控制面）；`traffic.ports` 定义测试仪/Scapy/stream-linux 端口，
+  测试代码使用 `@/utils` 的 `StreamPort.A/B/...` 逻辑端口令牌，provider/address 在 `startTest()` 时
+  由 `runtime/config/traffic.ts` 的 `streamPorts` 解析。
 - `Config.defaultTopoName`（默认 `auto-test-topo`）：`TestHelper.init()` 会先删除同名旧拓扑再重建。
+- `topo.enabled=false`：跳过拓扑后端的登录与拓扑创建/删除。端口已经物理全互联、
+  不依赖动态建链时使用（例如 AX `eth1~eth4` 全互联），此时只需在 `traffic.ports`
+  中给出 `stream-linux` 端口即可；`TestHelper` 仍会正常预约和收发。
 - `Config.default_cfg` 是 Telnet/SSH 会话默认参数（超时、分页、缓冲区、终端宽高等），由代码默认值
   + `dut.connection` 合并而成。
 

@@ -377,25 +377,50 @@
     ]
   },
   "traffic": {
-    "http": {
-      "host": "172.16.9.1",
-      "port": "8001",
-      "username": "test",
-      "password": "autotest"
-    },
-    "streamControl": {
-      "host": "127.0.0.1",
-      "port": "5443",
-      "tls": false,
-      "tlsInsecure": false,
-      "ca": "",
-      "cert": "",
-      "key": "",
-      "token": "",
-      "debugCapture": false,
-      "batchCaptureMin": 64
+    "backends": {
+      "httpRenix": {
+        "baseUrl": "http://172.16.9.1:8001",
+        "username": "test",
+        "password": "autotest"
+      },
+      "httpStreamLinux": {
+        "baseUrl": "http://127.0.0.1:8080/api/v1",
+        "token": ""
+      }
     },
     "ports": [
+      {
+        "provider": "stream-linux",
+        "address": "eth3",
+        "topology": {
+          "device": "127.0.0.1",
+          "if_index": 3
+        }
+      },
+      {
+        "provider": "stream-linux",
+        "address": "eth4",
+        "topology": {
+          "device": "127.0.0.1",
+          "if_index": 4
+        }
+      },
+      {
+        "provider": "stream-linux",
+        "address": "eth1",
+        "topology": {
+          "device": "127.0.0.1",
+          "if_index": 1
+        }
+      },
+      {
+        "provider": "stream-linux",
+        "address": "eth2",
+        "topology": {
+          "device": "127.0.0.1",
+          "if_index": 2
+        }
+      },
       {
         "provider": "renix",
         "address": "//172.16.254.11/5/1",
@@ -419,9 +444,8 @@
           "device": "172.16.9.110",
           "if_index": 23
         },
-        "http": {
-          "host": "192.168.2.98",
-          "port": "8000"
+        "httpRenix": {
+          "baseUrl": "http://192.168.2.98:8000"
         }
       },
       {
@@ -431,9 +455,8 @@
           "device": "172.16.9.110",
           "if_index": 24
         },
-        "http": {
-          "host": "192.168.2.98",
-          "port": "8000"
+        "httpRenix": {
+          "baseUrl": "http://192.168.2.98:8000"
         }
       },
       {
@@ -443,9 +466,8 @@
           "device": "172.16.9.106",
           "if_index": 32
         },
-        "http": {
-          "host": "192.168.2.98",
-          "port": "8000"
+        "httpRenix": {
+          "baseUrl": "http://192.168.2.98:8000"
         }
       },
       {

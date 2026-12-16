@@ -22,7 +22,7 @@ const slots: StreamPortConfig[] = [
   {
     provider: "scapy",
     address: "\\Device\\NPF_{TEST}",
-    http: { host: "192.168.2.98", port: "8000" },
+    httpRenix: { baseUrl: "http://192.168.2.98:8000" },
     topology: { device: "172.16.9.110", if_index: 23 },
   },
   {
@@ -50,10 +50,9 @@ test("按 traffic.ports 的数组下标把 A/B/C 解析到对应配置项", () =
     endpoint: {
       provider: "scapy",
       address: "\\Device\\NPF_{TEST}",
-      // 只覆盖 host/port，username/password 回退到全局 traffic.http
+      // 只覆盖 baseUrl，username/password 回退到全局 traffic.backends.httpRenix
       http: {
-        host: "192.168.2.98",
-        port: "8000",
+        baseUrl: "http://192.168.2.98:8000",
         username: DEFAULT_HTTP.username,
         password: DEFAULT_HTTP.password,
       },
@@ -66,7 +65,7 @@ test("按 traffic.ports 的数组下标把 A/B/C 解析到对应配置项", () =
     endpoint: {
       provider: "stream-linux",
       address: "eth1",
-      // stream-linux 走 gRPC，不带 HTTP 服务端
+      // stream-linux 走 http-stream-linux，不带 http-renix 服务端
     },
     topology: { device: "172.16.9.110", if_index: 305 },
   });
@@ -107,11 +106,11 @@ test("未配置的逻辑端口在解析时直接报错，并提示缺少的槽�
   );
 });
 
-test("HTTP 端口缺少全局 traffic.http 时解析失败，stream-linux 不受影响", () => {
+test("HTTP 端口缺少全局 traffic.backends.httpRenix 时解析失败，stream-linux 不受影响", () => {
   const resolver = new StreamPortResolver(slots);
 
   expect(() => resolver.resolve(StreamPort.A)).toThrow(
-    "StreamPortResolver 缺少全局 HTTP 配置；请通过构造参数注入 traffic.http",
+    "StreamPortResolver 缺少全局 HTTP 配置；请通过构造参数注入 traffic.backends.httpRenix",
   );
   expect(resolver.resolve(StreamPort.C).endpoint).toEqual({
     provider: "stream-linux",
@@ -123,13 +122,13 @@ test("resolvedPortKey 对 HTTP 端口带上服务端，避免同名端口被误�
   const a = new StreamPortResolver(slots, DEFAULT_HTTP).resolve(StreamPort.A);
   const b = new StreamPortResolver(slots, {
     ...DEFAULT_HTTP,
-    host: "172.16.9.2",
+    baseUrl: "http://172.16.9.2:8001",
   }).resolve(StreamPort.B);
   const c = new StreamPortResolver(slots, DEFAULT_HTTP).resolve(StreamPort.C);
 
-  expect(resolvedPortKey(a)).toBe("renix:172.16.9.1:8001://172.16.254.11/5/1");
+  expect(resolvedPortKey(a)).toBe("renix:http://172.16.9.1:8001://172.16.254.11/5/1");
   expect(resolvedPortKey(b)).toBe(
-    "scapy:192.168.2.98:8000:\\Device\\NPF_{TEST}",
+    "scapy:http://192.168.2.98:8000:\\Device\\NPF_{TEST}",
   );
   expect(resolvedPortKey(c)).toBe("stream-linux::eth1");
 });

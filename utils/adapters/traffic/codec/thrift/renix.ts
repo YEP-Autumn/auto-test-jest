@@ -5,8 +5,8 @@
  * - 发送：中立 PacketLayer -> thrift Packet -> Buffer（/packet/send* 的 packet.buffer）
  * - 抓包：/capture/download 返回的 thrift PacketList Buffer -> 中立 PacketLayer
  *
- * 非 Renix 后端（如 streamcontrol gRPC）不应 import 本模块，避免把 thrift
- * 运行时/生成代码带进纯 gRPC 环境。
+ * 非 Renix 后端（如 stream-linux http-stream-linux HTTP）不应 import 本模块，避免把
+ * thrift 运行时/生成代码带进纯 HTTP JSON 环境。
  */
 
 import { PacketLayer } from "../../../../domain/packet/model";
@@ -88,7 +88,7 @@ function toThriftFieldMeta(layer: PacketLayer): any {
     const options = (layer.field as any)?.[key]?.options;
     if (Array.isArray(options)) {
       throw new Error(
-        `[thrift] ${key.toUpperCase()} options 数组目前只支持 streamcontrol gRPC 后端；` +
+        `[thrift] ${key.toUpperCase()} options 数组目前只支持 stream-linux http-stream-linux 后端；` +
           `Renix/Scapy 请改用原始 options 字符串或 templateString`,
       );
     }

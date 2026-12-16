@@ -17,7 +17,14 @@ export interface TopoBackendConfigJson {
 
 export interface TopoConfigJson {
   name: string;
-  backend: TopoBackendConfigJson;
+  /**
+   * 是否启用拓扑后端。
+   *
+   * 为 false 时 `TestHelper.init()` 不登录拓扑后端，也不创建/删除拓扑，
+   * 适用于端口已物理全互联、无需动态建链的环境。
+   */
+  enabled?: boolean;
+  backend?: TopoBackendConfigJson;
 }
 
 export interface DutConnectionConfigJson {
@@ -46,31 +53,32 @@ export interface DutConfigSectionJson {
   list: DutConfigJson[];
 }
 
-export interface HttpBackendConfigJson {
-  host: string;
-  port: string;
+export interface HttpRenixConfigJson {
+  /** 服务根地址，例如 http://172.16.9.1:8001 */
+  baseUrl: string;
   username: string;
   password: string;
 }
 
-export interface StreamControlConfigJson {
-  host: string;
-  port: string;
-  tls?: boolean;
-  tlsInsecure?: boolean;
-  ca?: string;
-  cert?: string;
-  key?: string;
+/**
+ * http-stream-linux HTTP/JSON 后端配置。
+ *
+ * 对应 docs/references/stream-linux/HTTP-API.md；baseUrl 应包含 `/api/v1` 或 `/v1` 前缀。
+ * 超时、调试日志、抓包限制等实现参数由适配器内部维护，不在配置中暴露。
+ */
+export interface HttpStreamLinuxConfigJson {
+  baseUrl: string;
+  /** 可选鉴权 token；配置后会以 Bearer 形式发送 */
   token?: string;
-  /** 打印批量抓包调试日志 */
-  debugCapture?: boolean;
-  /** 批量下载阈值；0 表示停止抓包后总是批量下载 */
-  batchCaptureMin?: number;
+}
+
+export interface TrafficBackendsConfigJson {
+  httpRenix: HttpRenixConfigJson;
+  httpStreamLinux: HttpStreamLinuxConfigJson;
 }
 
 export interface TrafficConfigJson {
-  http: HttpBackendConfigJson;
-  streamControl: StreamControlConfigJson;
+  backends: TrafficBackendsConfigJson;
   ports: StreamPortConfig[];
 }
 

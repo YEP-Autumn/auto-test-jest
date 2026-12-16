@@ -47,7 +47,7 @@ export class StreamPortResolver {
           ? endpoint
           : {
               ...endpoint,
-              http: mergeHttpServer(this.requireDefaultHttp(), slot.http),
+              http: mergeHttpServer(this.requireDefaultHttp(), slot.httpRenix),
             },
       topology: slot.topology,
     };
@@ -62,7 +62,7 @@ export class StreamPortResolver {
   private requireDefaultHttp(): HttpServerEndpoint {
     if (!this.defaultHttp) {
       throw new Error(
-        "StreamPortResolver 缺少全局 HTTP 配置；请通过构造参数注入 traffic.http",
+        "StreamPortResolver 缺少全局 HTTP 配置；请通过构造参数注入 traffic.backends.httpRenix",
       );
     }
     return this.defaultHttp;

@@ -6,7 +6,7 @@ utils/index.ts                 测试用例唯一入口
         ▼
      runtime                   配置、动作、会话、拓扑目录、TestHelper
         │
-        ├──────────────► adapters        DUT、Renix、streamcontrol、TopoApi
+        ├──────────────► adapters        DUT、Renix、http-stream-linux、TopoApi
         │                    │
         │                    ▼
         │                contracts      后端/传输契约
@@ -23,9 +23,9 @@ utils/index.ts                 测试用例唯一入口
 - `shared`：`sleep`、`Port` 占位符、日志前缀。
 - `domain`：报文模型、`StreamPort`、拓扑类型；不读配置、不做 I/O。
 - `contracts`：`TrafficBackend`、`ITransport` 等接口。
-- `adapters`：Telnet/SSH、Renix HTTP、streamcontrol gRPC、codec、`TopoApi`。
+- `adapters`：Telnet/SSH、Renix HTTP、http-stream-linux HTTP、codec、`TopoApi`。
 - `runtime`：JSON 配置、测试动作、`TrafficSession`、拓扑 DSL/目录、`TestHelper`、组合根。
-- `rpc`：proto/thrift 契约与生成代码，保持独立。
+- `rpc`：thrift 契约与生成代码，保持独立。
 
 ## 目录职责
 
@@ -36,7 +36,7 @@ utils/index.ts                 测试用例唯一入口
 | `utils/contracts` | 流量后端、DUT 传输契约                           | `domain`                          |
 | `utils/adapters`  | 设备、流量后端、拓扑服务的具体实现               | `contracts`、`domain`             |
 | `utils/runtime`   | 配置、动作、会话、拓扑目录、`TestHelper`、组合根 | `adapters`、`contracts`、`domain` |
-| `utils/rpc`       | gRPC / Thrift 契约与生成代码                     | 无                                |
+| `utils/rpc`       | Thrift 契约与生成代码                            | 无                                |
 
 `runtime` 内部按职责拆分：
 

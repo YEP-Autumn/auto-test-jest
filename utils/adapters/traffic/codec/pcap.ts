@@ -1,16 +1,16 @@
 /**
  * 经典 pcap 解析（Ethernet linktype）。
  *
- * 引擎默认导出 pcap（`sl_pcap_export`），magic 为 0xa1b2c3d4 / 0xa1b23c4d。
- * pcapng 暂不支持，调用方会退回 ReadByIndex。
+ * http-stream-linux 的 `GET /captures/{id}/download` 返回 `application/vnd.tcpdump.pcap`；
+ * magic 为 0xa1b2c3d4 / 0xa1b23c4d。pcapng 暂不支持。
  */
 
-import { decodeFrame } from "../codec/frame/decode";
+import { decodeFrame } from "./frame/decode";
 import type { CapturedPacket } from "../../../contracts/traffic-backend";
 
 export function parsePcapFrames(buffer: Buffer): CapturedPacket[] {
   if (buffer.length < 24) {
-    throw new Error("[streamcontrol] pcap 文件过短");
+    throw new Error("[http-stream-linux] pcap 文件过短");
   }
 
   const leMagic = buffer.readUInt32LE(0);
@@ -31,9 +31,7 @@ export function parsePcapFrames(buffer: Buffer): CapturedPacket[] {
     littleEndian = false;
     nanosecond = true;
   } else {
-    throw new Error(
-      `[streamcontrol] 不支持的 pcap magic 0x${beMagic.toString(16)}`,
-    );
+    throw new Error(`[http-stream-linux] 不支持的 pcap magic 0x${beMagic.toString(16)}`);
   }
 
   const u32 = (offset: number) =>
@@ -41,7 +39,7 @@ export function parsePcapFrames(buffer: Buffer): CapturedPacket[] {
 
   const linkType = u32(20);
   if (linkType !== 1) {
-    throw new Error(`[streamcontrol] 不支持的 pcap linktype ${linkType}`);
+    throw new Error(`[http-stream-linux] 不支持的 pcap linktype ${linkType}`);
   }
 
   const packets: CapturedPacket[] = [];

@@ -49,8 +49,7 @@ test("init 预约本用例用到的逻辑端口，同一物理端点只预约一
       provider: "renix",
       address: "//172.16.254.11/5/1",
       http: {
-        host: "172.16.9.1",
-        port: "8001",
+        baseUrl: "http://172.16.9.1:8001",
         username: "test",
         password: "autotest",
       },
@@ -59,8 +58,7 @@ test("init 预约本用例用到的逻辑端口，同一物理端点只预约一
       provider: "renix",
       address: "//172.16.254.11/5/2",
       http: {
-        host: "172.16.9.1",
-        port: "8001",
+        baseUrl: "http://172.16.9.1:8001",
         username: "test",
         password: "autotest",
       },
@@ -85,8 +83,7 @@ test("抓包动作按逻辑端口解析到对应端点，并记录 started 状�
       provider: "renix",
       address: "//172.16.254.11/5/2",
       http: {
-        host: "172.16.9.1",
-        port: "8001",
+        baseUrl: "http://172.16.9.1:8001",
         username: "test",
         password: "autotest",
       },
@@ -148,8 +145,7 @@ test("startTransmit 透传报文/修饰符/发送模式，并返回可等待的 
         provider: "renix",
         address: "//172.16.254.11/5/1",
         http: {
-          host: "172.16.9.1",
-          port: "8001",
+          baseUrl: "http://172.16.9.1:8001",
           username: "test",
           password: "autotest",
         },
@@ -168,8 +164,7 @@ test("startTransmit 透传报文/修饰符/发送模式，并返回可等待的 
         provider: "renix",
         address: "//172.16.254.11/5/1",
         http: {
-          host: "172.16.9.1",
-          port: "8001",
+          baseUrl: "http://172.16.9.1:8001",
           username: "test",
           password: "autotest",
         },
@@ -190,8 +185,7 @@ test("stopStream 只停止逻辑端口对应的发送", async () => {
       provider: "renix",
       address: "//172.16.254.11/5/2",
       http: {
-        host: "172.16.9.1",
-        port: "8001",
+        baseUrl: "http://172.16.9.1:8001",
         username: "test",
         password: "autotest",
       },
@@ -239,7 +233,7 @@ test("capabilities 按逻辑端口对应的 provider 返回", async () => {
   });
   expect(fixture.session.capabilities(StreamPort.C)).toMatchObject({
     provider: "stream-linux",
-    transport: "grpc",
+    transport: "http",
   });
 });
 

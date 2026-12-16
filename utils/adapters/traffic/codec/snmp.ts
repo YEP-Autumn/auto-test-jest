@@ -1,9 +1,9 @@
 /**
  * SNMP v1/v2c BER 编码（发送用）。
  *
- * 引擎的 `snmp` 头只覆盖固定 43B 的 v1/v2c Get/GetNext 模板；SET、Trap、
- * GetBulk、多 varbind 等变长 PDU 没有固定字段表，需要把完整 BER PDU 作为
- * `payload: { type: blob, custom: "0x..." }` 放在 UDP 之后。
+ * http-stream-linux 的 `snmp` 协议层字段表没有公开的 field-catalog；为避免依赖固定
+ * 43B 模板字段名，发送时统一把完整 BER PDU 作为 `payload: custom` 放在
+ * UDP 之后。SET、Trap、GetBulk、多 varbind 与普通 Get/GetNext 共用一条路径。
  *
  * 这里只负责编码 PDU 本身，IPv4 total_len / UDP len / checksum 仍由引擎计算。
  * v3 的 USM 认证/加密不在当前模型内，暂不支持。
@@ -148,45 +148,13 @@ function encodeVarbindList(varbinds: VarbindOptions[]): Buffer {
   );
 }
 
-/** 固定 43B 模板能表达的范围：v1/v2c、单 varbind、Get/GetNext、短 community/OID、NULL 值 */
-export function canUseFixedSnmpTemplate(options: SNMPOptions): boolean {
-  if ((options.version ?? 1) >= 3) return false;
-  const pduType = options.pdu_type ?? 0;
-  if (pduType !== 0 && pduType !== 1) return false;
-  if (!Array.isArray(options.varbinds) || options.varbinds.length !== 1)
-    return false;
-
-  const varbind = options.varbinds[0];
-  if (!varbind.oid || varbind.oid instanceof RegExp) return false;
-  if (
-    varbind.value_type !== undefined &&
-    varbind.value_type !== 0 &&
-    varbind.value_type !== 5
-  ) {
-    return false;
-  }
-  if (varbind.value !== undefined && varbind.value !== "") return false;
-
-  const community = Buffer.from(options.community ?? "public", "utf8");
-  if (community.length > 6) return false;
-
-  try {
-    if (encodeOid(varbind.oid).length > 8) return false;
-  } catch {
-    return false;
-  }
-  return true;
-}
-
 /**
  * 编码完整 SNMP v1/v2c 消息（含外层 SEQUENCE）。
  */
 export function encodeSnmpMessage(options: SNMPOptions): Buffer {
   const version = options.version ?? 1;
   if (version >= 3) {
-    throw new Error(
-      "[streamcontrol] SNMP v3 的 USM 认证/加密暂不支持；请用 templateString 发送原始帧",
-    );
+    throw new Error("[http-stream-linux] SNMP v3 的 USM 认证/加密暂不支持");
   }
 
   const pduType = options.pdu_type ?? 0;

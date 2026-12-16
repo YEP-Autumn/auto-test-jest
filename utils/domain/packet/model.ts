@@ -3,7 +3,8 @@
  *
  * 这里只描述"要构造什么报文"，不负责序列化：
  * - Renix HTTP 后端用 codec/thrift/renix 转成 thrift packet；
- * - streamcontrol gRPC 后端用 codec/frame/decode 转成原始以太网帧/pcap。
+ * - stream-linux 后端用 codec/http-stream-linux/layers 转成 FlowTemplate.layers；
+ * - 抓包统一用 codec/frame/decode 解码原始以太网帧/pcap。
  *
  * 层对象的结构保持与原 thrift 模型一致（{ type, field: { ether | vlan | ... } }），
  * 因此 packet/match 与 packet/format 可以继续直接复用。
@@ -173,8 +174,31 @@ export interface ICMPOptions {
 }
 
 export interface RAWOptions {
-  /** 原始负载：Buffer 保存为 base64；string 原样保存，由后端按文本字节下发 */
+  /** 原始负载：Buffer 视为二进制；string 视为 UTF-8 文本 */
   payload?: Buffer | string;
+}
+
+/** RAW 层的载荷编码：base64 用于二进制，utf8 用于文本 */
+export type RawPayloadEncoding = "base64" | "utf8";
+
+export interface RawField {
+  payload?: string;
+  encoding?: RawPayloadEncoding;
+}
+
+/**
+ * 把 RAW 层载荷还原成字节。
+ *
+ * `setRaw` 总是写入 `encoding`；没有 encoding 的历史数据按 UTF-8 文本处理，
+ * 兼容 Renix 直接把字符串当作报文字节的旧行为。
+ */
+export function rawPayloadBytes(raw: RawField | undefined | null): Buffer {
+  const payload = raw?.payload;
+  if (payload === undefined || payload === null) return Buffer.alloc(0);
+  return Buffer.from(
+    String(payload),
+    raw?.encoding === "base64" ? "base64" : "utf8",
+  );
 }
 
 export interface Dot3Options {
@@ -400,18 +424,23 @@ export class PacketBuilder {
   /**
    * 设置原始数据负载。
    *
-   * Buffer 按旧约定保存为 base64（兼容 Renix thrift 模型）；string 原样保存，
-   * 供 Renix 这类把 thrift STRING 直接当作报文字节的链路使用。调用方应根据
-   * 后端选择入参类型。
+   * Buffer 按二进制保存（base64 + encoding=base64），string 按 UTF-8 文本保存
+   * （原样 + encoding=utf8）。后端用 `rawPayloadBytes` 还原成字节，避免把文本
+   * 误当成 base64。
    */
   setRaw(options: RAWOptions = {}): PacketBuilder {
-    const rawPayload =
-      options.payload instanceof Buffer
-        ? options.payload.toString("base64")
-        : options.payload;
+    const isBuffer = options.payload instanceof Buffer;
+    const rawPayload = isBuffer
+      ? options.payload!.toString("base64")
+      : options.payload;
     this.layers.push({
       type: FieldType.RAW,
-      field: { raw: { payload: rawPayload } },
+      field: {
+        raw: {
+          payload: rawPayload,
+          encoding: isBuffer ? "base64" : "utf8",
+        },
+      },
     });
     return this;
   }

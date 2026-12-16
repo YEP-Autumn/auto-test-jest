@@ -18,6 +18,7 @@ import {
   toRegExp,
 } from "./actions/index";
 import { Config } from "./config/index";
+import { TopoBackendConfig } from "./config/topo";
 import { Dut } from "../adapters/device/dut";
 import type { StreamPort } from "../domain/traffic/stream-port";
 import { TopoLinks } from "../domain/topology/model";
@@ -146,13 +147,15 @@ export class TestHelper {
    */
   async init(options: TestHelperInitOptions = {}) {
     try {
-      await this.topologyResource.login();
+      if (TopoBackendConfig.enabled) {
+        await this.topologyResource.login();
+      }
 
       for (const idx of this.resolveInitDutIndexes(options)) {
         await this.dutPool.connect(idx);
       }
 
-      if (this.topo) {
+      if (this.topo && TopoBackendConfig.enabled) {
         await this.topologyResource.ensure(this.topo, Config.defaultTopoName);
       }
 

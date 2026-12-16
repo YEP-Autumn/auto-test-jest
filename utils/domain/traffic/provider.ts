@@ -18,8 +18,8 @@ export type ProviderId = (typeof PROVIDER_IDS)[number];
  * 必须跟着 endpoint 走，而不是只存在全局配置里。
  */
 export interface HttpServerEndpoint {
-  host: string;
-  port: string;
+  /** 服务根地址，例如 http://172.16.9.1:8001 */
+  baseUrl: string;
   username: string;
   password: string;
 }

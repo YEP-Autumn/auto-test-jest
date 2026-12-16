@@ -9,10 +9,17 @@ import { loadConfig } from "./loader";
 const { topo } = loadConfig();
 
 export class TopoBackendConfig {
-  static readonly host = topo.backend.host;
-  static readonly port = topo.backend.port;
-  static readonly username = topo.backend.username;
-  static readonly password = topo.backend.password;
+  /**
+   * 是否启用拓扑后端；false 时跳过登录与拓扑创建/删除。
+   *
+   * 由 `topo.enabled` 控制，缺省为 true。
+   */
+  static readonly enabled = topo.enabled !== false;
+
+  static readonly host = topo.backend?.host ?? "";
+  static readonly port = topo.backend?.port ?? "";
+  static readonly username = topo.backend?.username ?? "";
+  static readonly password = topo.backend?.password ?? "";
 
   /** 服务根地址，如 http://172.16.9.1:8000 */
   static get origin(): string {

@@ -19,8 +19,6 @@ export interface ResolvedPort {
  * HTTP 端口必须带上服务端地址，否则两台测试仪上的同名端口会被误判为同一个。
  */
 export function resolvedPortKey(port: ResolvedPort): string {
-  const server = port.endpoint.http
-    ? `${port.endpoint.http.host}:${port.endpoint.http.port}`
-    : "";
+  const server = port.endpoint.http ? port.endpoint.http.baseUrl : "";
   return `${port.endpoint.provider}:${server}:${port.endpoint.address}`;
 }

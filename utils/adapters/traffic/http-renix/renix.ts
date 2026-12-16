@@ -107,7 +107,7 @@ export class RenixHttpBackend implements TrafficBackend {
   ): Promise<TransmitHandle> {
     await this.sendPacket(port, packet, options);
     return {
-      runId: 0,
+      runId: "0",
       port: port as any,
       frames: options.count ?? 0,
       durationMs: 0,
@@ -115,7 +115,7 @@ export class RenixHttpBackend implements TrafficBackend {
       stop: async () => {
         await this.stopTransmit(port);
       },
-      state: async () => 6,
+      state: async () => "stopped",
     };
   }
 

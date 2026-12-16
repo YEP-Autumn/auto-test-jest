@@ -54,20 +54,25 @@ utils/index.ts                 测试用例唯一入口
 2. `domain`、`contracts`、`shared` 不 import `adapters` / `runtime`。
 3. `adapters` 只负责“怎么连、怎么发、怎么抓”，不负责逻辑端口解析和测试编排。
 4. `runtime` 是唯一读取 `config/env/*.json` 的层。
-5. 子目录不再维护无引用 `index.ts`；公共入口只有 `utils/index.ts`。
+5. 子目录只保留有明确聚合职责的 `index.ts`；公共入口只有 `utils/index.ts`。
 6. 环境配置在 `config/env/default.json` + `config/env/local.json`，由
    `utils/runtime/config/loader.ts` 读取；不再使用环境变量。
 7. 旧入口（`utils/stream/**`、`utils/test-helper.ts`、`utils/controller/**`、`RenixPort`）已删除。
 
-## 当前遗留
+## 依赖注入现状
 
-配置注入还没有完全收敛：`adapters/device/dut.ts`、`adapters/traffic/**`、
-`adapters/topology/api.ts` 仍直接读取 `runtime/config` 的默认值。
-后续应改为由 `runtime/create-session.ts` / `runtime/test-helper.ts` 构造时注入，
-让 `adapters` 完全不依赖 `runtime`。
+`adapters` 不再直接读取 `runtime/config`：
 
-另外两个大文件暂时保留单文件，后续可再拆：
+- `Dut` 由 `DutPool` 注入默认连接参数；
+- `TopoApi` 由 `TestHelper` 注入拓扑后端配置；
+- `HttpTrafficTransport` / `RenixHttpBackend` 由 `BackendRegistry` 注入服务端配置；
+- `HttpStreamLinuxBackend` 由 `BackendRegistry` 注入内部 settings。
 
-- `runtime/actions/index.ts`：配置、校验、抓包、发包动作仍在一个文件；
-- `runtime/topologies/catalog.ts`：拓扑 DSL 与 26 个内置拓扑仍在一个文件，
-  拆分时需要注意 `LinkConstraint.xxx` 的 F12 跳转体验。
+
+## 已知大文件
+
+- `runtime/actions/index.ts` 已拆为 `common.ts` / `types.ts` / `dut.ts` / `traffic.ts`，
+  `index.ts` 只做 re-export；
+- `runtime/topologies/catalog.ts` 仍保留 26 个内置拓扑的 `LinkConstraint` getter，
+  这是为了让 F12 直接跳到拓扑定义处；纯 DSL 已拆到 `runtime/topologies/dsl.ts`。
+- `runtime/test-helper.ts` 仍包含 A~L 的便捷包装方法，后续可按需拆分。

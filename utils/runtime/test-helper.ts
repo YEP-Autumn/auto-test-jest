@@ -20,6 +20,7 @@ import {
 import { Config } from "./config/index";
 import { TopoBackendConfig } from "./config/topo";
 import { Dut } from "../adapters/device/dut";
+import { TopoApi } from "../adapters/topology/api";
 import type { StreamPort } from "../domain/traffic/stream-port";
 import { TopoLinks } from "../domain/topology/model";
 import { DutIdx } from "../domain/topology/dut";
@@ -75,7 +76,16 @@ export class TestHelper {
       new DutPool({
         onConnected: (idx, dut) => this.cacheRouteMac(idx, dut),
       });
-    this.topologyResource = options.topology ?? new TopologyResource();
+    this.topologyResource =
+      options.topology ??
+      new TopologyResource(
+        new TopoApi({
+          baseUrl: TopoBackendConfig.baseURL,
+          loginURL: TopoBackendConfig.loginURL,
+          username: TopoBackendConfig.username,
+          password: TopoBackendConfig.password,
+        }),
+      );
     this.trafficResource = options.traffic ?? new TrafficResource();
     this.runner = options.runner ?? new TestRunner();
 

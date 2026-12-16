@@ -1,5 +1,4 @@
 import axios from "axios";
-import { TopoBackendConfig } from "../../runtime/config/topo";
 
 export interface TopoLink {
   id: number;
@@ -43,23 +42,35 @@ export interface LoginResponse {
   email: string;
 }
 
+export interface TopoApiConfig {
+  baseUrl: string;
+  loginURL: string;
+  username: string;
+  password: string;
+  timeoutMs?: number;
+}
+
 export class TopoApi {
-  private api = axios.create({
-    baseURL: TopoBackendConfig.baseURL,
-    timeout: 5000,
-  });
+  private readonly api: ReturnType<typeof axios.create>;
 
   private token: string | null = null;
 
+  constructor(private readonly config: TopoApiConfig) {
+    this.api = axios.create({
+      baseURL: config.baseUrl,
+      timeout: config.timeoutMs ?? 5000,
+    });
+  }
+
   /** 登录并保存 token，后续所有请求自动携带 Authorization 头 */
   async login(
-    username: string = TopoBackendConfig.username,
-    password: string = TopoBackendConfig.password,
+    username: string = this.config.username,
+    password: string = this.config.password,
   ): Promise<LoginResponse> {
-    const response = await axios.post<LoginResponse>(
-      TopoBackendConfig.loginURL,
-      { username, password },
-    );
+    const response = await axios.post<LoginResponse>(this.config.loginURL, {
+      username,
+      password,
+    });
     this.token = response.data.token;
     this.api.defaults.headers.common["Authorization"] = `Token ${this.token}`;
     return response.data;

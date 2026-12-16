@@ -31,8 +31,8 @@ export class RenixHttpBackend implements TrafficBackend {
   /** 共享的 HTTP 传输层；可在构造时注入 */
   readonly transport: HttpTrafficTransport;
 
-  constructor(transport?: HttpTrafficTransport) {
-    this.transport = transport ?? new HttpTrafficTransport();
+  constructor(transport: HttpTrafficTransport) {
+    this.transport = transport;
   }
 
   /** 兼容旧代码：直接访问 axios 实例 */

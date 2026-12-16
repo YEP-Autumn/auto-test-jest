@@ -40,7 +40,7 @@ export class DutPool {
       );
     }
 
-    const dut = new Dut(cfg);
+    const dut = new Dut(cfg, Config.default_cfg);
     this.duts[idx] = dut;
     return dut;
   }

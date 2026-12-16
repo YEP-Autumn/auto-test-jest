@@ -8,7 +8,6 @@
 
 import axios, { AxiosInstance } from "axios";
 import FormData from "form-data";
-import { StreamBackendConfig } from "../../../runtime/config/backends";
 
 export interface LoginResponse {
   token: string;
@@ -37,10 +36,10 @@ export type HttpPortLike =
   | { address: string; provider: string };
 
 export interface HttpTransportConfig {
-  baseURL?: string;
-  loginURL?: string;
-  username?: string;
-  password?: string;
+  baseURL: string;
+  loginURL: string;
+  username: string;
+  password: string;
   timeout?: number;
 }
 
@@ -72,9 +71,9 @@ export class HttpTrafficTransport {
   private loginInfo: LoginResponse | null = null;
   private loginPromise: Promise<LoginResponse> | null = null;
 
-  constructor(private readonly config: HttpTransportConfig = {}) {
+  constructor(private readonly config: HttpTransportConfig) {
     this.api = axios.create({
-      baseURL: config.baseURL ?? StreamBackendConfig.baseURL,
+      baseURL: config.baseURL,
       timeout: config.timeout ?? 30_000,
     });
 
@@ -94,13 +93,13 @@ export class HttpTrafficTransport {
 
   /** 登录并保存 token；显式调用会重新登录 */
   async login(
-    username: string = this.config.username ?? StreamBackendConfig.username,
-    password: string = this.config.password ?? StreamBackendConfig.password,
+    username: string = this.config.username,
+    password: string = this.config.password,
   ): Promise<LoginResponse> {
-    const response = await axios.post<LoginResponse>(
-      this.config.loginURL ?? StreamBackendConfig.loginURL,
-      { username, password },
-    );
+    const response = await axios.post<LoginResponse>(this.config.loginURL, {
+      username,
+      password,
+    });
     this.token = response.data.token;
     this.loginInfo = response.data;
     return response.data;

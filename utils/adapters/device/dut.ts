@@ -1,4 +1,3 @@
-import { Config } from "../../runtime/config/index";
 import type {
   ITransport,
   ITransportOptions,
@@ -19,9 +18,12 @@ export class Dut {
 
   private lastCmdMode = "Switch# ";
 
-  constructor(conn_param: ITransportOptions) {
-    // 浅拷贝合并，避免就地修改并共享 Config.default_cfg（否则所有 Dut 的 host 会被最后一次连接覆盖）
-    this.conn_param = Object.assign({}, Config.default_cfg, conn_param);
+  constructor(
+    conn_param: ITransportOptions,
+    defaults: Omit<ITransportOptions, "host"> = {},
+  ) {
+    // 浅拷贝合并，避免就地修改调用方传入的默认配置对象。
+    this.conn_param = Object.assign({}, defaults, conn_param);
     this.ports = new DevicePorts(this.conn_param.portList ?? []);
 
     // 根据 protocol 字段选择传输方式，默认 Telnet，向后兼容。

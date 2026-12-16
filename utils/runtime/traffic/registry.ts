@@ -18,6 +18,7 @@ import { RenixHttpBackend } from "../../adapters/traffic/http-renix/renix";
 import { HttpStreamLinuxBackend } from "../../adapters/traffic/http-stream-linux/backend";
 import { HttpTrafficTransport } from "../../adapters/traffic/http-renix/transport";
 import { HttpStreamLinuxConfig } from "../config/backends";
+import { createHttpStreamLinuxSettings } from "../../adapters/traffic/http-stream-linux/settings";
 import { httpServerURLs } from "../config/http-server";
 
 export type BackendFactory = () => TrafficBackend;
@@ -68,7 +69,11 @@ export class BackendRegistry {
         );
       });
     this.httpStreamLinuxFactory =
-      options.httpStreamLinuxFactory ?? (() => new HttpStreamLinuxBackend());
+      options.httpStreamLinuxFactory ??
+      (() =>
+        new HttpStreamLinuxBackend(
+          createHttpStreamLinuxSettings(HttpStreamLinuxConfig),
+        ));
   }
 
   async get(endpoint: BackendEndpoint): Promise<TrafficBackend> {

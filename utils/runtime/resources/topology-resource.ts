@@ -9,7 +9,7 @@ import { TopoLinks } from "../../domain/topology/model";
 export class TopologyResource {
   private topoId?: number;
 
-  constructor(private readonly api: TopoApi = new TopoApi()) {}
+  constructor(private readonly api: TopoApi) {}
 
   /** 登录拓扑后端 */
   async login(): Promise<void> {

@@ -12,7 +12,6 @@
  * - 抓包只能下载 pcap，没有 ReadByIndex / ResetParser。
  */
 
-import { HttpStreamLinuxConfig } from "../../../runtime/config/backends";
 import type { PacketSpec } from "../../../domain/packet/model";
 import {
   type BackendEndpoint,
@@ -22,10 +21,7 @@ import {
   type TransmitHandle,
 } from "../../../contracts/traffic-backend";
 import { HttpStreamLinuxClient } from "./client";
-import {
-  createHttpStreamLinuxSettings,
-  type HttpStreamLinuxSettings,
-} from "./settings";
+import type { HttpStreamLinuxSettings } from "./settings";
 import { HttpStreamLinuxError } from "./errors";
 import { CaptureManager } from "./capture";
 import { RunManager } from "./run";
@@ -59,7 +55,7 @@ export class HttpStreamLinuxBackend implements TrafficBackend {
 
   private readonly settings: HttpStreamLinuxSettings;
 
-  constructor(settings: HttpStreamLinuxSettings = createHttpStreamLinuxSettings(HttpStreamLinuxConfig)) {
+  constructor(settings: HttpStreamLinuxSettings) {
     this.settings = settings;
     this.client = new HttpStreamLinuxClient(settings);
     this.captureManager = new CaptureManager(this.client, settings);

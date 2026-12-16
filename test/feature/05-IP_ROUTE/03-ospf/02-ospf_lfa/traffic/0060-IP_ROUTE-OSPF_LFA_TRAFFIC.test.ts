@@ -224,6 +224,10 @@ test("不依赖 BFD 时本地接口 shutdown 的 LFA 切换时间小于 50ms", a
     120_000,
   );
 
+  // 等待主用与备用下一跳 ARP 就绪，避免故障后首包因 ARP 解析导致额外丢包。
+  testHelper.ReadyCheckDutA("show ip arp", /10\.0\.41\.1/, 60_000);
+  testHelper.ReadyCheckDutD("show ip arp", /10\.0\.34\.1/, 60_000);
+
   testHelper.startCapture(StreamPort.B);
   testHelper.addPktSender({
     port: StreamPort.A,

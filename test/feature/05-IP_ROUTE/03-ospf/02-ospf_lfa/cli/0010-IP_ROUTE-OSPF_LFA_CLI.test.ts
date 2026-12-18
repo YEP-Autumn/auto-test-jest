@@ -14,17 +14,6 @@ afterAll(async () => {
   }
 });
 
-/**
- * OSPF LFA CLI 用例（不依赖拓扑与邻居）：
- *   1. 全局使能/去使能 `fast-reroute per-prefix enable`；
- *   2. 接口配置 `candidate disable` / `protection disable` 并校验 running-config；
- *   3. L2 接口配置 LFA 角色时被拒绝。
- *
- * 设备实际回显（E530 3.3.2.4）：
- *   Switch(config-router)# fast-reroute per-prefix enable
- *   Switch(config-if)# ip ospf fast-reroute per-prefix candidate disable
- *   % This can't be configured for L2 interface.
- */
 test("配置 OSPF LFA 全局使能与接口角色后，运行配置正确写入且 L2 接口配置被拒绝", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
@@ -48,7 +37,6 @@ test("配置 OSPF LFA 全局使能与接口角色后，运行配置正确写入�
     new RegExp("Fast-reroute per-prefix\\s*:\\s*enabled"),
   ]);
 
-  // 配置接口的候选角色与受保护角色。
   testHelper.ExecConfigDutA([
     "configure terminal",
     `interface ${Port.A}`,
@@ -63,19 +51,13 @@ test("配置 OSPF LFA 全局使能与接口角色后，运行配置正确写入�
     "ip ospf fast-reroute per-prefix protection disable",
   ]);
 
-  // L2 接口不允许配置 LFA 角色；使用 safeExec 捕获预期错误回显。
-  testHelper.ExecCustomDutA(async (dut) => {
-    await dut.safeExec("configure terminal");
-    await dut.safeExec(`interface ${Port.B}`);
-    const output = await dut.safeExec(
-      "ip ospf fast-reroute per-prefix candidate disable",
-    );
-    await dut.safeExec("exit");
-    await dut.safeExec("end");
-    return output.includes("This can't be configured for L2 interface");
-  });
+  testHelper.ExecConfigDutA(["configure terminal", `interface ${Port.B}`]);
+  testHelper.ExecRetMatchDutA(
+    "ip ospf fast-reroute per-prefix candidate disable",
+    new RegExp("This can't be configured for L2 interface"),
+  );
+  testHelper.ExecConfigDutA(["exit", "end"]);
 
-  // 去使能全局 LFA 后，show 命令不再输出使能状态。
   testHelper.ExecConfigDutA([
     "configure terminal",
     "router ospf",

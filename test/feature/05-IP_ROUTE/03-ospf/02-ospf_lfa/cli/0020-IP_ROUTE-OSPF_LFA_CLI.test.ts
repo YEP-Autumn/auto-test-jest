@@ -14,21 +14,6 @@ afterAll(async () => {
   }
 });
 
-/**
- * 多 VRF / 多进程 LFA CLI 用例（不依赖拓扑与邻居）：
- *   1. 创建 vpn1、vpn2 两个 VRF；
- *   2. 在 vpn1 中创建 OSPF 进程 100，在 vpn2 中创建 OSPF 进程 200；
- *   3. 两个进程分别使能 `fast-reroute per-prefix enable`；
- *   4. 校验 running-config、进程数与 VRF 绑定关系；
- *   5. 删除进程与 VRF，校验进程数恢复。
- *
- * 设备实测命令：
- *   ip vrf vpn1
- *   router ospf 100 vrf vpn1
- *   fast-reroute per-prefix enable
- *   show ip ospf 100
- *   no router ospf 100
- */
 test("多 VRF 下独立 OSPF 进程可分别使能 LFA 且互不影响", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
@@ -67,7 +52,6 @@ test("多 VRF 下独立 OSPF 进程可分别使能 LFA 且互不影响", async (
     "fast-reroute per-prefix enable",
   ]);
 
-  // 仅关闭 vpn1 进程的 LFA，验证 vpn2 进程不受影响。
   testHelper.ExecConfigDutA([
     "configure terminal",
     "router ospf 100 vrf vpn1",
@@ -75,15 +59,12 @@ test("多 VRF 下独立 OSPF 进程可分别使能 LFA 且互不影响", async (
     "exit",
     "end",
   ]);
-  testHelper.ExecCustomDutA(async (dut) => {
-    const output = await dut.safeExec(
-      "show running-config | include fast-reroute",
-    );
-    const enabledCount = output
-      .split("\n")
-      .filter((line) => line.includes("fast-reroute per-prefix enable")).length;
-    return enabledCount === 1;
-  });
+  testHelper.ExecRetMatchDutA(
+    "show running-config | include fast-reroute",
+    new RegExp(
+      "^(?!(?:[\\s\\S]*fast-reroute per-prefix enable){2})[\\s\\S]*fast-reroute per-prefix enable",
+    ),
+  );
 
   testHelper.CleanConfigDutA([
     "configure terminal",

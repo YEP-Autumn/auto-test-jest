@@ -50,22 +50,35 @@ test("OSPF 四种网络类型与 NBMA neighbor 命令均可正确配置", async 
     "fast-reroute per-prefix enable",
   ]);
 
-  for (const networkType of [
-    "non-broadcast",
-    "point-to-multipoint",
-    "point-to-point",
-  ]) {
-    testHelper.ExecConfigDutA([
-      "configure terminal",
-      `interface ${Port.A}`,
-      `ip ospf network ${networkType}`,
-      "end",
-    ]);
-    testHelper.ExecRetMatchDutA(
-      "show running-config | include ip ospf network",
-      `ip ospf network ${networkType}`,
-    );
-  }
+  testHelper.ExecConfigDutA([
+    "configure terminal",
+    `interface ${Port.A}`,
+    "ip ospf network non-broadcast",
+    "end",
+  ]);
+  testHelper.ExecRetMatchDutA("show running-config | include ip ospf network", [
+    "ip ospf network non-broadcast",
+  ]);
+
+  testHelper.ExecConfigDutA([
+    "configure terminal",
+    `interface ${Port.A}`,
+    "ip ospf network point-to-multipoint",
+    "end",
+  ]);
+  testHelper.ExecRetMatchDutA("show running-config | include ip ospf network", [
+    "ip ospf network point-to-multipoint",
+  ]);
+
+  testHelper.ExecConfigDutA([
+    "configure terminal",
+    `interface ${Port.A}`,
+    "ip ospf network point-to-point",
+    "end",
+  ]);
+  testHelper.ExecRetMatchDutA("show running-config | include ip ospf network", [
+    "ip ospf network point-to-point",
+  ]);
 
   // NBMA 场景需要静态邻居；校验命令可配置并写入 running-config。
   testHelper.ExecConfigDutA([

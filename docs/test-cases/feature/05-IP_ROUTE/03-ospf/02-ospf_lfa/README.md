@@ -2,15 +2,15 @@
 
 - 脚本目录：`test/feature/05-IP_ROUTE/03-ospf/02-ospf_lfa/`
 - 用例文档目录：`docs/test-cases/feature/05-IP_ROUTE/03-ospf/02-ospf_lfa/`
-- 脚本数量：49
-- 用例文档数量：49
+- 脚本数量：54
+- 用例文档数量：54
 - 上级索引：[README.md](../README.md)
 
 ## 分类与编号规则
 
 用例按类型放入 `func/`、`cli/`、`neg/`、`traffic/` 目录，各类型目录内独立编号：以 10 为步长从 `0010` 起递增，同类用例相邻放置；新增用例插入对应分组，组内顺延并保持步长 10。
 
-### 功能用例（`func/`，27 个）
+### 功能用例（`func/`，31 个）
 
 | 编号段 | 覆盖内容 |
 | --- | --- |
@@ -21,6 +21,7 @@
 | `0130~0160` | RFC 5286：Figure 1 正例/反例、MAX_METRIC、Figure 7 |
 | `0170~0230` | RFC 6571：Triangle、Full Mesh、Figure 1~Figure 5 |
 | `0240~0270` | RFC 8518：MHP 简化/原图、双 ASBR、Figure 1 |
+| `0280~0310` | tie-break 多候选选路：类型/index/required、接口与广播接口分离、ECMP 与非 ECMP 备份优先级、各类型默认 index 边界与排序验证 |
 
 ### 流量用例（`traffic/`，16 个）
 
@@ -31,9 +32,9 @@
 | `0110~0140` | 回切：链路回切、ECMP 回切、节点恢复回切、VRF + BFD |
 | `0150~0160` | 稳定性与异常：仅 link 保护节点下线、BGP 递归 |
 
-### CLI 用例（`cli/`，5 个）
+### CLI 用例（`cli/`，6 个）
 
-编号 `0010~0050`，覆盖全局使能与接口角色、多 VRF、tie-break、接口角色去配置、OSPF 网络类型与 NBMA neighbor。
+编号 `0010~0060`，覆盖全局使能与接口角色、多 VRF、tie-break 命令配置、tie-break 各类型默认/修改 index 与 required 配置、接口角色去配置、OSPF 网络类型与 NBMA neighbor。
 
 ### 反向用例（`neg/`，1 个）
 
@@ -49,8 +50,8 @@ npx jest --testPathPattern='_TRAFFIC'
 
 | 子目录 | 目录索引 | 脚本数量 | 用例文档数量 |
 | --- | --- | --- | --- |
-| `cli/` | [`cli/README.md`](cli/README.md) | 5 | 5 |
-| `func/` | [`func/README.md`](func/README.md) | 27 | 27 |
+| `cli/` | [`cli/README.md`](cli/README.md) | 6 | 6 |
+| `func/` | [`func/README.md`](func/README.md) | 31 | 31 |
 | `neg/` | — | 1 | 1 |
 | `traffic/` | — | 16 | 16 |
 

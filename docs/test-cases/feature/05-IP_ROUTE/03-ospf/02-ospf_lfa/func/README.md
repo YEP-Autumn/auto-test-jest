@@ -2,8 +2,8 @@
 
 - 脚本目录：`test/feature/05-IP_ROUTE/03-ospf/02-ospf_lfa/func/`
 - 用例文档目录：`docs/test-cases/feature/05-IP_ROUTE/03-ospf/02-ospf_lfa/func/`
-- 脚本数量：27
-- 用例文档数量：27
+- 脚本数量：31
+- 用例文档数量：31
 - 上级索引：[README.md](../README.md)
 
 ## 子目录索引
@@ -41,3 +41,7 @@
 | `0250-IP_ROUTE-OSPF_LFA_FUN.test.ts` | [0250-IP_ROUTE-OSPF_LFA_FUN.md](0250-IP_ROUTE-OSPF_LFA_FUN.md) | 已有文档 |
 | `0260-IP_ROUTE-OSPF_LFA_FUN.test.ts` | [0260-IP_ROUTE-OSPF_LFA_FUN.md](0260-IP_ROUTE-OSPF_LFA_FUN.md) | 已有文档 |
 | `0270-IP_ROUTE-OSPF_LFA_FUN.test.ts` | [0270-IP_ROUTE-OSPF_LFA_FUN.md](0270-IP_ROUTE-OSPF_LFA_FUN.md) | 已有文档 |
+| `0280-IP_ROUTE-OSPF_LFA_FUN.test.ts` | [0280-IP_ROUTE-OSPF_LFA_FUN.md](0280-IP_ROUTE-OSPF_LFA_FUN.md) | 已有文档 |
+| `0290-IP_ROUTE-OSPF_LFA_FUN.test.ts` | [0290-IP_ROUTE-OSPF_LFA_FUN.md](0290-IP_ROUTE-OSPF_LFA_FUN.md) | 已有文档 |
+| `0300-IP_ROUTE-OSPF_LFA_FUN.test.ts` | [0300-IP_ROUTE-OSPF_LFA_FUN.md](0300-IP_ROUTE-OSPF_LFA_FUN.md) | 已有文档 |
+| `0310-IP_ROUTE-OSPF_LFA_FUN.test.ts` | [0310-IP_ROUTE-OSPF_LFA_FUN.md](0310-IP_ROUTE-OSPF_LFA_FUN.md) | 已有文档 |

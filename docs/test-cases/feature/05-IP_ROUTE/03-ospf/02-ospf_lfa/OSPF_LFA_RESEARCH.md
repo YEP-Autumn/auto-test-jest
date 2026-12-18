@@ -12,9 +12,9 @@
    - 进程视图：`fast-reroute per-prefix enable`
    - 接口视图：`ip ospf fast-reroute per-prefix candidate disable`、`ip ospf fast-reroute per-prefix protection disable`
    - 查询命令：`show ip ospf fast-reroute per-prefix`
-4. 设备 tie-break 命令存在；旧镜像执行 `fast-reroute per-prefix tie-break node-protecting index 10` 会触发 OSPFv2 守护进程崩溃，新镜像未复现该崩溃，但 index 20、255 异常（`% OSPF unknown error.` 或未写入 running-config），index 30 为默认值、配置后不显示在 running-config 属于正常行为，`1~255` 范围未完整支持。prefix-priority、Remote LFA、TI-LFA 等扩展命令仍未暴露。`show ip ospf fast-reroute per-prefix` 在存在受保护前缀时会输出逐前缀 `Primary nbr / Backup nbr` 明细，但 MHP 条目是否出现取决于场景与收敛时序。
+4. 设备 tie-break 命令支持 7 种类型及 `index` 1~255 配置，默认 index 从高到低为 `primary-path` 20、`node-protecting` 30、`interface-disjoint` 60、`broadcast-interface-disjoint` 70、`downstream`/`downstream-path` 90（两者共用同一配置项）、`secondary-path` 255；`required` 仅支持 `node-protecting`、`downstream`、`downstream-path`、`primary-path` 四种类型，`interface-disjoint`、`broadcast-interface-disjoint`、`secondary-path` 不支持 `required`。CLI 0060 通过 default±1 探测反推各类型默认 index 与排序，并校验 4 种 `required` 形式；func/0280~0310 覆盖多候选 LFA 的类型选择、required 过滤、index 优先级修改与默认优先级边界。prefix-priority、Remote LFA、TI-LFA 等扩展命令仍未暴露。`show ip ospf fast-reroute per-prefix` 在存在受保护前缀时会输出逐前缀 `Primary nbr / Backup nbr` 明细，但 MHP 条目是否出现取决于场景与收敛时序。
 5. 设备软件特性列表（HOS V2.4）未单独列出 OSPF LFA/FRR，说明该能力与具体软件版本、License 或 profile 相关。用例执行前必须以 CLI 是否接受命令、`show ip ospf fast-reroute per-prefix` 是否返回使能状态作为能力判定；不满足时结论标记为 `Blocked`。
-6. 已设计 44 个功能用例和 5 个 CLI 用例，覆盖基线、链路保护、节点保护、节点保护快速倒换、VRF 内 BFD + LFA 快速倒换、Broadcast 共享网段 node-only 能力验证、LFA 反复启停稳定性、无备份路径、接口角色、并行链路、开销变化、主路径不变时备份切换、link→link+node 保护升级、连续故障恢复、ECMP、仅 link 保护下的设备下线丢包测量、主备回切不丢包、多区域/ABR、外部路由/ASBR、汇总与默认路由、多 VRF/多进程、网络类型、unnumbered 能力探测、非对称开销，以及 RFC 5286/6571/8518 的简化拓扑和原图规模拓扑。
+6. 已设计 48 个功能用例和 6 个 CLI 用例，覆盖基线、链路保护、节点保护、节点保护快速倒换、VRF 内 BFD + LFA 快速倒换、Broadcast 共享网段 node-only 能力验证、LFA 反复启停稳定性、无备份路径、接口角色、并行链路、开销变化、主路径不变时备份切换、link→link+node 保护升级、连续故障恢复、ECMP、仅 link 保护下的设备下线丢包测量、主备回切不丢包、多区域/ABR、外部路由/ASBR、汇总与默认路由、多 VRF/多进程、网络类型、unnumbered 能力探测、非对称开销、多候选 tie-break 选路与优先级排序验证，以及 RFC 5286/6571/8518 的简化拓扑和原图规模拓扑。
 
 ## 2. LFA 原理
 
@@ -177,7 +177,7 @@ Switch# show running-config | include fast-reroute
 | 受保护接口禁用 | 支持 | 可设计接口角色用例 |
 | LFA 汇总查询 | 支持 | 用 `LFA prefixes`、`Protected by LFA` 计数判定 |
 | 逐前缀备份下一跳明细 | 部分场景提供 | 存在受保护前缀时，`show ip ospf fast-reroute per-prefix` 会输出 `Prefix / Type / Primary nbr / Backup nbr / Cost / State` 表；MHP 条目是否出现取决于场景与收敛时序，仍需结合路由表变化 |
-| tie-break | 命令存在，index 20/255 异常，index 30 为默认值 | 不设计多候选 LFA 选路用例；CLI 0030 标记 `Fail` |
+| tie-break | 支持 7 种类型、index 1~255 与 4 种 required 形式；默认 index 为 primary-path 20、node-protecting 30、interface-disjoint 60、broadcast-interface-disjoint 70、downstream/downstream-path 90、secondary-path 255 | CLI 0030/0060 覆盖命令配置、默认 index 反推与 4 种 required 形式，func 0280~0310 覆盖多候选 LFA 选路、优先级修改与默认排序边界 |
 | prefix-priority | 未提供 | 不设计按优先级保护用例 |
 | Remote LFA / TI-LFA | 未提供 | 超出本次本地 LFA 范围 |
 | L2 接口配置 LFA 角色 | 拒绝 | 作为 CLI 反向用例 |
@@ -287,7 +287,7 @@ A-D 链路开销设为 10 的原因：
 | RFC 5286 / RFC 8518 Figure 3 MAX_METRIC | 是     | 0150       | 反向 MAX_METRIC 链路的 LFA 选择（RFC 5286 §3.6 观测型，安装或排除都合规）             |
 | RFC 5286 Figure 7                  | 是         | 0160       | 9 设备等价裁剪（原图约 11 台），LFA 候选 N 的路径经区域穿越回到 S                    |
 | Remote LFA / TI-LFA                | 未支持     | —          | 当前版本未暴露相关命令                                                               |
-| 多候选 tie-break                   | 部分可用   | CLI 0030   | 7 种类型和 required 可用；index 20/255 异常（index 30 为默认值不显示），行为用例暂停                              |
+| 多候选 tie-break                   | 是         | 0280、0290、0300、0310、CLI 0030、CLI 0060 | 0280 覆盖 node-protecting/downstream/downstream-path 的 required 过滤、index 优先级与 downstream 默认 90 边界；0290 覆盖 interface-disjoint/broadcast-interface-disjoint 切换及默认 60/70 边界；0300 覆盖 primary-path/secondary-path 在 ECMP 与非 ECMP 备份间切换；0310 覆盖 primary-path 默认 20 与 node-protecting 默认 30 边界、secondary-path 默认 255、required 高 index 强制过滤与排序覆盖；CLI 0030 覆盖命令配置，CLI 0060 反推 7 种类型默认 index、校验排序及 4 种 required 形式 |
 | prefix-priority                    | 未支持     | —          | 当前版本未暴露按前缀优先级保护的命令                                                 |
 
 ### 4.4 LFA 适用前缀范围
@@ -390,6 +390,7 @@ default-information originate always metric-type 2
 | 0020/0030 节点保护与 link+node 快速倒换（BFD） | 通过 | 0020 节点故障接收 4987/5000（约 13ms）；0030 周期 1 接收 4993/5000（约 7ms），周期 2 接收 4990/5000（约 10ms）；两者 LFA 均为 `link+node 2.2.2.2 10.0.15.2` |
 | traffic/0040 Broadcast 共享网段 node-only 能力验证 | 通过 | 共享广播域 A/B/C，B=DR、C=BDR；LFA 明细为 `4.4.4.4/32 node 2.2.2.2 10.0.1.3`，`Protected by LFA : 3`；B 节点下线后 BFD 触发切换，1 包/ms 接收 4990/5000，丢包约 10ms |
 | 0100 LFA 反复使能/删除稳定性 | 通过 | 连续 3 轮使能/删除均正常：使能时 `Protected by LFA : 2`、`repair path 10.0.21.2`；删除后 `disabled`、无 `repair path`；每轮 ping 0% |
+| tie-break 多候选行为与默认排序用例 func/0280~0310、cli/0060 | 通过 | 0280（约 112s）、0290（约 157s）、0300（约 87s）、0310（约 119s）、CLI 0060（约 62s）均通过：反推默认 index 排序为 primary-path20 > node-protecting30 > interface-disjoint60 > broadcast-interface-disjoint70 > downstream/downstream-path90 > secondary-path255；逐对验证高优先级类型在选路中优于相邻低优先级类型（P>N、N>I/B/D、I>D、B>D、D>S），并通过 index 修改验证 P/N、N/I、B/D、I/D、D/S、P/S 等顺序可反转；验证 required 强制过滤与高 index 覆盖，清理后无残留 |
 | 命名、模块、套件与类型检查 | 通过 | `npm run check` 全部通过 |
 
 ### 6.1 复测问题分析

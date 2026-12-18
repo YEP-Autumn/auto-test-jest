@@ -1194,4 +1194,80 @@ export class LinkConstraint {
       ),
     );
   }
+
+  /**
+   *
+   *    +---------------------------------------+
+   *    |               DUTA                    |
+   *    +----+--------------+--------------+----+
+   *         |              |              |
+   *       PortA          PortB          PortC
+   *         |              |              |
+   *       PortA          PortA          PortA
+   *         |              |              |
+   *    +----+-----+   +----+-----+   +----+-----+
+   *    |   DUTB   |   |   DUTC   |   |   DUTD   |
+   *    +----+-----+   +----+-----+   +----+-----+
+   *         |              |              |
+   *       PortB          PortB          PortB
+   *         |              |              |
+   *       PortA          PortB          PortC
+   *         |              |              |
+   *    +----+--------------+--------------+----+
+   *    |               DUTE                    |
+   *    +---------------------------------------+
+   */
+  static get five_devices_topo_links_type_7(): TopoLinks {
+    return cached("five_devices_topo_links_type_7", () =>
+      topo(
+        link(dut("A", "A"), dut("B", "A")),
+        link(dut("A", "B"), dut("C", "A")),
+        link(dut("A", "C"), dut("D", "A")),
+        link(dut("B", "B"), dut("E", "A")),
+        link(dut("C", "B"), dut("E", "B")),
+        link(dut("D", "B"), dut("E", "C")),
+      ),
+    );
+  }
+
+  /**
+   *
+   *         +-------------------------------------------------+
+   *         |                       DUTE                      |
+   *         +-----+-------------------+-------------------+---+
+   *               |                   |                   |
+   *             PortA               PortB               PortC
+   *               |                   |                   |
+   *             PortA               PortA               PortA
+   *               |                   |                   |
+   *           +---+----+          +---+----+          +---+----+
+   *           |  DUTA  |          |  DUTB  |          |  DUTC  |
+   *           +---+----+          +---+----+          +---+----+
+   *               |                 |     |               |
+   *             PortB             PortC PortB          PortB
+   *               |                 |     |               |
+   *             PortA               |     |             PortB
+   *               |                 |     |               |
+   *           +---+----+            |     |               |
+   *           |  DUTF  |--PortB <---+     |               |
+   *           +--------+                  |               |
+   *                                     PortA           PortB
+   *                                       |               |
+   *                                   +---+---------------+---+
+   *                                   |          DUTD         |
+   *                                   +-----------------------+
+   */
+  static get six_devices_topo_links_type_6(): TopoLinks {
+    return cached("six_devices_topo_links_type_6", () =>
+      topo(
+        link(dut("A", "A"), dut("E", "A")),
+        link(dut("B", "A"), dut("E", "B")),
+        link(dut("C", "A"), dut("E", "C")),
+        link(dut("A", "B"), dut("F", "A")),
+        link(dut("F", "B"), dut("B", "C")),
+        link(dut("D", "A"), dut("B", "B")),
+        link(dut("D", "B"), dut("C", "B")),
+      ),
+    );
+  }
 }

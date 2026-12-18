@@ -2,8 +2,8 @@
 
 - 脚本目录：`test/feature/05-IP_ROUTE/`
 - 用例文档目录：`docs/test-cases/feature/05-IP_ROUTE/`
-- 脚本数量：140
-- 用例文档数量：140
+- 脚本数量：145
+- 用例文档数量：145
 - 上级索引：[README.md](../README.md)
 
 ## 子目录索引
@@ -12,7 +12,7 @@
 | --- | --- | --- | --- |
 | `01-ip_unicast_route/` | [`01-ip_unicast_route/README.md`](01-ip_unicast_route/README.md) | 23 | 23 |
 | `02-rip/` | [`02-rip/README.md`](02-rip/README.md) | 5 | 5 |
-| `03-ospf/` | [`03-ospf/README.md`](03-ospf/README.md) | 60 | 60 |
+| `03-ospf/` | [`03-ospf/README.md`](03-ospf/README.md) | 65 | 65 |
 | `04-prefix_list/` | [`04-prefix_list/README.md`](04-prefix_list/README.md) | 5 | 5 |
 | `05-route_map/` | [`05-route_map/README.md`](05-route_map/README.md) | 5 | 5 |
 | `06-pbr/` | [`06-pbr/README.md`](06-pbr/README.md) | 5 | 5 |

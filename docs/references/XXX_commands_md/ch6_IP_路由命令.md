@@ -4366,7 +4366,205 @@ Switch(config)# router ospf
 Switch(config-router)# min-lsa-interval 3
 ```
 
-**相关命令**：无、6.4 Route-map 命令
+**相关命令**：无
+
+### 6.3.64 `fast-reroute per-prefix enable`
+
+**功能**：使用该命令在OSPF 进程下使能逐前缀LFA（Loop-Free Alternate，无环备份路径）修复路径计算。使用该命令的no 形式去使能逐前缀LFA。
+
+**语法**：
+
+```
+fast-reroute per-prefix enable
+no fast-reroute per-prefix enable
+```
+
+**命令模式**：路由模式
+
+**默认配置**：默认不使能逐前缀LFA。
+
+**使用说明**：
+
+该命令仅在OSPF 路由模式下生效。使能后，设备为每个目的前缀预先计算满足RFC 5286 无环条件的备份下一跳，并将备份路径作为修复路径（repair path）写入路由表。主链路或主下一跳故障时，设备先切换到备份路径转发流量，再等待OSPF 重新收敛。
+
+当前版本按逐前缀（per-prefix）方式计算LFA，即为每个目的前缀分别计算备份下一跳，未提供RFC 5286 第3.8 节所述的按下一跳（per-next-hop）简化方式。LFA 无法为所有前缀提供备份路径，单链、树形拓扑以及备份邻居到目的路径经过本机的场景下不会生成LFA。
+
+**示例**：
+
+```
+下面的例子展示了如何在OSPF 进程中使能逐前缀LFA:
+Switch# configure terminal
+Switch(config)# router ospf
+Switch(config-router)# fast-reroute per-prefix enable
+Switch(config-router)# end
+Switch# show ip ospf fast-reroute per-prefix
+Area 0.0.0.0
+  Fast-reroute per-prefix : enabled
+  LFA prefixes            : 0
+  Protected by LFA        : 0
+```
+
+**相关命令**：fast-reroute per-prefix tie-break、show ip ospf fast-reroute per-prefix
+
+### 6.3.65 `fast-reroute per-prefix tie-break`
+
+**功能**：使用该命令在OSPF 进程下配置逐前缀LFA 候选备份下一跳的优选类型及其优先级。使用该命令的no 形式删除指定类型或全部类型的优选配置。
+
+**语法**：
+
+```
+fast-reroute per-prefix tie-break { primary-path | node-protecting | interface-disjoint | broadcast-interface-disjoint | downstream | secondary-path } [ required ] index INDEX
+no fast-reroute per-prefix tie-break [ primary-path | node-protecting | interface-disjoint | broadcast-interface-disjoint | downstream | secondary-path ]
+```
+
+| 参数 | 说明 |
+| --- | --- |
+| primary-path | 指定主路径类型候选LFA，即ECMP 成员备份，默认index 为20，支持required |
+| node-protecting | 指定节点保护类型候选LFA，默认index 为30，支持required |
+| interface-disjoint | 指定接口分离类型候选LFA，默认index 为60，不支持required |
+| broadcast-interface-disjoint | 指定广播接口分离类型候选LFA，默认index 为70，不支持required |
+| downstream | 指定下游类型候选LFA，默认index 为90，支持required |
+| secondary-path | 指定非主路径备用类型候选LFA，即非ECMP 备份，默认index 为255，不支持required |
+| required | (可选) 强制要求候选LFA 满足该类型条件，不满足条件的候选LFA 会被排除；仅primary-path、node-protecting、downstream 支持该参数 |
+| INDEX | 类型优先级索引，取值范围为1 至255，取值越小优先级越高 |
+
+**命令模式**：路由模式
+
+**默认配置**：默认优选优先级从高到低为primary-path 20、node-protecting 30、interface-disjoint 60、broadcast-interface-disjoint 70、downstream 90、secondary-path 255。
+
+**使用说明**：
+
+当同一前缀存在多个候选LFA 时，设备按照各类型的index 从小到大选择备份下一跳。配置值与默认值相同的index 会被接受，但运行配置中不显示该tie-break 行。
+
+配置多个`required` 后，候选LFA 必须同时满足全部required 条件；无候选满足时，该前缀不生成LFA。
+
+使用`no fast-reroute per-prefix tie-break TYPE` 删除指定类型配置，使用`no fast-reroute per-prefix tie-break` 删除全部tie-break 配置并恢复默认优先级。
+
+**示例**：
+
+```
+下面的例子展示了如何调整优选类型优先级并配置required:
+Switch# configure terminal
+Switch(config)# router ospf
+Switch(config-router)# fast-reroute per-prefix enable
+Switch(config-router)# fast-reroute per-prefix tie-break node-protecting index 10
+Switch(config-router)# fast-reroute per-prefix tie-break downstream required index 20
+Switch(config-router)# end
+Switch# show running-config | include tie-break
+fast-reroute per-prefix tie-break node-protecting index 10
+fast-reroute per-prefix tie-break downstream required index 20
+```
+
+**相关命令**：fast-reroute per-prefix enable、show ip ospf fast-reroute per-prefix
+
+### 6.3.66 `ip ospf fast-reroute per-prefix candidate disable`
+
+**功能**：使用该命令禁止接口作为其他前缀的LFA 备份下一跳。使用该命令的no 形式恢复接口的候选角色。
+
+**语法**：
+
+```
+ip ospf fast-reroute per-prefix candidate disable
+no ip ospf fast-reroute per-prefix candidate disable
+```
+
+**命令模式**：端口配置模式
+
+**默认配置**：默认接口可以作为其他前缀的LFA 备份下一跳。
+
+**使用说明**：
+
+该命令仅支持三层接口。在二层接口执行时返回`% This can't be configured for L2 interface.`。配置该命令后，该接口不再作为其他前缀的备份下一跳，用于避免重要业务链路承载LFA 备份流量。
+
+**示例**：
+
+```
+下面的例子展示了如何禁止接口作为LFA 备份下一跳:
+Switch# configure terminal
+Switch(config)# interface eth-0-1
+Switch(config-if)# no switchport
+Switch(config-if)# ip ospf fast-reroute per-prefix candidate disable
+Switch(config-if)# end
+```
+
+**相关命令**：ip ospf fast-reroute per-prefix protection disable
+
+### 6.3.67 `ip ospf fast-reroute per-prefix protection disable`
+
+**功能**：使用该命令禁止以接口为主下一跳的前缀被LFA 保护。使用该命令的no 形式恢复接口的保护角色。
+
+**语法**：
+
+```
+ip ospf fast-reroute per-prefix protection disable
+no ip ospf fast-reroute per-prefix protection disable
+```
+
+**命令模式**：端口配置模式
+
+**默认配置**：默认以接口为主下一跳的前缀可以被LFA 保护。
+
+**使用说明**：
+
+该命令仅支持三层接口。在二层接口执行时返回`% This can't be configured for L2 interface.`。配置该命令后，以该接口为主下一跳的前缀不参与LFA 保护计算，适用于不需要LFA 保护的接入链路。
+
+**示例**：
+
+```
+下面的例子展示了如何禁止接口上的前缀被LFA 保护:
+Switch# configure terminal
+Switch(config)# interface eth-0-1
+Switch(config-if)# no switchport
+Switch(config-if)# ip ospf fast-reroute per-prefix protection disable
+Switch(config-if)# end
+```
+
+**相关命令**：ip ospf fast-reroute per-prefix candidate disable
+
+### 6.3.68 `show ip ospf fast-reroute per-prefix`
+
+**功能**：使用该命令查看指定OSPF 进程的逐前缀LFA 使能状态、保护计数和逐前缀备份下一跳信息。
+
+**语法**：
+
+```
+show ip ospf [ PROCESS-ID ] fast-reroute per-prefix
+```
+
+| 参数 | 说明 |
+| --- | --- |
+| PROCESS-ID | (可选) OSPF 进程号，取值范围为0 至65535；未指定时显示所有OSPF 进程 |
+
+**命令模式**：特权模式
+
+**默认配置**：无
+
+**使用说明**：
+
+回显中的`Fast-reroute per-prefix` 表示LFA 使能状态，`LFA prefixes` 表示参与LFA 计算的前缀数量，`Protected by LFA` 表示受LFA 保护的前缀数量。当前版本的`LFA prefixes` 与`Protected by LFA` 仅统计区域内前缀，区域间路由、外部路由和多发布者前缀应结合路由表和故障倒换结果进行验证。
+
+存在受保护前缀时，回显还会输出逐前缀明细，包含`Prefix`、`Type`、`Primary nbr`、`Backup nbr` 等字段。`Type` 的取值为`link`、`node` 或`link+node`。
+
+**示例**：
+
+```
+下面的例子展示了如何查看OSPF 逐前缀LFA 信息:
+Switch# show ip ospf fast-reroute per-prefix
+Area 0.0.0.0
+  Fast-reroute per-prefix : enabled
+  LFA prefixes            : 5
+  Protected by LFA        : 5
+
+```
+
+存在受保护前缀时，回显中还包含如下逐前缀明细行：
+
+```
+Prefix          Type        Primary nbr     Backup nbr
+5.5.5.5/32      link+node   2.2.2.2         10.0.14.2
+```
+
+**相关命令**：fast-reroute per-prefix enable、fast-reroute per-prefix tie-break
 
 
 ## 6.4 Route-map 命令

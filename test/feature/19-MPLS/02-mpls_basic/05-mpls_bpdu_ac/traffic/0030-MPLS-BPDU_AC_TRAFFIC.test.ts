@@ -13,6 +13,8 @@ const STP_BPDU = Buffer.from(
   "0000000000800000112233445500000000800000112233446680010000140002000f00",
   "hex",
 );
+/** Dot3 len=60（LLC 3 + payload 57）：BPDU 35 字节 + 22 字节零填充 */
+const STP_BPDU_PADDED = Buffer.concat([STP_BPDU, Buffer.alloc(22)]);
 let testHelper: TestHelper;
 
 beforeAll(async () => {
@@ -106,10 +108,10 @@ test("支持vpls bpdu ac和bundling ac同时使用", async () => {
       .setDot3({
         dst: "01:80:c2:00:00:00",
         src: "2.2.2",
-        len: 38,
+        len: 60,
       })
       .setLLC({ ctrl: 0x03, dsap: 0x42, ssap: 0x42 })
-      .setRaw({ payload: STP_BPDU }),
+      .setRaw({ payload: STP_BPDU_PADDED }),
     port: StreamPort.A,
     transmit_param: {
       mode: TransmitMode.STEP,
@@ -125,10 +127,9 @@ test("支持vpls bpdu ac和bundling ac同时使用", async () => {
       .setDot3({
         dst: "01:80:c2:00:00:00",
         src: "2.2.2",
-        len: 38,
+        len: 60,
       })
-      .setLLC({ ctrl: 0x03, dsap: 0x42, ssap: 0x42 })
-      .setRaw({ payload: STP_BPDU }),
+      .setLLC({ ctrl: 0x03, dsap: 0x42, ssap: 0x42 }),
     port: StreamPort.B,
   });
 

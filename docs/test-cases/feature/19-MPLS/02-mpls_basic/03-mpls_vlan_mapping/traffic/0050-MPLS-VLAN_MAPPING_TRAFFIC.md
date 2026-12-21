@@ -166,6 +166,10 @@ end
 | 基线 | 下发初始配置 | 按 4.1 在 DUTA、DUTB、DUTC 下发配置 | 所有配置命令均被接受，无错误回显 |
 | 基线 | 等待就绪并检查 | DUTA：`show ldp vpls` | 在 60s 内轮询，回显包含 `Up` |
 | 基线 | 等待就绪并检查 | DUTC：`show ldp vpls` | 在 60s 内轮询，回显包含 `Up` |
+| 基线 | 等待就绪并检查 | DUTA：`show ldp session` | 在 45s 内轮询，回显包含 `11.11.2.2`、`OPERATIONAL` |
+| 基线 | 等待就绪并检查 | DUTA：`show ldp session` | 在 45s 内轮询，回显包含 `11.11.4.4`、`OPERATIONAL` |
+| 基线 | 等待就绪并检查 | DUTC：`show ldp session` | 在 45s 内轮询，回显包含 `11.11.1.1`、`OPERATIONAL` |
+| 基线 | 等待就绪并检查 | DUTC：`show ldp session` | 在 45s 内轮询，回显包含 `11.11.2.2`、`OPERATIONAL` |
 | 发送 | 开启抓包 | StreamPort.B 开始抓包 | 抓包会话启动并进入监听状态 |
 | 发送 | 发送流量 | StreamPort.A 按 4.3 第 1 组参数发送报文 | 报文按 4.3 参数发送并进入统计 |
 | 观测 | 校验接收报文 | StreamPort.B 抓包匹配与计数检查 | 匹配报文数量 = 10 个，报文字段满足 4.4 协议报文面第 1 组判据 |
@@ -183,7 +187,7 @@ end
 - 发送端口：StreamPort.A
 - 接收端口：StreamPort.B、StreamPort.C
 - 报文特征（含帧长）：
-  - 第 1 组（StreamPort.A → StreamPort.B）：发送报文：Ethernet 目的 MAC 00:00:01:00:00:ee，源 MAC 00:00:a0:0a:00:66，类型 0x8100；VLAN 2，内层类型 0x8100；VLAN 3，内层类型 0x0800；IPv4 1.1.1.1 → 2.2.2.2；接收匹配报文：Ethernet 目的 MAC 00:00:01:00:00:ee，源 MAC 00:00:a0:0a:00:66，类型 0x8100；VLAN 2，内层类型 0x0800；IPv4 1.1.1.1 → 2.2.2.2
+  - 第 1 组（StreamPort.A → StreamPort.B）：发送报文：Ethernet 目的 MAC 00:00:01:00:00:ee，源 MAC 00:00:a0:0a:00:66，类型 0x8100；VLAN 2，内层类型 0x8100；VLAN 3，内层类型 0x0800；IPv4 1.1.1.1 → 2.2.2.2；接收匹配报文：Ethernet 目的 MAC 00:00:01:00:00:ee，源 MAC 00:00:a0:0a:00:66，类型 0x8100；VLAN 2，内层类型 0x8100；VLAN 3，内层类型 0x0800；IPv4 1.1.1.1 → 2.2.2.2
   - 第 2 组（StreamPort.A → StreamPort.C）：发送报文：Ethernet 目的 MAC 00:00:01:00:00:ee，源 MAC 00:00:a0:0a:00:66，类型 0x8100；VLAN 123，内层类型 0x0800；IPv4 1.1.1.1 → 2.2.2.2；接收匹配报文：Ethernet 目的 MAC 00:00:01:00:00:ee，源 MAC 00:00:a0:0a:00:66，类型 0x8100；VLAN 333，内层类型 0x0800；IPv4 1.1.1.1 → 2.2.2.2
   - 第 3 组（StreamPort.A → StreamPort.C）：发送报文：Ethernet 目的 MAC 00:00:01:00:00:ee，源 MAC 00:00:a0:0a:00:66，类型 0x8100；VLAN 200，内层类型 0x8100；VLAN 100，内层类型 0x0800；IPv4 1.1.1.1 → 2.2.2.2；接收匹配报文：Ethernet 目的 MAC 00:00:01:00:00:ee，源 MAC 00:00:a0:0a:00:66，类型 0x8100；VLAN 444，内层类型 0x8100；VLAN 100，内层类型 0x0800；IPv4 1.1.1.1 → 2.2.2.2
   - 帧长：显式指定字段之外按测试仪默认帧长封装；未列出的字段按测试仪默认值封装
@@ -196,10 +200,14 @@ end
 | --- | --- | --- |
 | 协议状态面 | DUTA：`show ldp vpls` | 在 60s 内轮询，回显包含 `Up` |
 | 协议状态面 | DUTC：`show ldp vpls` | 在 60s 内轮询，回显包含 `Up` |
+| 协议状态面 | DUTA：`show ldp session` | 在 45s 内轮询，回显包含 `11.11.2.2`、`OPERATIONAL` |
+| 协议状态面 | DUTA：`show ldp session` | 在 45s 内轮询，回显包含 `11.11.4.4`、`OPERATIONAL` |
+| 协议状态面 | DUTC：`show ldp session` | 在 45s 内轮询，回显包含 `11.11.1.1`、`OPERATIONAL` |
+| 协议状态面 | DUTC：`show ldp session` | 在 45s 内轮询，回显包含 `11.11.2.2`、`OPERATIONAL` |
 | 表项面 | DUTA、DUTB、DUTC：配置表项检查 | 4.1 中新增的配置对象已建立并写入设备运行配置/表项，无错误回显 |
 | 计数 / 告警面 | DUTA：告警与日志检查 | 设备无新增异常告警或错误日志 |
 | 恢复 / 资源面 | 第 5 章清理后检查 | 清理命令均执行成功，`show running-config` 回显中不含本用例新增配置对象（残留对象数 = 0） |
-| 协议报文面 | StreamPort.B 抓包字段匹配（第 1 组） | 期望接收报文：Ethernet 目的 MAC 00:00:01:00:00:ee，源 MAC 00:00:a0:0a:00:66，类型 0x8100；VLAN 2，内层类型 0x0800；IPv4 1.1.1.1 → 2.2.2.2 |
+| 协议报文面 | StreamPort.B 抓包字段匹配（第 1 组） | 期望接收报文：Ethernet 目的 MAC 00:00:01:00:00:ee，源 MAC 00:00:a0:0a:00:66，类型 0x8100；VLAN 2，内层类型 0x8100；VLAN 3，内层类型 0x0800；IPv4 1.1.1.1 → 2.2.2.2 |
 | 转发面 | StreamPort.B 抓包计数统计（第 1 组） | 匹配报文数量 = 10 个 |
 | 协议报文面 | StreamPort.C 抓包字段匹配（第 2 组） | 期望接收报文：Ethernet 目的 MAC 00:00:01:00:00:ee，源 MAC 00:00:a0:0a:00:66，类型 0x8100；VLAN 333，内层类型 0x0800；IPv4 1.1.1.1 → 2.2.2.2 |
 | 转发面 | StreamPort.C 抓包计数统计（第 2 组） | 匹配报文数量 = 10 个 |
@@ -307,10 +315,14 @@ end
 | 步骤：清理 / 清理并检查残留 | 清理命令均执行成功，无本用例残留配置 |  |  |  |
 | 观测：协议状态面 / DUTA：`show ldp vpls` | 在 60s 内轮询，回显包含 `Up` |  |  |  |
 | 观测：协议状态面 / DUTC：`show ldp vpls` | 在 60s 内轮询，回显包含 `Up` |  |  |  |
+| 观测：协议状态面 / DUTA：`show ldp session` | 在 45s 内轮询，回显包含 `11.11.2.2`、`OPERATIONAL` |  |  |  |
+| 观测：协议状态面 / DUTA：`show ldp session` | 在 45s 内轮询，回显包含 `11.11.4.4`、`OPERATIONAL` |  |  |  |
+| 观测：协议状态面 / DUTC：`show ldp session` | 在 45s 内轮询，回显包含 `11.11.1.1`、`OPERATIONAL` |  |  |  |
+| 观测：协议状态面 / DUTC：`show ldp session` | 在 45s 内轮询，回显包含 `11.11.2.2`、`OPERATIONAL` |  |  |  |
 | 观测：表项面 / DUTA、DUTB、DUTC：配置表项检查 | 4.1 中新增的配置对象已建立并写入设备运行配置/表项，无错误回显 |  |  |  |
 | 观测：计数 / 告警面 / DUTA：告警与日志检查 | 设备无新增异常告警或错误日志 |  |  |  |
 | 观测：恢复 / 资源面 / 第 5 章清理后检查 | 清理命令均执行成功，`show running-config` 回显中不含本用例新增配置对象（残留对象数 = 0） |  |  |  |
-| 观测：协议报文面 / StreamPort.B 抓包字段匹配（第 1 组） | 期望接收报文：Ethernet 目的 MAC 00:00:01:00:00:ee，源 MAC 00:00:a0:0a:00:66，类型 0x8100；VLAN 2，内层类型 0x0800；IPv4 1.1.1.1 → 2.2.2.2 |  |  |  |
+| 观测：协议报文面 / StreamPort.B 抓包字段匹配（第 1 组） | 期望接收报文：Ethernet 目的 MAC 00:00:01:00:00:ee，源 MAC 00:00:a0:0a:00:66，类型 0x8100；VLAN 2，内层类型 0x8100；VLAN 3，内层类型 0x0800；IPv4 1.1.1.1 → 2.2.2.2 |  |  |  |
 | 观测：转发面 / StreamPort.B 抓包计数统计（第 1 组） | 匹配报文数量 = 10 个 |  |  |  |
 | 观测：协议报文面 / StreamPort.C 抓包字段匹配（第 2 组） | 期望接收报文：Ethernet 目的 MAC 00:00:01:00:00:ee，源 MAC 00:00:a0:0a:00:66，类型 0x8100；VLAN 333，内层类型 0x0800；IPv4 1.1.1.1 → 2.2.2.2 |  |  |  |
 | 观测：转发面 / StreamPort.C 抓包计数统计（第 2 组） | 匹配报文数量 = 10 个 |  |  |  |

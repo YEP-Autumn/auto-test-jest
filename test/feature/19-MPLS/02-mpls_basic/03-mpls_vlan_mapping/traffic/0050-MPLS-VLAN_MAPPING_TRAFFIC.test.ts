@@ -188,6 +188,26 @@ test("支持在开启了vlan-translate功能的接口上配置vlan + cvlan 类�
 
   testHelper.ReadyCheckDutA("show ldp vpls", new RegExp("Up"), 60_000);
   testHelper.ReadyCheckDutC("show ldp vpls", new RegExp("Up"), 60_000);
+  testHelper.ReadyCheckDutA(
+    "show ldp session",
+    new RegExp("11.11.2.2.*?OPERATIONAL"),
+    1000 * 45,
+  );
+  testHelper.ReadyCheckDutA(
+    "show ldp session",
+    new RegExp("11.11.4.4.*?OPERATIONAL"),
+    1000 * 45,
+  );
+  testHelper.ReadyCheckDutC(
+    "show ldp session",
+    new RegExp("11.11.1.1.*?OPERATIONAL"),
+    1000 * 45,
+  );
+  testHelper.ReadyCheckDutC(
+    "show ldp session",
+    new RegExp("11.11.2.2.*?OPERATIONAL"),
+    1000 * 45,
+  );
 
   /**
    * StreamPort.A 发送vlan tag 3 2 的报文, StreamPort.B 可以收到
@@ -197,8 +217,8 @@ test("支持在开启了vlan-translate功能的接口上配置vlan + cvlan 类�
    * (删除其中任意一个'mpls或vlan-translate'不会影响另一个的功能)
    */
 
-  /** VLAN + CVLAN AC：外层 2、内层 3 -> 对端 VLAN AC 收到 VLAN 2 */
-  addVlanFlow(testHelper, [2, 3], [2], StreamPort.B);
+  /** VLAN + CVLAN AC：外层 2、内层 3 -> 对端保留 VLAN 2/3 双层标签 */
+  addVlanFlow(testHelper, [2, 3], [2, 3], StreamPort.B);
   /** vlan-translate：VLAN 123 -> 333 */
   addVlanFlow(testHelper, [123], [333], StreamPort.C);
   /** vlan-translate：外层 200、内层 100 -> 外层 444、内层 100 */

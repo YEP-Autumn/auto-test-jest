@@ -189,6 +189,26 @@ test("支持在开启了vlan-translate功能的接口上配置vlan 类型mpls-vp
 
   testHelper.ReadyCheckDutA("show ldp vpls", new RegExp("Up"), 60_000);
   testHelper.ReadyCheckDutC("show ldp vpls", new RegExp("Up"), 60_000);
+  testHelper.ReadyCheckDutA(
+    "show ldp session",
+    new RegExp("11.11.2.2.*?OPERATIONAL"),
+    1000 * 45,
+  );
+  testHelper.ReadyCheckDutA(
+    "show ldp session",
+    new RegExp("11.11.4.4.*?OPERATIONAL"),
+    1000 * 45,
+  );
+  testHelper.ReadyCheckDutC(
+    "show ldp session",
+    new RegExp("11.11.1.1.*?OPERATIONAL"),
+    1000 * 45,
+  );
+  testHelper.ReadyCheckDutC(
+    "show ldp session",
+    new RegExp("11.11.2.2.*?OPERATIONAL"),
+    1000 * 45,
+  );
 
   /**
    * StreamPort.A 发送vlan tag 2的报文, StreamPort.B 可以收到

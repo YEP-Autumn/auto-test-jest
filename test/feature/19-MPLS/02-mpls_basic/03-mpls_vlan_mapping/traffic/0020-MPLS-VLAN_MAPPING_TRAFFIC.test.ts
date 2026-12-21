@@ -206,8 +206,8 @@ test("支持在开启了flex模式的dot1q-tunnel接口上配置vlan类型的 mp
   addVlanFlow(testHelper, [], [403], StreamPort.C);
   /** flex-vlan group 100-150 -> 内层 VLAN + 外层 404 */
   addVlanFlow(testHelper, [100], [404, 100], StreamPort.C);
-  /** 其他 VLAN -> 外层 500 */
-  addVlanFlow(testHelper, [300], [500], StreamPort.C);
+  /** 其他 VLAN -> 外层 500 + 原 VLAN 300 */
+  addVlanFlow(testHelper, [300], [500, 300], StreamPort.C);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

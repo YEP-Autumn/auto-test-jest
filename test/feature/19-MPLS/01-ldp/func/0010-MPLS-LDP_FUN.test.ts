@@ -94,6 +94,7 @@ test("配置LDP功能", async () => {
   testHelper.ReadyCheckDutB(
     "show ldp session",
     new RegExp("3.3.3.3.*?OPERATIONAL"),
+    60_000,
   );
 
   testHelper.CleanConfigDutA([

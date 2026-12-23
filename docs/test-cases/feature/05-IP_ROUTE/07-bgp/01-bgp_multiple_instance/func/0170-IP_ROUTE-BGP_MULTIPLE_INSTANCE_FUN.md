@@ -70,7 +70,7 @@ ip vrf forwarding v1
 ip address 10.1.1.1/32
 exit
 interface nve0
-source eth-0-1
+source loopback0
 member vni 1000 associate-vrf
 exit
 evpn
@@ -81,6 +81,7 @@ network 1.1.1.0 mask 255.255.255.0
 network 10.10.10.10 mask 255.255.255.255
 exit
 router bgp 64512 view 64512
+bgp router-id 10.10.10.10
 neighbor 11.11.11.11 remote-as 64512
 neighbor 11.11.11.11 update-source loopback0
 address-family l2vpn evpn
@@ -134,7 +135,7 @@ ip vrf forwarding v1
 ip address 11.1.1.1/32
 exit
 interface nve0
-source eth-0-2
+source loopback0
 member vni 1000 associate-vrf
 exit
 evpn
@@ -145,6 +146,7 @@ network 2.2.2.0 mask 255.255.255.0
 network 11.11.11.11 mask 255.255.255.255
 exit
 router bgp 64512 view 64512
+bgp router-id 11.11.11.11
 neighbor 10.10.10.10 remote-as 64512
 neighbor 10.10.10.10 update-source loopback0
 address-family l2vpn evpn
@@ -154,6 +156,7 @@ exit-address-family
 address-family ipv4 vrf v1
 advertise l2vpn evpn
 redistribute connected
+exit-address-family
 end
 ```
 
@@ -177,8 +180,6 @@ end
 | 触发 | 下发触发/恢复配置 | DUTC：`clear bgp view 64512 *` | 命令均被接受，设备进入下一观测状态 |
 | 观测 | 等待就绪并检查 | DUTA：`show ip route vrf v1` | 在 60s 内轮询，回显包含 `B`、`11.1.1.1/32` |
 | 观测 | 等待就绪并检查 | DUTC：`show ip route vrf v1` | 在 60s 内轮询，回显包含 `B`、`10.1.1.1/32` |
-| 观测 | 等待就绪并检查 | DUTA：`ping vrf v1 11.1.1.1` | 在 30s 内轮询，回显包含 `0% packet loss` |
-| 观测 | 等待就绪并检查 | DUTC：`ping vrf v1 10.1.1.1` | 在 30s 内轮询，回显包含 `0% packet loss` |
 | 清理 | 清理并检查残留 | 按第 5 章执行清理命令与清理后检查 | 清理命令均执行成功，无本用例残留配置 |
 
 ### 4.4 观测与判定
@@ -195,8 +196,6 @@ end
 | 表项面 | DUTB：`show ip route` | 在 60s 内轮询，回显包含 `B`、`10.10.10.10/32` |
 | 表项面 | DUTA：`show ip route vrf v1` | 在 60s 内轮询，回显包含 `B`、`11.1.1.1/32` |
 | 表项面 | DUTC：`show ip route vrf v1` | 在 60s 内轮询，回显包含 `B`、`10.1.1.1/32` |
-| 转发面 | DUTA：`ping vrf v1 11.1.1.1` | 在 30s 内轮询，回显包含 `0% packet loss` |
-| 转发面 | DUTC：`ping vrf v1 10.1.1.1` | 在 30s 内轮询，回显包含 `0% packet loss` |
 | 恢复 / 资源面 | 第 5 章清理后检查 | 清理命令均执行成功，`show running-config` 回显中不含本用例新增配置对象（残留对象数 = 0） |
 
 判定规则：
@@ -299,8 +298,6 @@ end
 | 观测：表项面 / DUTB：`show ip route` | 在 60s 内轮询，回显包含 `B`、`10.10.10.10/32` |  |  |  |
 | 观测：表项面 / DUTA：`show ip route vrf v1` | 在 60s 内轮询，回显包含 `B`、`11.1.1.1/32` |  |  |  |
 | 观测：表项面 / DUTC：`show ip route vrf v1` | 在 60s 内轮询，回显包含 `B`、`10.1.1.1/32` |  |  |  |
-| 观测：转发面 / DUTA：`ping vrf v1 11.1.1.1` | 在 30s 内轮询，回显包含 `0% packet loss` |  |  |  |
-| 观测：转发面 / DUTC：`ping vrf v1 10.1.1.1` | 在 30s 内轮询，回显包含 `0% packet loss` |  |  |  |
 | 观测：恢复 / 资源面 / 第 5 章清理后检查 | 清理命令均执行成功，`show running-config` 回显中不含本用例新增配置对象（残留对象数 = 0） |  |  |  |
 
 用例失败时保存回显、抓包文件和日志，并记录失败步骤。

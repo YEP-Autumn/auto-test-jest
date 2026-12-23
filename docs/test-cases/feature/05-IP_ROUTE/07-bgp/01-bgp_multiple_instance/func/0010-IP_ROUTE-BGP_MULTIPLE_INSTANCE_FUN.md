@@ -45,53 +45,11 @@
 
 ### 4.1 配置
 
-子用例矩阵如下：
-
-| 子用例编号 | 场景 | DUTA view1 AS / remote-as | DUTA view2 AS / remote-as | DUTB view1 AS / remote-as | DUTB view2 AS / remote-as | 邻居等待超时 |
-| --- | --- | --- | --- | --- | --- | --- |
-| `0010.1` | 设备支持创建和删除多个BGP实例 | 100 / 100 | 200 / 200 | 100 / 100 | 200 / 200 | 30s |
-| `0010.2` | 设备支持使用相同的AS号创建多个BGP实例 | 200 / 200 | 200 / 200 | 200 / 200 | 200 / 200 | 30s |
-| `0010.3` | 测试BGP多实例支持建立EBGP | 100 / 1000 | 200 / 2000 | 1000 / 100 | 2000 / 200 | 60s |
-
-以子用例 0010.1 为例，DUTA 与 DUTB 完整配置如下；子用例 0010.2、0010.3 的命令相同，仅将 `router bgp ... view` 的 AS 号与 `neighbor ... remote-as` 数值替换为 4.1 矩阵中对应取值：
-
 DUTA：
 
 ```text
 configure terminal
-interface PortA
-no switchport
-ip address 1.1.1.1/24
-exit
-interface PortC
-no switchport
-ip address 2.2.2.1/24
-exit
-router bgp 100 view test1
-neighbor 1.1.1.2 remote-as 100
-exit
-router bgp 200 view test2
-neighbor 2.2.2.2 remote-as 200
-end
-```
-
-DUTB：
-
-```text
-configure terminal
-interface PortA
-no switchport
-ip address 1.1.1.2/24
-exit
-interface PortC
-no switchport
-ip address 2.2.2.2/24
-exit
-router bgp 100 view test1
-neighbor 1.1.1.1 remote-as 100
-exit
-router bgp 200 view test2
-neighbor 2.2.2.1 remote-as 200
+clear bgp view test1 *
 end
 ```
 

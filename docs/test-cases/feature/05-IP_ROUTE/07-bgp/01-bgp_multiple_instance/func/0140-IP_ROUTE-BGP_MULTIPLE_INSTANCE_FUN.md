@@ -1,9 +1,9 @@
-# 测试BGP多实例IPv4 Unicast地址族
+# 测试BGP多实例IPv4 Unicast邻居会话状态隔离
 
 ## 1. 基本信息
 
 - 用例编号：`0140`
-- 用例标题：测试BGP多实例IPv4 Unicast地址族
+- 用例标题：测试BGP多实例IPv4 Unicast邻居会话状态隔离
 - 所属特性 / 分组：`05-IP_ROUTE` / `07-bgp` / `01-bgp_multiple_instance`
 - 级别：P1
 - 类型：功能

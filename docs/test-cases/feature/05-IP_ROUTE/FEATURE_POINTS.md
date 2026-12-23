@@ -57,7 +57,9 @@
 ### 5.7 BGP配置  
 - 配置EBGP
 - 配置IBGP
-- 配置BGP 网段侦听
+- 配置BGP 网段侦听（当前 Version 3.4.0.4 实测不支持 listen 命令，能力探测失败记 Blocked）
+- 功能调研、102 条命令实测矩阵与测试设计见 [`07-bgp/BGP_RESEARCH.md`](07-bgp/BGP_RESEARCH.md)、[`07-bgp/BGP_CLI_PROBE.md`](07-bgp/BGP_CLI_PROBE.md)
+- 新增设计子模块：`03-bgp_basic`、`05-bgp_route_policy`、`06-bgp_route_reflector`、`07-bgp_reliability`
 
 ### 5.8 ISIS配置  
 - 配置基本ISIS

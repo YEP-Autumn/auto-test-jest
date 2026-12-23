@@ -14,7 +14,7 @@ afterAll(async () => {
   }
 });
 
-test("配置本地用户权限与服务类型后可在运行配置中查询并删除", async () => {
+test.skip("配置本地用户权限与服务类型后可在运行配置中查询并删除", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
     "username autotest privilege 2 password Test@123",

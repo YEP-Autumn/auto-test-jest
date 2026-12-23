@@ -24,7 +24,12 @@ import { HttpStreamLinuxClient } from "./client";
 import type { HttpStreamLinuxSettings } from "./settings";
 import { HttpStreamLinuxError } from "./errors";
 import { CaptureManager } from "./capture";
-import { RunManager } from "./run";
+import {
+  AUTO_TEST_RUN_PREFIX,
+  AUTO_TEST_STREAM_PREFIX,
+  AUTO_TEST_TEMPLATE_PREFIX,
+  RunManager,
+} from "./run";
 import { buildTemplate } from "./template";
 import {
   buildStreamRequest,
@@ -65,40 +70,53 @@ export class HttpStreamLinuxBackend implements TrafficBackend {
   async init(): Promise<void> {
     if (this.initialized) return;
 
-    const system = await this.client.get<HttpStreamLinuxSystemInfo>("/system");
-    await this.client.get("/health/ready");
-
+    let systemDetail = "";
     try {
-      const capabilities =
-        await this.client.get<HttpStreamLinuxCapabilities>("/capabilities");
-      this.features = (capabilities.backends ?? []).flatMap(
-        (backend) => backend.features ?? [],
-      );
-      this.limits = Object.assign(
-        {},
-        ...(capabilities.backends ?? []).map((backend) => backend.limits ?? {}),
-      );
-    } catch (error) {
-      if (this.settings.debug) {
+      const system = await this.client.get<HttpStreamLinuxSystemInfo>("/system");
+      systemDetail =
+        (system?.name ? ` name=${system.name}` : "") +
+        (system?.version ? ` version=${system.version}` : "");
+      await this.client.get("/health/ready");
+
+      try {
+        const capabilities =
+          await this.client.get<HttpStreamLinuxCapabilities>("/capabilities");
+        this.features = (capabilities.backends ?? []).flatMap(
+          (backend) => backend.features ?? [],
+        );
+        this.limits = Object.assign(
+          {},
+          ...(capabilities.backends ?? []).map((backend) => backend.limits ?? {}),
+        );
+      } catch (error) {
         console.warn("[http-stream-linux] GET /capabilities failed:", error);
       }
+
+      this.initialized = true;
+      console.log("[http-stream-linux] connected");
+    } catch (error) {
+      const featureDetail = this.features.length
+        ? ` features=${this.features.join(",")}`
+        : "";
+      console.warn(
+        `[http-stream-linux] connect ${this.settings.baseUrl} failed${systemDetail}${featureDetail}`,
+        error,
+      );
+      throw error;
     }
 
-    this.initialized = true;
-    console.log(
-      `[http-stream-linux] connected ${this.settings.baseUrl}` +
-        (system?.name ? ` name=${system.name}` : "") +
-        (system?.version ? ` version=${system.version}` : "") +
-        (this.features.length ? ` features=${this.features.join(",")}` : ""),
-    );
-
-    // 清理上一次进程遗留的 auto-test capture：capture 线程会占用端口。
+    // 先清理上一次进程遗留的 Run/Stream/Template，再清理 capture：
+    // 未停止的 Run 可能还在占用端口/抓包。
+    await this.runManager.cleanupStale();
     await this.captureManager.cleanupStale();
   }
 
   async close(): Promise<void> {
     await this.runManager.stopAll();
+    // 兜底回收：stopAll 中个别 delete 可能因 409 超时被放弃。
+    await this.runManager.cleanupStale();
     await this.captureManager.closeAll();
+    await this.captureManager.cleanupStale();
     this.initialized = false;
   }
 
@@ -197,8 +215,8 @@ export class HttpStreamLinuxBackend implements TrafficBackend {
 
     const seq = ++this.nameSeq;
     const stamp = `${Date.now().toString(36)}-${seq}`;
-    const templateName = `auto-test-tpl-${stamp}`;
-    const streamName = `auto-test-str-${stamp}`;
+    const templateName = `${AUTO_TEST_TEMPLATE_PREFIX}${stamp}`;
+    const streamName = `${AUTO_TEST_STREAM_PREFIX}${stamp}`;
 
     let templateId: string | undefined;
     let streamId: string | undefined;
@@ -208,7 +226,7 @@ export class HttpStreamLinuxBackend implements TrafficBackend {
       const createdTemplate = await this.client.post<HttpStreamLinuxFlowTemplate>(
         "/flow-templates",
         template.request,
-        { idempotencyKey: `auto-test-tpl-${stamp}` },
+        { idempotencyKey: templateName },
       );
       templateId = createdTemplate?.id;
       if (!templateId) {
@@ -224,7 +242,7 @@ export class HttpStreamLinuxBackend implements TrafficBackend {
       const createdStream = await this.client.post<HttpStreamLinuxStream>(
         "/streams",
         streamRequest,
-        { idempotencyKey: `auto-test-str-${stamp}` },
+        { idempotencyKey: streamName },
       );
       streamId = createdStream?.id;
       if (!streamId) {
@@ -239,11 +257,11 @@ export class HttpStreamLinuxBackend implements TrafficBackend {
       }>(
         "/runs",
         {
-          name: `auto-test-run-${stamp}`,
+          name: `${AUTO_TEST_RUN_PREFIX}${stamp}`,
           streamIds: [streamId],
           durationMs,
         },
-        { idempotencyKey: `auto-test-run-${stamp}` },
+        { idempotencyKey: `${AUTO_TEST_RUN_PREFIX}${stamp}` },
       );
 
       const runId = start?.runId ?? start?.run?.id;

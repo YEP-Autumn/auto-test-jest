@@ -200,8 +200,13 @@ POST /runs/{id}/stop
 
 删除失败只记录日志，避免影响测试结果；`close()` 会停止所有 run 并删除 capture。
 
-> 实测：Run 即使已经自然 `stopped`，仍需要再调用一次 `POST /runs/{id}/stop`
-> 才会释放引擎 run 槽位；backend 在 finalize 时会补这次 Stop。
+> 兼容性：旧版本引擎对已经自然 `stopped` 的 Run 仍要求再调用一次
+> `POST /runs/{id}/stop` 释放槽位；新版本服务端对已结束的 Run 再次 Stop 会返回
+> `400 E_INVAL`（detail: `没有这个 run`），同时 `GET /runs/{id}` 仍为 `stopped`。
+> backend 在 stop/finalize 时会把 404/409 及该 400 都按“已停止”幂等处理，再继续
+> 清理 Stream / FlowTemplate；其中 400 E_INVAL 情况会打印一次
+> `[http-stream-linux] ... engine reports run already gone ...` warning 方便定位，
+> 不影响清理和测试结果。
 
 ### 抓包
 

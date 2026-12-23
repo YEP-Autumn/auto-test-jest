@@ -184,7 +184,8 @@ Idempotency-Key: <opaque-string>
 | GET | `/streams/{streamId}` | Stream 详情 |
 | PATCH | `/streams/{streamId}` | 更新 Stream |
 | DELETE | `/streams/{streamId}` | 删除 Stream |
-| GET | `/streams/{streamId}/statistics` | Stream 统计 |
+| GET | `/streams/{streamId}/statistics` | Stream 累计统计 |
+| POST | `/streams/{streamId}/statistics/clear` | 清空单个 Stream 累计统计 |
 | GET | `/runs` | Run 列表 |
 | POST | `/runs` | 启动 Run |
 | GET | `/runs/{runId}` | Run 详情 |
@@ -201,6 +202,7 @@ Idempotency-Key: <opaque-string>
 | POST | `/captures/{captureId}/stop` | 停止抓包 |
 | GET | `/captures/{captureId}/download` | 下载 pcap |
 | GET | `/statistics` | 统计快照 |
+| POST | `/statistics/clear` | 清空统计历史 |
 | GET | `/statistics/events` | 统计 SSE |
 | GET | `/events` | 生命周期 SSE |
 
@@ -357,27 +359,48 @@ POST /ports/{portId}/offline
 
 ```json
 {
-  "portId": "eth1",
+  "portId": "eth3",
   "asOf": "2026-12-13T10:20:01Z",
+  "statsSource": "ax",
+  "speedMbps": 1000,
   "tx": {
     "frames": 1000,
-    "bytes": 64000,
+    "bytes": 128000,
     "frameRate": 1000.0,
-    "byteRate": 512000.0,
-    "bitRate": 4096000.0
+    "byteRate": 128000.0,
+    "bitRate": 1024000.0,
+    "lineRate": 1184000.0,
+    "utilization": 0.1184
   },
   "rx": {
-    "frames": 1000,
-    "bytes": 64000,
-    "frameRate": 1000.0,
-    "byteRate": 512000.0,
-    "bitRate": 4096000.0
+    "frames": 998,
+    "bytes": 127744,
+    "frameRate": 998.0,
+    "byteRate": 127744.0,
+    "bitRate": 1021952.0,
+    "lineRate": 1181632.0,
+    "utilization": 0.1181632
   },
   "errors": {
     "fcs": 0
   }
 }
 ```
+
+端口统计字段：
+
+| 字段 | 说明 |
+| --- | --- |
+| `statsSource` | 统计来源：`ax` 表示 AX 硬件端口计数，`linux` 表示 Linux netdev/AF_PACKET 计数 |
+| `speedMbps` | 端口当前协商速率 |
+| `frames` / `bytes` | 累计帧数 / L2 字节数 |
+| `frameRate` | 帧速率 fps |
+| `byteRate` | L2 数据字节速率 Bps，不含线路开销 |
+| `bitRate` | L2 数据比特速率 bps，`byteRate * 8` |
+| `lineRate` | L1 线路速率 bps，包含 20B/帧开销 |
+| `utilization` | `lineRate / (speedMbps * 1e6) * 100`，百分比 |
+
+AX 模式下端口计数来自 AX 硬件；接收端口没有 TX 流时使用该端口的 RX flow 统计聚合，并根据流的帧长估算 RX 字节数。SW 模式下端口计数来自 Linux 接口计数。
 
 `windowMs` 参数目前在实现中未使用，保留为契约兼容字段。
 
@@ -640,7 +663,9 @@ DELETE /flow-templates/{templateId}
 ### 6.5 `custom` / `raw` 层
 
 只需要在 `layers` 末尾加一个 `protocol: "custom"`（或 `"raw"`）层，并给出
-`payload` 即可。payload 会作为前面协议头之后的原始字节，引擎按帧长需要循环填充。
+`payload` 即可。payload 会作为前面协议头之后的原始字节写入；若帧长大于协议头加
+payload 的长度，超出部分作为 Ethernet 尾部 padding 补零，IPv4 totalLen / UDP len
+保持原始长度。
 
 ```json
 {
@@ -666,7 +691,7 @@ DELETE /flow-templates/{templateId}
 编码结果：
 
 ```text
-ethernet + 88b5 + deadbeefdeadbeef...
+ethernet + 88b5 + deadbeef + padding...
 ```
 
 规则：
@@ -777,24 +802,68 @@ DELETE /streams/{streamId}
 
 ```json
 {
-  "streamId": "str_1",
-  "tx": { "frames": 1000, "bytes": 64000 },
-  "rx": { "frames": 1000, "bytes": 64000 },
+  "streamId": "str_1464",
+  "txPort": "eth3",
+  "rxPorts": ["eth4"],
+  "tx": {
+    "frames": 2390141,
+    "bytes": 305938176,
+    "frameRate": 821036.75,
+    "byteRate": 105092576.5,
+    "bitRate": 840740612.0,
+    "lineRate": 972106492.0
+  },
+  "rx": {
+    "frames": 2390172,
+    "bytes": 305942016,
+    "frameRate": 821035.75,
+    "byteRate": 105092576.0,
+    "bitRate": 840740608.0,
+    "lineRate": 972106332.0,
+    "ports": [
+      { "portId": "eth4", "frames": 2390172 }
+    ]
+  },
   "loss": { "frames": 0, "rate": 0.0 },
   "latency": {
-    "minUs": 10,
-    "maxUs": 80,
-    "avgUs": 30,
-    "p50Us": 28,
-    "p99Us": 75
+    "minUs": 0,
+    "maxUs": 0,
+    "avgUs": 0,
+    "p50Us": 0,
+    "p99Us": 0
   },
-  "jitterUs": 2,
-  "unsupported": []
+  "jitterUs": 0,
+  "unsupported": ["latency", "jitterUs"]
 }
 ```
 
+流统计字段：
+
+| 字段 | 说明 |
+| --- | --- |
+| `txPort` | 发送端口 |
+| `rxPorts` | 实际收到该流帧的接收端口列表 |
+| `rx.ports` | 按接收端口拆分的 RX 帧数明细 |
+| `tx/rx.frameRate` | 服务端按固定采样窗口计算的 fps |
+| `tx/rx.byteRate` | L2 字节速率 Bps |
+| `tx/rx.bitRate` | L2 比特速率 bps |
+| `tx/rx.lineRate` | L1 线路速率 bps；AX 下 RX 无字节统计时按帧速率和帧长估算 |
+| `loss` | 丢包帧数和丢包率（百分比） |
+
+流统计按 Stream 累计保存，不会因为 Run 停止而清空：每次 Run 结束时，本次 Run 的最终流统计会累加到对应 Stream 的历史累计值中，再次运行同一 Stream 会继续累加。Run 运行中速率由服务端维护基线并计算，最小更新窗口约 100ms；Run 停止后速率归零，累计帧数、字节数、丢包、延迟与 `rx.ports[]` 保留。累计统计会随 agent 状态文件持久化，重启 `streamd` 后仍然保留，直到显式清空。
+
+AX 下 `rx.bytes` 按接收帧数 × 固定帧长估算，`rx.ports[]` 按物理接收端口给出帧数。
+
 `unsupported` 表示当前 provider 无法提供的字段，例如 AX 后端的
-`rx.bytes`、`latency`、`jitterUs`。
+`latency`、`jitterUs`。
+
+清空单个 Stream 累计统计：
+
+```http
+POST /api/v1/streams/{streamId}/statistics/clear
+```
+
+也支持 `DELETE /api/v1/streams/{streamId}/statistics`。成功后累计计数归零，Stream 配置和当前正在运行的 Run 不受影响。
 
 ---
 
@@ -908,8 +977,10 @@ POST /runs/{runId}/resume
   "streams": [
     {
       "streamId": "str_1",
-      "tx": { "frames": 1000, "bytes": 64000 },
-      "rx": { "frames": 998, "bytes": 63872 },
+      "txPort": "eth3",
+      "rxPorts": ["eth4"],
+      "tx": { "frames": 1000, "bytes": 128000, "frameRate": 1000.0, "byteRate": 128000.0, "bitRate": 1024000.0, "lineRate": 1184000.0 },
+      "rx": { "frames": 998, "bytes": 127744, "frameRate": 998.0, "byteRate": 127744.0, "bitRate": 1021952.0, "lineRate": 1181632.0, "ports": [{ "portId": "eth4", "frames": 998 }] },
       "loss": { "frames": 2, "rate": 0.2 },
       "latency": {
         "minUs": 10,
@@ -919,13 +990,15 @@ POST /runs/{runId}/resume
         "p99Us": 75
       },
       "jitterUs": 2,
-      "unsupported": []
+      "unsupported": ["latency", "jitterUs"]
     }
   ]
 }
 ```
 
 ---
+
+Run 停止后，引擎保留该 Run 的最终流统计快照，`GET /runs/{runId}/statistics` 仍可读取最终值，直到统计历史被清空或历史记录被淘汰。
 
 ## 9. Operation 接口
 
@@ -1049,21 +1122,28 @@ Cache-Control: no-store
   "timestamp": "2026-12-13T10:20:01Z",
   "ports": [
     {
-      "portId": "eth1",
+      "portId": "eth3",
       "asOf": "2026-12-13T10:20:01Z",
+      "statsSource": "ax",
+      "speedMbps": 1000,
+      "link": true,
       "tx": {
-        "frames": 1000,
-        "bytes": 64000,
-        "frameRate": 1000.0,
-        "byteRate": 512000.0,
-        "bitRate": 4096000.0
+        "frames": 2390141,
+        "bytes": 305938176,
+        "frameRate": 821036.75,
+        "byteRate": 105092576.5,
+        "bitRate": 840740612.0,
+        "lineRate": 972106492.0,
+        "utilization": 97.21
       },
       "rx": {
-        "frames": 1000,
-        "bytes": 64000,
-        "frameRate": 1000.0,
-        "byteRate": 512000.0,
-        "bitRate": 4096000.0
+        "frames": 0,
+        "bytes": 0,
+        "frameRate": 0.0,
+        "byteRate": 0.0,
+        "bitRate": 0.0,
+        "lineRate": 0.0,
+        "utilization": 0.0
       },
       "errors": {
         "fcs": 0
@@ -1072,18 +1152,20 @@ Cache-Control: no-store
   ],
   "streams": [
     {
-      "streamId": "str_1",
-      "tx": { "frames": 1000, "bytes": 64000 },
-      "rx": { "frames": 998, "bytes": 63872 },
-      "loss": { "frames": 2, "rate": 0.2 },
+      "streamId": "str_1464",
+      "txPort": "eth3",
+      "rxPorts": ["eth4"],
+      "tx": { "frames": 2390141, "bytes": 305938176, "frameRate": 821036.75, "byteRate": 105092576.5, "bitRate": 840740612.0, "lineRate": 972106492.0 },
+      "rx": { "frames": 2390172, "bytes": 305942016, "frameRate": 821035.75, "byteRate": 105092576.0, "bitRate": 840740608.0, "lineRate": 972106332.0, "ports": [{ "portId": "eth4", "frames": 2390172 }] },
+      "loss": { "frames": 0, "rate": 0.0 },
       "latency": {
-        "minUs": 10,
-        "maxUs": 80,
-        "avgUs": 30,
-        "p50Us": 28,
-        "p99Us": 75
+        "minUs": 0,
+        "maxUs": 0,
+        "avgUs": 0,
+        "p50Us": 0,
+        "p99Us": 0
       },
-      "jitterUs": 2
+      "jitterUs": 0
     }
   ],
   "runs": [
@@ -1099,10 +1181,40 @@ Cache-Control: no-store
 
 说明：
 
-- 快照由后台线程约每秒生成一次。
+- `/statistics` 是统一的 telemetry 快照，端口、流、Run 共享同一个 `seq` 和 `timestamp`。
+- `streams[]` 包含所有已配置 Stream 的累计统计；未运行过的 Stream 或清空后的 Stream 显示为零值。Run 结束后流累计统计仍保留，并随多次 Run 持续累加。
+- 后台线程约每秒生成快照供 SSE 使用；`GET /statistics` 会同步刷新当前快照；端口和流的 `frameRate` / `byteRate` / `bitRate` / `lineRate` / `utilization` 均由服务端统一计算，前端不需要自己维护基线。
+- `ports[].statsSource` 区分 AX 硬件计数和 Linux netdev 计数。
+- `streams[].rxPorts` 和 `streams[].rx.ports[]` 提供接收端口归属；AX 模式下按物理接收端口分别统计。
 - `runs[].streams` 当前为空数组；需要 Run 内 Stream 明细时使用
   `GET /runs/{runId}/statistics`。
 - `seq` 是快照序号；服务刚启动尚无快照时返回 `seq=0` 和空数组。
+
+### 11.2 `POST /statistics/clear`
+
+清空统计历史：
+
+```http
+POST /api/v1/statistics/clear
+```
+
+响应 `200`：
+
+```json
+{
+  "cleared": true
+}
+```
+
+也支持 `DELETE /api/v1/statistics`。
+
+语义：
+
+- 清空所有 Stream 的累计统计历史，以及引擎保存的已停止 Run 的流统计快照；
+- 清空后 `GET /streams/{streamId}/statistics` 与 `/statistics` 中的流累计计数归零；
+- Stream 配置、端口配置和正在运行的 Run 不会被删除；正在运行的 Run 停止后仍会将其本次统计累加进历史；
+- 端口统计来自硬件/Linux 实时计数，不受该接口影响；
+- 清空操作会同步持久化到状态文件。
 
 ---
 

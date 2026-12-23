@@ -556,7 +556,68 @@
               "title": "BGP 最优路径与状态机",
               "types": [
                 "func",
+                "perf",
+                "traffic"
+              ]
+            },
+            {
+              "id": "03-bgp_basic",
+              "title": "BGP 基础邻居与会话",
+              "types": [
+                "func",
+                "cli",
+                "neg",
+                "traffic",
                 "perf"
+              ]
+            },
+            {
+              "id": "04-bgp_route_advertise",
+              "title": "BGP 路由发布与聚合",
+              "types": [
+                "func",
+                "cli",
+                "traffic"
+              ]
+            },
+            {
+              "id": "05-bgp_route_policy",
+              "title": "BGP 路由策略与属性",
+              "types": [
+                "func",
+                "cli",
+                "neg",
+                "traffic"
+              ]
+            },
+            {
+              "id": "06-bgp_route_reflector",
+              "title": "BGP 路由反射与联盟",
+              "types": [
+                "func",
+                "cli",
+                "neg"
+              ]
+            },
+            {
+              "id": "07-bgp_reliability",
+              "title": "BGP 稳定性与故障检测",
+              "types": [
+                "func",
+                "cli",
+                "neg",
+                "traffic",
+                "perf"
+              ]
+            },
+            {
+              "id": "08-bgp_address_family",
+              "title": "BGP 地址族与多协议",
+              "types": [
+                "func",
+                "cli",
+                "neg",
+                "traffic"
               ]
             }
           ]

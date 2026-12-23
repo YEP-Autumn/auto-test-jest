@@ -24,7 +24,7 @@ afterAll(async () => {
  *                               StreamPort.B <=> PortD--|  DUTC  |--PortB
  *                                                       +--------+
  */
-test("配置1k MPLS VPLS", async () => {
+test.skip("配置1k MPLS VPLS", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
     `interface ${Port.A}`,

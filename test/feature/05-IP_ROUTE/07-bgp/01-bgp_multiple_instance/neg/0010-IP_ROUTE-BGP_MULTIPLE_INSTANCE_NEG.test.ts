@@ -23,6 +23,9 @@ test("BGP CLI 变体拒绝 AS 号 0", async () => {
     return /Malformed bgp|Invalid input/.test(out);
   });
 
+  testHelper.CleanConfigDutA(["configure terminal", "no router bgp 0", "no router bgp 65001", "end"], true);
+  testHelper.ExecRetMatchDutA("show running-config", ["router bgp 0"], true);
+  testHelper.ExecRetMatchDutA("show running-config", ["router bgp 65001"], true);
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();
 });

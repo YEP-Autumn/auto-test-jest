@@ -44,12 +44,6 @@ test("BGP 前缀从配置完成到进入最优路径的收敛时间小于 10s", 
     "end",
   ]);
 
-  let startedAt = 0;
-  testHelper.ExecCustomDutA(async () => {
-    startedAt = Date.now();
-    return true;
-  });
-
   testHelper.ExecConfigDutA([
     "configure terminal",
     "router bgp 65001",
@@ -64,6 +58,12 @@ test("BGP 前缀从配置完成到进入最优路径的收敛时间小于 10s", 
     "network 203.0.113.1/32",
     "end",
   ]);
+
+  let startedAt = 0;
+  testHelper.ExecCustomDutA(async () => {
+    startedAt = Date.now();
+    return true;
+  });
 
   testHelper.ExecCustomDutA(async (dut) => {
     for (let i = 0; i < 50; i++) {

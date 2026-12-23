@@ -25,7 +25,7 @@ afterAll(async () => {
  *                          +--------+                   +--------+
  *
  */
-test("测试BGP多实例 接收的路由只出现在自身的路由表中", async () => {
+test("测试BGP多实例 接收的路由只出现在自身的BGP表中", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
     `interface ${Port.A}`,

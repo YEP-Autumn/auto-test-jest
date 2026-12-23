@@ -1,0 +1,39 @@
+import { DutHandle, TestHelper } from "@/utils";
+
+jest.setTimeout(1000 * 60 * 10);
+
+let testHelper: TestHelper;
+
+beforeAll(async () => {
+  testHelper = await new TestHelper().init();
+});
+
+afterAll(async () => {
+  if (testHelper) {
+    await testHelper.destroy();
+  }
+});
+
+test("执行 show ip bgp cidr-only 后设备应返回对应查询回显", async () => {
+  testHelper.ExecConfigDutA([
+    "configure terminal",
+    "router bgp 65001",
+
+    "end",
+  ]);
+
+  testHelper.ExecCustomDutA(async (dut: DutHandle) => {
+    const out = await dut.safeExec("show ip bgp cidr-only");
+    return !/% /.test(out);
+  });
+
+  testHelper.CleanConfigDutA([
+    "configure terminal",
+    "no router bgp 65001",
+    "end",
+  ]);
+  testHelper.ExecRetMatchDutA("show running-config", ["router bgp 65001"], true);
+
+  await testHelper.startTest();
+  expect(testHelper.result()).toBeTruthy();
+});

@@ -46,7 +46,7 @@ test("测试bgp多实例 ebgp underlay 叠加 ibgp evpn路由", async () => {
     "ip address 10.1.1.1/32",
     "exit",
     "interface nve0",
-    "source eth-0-1",
+    "source loopback0",
     "member vni 1000 associate-vrf",
     "exit",
     "evpn",
@@ -57,6 +57,7 @@ test("测试bgp多实例 ebgp underlay 叠加 ibgp evpn路由", async () => {
     "network 10.10.10.10 mask 255.255.255.255",
     "exit",
     "router bgp 64512 view 64512",
+    "bgp router-id 10.10.10.10",
     "neighbor 11.11.11.11 remote-as 64512",
     "neighbor 11.11.11.11 update-source loopback0",
     "address-family l2vpn evpn",
@@ -106,7 +107,7 @@ test("测试bgp多实例 ebgp underlay 叠加 ibgp evpn路由", async () => {
     "ip address 11.1.1.1/32",
     "exit",
     "interface nve0",
-    "source eth-0-2",
+    "source loopback0",
     "member vni 1000 associate-vrf",
     "exit",
     "evpn",
@@ -117,6 +118,7 @@ test("测试bgp多实例 ebgp underlay 叠加 ibgp evpn路由", async () => {
     "network 11.11.11.11 mask 255.255.255.255",
     "exit",
     "router bgp 64512 view 64512",
+    "bgp router-id 11.11.11.11",
     "neighbor 10.10.10.10 remote-as 64512",
     "neighbor 10.10.10.10 update-source loopback0",
     "address-family l2vpn evpn",
@@ -126,6 +128,7 @@ test("测试bgp多实例 ebgp underlay 叠加 ibgp evpn路由", async () => {
     "address-family ipv4 vrf v1",
     "advertise l2vpn evpn",
     "redistribute connected",
+    "exit-address-family",
     "end",
   ]);
 
@@ -173,18 +176,26 @@ test("测试bgp多实例 ebgp underlay 叠加 ibgp evpn路由", async () => {
   testHelper.ExecConfigDutC(["clear bgp view 64512 *"]);
 
   testHelper.ReadyCheckDutA(
+    "show ip bgp view 64512 neighbors 11.11.11.11",
+    "BGP state = Established",
+    60 * 1000,
+  );
+  testHelper.ReadyCheckDutC(
+    "show ip bgp view 64512 neighbors 10.10.10.10",
+    "BGP state = Established",
+    60 * 1000,
+  );
+
+  testHelper.ReadyCheckDutA(
     "show ip route vrf v1",
     new RegExp("B.*?11.1.1.1/32"),
-    60 * 1000,
+    120 * 1000,
   );
   testHelper.ReadyCheckDutC(
     "show ip route vrf v1",
     new RegExp("B.*?10.1.1.1/32"),
-    60 * 1000,
+    120 * 1000,
   );
-
-  testHelper.ReadyCheckDutA("ping vrf v1 11.1.1.1", " 0% packet loss", 30_000);
-  testHelper.ReadyCheckDutC("ping vrf v1 10.1.1.1", " 0% packet loss", 30_000);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

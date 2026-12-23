@@ -33,6 +33,7 @@ test("创建 BGP 实例并配置 router-id 后运行配置包含实例", async (
     "no router bgp 100",
     "end",
   ]);
+  testHelper.ExecRetMatchDutA("show running-config", ["router bgp 100"], true);
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

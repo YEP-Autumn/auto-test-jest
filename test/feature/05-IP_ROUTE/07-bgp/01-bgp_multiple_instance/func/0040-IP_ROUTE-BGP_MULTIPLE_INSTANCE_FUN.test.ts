@@ -111,6 +111,18 @@ test("测试BGP多实例 Network 通告路由 只在自身实例中生效", asyn
     true,
   );
 
+  testHelper.ReadyCheckDutB(
+    "show ip bgp view test1",
+    new RegExp("10\\.10\\.10\\.0\\/24"),
+    60 * 1000,
+  );
+
+  testHelper.ExecRetMatchDutB(
+    "show ip bgp view test2",
+    new RegExp("10\\.10\\.10\\.0\\/24"),
+    true,
+  );
+
   testHelper.CleanConfigDutA([
     "configure terminal",
     `interface ${Port.A}`,

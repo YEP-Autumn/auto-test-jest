@@ -25,7 +25,7 @@ afterAll(async () => {
  *                          +--------+                   +--------+
  *
  */
-test("测试BGP多实例IPv6 Unicast地址族", async () => {
+test("测试BGP多实例IPv6 Unicast邻居会话状态隔离", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
     "ipv6 enable",

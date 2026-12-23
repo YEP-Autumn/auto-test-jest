@@ -15,7 +15,6 @@
 | 04-vpws VPWS配置 | 4 | 静态 VPWS、LDP VPWS、VC 表项、负向/未覆盖场景 |
 | 05-mpls_qos MPLS QoS配置 | 5 | LSP 模型、Pipe/Short Pipe、EXP 边界 |
 | 06-l3vpn L3VPN配置 | 9 | VRF/RD/RT、BGP vpnv4、L3VPN PING、多跳、explicit-null、ARP 触发、VLAN 子接口 |
-| 07-mpls_sr MPLS SR配置 | 0 | 目录保留，暂无执行用例 |
 
 ### 1.1 02-mpls_basic 子功能分布
 

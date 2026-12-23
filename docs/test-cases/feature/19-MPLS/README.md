@@ -16,7 +16,6 @@
 | `04-vpws/` | [`04-vpws/README.md`](04-vpws/README.md) | 3 | 3 |
 | `05-mpls_qos/` | [`05-mpls_qos/README.md`](05-mpls_qos/README.md) | 5 | 5 |
 | `06-l3vpn/` | [`06-l3vpn/README.md`](06-l3vpn/README.md) | 9 | 9 |
-| `07-mpls_sr/` | [`07-mpls_sr/README.md`](07-mpls_sr/README.md) | 0 | 0 |
 
 ## 脚本
 

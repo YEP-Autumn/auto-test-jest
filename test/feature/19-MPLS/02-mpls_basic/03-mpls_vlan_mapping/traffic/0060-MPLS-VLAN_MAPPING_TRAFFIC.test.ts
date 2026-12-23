@@ -30,17 +30,18 @@ function buildVlanFrame(vlans: number[]): PacketBuilder {
   return packet.setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" });
 }
 
-/** 从 StreamPort.A 发送报文，并在 capture 端口校验转换后的 VLAN 组合。 */
+/** 从 sender 发送报文，并在 capture 端口校验转换后的 VLAN 组合。 */
 function addVlanFlow(
   helper: TestHelper,
+  sender: StreamPort,
+  capture: StreamPort,
   inputVlans: number[],
   outputVlans: number[],
-  capture: StreamPort,
   count: number = 10,
 ): void {
   helper.startCapture(capture);
   helper.addPktSender({
-    port: StreamPort.A,
+    port: sender,
     packet: buildVlanFrame(inputVlans),
     transmit_param: {
       mode: TransmitMode.STEP,
@@ -198,16 +199,36 @@ test("支持在开启了flex模式的dot1q-tunnel接口上配置vlan + cvlan类�
     "exit",
     `interface ${Port.D}`,
     "switchport dot1q-tunnel vlan mapping table vm",
-    "switchport dot1q-tunnel allowed vlan add 400-404,500",
+    "switchport dot1q-tunnel allowed vlan add 123,200,300,400-404,500",
     "exit",
     `interface ${Port.B}`,
     "switchport mode trunk",
-    "switchport trunk allowed vlan add 400-404,500",
+    "switchport trunk allowed vlan add 123,200,300,400-404,500",
     "end",
   ]);
 
   testHelper.ReadyCheckDutA("show ldp vpls", new RegExp("Up"), 60_000);
   testHelper.ReadyCheckDutC("show ldp vpls", new RegExp("Up"), 60_000);
+  testHelper.ReadyCheckDutA(
+    "show ldp session",
+    new RegExp("11.11.2.2.*?OPERATIONAL"),
+    1000 * 45,
+  );
+  testHelper.ReadyCheckDutA(
+    "show ldp session",
+    new RegExp("11.11.4.4.*?OPERATIONAL"),
+    1000 * 45,
+  );
+  testHelper.ReadyCheckDutC(
+    "show ldp session",
+    new RegExp("11.11.1.1.*?OPERATIONAL"),
+    1000 * 45,
+  );
+  testHelper.ReadyCheckDutC(
+    "show ldp session",
+    new RegExp("11.11.2.2.*?OPERATIONAL"),
+    1000 * 45,
+  );
 
   /**
    * StreamPort.A 发送 vlan 3 2 的报文时, StreamPort.B 能够收到报文
@@ -223,24 +244,24 @@ test("支持在开启了flex模式的dot1q-tunnel接口上配置vlan + cvlan类�
    *
    */
 
-  /** VPLS VLAN + CVLAN AC：外层 2、内层 3 -> 对端 VLAN AC 收到 VLAN 2 */
-  addVlanFlow(testHelper, [2, 3], [2], StreamPort.B);
+  /** VPLS VLAN + CVLAN AC：外层 2、内层 3 -> 对端保留 VLAN 2/3 双层标签 */
+  addVlanFlow(testHelper, StreamPort.A, StreamPort.B, [2, 3], [2, 3]);
   /** vlan-translate：VLAN 200 -> 400 */
-  addVlanFlow(testHelper, [200], [400], StreamPort.C);
+  addVlanFlow(testHelper, StreamPort.A, StreamPort.C, [200], [400]);
   /** vlan-translate：外层 202、内层 201 -> 外层 401、内层 201 */
-  addVlanFlow(testHelper, [202, 201], [401, 201], StreamPort.C);
+  addVlanFlow(testHelper, StreamPort.A, StreamPort.C, [202, 201], [401, 201]);
   /** raw-vlan 203 -> 外层 402、内层 203 */
-  addVlanFlow(testHelper, [203], [402, 203], StreamPort.C);
+  addVlanFlow(testHelper, StreamPort.A, StreamPort.C, [203], [402, 203]);
   /** untagged -> VLAN 403 */
-  addVlanFlow(testHelper, [], [403], StreamPort.C);
+  addVlanFlow(testHelper, StreamPort.A, StreamPort.C, [], [403]);
   /** flex-vlan group 100-150 -> 内层 VLAN + 外层 404 */
-  addVlanFlow(testHelper, [100], [404, 100], StreamPort.C);
+  addVlanFlow(testHelper, StreamPort.A, StreamPort.C, [100], [404, 100]);
   /** 其他 VLAN -> 外层 500 */
-  addVlanFlow(testHelper, [44], [500, 44], StreamPort.C);
-  /** 双层 VLAN 100/200 -> 剥离两层 tag */
-  addVlanFlow(testHelper, [200, 100], [], StreamPort.C);
-  /** 双层 VLAN 200/300 -> 替换为 VLAN 123 */
-  addVlanFlow(testHelper, [300, 200], [123], StreamPort.C);
+  addVlanFlow(testHelper, StreamPort.A, StreamPort.C, [44], [500, 44]);
+  /** 双层 VLAN：外层 200、内层 100 从 PortD 出时剥离两层 tag（StreamPort.C -> StreamPort.A） */
+  addVlanFlow(testHelper, StreamPort.C, StreamPort.A, [200, 100], []);
+  /** 双层 VLAN：外层 300、内层 200 从 PortD 出时替换为 VLAN 123（StreamPort.C -> StreamPort.A） */
+  addVlanFlow(testHelper, StreamPort.C, StreamPort.A, [300, 200], [123]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

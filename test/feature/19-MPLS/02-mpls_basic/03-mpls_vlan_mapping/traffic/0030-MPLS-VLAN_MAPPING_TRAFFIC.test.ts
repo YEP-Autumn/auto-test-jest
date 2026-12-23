@@ -30,17 +30,18 @@ function buildVlanFrame(vlans: number[]): PacketBuilder {
   return packet.setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" });
 }
 
-/** 从 StreamPort.A 发送报文，并在 capture 端口校验转换后的 VLAN 组合。 */
+/** 从 sender 发送报文，并在 capture 端口校验转换后的 VLAN 组合。 */
 function addVlanFlow(
   helper: TestHelper,
+  sender: StreamPort,
+  capture: StreamPort,
   inputVlans: number[],
   outputVlans: number[],
-  capture: StreamPort,
   count: number = 10,
 ): void {
   helper.startCapture(capture);
   helper.addPktSender({
-    port: StreamPort.A,
+    port: sender,
     packet: buildVlanFrame(inputVlans),
     transmit_param: {
       mode: TransmitMode.STEP,
@@ -219,11 +220,11 @@ test("支持在开启了vlan-translate功能的接口上配置vlan 类型mpls-vp
    */
 
   /** VPLS AC：发送 VLAN 2，对端 VLAN AC 收到 VLAN 2 */
-  addVlanFlow(testHelper, [2], [2], StreamPort.B);
+  addVlanFlow(testHelper, StreamPort.A, StreamPort.B, [2], [2]);
   /** vlan-translate：VLAN 123 -> 333 */
-  addVlanFlow(testHelper, [123], [333], StreamPort.C);
+  addVlanFlow(testHelper, StreamPort.A, StreamPort.C, [123], [333]);
   /** vlan-translate：外层 200、内层 100 -> 外层 444、内层 100 */
-  addVlanFlow(testHelper, [200, 100], [444, 100], StreamPort.C);
+  addVlanFlow(testHelper, StreamPort.A, StreamPort.C, [200, 100], [444, 100]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

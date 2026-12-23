@@ -30,17 +30,18 @@ function buildVlanFrame(vlans: number[]): PacketBuilder {
   return packet.setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" });
 }
 
-/** 从 StreamPort.A 发送报文，并在 capture 端口校验转换后的 VLAN 组合。 */
+/** 从 sender 发送报文，并在 capture 端口校验转换后的 VLAN 组合。 */
 function addVlanFlow(
   helper: TestHelper,
+  sender: StreamPort,
+  capture: StreamPort,
   inputVlans: number[],
   outputVlans: number[],
-  capture: StreamPort,
   count: number = 10,
 ): void {
   helper.startCapture(capture);
   helper.addPktSender({
-    port: StreamPort.A,
+    port: sender,
     packet: buildVlanFrame(inputVlans),
     transmit_param: {
       mode: TransmitMode.STEP,
@@ -195,19 +196,19 @@ test("支持在开启了flex模式的dot1q-tunnel接口上配置vlan类型的 mp
    */
 
   /** VPWS AC：发送 VLAN 2，对端 Ethernet AC 收到不带 VLAN 的报文 */
-  addVlanFlow(testHelper, [2], [], StreamPort.B);
+  addVlanFlow(testHelper, StreamPort.A, StreamPort.B, [2], []);
   /** vlan-translate：单层 VLAN 200 -> 400 */
-  addVlanFlow(testHelper, [200], [400], StreamPort.C);
+  addVlanFlow(testHelper, StreamPort.A, StreamPort.C, [200], [400]);
   /** vlan-translate：外层 202、内层 201 -> 外层 401、内层 201 */
-  addVlanFlow(testHelper, [202, 201], [401, 201], StreamPort.C);
+  addVlanFlow(testHelper, StreamPort.A, StreamPort.C, [202, 201], [401, 201]);
   /** raw-vlan 203 -> 外层 402、内层 203 */
-  addVlanFlow(testHelper, [203], [402, 203], StreamPort.C);
+  addVlanFlow(testHelper, StreamPort.A, StreamPort.C, [203], [402, 203]);
   /** untagged -> VLAN 403 */
-  addVlanFlow(testHelper, [], [403], StreamPort.C);
+  addVlanFlow(testHelper, StreamPort.A, StreamPort.C, [], [403]);
   /** flex-vlan group 100-150 -> 内层 VLAN + 外层 404 */
-  addVlanFlow(testHelper, [100], [404, 100], StreamPort.C);
+  addVlanFlow(testHelper, StreamPort.A, StreamPort.C, [100], [404, 100]);
   /** 其他 VLAN -> 外层 500 + 原 VLAN 300 */
-  addVlanFlow(testHelper, [300], [500, 300], StreamPort.C);
+  addVlanFlow(testHelper, StreamPort.A, StreamPort.C, [300], [500, 300]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

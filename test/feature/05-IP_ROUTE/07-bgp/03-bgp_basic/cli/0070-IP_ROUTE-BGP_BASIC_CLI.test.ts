@@ -34,9 +34,11 @@ test("配置 neighbor next-hop-self 后设备应写入运行配置，删除后�
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA("show running-config", [
-    "neighbor 10.0.12.2 next-hop-self",
-  ], true);
+  testHelper.ExecRetMatchDutA(
+    "show running-config",
+    ["neighbor 10.0.12.2 next-hop-self"],
+    true,
+  );
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

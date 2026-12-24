@@ -68,7 +68,6 @@ utils/index.ts                 测试用例唯一入口
 - `HttpTrafficTransport` / `RenixHttpBackend` 由 `BackendRegistry` 注入服务端配置；
 - `HttpStreamLinuxBackend` 由 `BackendRegistry` 注入内部 settings。
 
-
 ## 已知大文件
 
 - `runtime/actions/index.ts` 已拆为 `common.ts` / `types.ts` / `dut.ts` / `traffic.ts`，

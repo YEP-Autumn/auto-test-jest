@@ -19,17 +19,28 @@ test("配置 neighbor bfd interval mintx 为 2 或 1001 时设备应拒绝", asy
     await dut.safeExec("configure terminal");
     await dut.safeExec("router bgp 65001 view test1");
     await dut.safeExec("neighbor 10.0.12.2 remote-as 65002");
-    const out0 = await dut.safeExec("neighbor 10.0.12.2 bfd interval mintx 2 minrx 100 multiplier 3");
-    const out1 = await dut.safeExec("neighbor 10.0.12.2 bfd interval mintx 1001 minrx 100 multiplier 3");
+    const out0 = await dut.safeExec(
+      "neighbor 10.0.12.2 bfd interval mintx 2 minrx 100 multiplier 3",
+    );
+    const out1 = await dut.safeExec(
+      "neighbor 10.0.12.2 bfd interval mintx 1001 minrx 100 multiplier 3",
+    );
     await dut.safeExec("end");
-    return /% |Invalid|Malformed|characters/.test(out0) && /% |Invalid|Malformed|characters/.test(out1);
+    return (
+      /% |Invalid|Malformed|characters/.test(out0) &&
+      /% |Invalid|Malformed|characters/.test(out1)
+    );
   });
   testHelper.CleanConfigDutA([
     "configure terminal",
     "no router bgp 65001 view test1",
     "end",
   ]);
-  testHelper.ExecRetMatchDutA("show running-config", ["router bgp 65001"], true);
+  testHelper.ExecRetMatchDutA(
+    "show running-config",
+    ["router bgp 65001"],
+    true,
+  );
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();
 });

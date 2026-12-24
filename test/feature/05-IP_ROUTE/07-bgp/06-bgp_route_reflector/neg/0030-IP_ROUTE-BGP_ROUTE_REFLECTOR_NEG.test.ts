@@ -21,7 +21,10 @@ test("配置 bgp cluster-id 数值为 0 或 4294967296 时设备应拒绝", asyn
     const out0 = await dut.safeExec("bgp cluster-id 0");
     const out1 = await dut.safeExec("bgp cluster-id 4294967296");
     await dut.safeExec("end");
-    return /% |Invalid|Malformed|characters|greater than/.test(out0) && /% |Invalid|Malformed|characters|greater than/.test(out1);
+    return (
+      /% |Invalid|Malformed|characters|greater than/.test(out0) &&
+      /% |Invalid|Malformed|characters|greater than/.test(out1)
+    );
   });
   testHelper.CleanConfigDutA([
     "configure terminal",
@@ -29,7 +32,11 @@ test("配置 bgp cluster-id 数值为 0 或 4294967296 时设备应拒绝", asyn
     "no router bgp 65001",
     "end",
   ]);
-  testHelper.ExecRetMatchDutA("show running-config", ["router bgp 65001"], true);
+  testHelper.ExecRetMatchDutA(
+    "show running-config",
+    ["router bgp 65001"],
+    true,
+  );
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();
 });

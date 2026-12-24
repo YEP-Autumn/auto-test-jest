@@ -51,7 +51,10 @@ test("配置 neighbor default-originate 后设备应向指定邻居发布默认�
   );
 
   testHelper.ReadyCheckDutA("show ip bgp", "0.0.0.0/0", 60_000);
-  testHelper.ExecRetMatchDutA("show ip bgp 0.0.0.0/0", ["0.0.0.0/0","10.0.12.2"]);
+  testHelper.ExecRetMatchDutA("show ip bgp 0.0.0.0/0", [
+    "0.0.0.0/0",
+    "10.0.12.2",
+  ]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

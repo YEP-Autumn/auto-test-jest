@@ -19,11 +19,17 @@ test("配置 no neighbor capability route-refresh 后设备应写入运行配置
     await dut.safeExec("configure terminal");
     await dut.safeExec("router bgp 65001");
     await dut.safeExec("neighbor 10.0.12.2 remote-as 65002");
-    const onOut = await dut.safeExec("neighbor 10.0.12.2 capability route-refresh");
+    const onOut = await dut.safeExec(
+      "neighbor 10.0.12.2 capability route-refresh",
+    );
     const cfgOn = await dut.safeExec("show running-config");
-    const offOut = await dut.safeExec("no neighbor 10.0.12.2 capability route-refresh");
+    const offOut = await dut.safeExec(
+      "no neighbor 10.0.12.2 capability route-refresh",
+    );
     const cfgOff = await dut.safeExec("show running-config");
-    const restoreOut = await dut.safeExec("neighbor 10.0.12.2 capability route-refresh");
+    const restoreOut = await dut.safeExec(
+      "neighbor 10.0.12.2 capability route-refresh",
+    );
     const cfgRestore = await dut.safeExec("show running-config");
     await dut.safeExec("end");
     return (
@@ -40,7 +46,11 @@ test("配置 no neighbor capability route-refresh 后设备应写入运行配置
     "no router bgp 65001",
     "end",
   ]);
-  testHelper.ExecRetMatchDutA("show running-config", ["router bgp 65001"], true);
+  testHelper.ExecRetMatchDutA(
+    "show running-config",
+    ["router bgp 65001"],
+    true,
+  );
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();
 });

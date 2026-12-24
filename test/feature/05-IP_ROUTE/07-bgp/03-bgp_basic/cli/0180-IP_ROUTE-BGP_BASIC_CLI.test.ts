@@ -36,7 +36,11 @@ test("执行 show ip bgp 后设备应返回对应查询回显", async () => {
     "no interface loopback99",
     "end",
   ]);
-  testHelper.ExecRetMatchDutA("show running-config", ["router bgp 65001"], true);
+  testHelper.ExecRetMatchDutA(
+    "show running-config",
+    ["router bgp 65001"],
+    true,
+  );
   testHelper.ExecRetMatchDutA("show running-config", ["loopback99"], true);
 
   await testHelper.startTest();

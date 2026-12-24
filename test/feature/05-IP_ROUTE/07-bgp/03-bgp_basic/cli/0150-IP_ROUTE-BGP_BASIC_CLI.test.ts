@@ -42,9 +42,11 @@ test("配置 neighbor update-source 后设备应写入运行配置，删除后�
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA("show running-config", [
-    "neighbor 10.0.12.2 update-source loopback0",
-  ], true);
+  testHelper.ExecRetMatchDutA(
+    "show running-config",
+    ["neighbor 10.0.12.2 update-source loopback0"],
+    true,
+  );
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

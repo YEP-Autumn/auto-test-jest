@@ -33,9 +33,11 @@ test("配置 neighbor as-origination-interval 后设备应写入运行配置，�
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA("show running-config", [
-    "neighbor 10.0.12.2 as-origination-interval 30",
-  ], true);
+  testHelper.ExecRetMatchDutA(
+    "show running-config",
+    ["neighbor 10.0.12.2 as-origination-interval 30"],
+    true,
+  );
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

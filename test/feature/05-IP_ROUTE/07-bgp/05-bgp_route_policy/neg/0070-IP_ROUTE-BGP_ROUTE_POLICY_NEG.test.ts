@@ -32,7 +32,11 @@ test("配置 distance 掩码长度为 33 时设备应拒绝", async () => {
     "no router bgp 65001",
     "end",
   ]);
-  testHelper.ExecRetMatchDutA("show running-config", ["router bgp 65001"], true);
+  testHelper.ExecRetMatchDutA(
+    "show running-config",
+    ["router bgp 65001"],
+    true,
+  );
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

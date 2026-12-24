@@ -38,9 +38,11 @@ test("配置 neighbor prefix-list 后设备应写入运行配置，删除后应�
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA("show running-config", [
-    "neighbor 10.0.12.2 prefix-list PL1 in",
-  ], true);
+  testHelper.ExecRetMatchDutA(
+    "show running-config",
+    ["neighbor 10.0.12.2 prefix-list PL1 in"],
+    true,
+  );
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

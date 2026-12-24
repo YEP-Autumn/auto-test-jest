@@ -51,10 +51,7 @@ test("allowed vlan add 200 与 mpls-vpls vlan 200 双向互斥校验", async () 
     "switchport trunk allowed vlan add 200",
     new RegExp("Can't add port to vlan: the vlan is bound on ac port"),
   );
-  testHelper.ExecConfigDutA([
-    "switchport trunk allowed vlan add 201",
-    "end",
-  ]);
+  testHelper.ExecConfigDutA(["switchport trunk allowed vlan add 201", "end"]);
   testHelper.ExecRetMatchDutA("show running-config | include allowed vlan", [
     new RegExp("allowed vlan add 201"),
   ]);
@@ -119,10 +116,7 @@ test("allowed vlan add 200 与 mpls-vpls flex-vlan-range-group 双向互斥校�
     "switchport trunk allowed vlan add 200",
     new RegExp("Can't add port to vlan: the vlan is bound on ac port"),
   );
-  testHelper.ExecConfigDutA([
-    "switchport trunk allowed vlan add 211",
-    "end",
-  ]);
+  testHelper.ExecConfigDutA(["switchport trunk allowed vlan add 211", "end"]);
   testHelper.ExecRetMatchDutA("show running-config | include allowed vlan", [
     new RegExp("allowed vlan add 211"),
   ]);
@@ -238,10 +232,9 @@ test("allowed vlan add 200 与 mpls-l2-circuit vlan 200 双向互斥校验", asy
     "switchport mode trunk",
     "mpls-l2-circuit t1 vlan 200",
   ]);
-  testHelper.ExecRetMatchDutA(
-    "show running-config | include mpls-l2-circuit",
-    [new RegExp("mpls-l2-circuit t1 vlan 200")],
-  );
+  testHelper.ExecRetMatchDutA("show running-config | include mpls-l2-circuit", [
+    new RegExp("mpls-l2-circuit t1 vlan 200"),
+  ]);
   testHelper.ExecRetMatchDutA(
     "switchport trunk allowed vlan add 200",
     new RegExp("Can't add port to vlan: the vlan is bound on ac port"),
@@ -304,10 +297,9 @@ test("allowed vlan add 200 与 mpls-l2-circuit flex-vlan-range-group 双向互�
     "switchport mode trunk",
     "mpls-l2-circuit t1 flex-vlan-range-group 1",
   ]);
-  testHelper.ExecRetMatchDutA(
-    "show running-config | include mpls-l2-circuit",
-    [new RegExp("mpls-l2-circuit t1 flex-vlan-range-group 1")],
-  );
+  testHelper.ExecRetMatchDutA("show running-config | include mpls-l2-circuit", [
+    new RegExp("mpls-l2-circuit t1 flex-vlan-range-group 1"),
+  ]);
   testHelper.ExecRetMatchDutA(
     "switchport trunk allowed vlan add 200",
     new RegExp("Can't add port to vlan: the vlan is bound on ac port"),

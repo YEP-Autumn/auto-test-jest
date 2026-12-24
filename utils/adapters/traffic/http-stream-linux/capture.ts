@@ -80,7 +80,9 @@ export class CaptureManager {
     }
     await this.waitStopped(ref.id, port.address);
     if (this.settings.debug) {
-      console.log(`[http-stream-linux] capture ${ref.id} stopped on ${port.address}`);
+      console.log(
+        `[http-stream-linux] capture ${ref.id} stopped on ${port.address}`,
+      );
     }
   }
 
@@ -138,14 +140,18 @@ export class CaptureManager {
   /** 清理上一次进程遗留的 auto-test capture（capture 线程可能占用端口） */
   async cleanupStale(): Promise<void> {
     try {
-      const configs = await this.client.listAll<HttpStreamLinuxCapture>("/captures");
+      const configs =
+        await this.client.listAll<HttpStreamLinuxCapture>("/captures");
       for (const config of configs) {
         if (!String(config.name ?? "").startsWith(STALE_PREFIX)) continue;
         await this.remove({ id: config.id, name: String(config.name) });
       }
     } catch (error) {
       if (this.settings.debug) {
-        console.warn("[http-stream-linux] cleanup stale captures failed:", error);
+        console.warn(
+          "[http-stream-linux] cleanup stale captures failed:",
+          error,
+        );
       }
     }
     this.captures.clear();
@@ -201,7 +207,9 @@ export class CaptureManager {
       await sleep(50);
     }
     if (this.settings.debug) {
-      console.warn(`[http-stream-linux] capture ${id} (${label}) not running yet`);
+      console.warn(
+        `[http-stream-linux] capture ${id} (${label}) not running yet`,
+      );
     }
   }
 
@@ -211,10 +219,13 @@ export class CaptureManager {
       try {
         return await this.client.download(`/captures/${id}/download`);
       } catch (error) {
-        const conflict = error instanceof HttpStreamLinuxError && error.status === 409;
+        const conflict =
+          error instanceof HttpStreamLinuxError && error.status === 409;
         if (!conflict || Date.now() >= deadline) throw error;
         if (this.settings.debug) {
-          console.warn(`[http-stream-linux] capture ${id} (${label}) not ready, retry`);
+          console.warn(
+            `[http-stream-linux] capture ${id} (${label}) not ready, retry`,
+          );
         }
         await sleep(50);
       }

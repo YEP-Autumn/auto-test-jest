@@ -31,7 +31,9 @@ export function parsePcapFrames(buffer: Buffer): CapturedPacket[] {
     littleEndian = false;
     nanosecond = true;
   } else {
-    throw new Error(`[http-stream-linux] 不支持的 pcap magic 0x${beMagic.toString(16)}`);
+    throw new Error(
+      `[http-stream-linux] 不支持的 pcap magic 0x${beMagic.toString(16)}`,
+    );
   }
 
   const u32 = (offset: number) =>

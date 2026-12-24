@@ -28,10 +28,7 @@ test("配置 ip community-list 列表编号为 0 或 200 时设备应拒绝", as
     );
   });
 
-  testHelper.CleanConfigDutA([
-    "configure terminal",
-    "end",
-  ]);
+  testHelper.CleanConfigDutA(["configure terminal", "end"]);
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

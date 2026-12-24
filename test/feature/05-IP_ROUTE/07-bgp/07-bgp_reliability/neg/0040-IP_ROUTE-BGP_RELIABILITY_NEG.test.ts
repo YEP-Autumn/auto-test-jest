@@ -22,14 +22,22 @@ test("配置 timers bgp 的 HOLDTIME 为 2、65536 或小于 KEEPALIVE 时设备
     const out1 = await dut.safeExec("timers bgp 10 65536");
     const out2 = await dut.safeExec("timers bgp 60 30");
     await dut.safeExec("end");
-    return /% |Invalid|Malformed|characters/.test(out0) && /% |Invalid|Malformed|characters/.test(out1) && /% |Invalid|Malformed|characters/.test(out2);
+    return (
+      /% |Invalid|Malformed|characters/.test(out0) &&
+      /% |Invalid|Malformed|characters/.test(out1) &&
+      /% |Invalid|Malformed|characters/.test(out2)
+    );
   });
   testHelper.CleanConfigDutA([
     "configure terminal",
     "no router bgp 65001",
     "end",
   ]);
-  testHelper.ExecRetMatchDutA("show running-config", ["router bgp 65001"], true);
+  testHelper.ExecRetMatchDutA(
+    "show running-config",
+    ["router bgp 65001"],
+    true,
+  );
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();
 });

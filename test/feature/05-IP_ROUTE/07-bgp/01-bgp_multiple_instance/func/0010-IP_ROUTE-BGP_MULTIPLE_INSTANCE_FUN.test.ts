@@ -179,10 +179,26 @@ test.each(cases)(
       "end",
     ]);
 
-    testHelper.ExecRetMatchDutA("show running-config", [`router bgp ${asA1} view test1`], true);
-    testHelper.ExecRetMatchDutA("show running-config", [`router bgp ${asA2} view test2`], true);
-    testHelper.ExecRetMatchDutB("show running-config", [`router bgp ${asB1} view test1`], true);
-    testHelper.ExecRetMatchDutB("show running-config", [`router bgp ${asB2} view test2`], true);
+    testHelper.ExecRetMatchDutA(
+      "show running-config",
+      [`router bgp ${asA1} view test1`],
+      true,
+    );
+    testHelper.ExecRetMatchDutA(
+      "show running-config",
+      [`router bgp ${asA2} view test2`],
+      true,
+    );
+    testHelper.ExecRetMatchDutB(
+      "show running-config",
+      [`router bgp ${asB1} view test1`],
+      true,
+    );
+    testHelper.ExecRetMatchDutB(
+      "show running-config",
+      [`router bgp ${asB2} view test2`],
+      true,
+    );
 
     await testHelper.startTest();
     expect(testHelper.result()).toBeTruthy();

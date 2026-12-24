@@ -118,7 +118,11 @@ test("配置 EVPN/VXLAN 后 BGP 路由应引导测试仪流量完成转发", asy
     "BGP state = Established",
     60000,
   );
-  testHelper.ReadyCheckDutA("show overlay", new RegExp("10.*?10\\.2\\.2\\.2"), 60000);
+  testHelper.ReadyCheckDutA(
+    "show overlay",
+    new RegExp("10.*?10\\.2\\.2\\.2"),
+    60000,
+  );
 
   testHelper.startCapture(StreamPort.B);
   testHelper.addPktSender({

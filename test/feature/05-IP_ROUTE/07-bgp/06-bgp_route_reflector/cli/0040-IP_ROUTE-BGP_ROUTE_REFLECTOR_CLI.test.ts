@@ -31,9 +31,11 @@ test("配置 bgp confederation peers 后设备应写入运行配置，删除后�
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA("show running-config", [
-    "bgp confederation peers 65002 65003",
-  ], true);
+  testHelper.ExecRetMatchDutA(
+    "show running-config",
+    ["bgp confederation peers 65002 65003"],
+    true,
+  );
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();
 });

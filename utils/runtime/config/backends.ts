@@ -35,7 +35,10 @@ export function resolveHttpServer(
  */
 export class StreamBackendConfig {
   /** 服务根地址，如 http://172.16.9.1:8001 */
-  static readonly baseUrl = traffic.backends.httpRenix.baseUrl.replace(/\/+$/, "");
+  static readonly baseUrl = traffic.backends.httpRenix.baseUrl.replace(
+    /\/+$/,
+    "",
+  );
   static readonly username = traffic.backends.httpRenix.username;
   static readonly password = traffic.backends.httpRenix.password;
 
@@ -58,7 +61,10 @@ export class StreamBackendConfig {
  */
 export class HttpStreamLinuxConfig {
   /** 例如 http://127.0.0.1:8080/api/v1 */
-  static readonly baseUrl = traffic.backends.httpStreamLinux.baseUrl.replace(/\/+$/, "");
+  static readonly baseUrl = traffic.backends.httpStreamLinux.baseUrl.replace(
+    /\/+$/,
+    "",
+  );
 
   static readonly token = traffic.backends.httpStreamLinux.token;
 

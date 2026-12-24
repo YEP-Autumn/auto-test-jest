@@ -55,7 +55,10 @@ test("配置 bgp dampening 后设备应显示对应抑制参数", async () => {
   );
 
   testHelper.ReadyCheckDutA("show ip bgp", "203.0.113.1/32", 60_000);
-  testHelper.ExecRetMatchDutA("show ip bgp dampening parameters", "dampening 15 750 2000 60");
+  testHelper.ExecRetMatchDutA(
+    "show ip bgp dampening parameters",
+    "dampening 15 750 2000 60",
+  );
 
   testHelper.CleanConfigDutA([
     "configure terminal",

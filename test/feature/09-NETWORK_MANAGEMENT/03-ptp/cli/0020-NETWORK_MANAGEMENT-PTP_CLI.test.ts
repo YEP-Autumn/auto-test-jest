@@ -38,7 +38,10 @@ test("PTP 支持配置时钟域与边界时钟类型", async () => {
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA("show ptp", "Clock Type                  : e2e-tc");
+  testHelper.ExecRetMatchDutA(
+    "show ptp",
+    "Clock Type                  : e2e-tc",
+  );
   testHelper.ExecRetMatchDutA(
     "show running-config | include ptp",
     "ptp device-type",

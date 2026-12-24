@@ -23,14 +23,21 @@ test("执行 show ip bgp summary 后设备应返回对应查询回显", async ()
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA("show ip bgp summary", "BGP router identifier 1.1.1.1");
+  testHelper.ExecRetMatchDutA(
+    "show ip bgp summary",
+    "BGP router identifier 1.1.1.1",
+  );
 
   testHelper.CleanConfigDutA([
     "configure terminal",
     "no router bgp 65001",
     "end",
   ]);
-  testHelper.ExecRetMatchDutA("show running-config", ["router bgp 65001"], true);
+  testHelper.ExecRetMatchDutA(
+    "show running-config",
+    ["router bgp 65001"],
+    true,
+  );
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

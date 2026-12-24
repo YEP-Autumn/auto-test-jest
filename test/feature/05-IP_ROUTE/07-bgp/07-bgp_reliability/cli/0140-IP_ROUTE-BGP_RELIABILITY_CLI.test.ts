@@ -34,9 +34,11 @@ test("配置 neighbor soft-reconfiguration inbound 后设备应写入运行配�
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA("show running-config", [
-    "soft-reconfiguration inbound",
-  ], true);
+  testHelper.ExecRetMatchDutA(
+    "show running-config",
+    ["soft-reconfiguration inbound"],
+    true,
+  );
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();
 });

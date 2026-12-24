@@ -36,9 +36,11 @@ test("配置 neighbor remove-private-AS 后设备应写入运行配置，删除�
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA("show running-config", [
-    "neighbor 10.0.12.2 remove-private-AS",
-  ], true);
+  testHelper.ExecRetMatchDutA(
+    "show running-config",
+    ["neighbor 10.0.12.2 remove-private-AS"],
+    true,
+  );
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

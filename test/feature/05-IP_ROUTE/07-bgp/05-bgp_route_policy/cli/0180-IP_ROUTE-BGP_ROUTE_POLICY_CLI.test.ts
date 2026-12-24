@@ -39,9 +39,11 @@ test("配置 neighbor unsuppress-map 后设备应写入运行配置，删除后�
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA("show running-config", [
-    "neighbor 10.0.12.2 unsuppress-map RM1",
-  ], true);
+  testHelper.ExecRetMatchDutA(
+    "show running-config",
+    ["neighbor 10.0.12.2 unsuppress-map RM1"],
+    true,
+  );
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

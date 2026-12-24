@@ -30,9 +30,11 @@ test("配置 bgp bestpath as-path ignore 后设备应写入运行配置，删除
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA("show running-config", [
-    "bgp bestpath as-path ignore",
-  ], true);
+  testHelper.ExecRetMatchDutA(
+    "show running-config",
+    ["bgp bestpath as-path ignore"],
+    true,
+  );
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();
 });

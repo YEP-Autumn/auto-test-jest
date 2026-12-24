@@ -79,9 +79,16 @@ test("配置 neighbor remove-private-AS 后设备应从出向 AS_PATH 移除私�
     60_000,
   );
 
-  testHelper.ReadyCheckDutB("show ip bgp neighbors 10.0.23.2", "BGP state = Established", 60_000);
+  testHelper.ReadyCheckDutB(
+    "show ip bgp neighbors 10.0.23.2",
+    "BGP state = Established",
+    60_000,
+  );
   testHelper.ReadyCheckDutA("show ip bgp", "203.0.113.1/32", 60_000);
-  testHelper.ExecRetMatchDutA("show ip bgp 203.0.113.1/32", ["203.0.113.1/32","200"]);
+  testHelper.ExecRetMatchDutA("show ip bgp 203.0.113.1/32", [
+    "203.0.113.1/32",
+    "200",
+  ]);
   testHelper.ExecRetMatchDutA("show ip bgp 203.0.113.1/32", "65001", true);
 
   testHelper.CleanConfigDutA([

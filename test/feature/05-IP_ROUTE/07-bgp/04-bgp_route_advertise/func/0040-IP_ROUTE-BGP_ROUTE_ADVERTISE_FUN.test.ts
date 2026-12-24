@@ -52,7 +52,10 @@ test("配置 redistribute static 后设备应引入静态路由并携带 incompl
   );
 
   testHelper.ReadyCheckDutA("show ip bgp", "192.0.2.0/24", 60_000);
-  testHelper.ExecRetMatchDutA("show ip bgp 192.0.2.0/24", ["192.0.2.0/24","incomplete"]);
+  testHelper.ExecRetMatchDutA("show ip bgp 192.0.2.0/24", [
+    "192.0.2.0/24",
+    "incomplete",
+  ]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

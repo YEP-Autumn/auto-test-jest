@@ -15,11 +15,25 @@ afterAll(async () => {
 });
 
 test("配置 ip as-path access-list 后设备应写入运行配置，删除后应无残留", async () => {
-  testHelper.ExecConfigDutA(["configure terminal","ip as-path access-list ASPATH1 permit ^65002$","end"]);
-  testHelper.ExecRetMatchDutA("show running-config", ["ip as-path access-list ASPATH1 permit ^65002$"]);
-  testHelper.CleanConfigDutA(["configure terminal","no ip as-path access-list ASPATH1 permit ^65002$","end"]);
+  testHelper.ExecConfigDutA([
+    "configure terminal",
+    "ip as-path access-list ASPATH1 permit ^65002$",
+    "end",
+  ]);
+  testHelper.ExecRetMatchDutA("show running-config", [
+    "ip as-path access-list ASPATH1 permit ^65002$",
+  ]);
+  testHelper.CleanConfigDutA([
+    "configure terminal",
+    "no ip as-path access-list ASPATH1 permit ^65002$",
+    "end",
+  ]);
 
-  testHelper.ExecRetMatchDutA("show running-config", ["ip as-path access-list ASPATH1 permit ^65002$"], true);
+  testHelper.ExecRetMatchDutA(
+    "show running-config",
+    ["ip as-path access-list ASPATH1 permit ^65002$"],
+    true,
+  );
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();
 });

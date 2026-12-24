@@ -30,9 +30,11 @@ test("配置 bgp bestpath compare-routerid 后设备应写入运行配置，删�
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA("show running-config", [
-    "bgp bestpath compare-routerid",
-  ], true);
+  testHelper.ExecRetMatchDutA(
+    "show running-config",
+    ["bgp bestpath compare-routerid"],
+    true,
+  );
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();
 });

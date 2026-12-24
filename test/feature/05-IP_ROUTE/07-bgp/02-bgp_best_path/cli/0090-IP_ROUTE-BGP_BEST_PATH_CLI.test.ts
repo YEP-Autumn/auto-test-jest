@@ -21,18 +21,18 @@ test("配置 max-paths 后设备应写入运行配置，删除后应无残留", 
     "max-paths ebgp 4",
     "end",
   ]);
-  testHelper.ExecRetMatchDutA("show running-config", [
-    "max-paths ebgp 4",
-  ]);
+  testHelper.ExecRetMatchDutA("show running-config", ["max-paths ebgp 4"]);
   testHelper.CleanConfigDutA([
     "configure terminal",
     "no router bgp 65001",
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA("show running-config", [
-    "max-paths ebgp 4",
-  ], true);
+  testHelper.ExecRetMatchDutA(
+    "show running-config",
+    ["max-paths ebgp 4"],
+    true,
+  );
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();
 });

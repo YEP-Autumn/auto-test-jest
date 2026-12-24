@@ -75,7 +75,10 @@ function asProblem(data: unknown): HttpStreamLinuxProblem | undefined {
 }
 
 /** axios 错误 -> HttpStreamLinuxError；非 axios 错误原样包装 */
-export function toHttpStreamLinuxError(error: unknown, op: string): HttpStreamLinuxError {
+export function toHttpStreamLinuxError(
+  error: unknown,
+  op: string,
+): HttpStreamLinuxError {
   if (error instanceof HttpStreamLinuxError) return error;
 
   if (axios.isAxiosError(error)) {
@@ -109,10 +112,15 @@ export function toHttpStreamLinuxError(error: unknown, op: string): HttpStreamLi
   }
 
   if (error instanceof Error) {
-    return new HttpStreamLinuxError(`[http-stream-linux] ${op} failed: ${error.message}`, {
-      detail: error.message,
-    });
+    return new HttpStreamLinuxError(
+      `[http-stream-linux] ${op} failed: ${error.message}`,
+      {
+        detail: error.message,
+      },
+    );
   }
 
-  return new HttpStreamLinuxError(`[http-stream-linux] ${op} failed: ${String(error)}`);
+  return new HttpStreamLinuxError(
+    `[http-stream-linux] ${op} failed: ${String(error)}`,
+  );
 }

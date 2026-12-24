@@ -9,7 +9,9 @@ beforeAll(async () => {
     ),
   ).init();
 });
-afterAll(async () => { if (testHelper) await testHelper.destroy(); });
+afterAll(async () => {
+  if (testHelper) await testHelper.destroy();
+});
 
 test("配置 MED 与 always-compare-med 后设备应按 MED 规则选择最优路径", async () => {
   testHelper.ExecConfigDutA([
@@ -61,12 +63,24 @@ test("配置 MED 与 always-compare-med 后设备应按 MED 规则选择最优�
     "neighbor 10.0.23.1 route-map MED50 out",
     "end",
   ]);
-  testHelper.ReadyCheckDutA("show ip bgp neighbors 10.0.12.2","BGP state = Established",60000);
-  testHelper.ReadyCheckDutA("show ip bgp neighbors 10.0.23.2","BGP state = Established",60000);
-  testHelper.ReadyCheckDutA("show ip bgp","203.0.113.1/32",60000);
+  testHelper.ReadyCheckDutA(
+    "show ip bgp neighbors 10.0.12.2",
+    "BGP state = Established",
+    60000,
+  );
+  testHelper.ReadyCheckDutA(
+    "show ip bgp neighbors 10.0.23.2",
+    "BGP state = Established",
+    60000,
+  );
+  testHelper.ReadyCheckDutA("show ip bgp", "203.0.113.1/32", 60000);
   testHelper.ReadyCheckDutA("show ip bgp 203.0.113.1/32", "10.0.12.2", 60000);
   testHelper.ReadyCheckDutA("show ip bgp 203.0.113.1/32", "10.0.23.2", 60000);
-  testHelper.ExecRetMatchDutA("show ip bgp 203.0.113.1/32",["metric 50","10.0.23.2","best"]);
+  testHelper.ExecRetMatchDutA("show ip bgp 203.0.113.1/32", [
+    "metric 50",
+    "10.0.23.2",
+    "best",
+  ]);
   testHelper.CleanConfigDutA([
     "configure terminal",
     "no router bgp 65001",

@@ -47,7 +47,10 @@ export class HttpStreamLinuxClient {
     return this.settings.baseUrl.replace(/\/+$/, "");
   }
 
-  async get<T>(path: string, options: HttpStreamLinuxRequestOptions = {}): Promise<T> {
+  async get<T>(
+    path: string,
+    options: HttpStreamLinuxRequestOptions = {},
+  ): Promise<T> {
     return this.request<T>("GET", path, options);
   }
 
@@ -136,10 +139,15 @@ export class HttpStreamLinuxClient {
       }
     }
 
-    throw lastError ?? new HttpStreamLinuxError(`[http-stream-linux] ${op} failed`);
+    throw (
+      lastError ?? new HttpStreamLinuxError(`[http-stream-linux] ${op} failed`)
+    );
   }
 
-  private shouldRetry(method: Method, options: HttpStreamLinuxRequestOptions): boolean {
+  private shouldRetry(
+    method: Method,
+    options: HttpStreamLinuxRequestOptions,
+  ): boolean {
     if (options.retry !== undefined) return options.retry;
     return method === "GET" || options.idempotencyKey !== undefined;
   }

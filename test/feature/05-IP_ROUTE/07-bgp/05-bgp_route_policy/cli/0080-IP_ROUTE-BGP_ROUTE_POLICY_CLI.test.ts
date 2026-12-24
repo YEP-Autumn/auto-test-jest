@@ -33,9 +33,11 @@ test("配置 neighbor advertisement-interval 后设备应写入运行配置，�
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA("show running-config", [
-    "advertisement-interval 60",
-  ], true);
+  testHelper.ExecRetMatchDutA(
+    "show running-config",
+    ["advertisement-interval 60"],
+    true,
+  );
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

@@ -31,10 +31,7 @@ test("配置非法正则表达式时设备应拒绝且无残留", async () => {
     );
   });
 
-  testHelper.CleanConfigDutA([
-    "configure terminal",
-    "end",
-  ]);
+  testHelper.CleanConfigDutA(["configure terminal", "end"]);
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

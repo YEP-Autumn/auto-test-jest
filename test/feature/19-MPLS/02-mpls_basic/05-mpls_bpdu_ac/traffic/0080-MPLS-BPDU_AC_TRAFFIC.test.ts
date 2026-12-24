@@ -184,8 +184,6 @@ test("支持在agg接口配置BPDU AC", async () => {
     "end",
   ]);
 
-
-
   testHelper.CleanConfigDutB([
     "configure terminal",
     `interface ${Port.A}`,

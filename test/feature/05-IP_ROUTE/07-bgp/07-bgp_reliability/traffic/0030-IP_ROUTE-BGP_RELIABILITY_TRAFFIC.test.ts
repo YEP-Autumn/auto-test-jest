@@ -99,7 +99,11 @@ test("BGP 路由连续震荡恢复后测试仪流量应恢复转发且丢包数�
   testHelper.ReadyCheckDutB("show ip arp", "198.51.100.10", 30000);
 
   const packet = new PacketBuilder()
-    .setEthernet({ dst: DeviceARouteMac, src: "00:00:00:11:22:33", type: 0x0800 })
+    .setEthernet({
+      dst: DeviceARouteMac,
+      src: "00:00:00:11:22:33",
+      type: 0x0800,
+    })
     .setIPv4({ src: "192.0.2.10", dst: "198.51.100.10" })
     .setUDP({ sport: 1000, dport: 2000 });
   const expected = new PacketBuilder()

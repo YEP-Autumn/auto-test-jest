@@ -30,9 +30,11 @@ test("配置 bgp bestpath compare-confed-aspath 后设备应写入运行配置�
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA("show running-config", [
-    "bgp bestpath compare-confed-aspath",
-  ], true);
+  testHelper.ExecRetMatchDutA(
+    "show running-config",
+    ["bgp bestpath compare-confed-aspath"],
+    true,
+  );
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();
 });

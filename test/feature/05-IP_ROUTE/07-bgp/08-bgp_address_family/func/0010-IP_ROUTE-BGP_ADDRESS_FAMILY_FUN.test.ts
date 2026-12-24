@@ -73,18 +73,17 @@ test("配置 IPv4、IPv6、VPNv4、EVPN 地址族后设备应接受配置并正�
     "BGP state = Established",
     60000,
   );
-  testHelper.ReadyCheckDutA(
-    "show ip bgp",
-    "203.0.113.1/32",
-    60000,
-  );
+  testHelper.ReadyCheckDutA("show ip bgp", "203.0.113.1/32", 60000);
   testHelper.ReadyCheckDutA(
     "show bgp ipv6 2001:db8::1/128",
     new RegExp("2001:db8::1/128[\\s\\S]*best"),
     60000,
   );
   testHelper.ExecRetMatchDutA("show ip route 203.0.113.1/32", "203.0.113.1/32");
-  testHelper.ExecRetMatchDutA("show ipv6 route 2001:db8::1/128", "2001:db8::1/128");
+  testHelper.ExecRetMatchDutA(
+    "show ipv6 route 2001:db8::1/128",
+    "2001:db8::1/128",
+  );
 
   testHelper.ExecConfigDutA([
     "configure terminal",

@@ -199,7 +199,9 @@ function decodeOptionHex(hex: string, label: string): string {
   const normalized =
     hex.startsWith("0x") || hex.startsWith("0X") ? hex.slice(2) : hex;
   if (normalized.length % 2 !== 0) {
-    throw new Error(`[http-stream-linux] ${label} option data 必须是偶数长度 hex`);
+    throw new Error(
+      `[http-stream-linux] ${label} option data 必须是偶数长度 hex`,
+    );
   }
   if (!/^[0-9a-fA-F]*$/.test(normalized)) {
     throw new Error(`[http-stream-linux] ${label} option data 含非 hex 字符`);
@@ -223,7 +225,9 @@ function normalizeOptions(
   let wireLength = 0;
   const options = raw.map((option, index) => {
     if (!option || typeof option !== "object") {
-      throw new Error(`[http-stream-linux] ${label} options[${index}] 必须是对象`);
+      throw new Error(
+        `[http-stream-linux] ${label} options[${index}] 必须是对象`,
+      );
     }
     const type = Number(option.type);
     if (!Number.isInteger(type) || type < 0 || type > 255) {
@@ -245,7 +249,9 @@ function normalizeOptions(
 
     // EOL(0)/NOP(1) 只有 1 字节；SACK permitted(4) 没有 data。
     if ((type === 0 || type === 1 || type === 4) && data && data.length > 0) {
-      throw new Error(`[http-stream-linux] ${label} option type=${type} 不应该带 data`);
+      throw new Error(
+        `[http-stream-linux] ${label} option type=${type} 不应该带 data`,
+      );
     }
     wireLength +=
       type === 0 || type === 1 ? 1 : 2 + (data ? data.length / 2 : 0);
@@ -543,7 +549,9 @@ function layerToAgent(
   const protocol = LAYER_PROTOCOL[layer.type];
   if (!protocol) {
     const label = UNSUPPORTED_LAYERS[layer.type] ?? `FieldType(${layer.type})`;
-    throw new Error(`[http-stream-linux] PacketBuilder 的 ${label} 层无法映射到 layers`);
+    throw new Error(
+      `[http-stream-linux] PacketBuilder 的 ${label} 层无法映射到 layers`,
+    );
   }
 
   const field = layer.field ?? {};
@@ -606,7 +614,9 @@ export function packetToLayers(
 }
 
 /** 一个 option 在报文里占用的字节数（含 4 字节对齐） */
-export function optionBytesLength(options?: HttpStreamLinuxHeaderOption[]): number {
+export function optionBytesLength(
+  options?: HttpStreamLinuxHeaderOption[],
+): number {
   if (!options || options.length === 0) return 0;
   let wireLength = 0;
   for (const option of options) {

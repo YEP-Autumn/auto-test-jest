@@ -79,9 +79,19 @@ test("配置 community-list 与 route-map 后设备应按 community 设置 local
     60_000,
   );
 
-  testHelper.ReadyCheckDutA("show ip bgp 203.0.113.1/32", "localpref 200", 60_000);
-  testHelper.ExecRetMatchDutA("show ip bgp 203.0.113.1/32", ["localpref 200","Community: 65002:100"]);
-  testHelper.ExecRetMatchDutA("show ip bgp 198.51.100.1/32", ["localpref 100","Community: 65002:200"]);
+  testHelper.ReadyCheckDutA(
+    "show ip bgp 203.0.113.1/32",
+    "localpref 200",
+    60_000,
+  );
+  testHelper.ExecRetMatchDutA("show ip bgp 203.0.113.1/32", [
+    "localpref 200",
+    "Community: 65002:100",
+  ]);
+  testHelper.ExecRetMatchDutA("show ip bgp 198.51.100.1/32", [
+    "localpref 100",
+    "Community: 65002:200",
+  ]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

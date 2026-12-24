@@ -22,9 +22,7 @@ test("配置 bgp dampening 后设备应写入运行配置，删除后应无残�
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA("show running-config", [
-    "bgp dampening",
-  ]);
+  testHelper.ExecRetMatchDutA("show running-config", ["bgp dampening"]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",
@@ -32,9 +30,7 @@ test("配置 bgp dampening 后设备应写入运行配置，删除后应无残�
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA("show running-config", [
-    "bgp dampening",
-  ], true);
+  testHelper.ExecRetMatchDutA("show running-config", ["bgp dampening"], true);
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

@@ -21,7 +21,9 @@ test("配置 bgp dampening UNREACHTIME 为 0 或 46 时设备应拒绝", async (
     const out0 = await dut.safeExec("bgp dampening 15 750 2000 60 0");
     const out1 = await dut.safeExec("bgp dampening 15 750 2000 60 46");
     await dut.safeExec("end");
-    return /% |Invalid|Malformed/.test(out0) && /% |Invalid|Malformed/.test(out1);
+    return (
+      /% |Invalid|Malformed/.test(out0) && /% |Invalid|Malformed/.test(out1)
+    );
   });
 
   testHelper.CleanConfigDutA([
@@ -29,7 +31,11 @@ test("配置 bgp dampening UNREACHTIME 为 0 或 46 时设备应拒绝", async (
     "no router bgp 65001",
     "end",
   ]);
-  testHelper.ExecRetMatchDutA("show running-config", ["router bgp 65001"], true);
+  testHelper.ExecRetMatchDutA(
+    "show running-config",
+    ["router bgp 65001"],
+    true,
+  );
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

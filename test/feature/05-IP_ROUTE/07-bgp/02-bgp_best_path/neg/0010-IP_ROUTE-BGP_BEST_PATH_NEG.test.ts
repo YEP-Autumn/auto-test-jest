@@ -21,14 +21,20 @@ test("配置 bgp default local-preference 为 -1 或 4294967296 时设备应拒�
     const out0 = await dut.safeExec("bgp default local-preference -1");
     const out1 = await dut.safeExec("bgp default local-preference 4294967296");
     await dut.safeExec("end");
-    return /% |Invalid|Malformed/.test(out0) && /% |Invalid|Malformed/.test(out1);
+    return (
+      /% |Invalid|Malformed/.test(out0) && /% |Invalid|Malformed/.test(out1)
+    );
   });
   testHelper.CleanConfigDutA([
     "configure terminal",
     "no router bgp 65001",
     "end",
   ]);
-  testHelper.ExecRetMatchDutA("show running-config", ["router bgp 65001"], true);
+  testHelper.ExecRetMatchDutA(
+    "show running-config",
+    ["router bgp 65001"],
+    true,
+  );
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();
 });

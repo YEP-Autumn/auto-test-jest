@@ -25,7 +25,11 @@ test("删除 peer-group 成员时带组名形式设备应拒绝，不带组名�
     const ok = await dut.safeExec("no neighbor 10.0.12.2 peer-group");
     const cfg = await dut.safeExec("show running-config");
     await dut.safeExec("end");
-    return /Invalid input/.test(bad) && !/% /.test(ok) && !/neighbor 10\.0\.12\.2 peer-group PG1/.test(cfg);
+    return (
+      /Invalid input/.test(bad) &&
+      !/% /.test(ok) &&
+      !/neighbor 10\.0\.12\.2 peer-group PG1/.test(cfg)
+    );
   });
 
   testHelper.CleanConfigDutA([
@@ -33,7 +37,11 @@ test("删除 peer-group 成员时带组名形式设备应拒绝，不带组名�
     "no router bgp 65001",
     "end",
   ]);
-  testHelper.ExecRetMatchDutA("show running-config", ["router bgp 65001"], true);
+  testHelper.ExecRetMatchDutA(
+    "show running-config",
+    ["router bgp 65001"],
+    true,
+  );
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

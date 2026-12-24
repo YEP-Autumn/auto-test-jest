@@ -69,10 +69,26 @@ test("配置 route-map 入向与出向 match/set 后设备应使路由属性按�
     60_000,
   );
 
-  testHelper.ReadyCheckDutA("show ip bgp 203.0.113.1/32", "localpref 300", 60_000);
-  testHelper.ExecRetMatchDutA("show ip bgp 203.0.113.1/32", ["203.0.113.1/32","metric 100","localpref 300"]);
-  testHelper.ReadyCheckDutA("show ip bgp 198.51.100.1/32", "localpref 300", 60_000);
-  testHelper.ExecRetMatchDutA("show ip bgp 198.51.100.1/32", new RegExp("metric 100"), true);
+  testHelper.ReadyCheckDutA(
+    "show ip bgp 203.0.113.1/32",
+    "localpref 300",
+    60_000,
+  );
+  testHelper.ExecRetMatchDutA("show ip bgp 203.0.113.1/32", [
+    "203.0.113.1/32",
+    "metric 100",
+    "localpref 300",
+  ]);
+  testHelper.ReadyCheckDutA(
+    "show ip bgp 198.51.100.1/32",
+    "localpref 300",
+    60_000,
+  );
+  testHelper.ExecRetMatchDutA(
+    "show ip bgp 198.51.100.1/32",
+    new RegExp("metric 100"),
+    true,
+  );
 
   testHelper.CleanConfigDutA([
     "configure terminal",

@@ -33,7 +33,11 @@ test("执行 clear ip bgp vrf 旧语法设备应拒绝，执行 clear ip bgp * v
     "no ip vrf testvrf",
     "end",
   ]);
-  testHelper.ExecRetMatchDutA("show running-config", ["router bgp 65001"], true);
+  testHelper.ExecRetMatchDutA(
+    "show running-config",
+    ["router bgp 65001"],
+    true,
+  );
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();
 });

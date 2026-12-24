@@ -54,7 +54,11 @@ test("配置 network 发布前缀后设备应在本地路由撤销时同步撤�
   );
 
   testHelper.ReadyCheckDutA("show ip bgp", "203.0.113.1/32", 60_000);
-  testHelper.ExecConfigDutB(["configure terminal","no interface loopback0","end"]);
+  testHelper.ExecConfigDutB([
+    "configure terminal",
+    "no interface loopback0",
+    "end",
+  ]);
   testHelper.ReadyCheckDutA("show ip bgp", "203.0.113.1/32", 60_000, true);
 
   testHelper.CleanConfigDutA([

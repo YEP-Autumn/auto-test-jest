@@ -100,9 +100,17 @@ test("配置多实例 view 与 VRF 后设备应隔离各实例 BGP 路由和状�
     60000,
   );
   testHelper.ExecRetMatchDutA("show ip bgp vpnv4 vrf vpn1", "203.0.113.1/32");
-  testHelper.ExecRetMatchDutA("show ip bgp vpnv4 vrf vpn1", "203.0.114.1/32", true);
+  testHelper.ExecRetMatchDutA(
+    "show ip bgp vpnv4 vrf vpn1",
+    "203.0.114.1/32",
+    true,
+  );
   testHelper.ExecRetMatchDutA("show ip bgp vpnv4 vrf vpn2", "203.0.114.1/32");
-  testHelper.ExecRetMatchDutA("show ip bgp vpnv4 vrf vpn2", "203.0.113.1/32", true);
+  testHelper.ExecRetMatchDutA(
+    "show ip bgp vpnv4 vrf vpn2",
+    "203.0.113.1/32",
+    true,
+  );
 
   testHelper.ExecConfigDutB([
     "configure terminal",

@@ -391,10 +391,9 @@ test("vlan mapping raw-vlan 10 与 mpls-l2-circuit vlan 10 双向互斥校验", 
     "no switchport trunk vlan-translation mapping table",
     "mpls-l2-circuit t1 vlan 10",
   ]);
-  testHelper.ExecRetMatchDutA(
-    "show running-config | include mpls-l2-circuit",
-    [new RegExp("mpls-l2-circuit t1 vlan 10")],
-  );
+  testHelper.ExecRetMatchDutA("show running-config | include mpls-l2-circuit", [
+    new RegExp("mpls-l2-circuit t1 vlan 10"),
+  ]);
   testHelper.ExecRetMatchDutA(
     "switchport trunk vlan-translation mapping table vm1",
     new RegExp("VLAN conflict with mpls ac vlan\\."),
@@ -463,10 +462,9 @@ test("vlan mapping raw-vlan 范围与 mpls-l2-circuit flex-vlan-range-group 双�
     "no switchport trunk vlan-translation mapping table",
     "mpls-l2-circuit t1 flex-vlan-range-group 2",
   ]);
-  testHelper.ExecRetMatchDutA(
-    "show running-config | include mpls-l2-circuit",
-    [new RegExp("mpls-l2-circuit t1 flex-vlan-range-group 2")],
-  );
+  testHelper.ExecRetMatchDutA("show running-config | include mpls-l2-circuit", [
+    new RegExp("mpls-l2-circuit t1 flex-vlan-range-group 2"),
+  ]);
   testHelper.ExecRetMatchDutA(
     "switchport trunk vlan-translation mapping table vm1",
     new RegExp("VLAN conflict with mpls ac vlan\\."),

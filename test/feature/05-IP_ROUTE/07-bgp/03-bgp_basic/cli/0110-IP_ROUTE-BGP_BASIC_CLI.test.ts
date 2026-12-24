@@ -34,9 +34,11 @@ test("配置 neighbor peer-group (creating a peer-group) 后设备应写入运�
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA("show running-config", [
-    "neighbor PG1 peer-group",
-  ], true);
+  testHelper.ExecRetMatchDutA(
+    "show running-config",
+    ["neighbor PG1 peer-group"],
+    true,
+  );
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

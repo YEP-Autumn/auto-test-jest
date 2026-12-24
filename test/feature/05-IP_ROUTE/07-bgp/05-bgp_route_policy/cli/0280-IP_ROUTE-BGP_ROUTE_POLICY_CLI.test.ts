@@ -36,7 +36,11 @@ test("执行 show ip bgp route-map 后设备应返回匹配 route-map 的路由�
     "no interface loopback99",
     "end",
   ]);
-  testHelper.ExecRetMatchDutA("show running-config", ["router bgp 65001"], true);
+  testHelper.ExecRetMatchDutA(
+    "show running-config",
+    ["router bgp 65001"],
+    true,
+  );
   testHelper.ExecRetMatchDutA("show running-config", ["route-map RM1"], true);
 
   await testHelper.startTest();

@@ -157,7 +157,6 @@ export class ReadyCheck implements Actuator {
   }
 }
 
-
 const PORT_PLACEHOLDER = /<Port([A-F])>/g;
 
 export function replaceCmdTemplate(configs: string, dut: Dut): string {
@@ -251,4 +250,3 @@ export class ExecCustom implements Actuator {
     return this.exec_clean;
   }
 }
-

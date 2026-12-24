@@ -23,9 +23,7 @@ test("配置 bgp scan-time 后设备应写入运行配置，删除后应无残�
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA("show running-config", [
-    "bgp scan-time 30",
-  ]);
+  testHelper.ExecRetMatchDutA("show running-config", ["bgp scan-time 30"]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",
@@ -34,9 +32,11 @@ test("配置 bgp scan-time 后设备应写入运行配置，删除后应无残�
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA("show running-config", [
-    "bgp scan-time 30",
-  ], true);
+  testHelper.ExecRetMatchDutA(
+    "show running-config",
+    ["bgp scan-time 30"],
+    true,
+  );
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

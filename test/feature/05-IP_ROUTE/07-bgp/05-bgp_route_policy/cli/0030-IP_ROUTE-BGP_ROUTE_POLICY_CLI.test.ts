@@ -32,9 +32,11 @@ test("配置 distance 后设备应写入运行配置，删除后应无残留", a
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA("show running-config", [
-    "distance 200 203.0.113.0/24",
-  ], true);
+  testHelper.ExecRetMatchDutA(
+    "show running-config",
+    ["distance 200 203.0.113.0/24"],
+    true,
+  );
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

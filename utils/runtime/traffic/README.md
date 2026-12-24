@@ -153,15 +153,15 @@ testHelper.addPktChecker({
 
 ## 代码位置
 
-| 路径                                    | 职责                               |
-| --------------------------------------- | ---------------------------------- |
-| `utils/domain/traffic/stream-port.ts`   | `StreamPort` / `TrafficPortId`     |
-| `utils/domain/traffic/resolved-port.ts` | `ResolvedPort` / `resolvedPortKey` |
-| `utils/domain/traffic/capabilities.ts`  | provider 能力表                    |
-| `utils/runtime/traffic/resolver.ts`     | 逻辑端口 -> endpoint/topology      |
-| `utils/runtime/traffic/session.ts`      | 端口预留、发送、抓包、串行化       |
-| `utils/runtime/traffic/registry.ts`     | 按服务端 + provider 惰性创建后端   |
-| `utils/runtime/config/traffic.ts`       | `streamPorts` 配置入口             |
+| 路径                                    | 职责                                        |
+| --------------------------------------- | ------------------------------------------- |
+| `utils/domain/traffic/stream-port.ts`   | `StreamPort` / `TrafficPortId`              |
+| `utils/domain/traffic/resolved-port.ts` | `ResolvedPort` / `resolvedPortKey`          |
+| `utils/domain/traffic/capabilities.ts`  | provider 能力表                             |
+| `utils/runtime/traffic/resolver.ts`     | 逻辑端口 -> endpoint/topology               |
+| `utils/runtime/traffic/session.ts`      | 端口预留、发送、抓包、串行化                |
+| `utils/runtime/traffic/registry.ts`     | 按服务端 + provider 惰性创建后端            |
+| `utils/runtime/config/traffic.ts`       | `streamPorts` 配置入口                      |
 | `utils/adapters/traffic/**`             | Renix HTTP / http-stream-linux HTTP / codec |
 
 ## 能力声明

@@ -62,15 +62,35 @@ test("配置 neighbor maximum-prefix 超限后设备应断开会话并清除路�
   );
 
   testHelper.ReadyCheckDutA("show ip bgp", "203.0.114.1/32", 60_000);
-  testHelper.ExecConfigDutA(["configure terminal","router bgp 65001","neighbor 10.0.12.2 maximum-prefix 2","end"]);
+  testHelper.ExecConfigDutA([
+    "configure terminal",
+    "router bgp 65001",
+    "neighbor 10.0.12.2 maximum-prefix 2",
+    "end",
+  ]);
   testHelper.ExecConfigDutA(["clear ip bgp 10.0.12.2"]);
-  testHelper.ReadyCheckDutA("show ip bgp neighbors 10.0.12.2", new RegExp("BGP state = (Idle|Active|Connect|OpenSent|OpenConfirm)"), 30_000);
-  testHelper.ExecRetMatchDutA("show ip bgp neighbors 10.0.12.2", ["maximum limit 2"]);
+  testHelper.ReadyCheckDutA(
+    "show ip bgp neighbors 10.0.12.2",
+    new RegExp("BGP state = (Idle|Active|Connect|OpenSent|OpenConfirm)"),
+    30_000,
+  );
+  testHelper.ExecRetMatchDutA("show ip bgp neighbors 10.0.12.2", [
+    "maximum limit 2",
+  ]);
   testHelper.ExecRetMatchDutA("show ip bgp", "203.0.113.1/32", true);
   testHelper.ExecRetMatchDutA("show ip bgp", "198.51.100.1/32", true);
   testHelper.ExecRetMatchDutA("show ip bgp", "203.0.114.1/32", true);
-  testHelper.ExecConfigDutA(["configure terminal","router bgp 65001","no neighbor 10.0.12.2 maximum-prefix","end"]);
-  testHelper.ReadyCheckDutA("show ip bgp neighbors 10.0.12.2", "BGP state = Established", 60_000);
+  testHelper.ExecConfigDutA([
+    "configure terminal",
+    "router bgp 65001",
+    "no neighbor 10.0.12.2 maximum-prefix",
+    "end",
+  ]);
+  testHelper.ReadyCheckDutA(
+    "show ip bgp neighbors 10.0.12.2",
+    "BGP state = Established",
+    60_000,
+  );
 
   testHelper.CleanConfigDutA([
     "configure terminal",

@@ -15,11 +15,25 @@ afterAll(async () => {
 });
 
 test("配置 ip community-list 后设备应写入运行配置，删除后应无残留", async () => {
-  testHelper.ExecConfigDutA(["configure terminal","ip community-list 10 permit 65002:100","end"]);
-  testHelper.ExecRetMatchDutA("show running-config", ["ip community-list 10 permit 65002:100"]);
-  testHelper.CleanConfigDutA(["configure terminal","no ip community-list 10 permit 65002:100","end"]);
+  testHelper.ExecConfigDutA([
+    "configure terminal",
+    "ip community-list 10 permit 65002:100",
+    "end",
+  ]);
+  testHelper.ExecRetMatchDutA("show running-config", [
+    "ip community-list 10 permit 65002:100",
+  ]);
+  testHelper.CleanConfigDutA([
+    "configure terminal",
+    "no ip community-list 10 permit 65002:100",
+    "end",
+  ]);
 
-  testHelper.ExecRetMatchDutA("show running-config", ["ip community-list 10 permit 65002:100"], true);
+  testHelper.ExecRetMatchDutA(
+    "show running-config",
+    ["ip community-list 10 permit 65002:100"],
+    true,
+  );
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();
 });

@@ -59,7 +59,12 @@ test("删除聚合配置后设备应恢复发布明细路由", async () => {
   );
 
   testHelper.ReadyCheckDutA("show ip bgp", "203.0.112.0/21", 60_000);
-  testHelper.ExecConfigDutB(["configure terminal","router bgp 65002","no aggregate-address 203.0.112.0/21 summary-only","end"]);
+  testHelper.ExecConfigDutB([
+    "configure terminal",
+    "router bgp 65002",
+    "no aggregate-address 203.0.112.0/21 summary-only",
+    "end",
+  ]);
   testHelper.ExecConfigDutB(["clear ip bgp 10.0.12.1 soft out"]);
   testHelper.ExecConfigDutA(["clear ip bgp 10.0.12.2 soft in"]);
   testHelper.ReadyCheckDutA("show ip bgp", "203.0.113.1/32", 60_000);

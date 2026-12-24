@@ -9,7 +9,9 @@ beforeAll(async () => {
     ),
   ).init();
 });
-afterAll(async () => { if (testHelper) await testHelper.destroy(); });
+afterAll(async () => {
+  if (testHelper) await testHelper.destroy();
+});
 
 test("配置 AS_PATH prepend 后设备应优选 AS_PATH 更短的路径", async () => {
   testHelper.ExecConfigDutA([
@@ -56,12 +58,24 @@ test("配置 AS_PATH prepend 后设备应优选 AS_PATH 更短的路径", async 
     "neighbor 10.0.12.1 route-map PREP out",
     "end",
   ]);
-  testHelper.ReadyCheckDutA("show ip bgp neighbors 10.0.12.2","BGP state = Established",60000);
-  testHelper.ReadyCheckDutA("show ip bgp neighbors 10.0.23.2","BGP state = Established",60000);
-  testHelper.ReadyCheckDutA("show ip bgp","203.0.113.1/32",60000);
+  testHelper.ReadyCheckDutA(
+    "show ip bgp neighbors 10.0.12.2",
+    "BGP state = Established",
+    60000,
+  );
+  testHelper.ReadyCheckDutA(
+    "show ip bgp neighbors 10.0.23.2",
+    "BGP state = Established",
+    60000,
+  );
+  testHelper.ReadyCheckDutA("show ip bgp", "203.0.113.1/32", 60000);
   testHelper.ReadyCheckDutA("show ip bgp 203.0.113.1/32", "10.0.12.2", 60000);
   testHelper.ReadyCheckDutA("show ip bgp 203.0.113.1/32", "10.0.23.2", 60000);
-  testHelper.ReadyCheckDutA("show ip bgp 203.0.113.1/32", new RegExp("10\\.0\\.23\\.2[\\s\\S]*best"), 60000);
+  testHelper.ReadyCheckDutA(
+    "show ip bgp 203.0.113.1/32",
+    new RegExp("10\\.0\\.23\\.2[\\s\\S]*best"),
+    60000,
+  );
   testHelper.CleanConfigDutA([
     "configure terminal",
     "no router bgp 65001",

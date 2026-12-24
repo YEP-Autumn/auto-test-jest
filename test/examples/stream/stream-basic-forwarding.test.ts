@@ -62,7 +62,7 @@ test("StreamPort.A 发送 10 个 STEP 报文，StreamPort.B 收到 10 个", asyn
       .setIPv4({
         src: "198.51.100.10",
         dst: "203.0.113.20",
-          proto: 17,
+        proto: 17,
       })
       .setUDP({ sport: 1234, dport: 5678 }),
     expected_count: 10,

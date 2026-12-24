@@ -1,5 +1,8 @@
 import type { FieldType, PacketBuilder } from "../../domain/packet/model";
-import type { PacketModifierParam, PacketTransmitModeParam } from "../../domain/packet/types";
+import type {
+  PacketModifierParam,
+  PacketTransmitModeParam,
+} from "../../domain/packet/types";
 import type { StreamPort } from "../../domain/traffic/stream-port";
 
 export interface PacketSendParam {

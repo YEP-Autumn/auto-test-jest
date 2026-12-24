@@ -113,7 +113,11 @@ test("主链路故障后设备应在 500ms 内切换至备份路径", async () =
     new RegExp("10\\.0\\.14\\.2 from"),
     60000,
   );
-  testHelper.ReadyCheckDutA("show bfd session detail", "Session State : Up", 30000);
+  testHelper.ReadyCheckDutA(
+    "show bfd session detail",
+    "Session State : Up",
+    30000,
+  );
 
   testHelper.ExecCustomDutA(async (a) => {
     await a.safeExec("configure terminal");

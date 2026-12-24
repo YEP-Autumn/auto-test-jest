@@ -34,9 +34,11 @@ test("配置 neighbor capability orf prefix-list 后设备应写入运行配置�
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA("show running-config", [
-    "capability orf prefix-list",
-  ], true);
+  testHelper.ExecRetMatchDutA(
+    "show running-config",
+    ["capability orf prefix-list"],
+    true,
+  );
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();
 });

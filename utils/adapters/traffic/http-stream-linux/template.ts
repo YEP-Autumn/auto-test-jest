@@ -15,7 +15,10 @@ import {
   type PacketSpec,
 } from "../../../domain/packet/model";
 import type { SendOptions } from "../../../contracts/traffic-backend";
-import { layersLengthTotal, packetToLayers } from "../codec/http-stream-linux/layers";
+import {
+  layersLengthTotal,
+  packetToLayers,
+} from "../codec/http-stream-linux/layers";
 import type { HttpStreamLinuxLayer } from "./types";
 import { encodeSnmpMessage } from "../codec/snmp";
 

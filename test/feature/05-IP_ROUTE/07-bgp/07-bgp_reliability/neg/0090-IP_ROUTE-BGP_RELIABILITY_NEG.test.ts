@@ -18,12 +18,11 @@ test("执行 clear ip bgp WORD 且点分 ASN 任一段为 0 或 65536 时设备�
   testHelper.ExecCustomDutA(async (dut: DutHandle) => {
     const out0 = await dut.safeExec("clear ip bgp 0.1");
     const out1 = await dut.safeExec("clear ip bgp 65536.1");
-    return /% |Invalid|Malformed/.test(out0) && /% |Invalid|Malformed/.test(out1);
+    return (
+      /% |Invalid|Malformed/.test(out0) && /% |Invalid|Malformed/.test(out1)
+    );
   });
-  testHelper.CleanConfigDutA([
-    "configure terminal",
-    "end",
-  ]);
+  testHelper.CleanConfigDutA(["configure terminal", "end"]);
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();
 });

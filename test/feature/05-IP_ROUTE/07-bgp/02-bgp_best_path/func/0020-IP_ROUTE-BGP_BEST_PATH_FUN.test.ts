@@ -9,7 +9,9 @@ beforeAll(async () => {
     ),
   ).init();
 });
-afterAll(async () => { if (testHelper) await testHelper.destroy(); });
+afterAll(async () => {
+  if (testHelper) await testHelper.destroy();
+});
 
 test("配置 weight 后设备应优选 weight 更高的 BGP 路径", async () => {
   testHelper.ExecConfigDutA([
@@ -54,12 +56,23 @@ test("配置 weight 后设备应优选 weight 更高的 BGP 路径", async () =>
     "network 203.0.113.1/32",
     "end",
   ]);
-  testHelper.ReadyCheckDutA("show ip bgp neighbors 10.0.12.2","BGP state = Established",60000);
-  testHelper.ReadyCheckDutA("show ip bgp neighbors 10.0.23.2","BGP state = Established",60000);
-  testHelper.ReadyCheckDutA("show ip bgp","203.0.113.1/32",60000);
+  testHelper.ReadyCheckDutA(
+    "show ip bgp neighbors 10.0.12.2",
+    "BGP state = Established",
+    60000,
+  );
+  testHelper.ReadyCheckDutA(
+    "show ip bgp neighbors 10.0.23.2",
+    "BGP state = Established",
+    60000,
+  );
+  testHelper.ReadyCheckDutA("show ip bgp", "203.0.113.1/32", 60000);
   testHelper.ReadyCheckDutA("show ip bgp 203.0.113.1/32", "10.0.12.2", 60000);
   testHelper.ReadyCheckDutA("show ip bgp 203.0.113.1/32", "10.0.23.2", 60000);
-  testHelper.ExecRetMatchDutA("show ip bgp 203.0.113.1/32", new RegExp("10\\.0\\.12\\.2[\\s\\S]*best"));
+  testHelper.ExecRetMatchDutA(
+    "show ip bgp 203.0.113.1/32",
+    new RegExp("10\\.0\\.12\\.2[\\s\\S]*best"),
+  );
   testHelper.CleanConfigDutA([
     "configure terminal",
     "no router bgp 65001",

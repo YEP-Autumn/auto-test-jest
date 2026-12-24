@@ -15,12 +15,7 @@ afterAll(async () => {
 });
 
 test("执行 show ip bgp attribute-info 后设备应返回对应查询回显", async () => {
-  testHelper.ExecConfigDutA([
-    "configure terminal",
-    "router bgp 65001",
-
-    "end",
-  ]);
+  testHelper.ExecConfigDutA(["configure terminal", "router bgp 65001", "end"]);
 
   testHelper.ExecCustomDutA(async (dut: DutHandle) => {
     const out = await dut.safeExec("show ip bgp attribute-info");
@@ -32,7 +27,11 @@ test("执行 show ip bgp attribute-info 后设备应返回对应查询回显", a
     "no router bgp 65001",
     "end",
   ]);
-  testHelper.ExecRetMatchDutA("show running-config", ["router bgp 65001"], true);
+  testHelper.ExecRetMatchDutA(
+    "show running-config",
+    ["router bgp 65001"],
+    true,
+  );
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

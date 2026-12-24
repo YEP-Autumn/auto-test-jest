@@ -15,22 +15,20 @@ afterAll(async () => {
 });
 
 test("配置 router bgp 后设备应创建 BGP 进程，删除后应无残留", async () => {
-  testHelper.ExecConfigDutA([
-    "configure terminal",
-    "router bgp 65001",
-    "end",
-  ]);
+  testHelper.ExecConfigDutA(["configure terminal", "router bgp 65001", "end"]);
 
-  testHelper.ExecRetMatchDutA("show running-config", [
-    "router bgp 65001",
-  ]);
+  testHelper.ExecRetMatchDutA("show running-config", ["router bgp 65001"]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",
     "no router bgp 65001",
     "end",
   ]);
-  testHelper.ExecRetMatchDutA("show running-config", ["router bgp 65001"], true);
+  testHelper.ExecRetMatchDutA(
+    "show running-config",
+    ["router bgp 65001"],
+    true,
+  );
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

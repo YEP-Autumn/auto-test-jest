@@ -30,9 +30,11 @@ test("配置 bgp bestpath dont-compare-originator-id 后设备应写入运行配
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA("show running-config", [
-    "bgp bestpath dont-compare-originator-id",
-  ], true);
+  testHelper.ExecRetMatchDutA(
+    "show running-config",
+    ["bgp bestpath dont-compare-originator-id"],
+    true,
+  );
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();
 });

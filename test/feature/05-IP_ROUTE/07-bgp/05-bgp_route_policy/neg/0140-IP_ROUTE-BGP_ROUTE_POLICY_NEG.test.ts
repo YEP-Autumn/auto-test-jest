@@ -1,8 +1,12 @@
 import { DutHandle, TestHelper } from "@/utils";
 jest.setTimeout(1000 * 60 * 10);
 let testHelper: TestHelper;
-beforeAll(async () => { testHelper = await new TestHelper().init(); });
-afterAll(async () => { if (testHelper) await testHelper.destroy(); });
+beforeAll(async () => {
+  testHelper = await new TestHelper().init();
+});
+afterAll(async () => {
+  if (testHelper) await testHelper.destroy();
+});
 test("配置 ip community-list 的 AA 或 NN 为 65536 时设备应拒绝", async () => {
   testHelper.ExecCustomDutA(async (dut: DutHandle) => {
     await dut.safeExec("configure terminal");

@@ -72,7 +72,8 @@ export class HttpStreamLinuxBackend implements TrafficBackend {
 
     let systemDetail = "";
     try {
-      const system = await this.client.get<HttpStreamLinuxSystemInfo>("/system");
+      const system =
+        await this.client.get<HttpStreamLinuxSystemInfo>("/system");
       systemDetail =
         (system?.name ? ` name=${system.name}` : "") +
         (system?.version ? ` version=${system.version}` : "");
@@ -86,7 +87,9 @@ export class HttpStreamLinuxBackend implements TrafficBackend {
         );
         this.limits = Object.assign(
           {},
-          ...(capabilities.backends ?? []).map((backend) => backend.limits ?? {}),
+          ...(capabilities.backends ?? []).map(
+            (backend) => backend.limits ?? {},
+          ),
         );
       } catch (error) {
         console.warn("[http-stream-linux] GET /capabilities failed:", error);
@@ -128,7 +131,8 @@ export class HttpStreamLinuxBackend implements TrafficBackend {
     try {
       info = await this.client.get<HttpStreamLinuxPort>(path);
     } catch (error) {
-      if (!(error instanceof HttpStreamLinuxError && error.status === 404)) throw error;
+      if (!(error instanceof HttpStreamLinuxError && error.status === 404))
+        throw error;
     }
 
     if (!info || info.dataPath === "closed") {
@@ -223,14 +227,17 @@ export class HttpStreamLinuxBackend implements TrafficBackend {
 
     try {
       const template = buildTemplate(packet, options, templateName);
-      const createdTemplate = await this.client.post<HttpStreamLinuxFlowTemplate>(
-        "/flow-templates",
-        template.request,
-        { idempotencyKey: templateName },
-      );
+      const createdTemplate =
+        await this.client.post<HttpStreamLinuxFlowTemplate>(
+          "/flow-templates",
+          template.request,
+          { idempotencyKey: templateName },
+        );
       templateId = createdTemplate?.id;
       if (!templateId) {
-        throw new Error("[http-stream-linux] POST /flow-templates 未返回 template id");
+        throw new Error(
+          "[http-stream-linux] POST /flow-templates 未返回 template id",
+        );
       }
 
       const streamRequest = buildStreamRequest(
@@ -312,7 +319,10 @@ async function cleanupBestEffort(
       await client.delete(`/${kind}/${id}`);
     } catch (error) {
       if (debug) {
-        console.warn(`[http-stream-linux] cleanup ${kind}/${id} failed:`, error);
+        console.warn(
+          `[http-stream-linux] cleanup ${kind}/${id} failed:`,
+          error,
+        );
       }
     }
   }
@@ -340,7 +350,8 @@ async function closePortWithRetry(
       return;
     } catch (error) {
       if (error instanceof HttpStreamLinuxError && error.status === 404) return;
-      const retryable = error instanceof HttpStreamLinuxError && error.status === 409;
+      const retryable =
+        error instanceof HttpStreamLinuxError && error.status === 409;
       if (!retryable || Date.now() >= deadline) throw error;
       await new Promise((resolve) => setTimeout(resolve, 100));
     }

@@ -34,19 +34,13 @@ test("trunk 接口 mpls-vpls vlan 200 已绑定时向已应用 vlan mapping tabl
     "switchport trunk vlan-translation mapping table vm1",
     "mpls-vpls v1 vlan 200",
   ]);
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    [
-      "switchport trunk vlan-translation mapping table vm1",
-      "mpls-vpls v1 vlan 200",
-    ],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "switchport trunk vlan-translation mapping table vm1",
+    "mpls-vpls v1 vlan 200",
+  ]);
 
   testHelper.ExecConfigDutA(["end"]);
-  testHelper.ExecConfigDutA([
-    "configure terminal",
-    "vlan mapping table vm1",
-  ]);
+  testHelper.ExecConfigDutA(["configure terminal", "vlan mapping table vm1"]);
   testHelper.ExecRetMatchDutA(
     "raw-vlan 200 evc 1",
     "VLAN conflict with mpls ac vlan.",
@@ -116,19 +110,13 @@ test("trunk 接口 mpls-vpls flex-vlan-range-group 3 已绑定时向已应用 vl
     "switchport trunk vlan-translation mapping table vm1",
     "mpls-vpls v1 flex-vlan-range-group 3",
   ]);
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    [
-      "switchport trunk vlan-translation mapping table vm1",
-      "mpls-vpls v1 flex-vlan-range-group 3",
-    ],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "switchport trunk vlan-translation mapping table vm1",
+    "mpls-vpls v1 flex-vlan-range-group 3",
+  ]);
 
   testHelper.ExecConfigDutA(["end"]);
-  testHelper.ExecConfigDutA([
-    "configure terminal",
-    "vlan mapping table vm1",
-  ]);
+  testHelper.ExecConfigDutA(["configure terminal", "vlan mapping table vm1"]);
   testHelper.ExecRetMatchDutA(
     "raw-vlan 200 evc 1",
     "VLAN conflict with mpls ac vlan.",
@@ -198,19 +186,13 @@ test("dot1q-tunnel type flex 接口 mpls-vpls vlan 200 已绑定时向已应用 
     "switchport dot1q-tunnel vlan mapping table vm1",
     "mpls-vpls v1 vlan 200",
   ]);
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    [
-      "switchport dot1q-tunnel vlan mapping table vm1",
-      "mpls-vpls v1 vlan 200",
-    ],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "switchport dot1q-tunnel vlan mapping table vm1",
+    "mpls-vpls v1 vlan 200",
+  ]);
 
   testHelper.ExecConfigDutA(["end"]);
-  testHelper.ExecConfigDutA([
-    "configure terminal",
-    "vlan mapping table vm1",
-  ]);
+  testHelper.ExecConfigDutA(["configure terminal", "vlan mapping table vm1"]);
   testHelper.ExecRetMatchDutA(
     "raw-vlan 200 evc 1",
     "VLAN conflict with mpls ac vlan.",
@@ -279,19 +261,13 @@ test("dot1q-tunnel type flex 接口 mpls-vpls flex-vlan-range-group 3 已绑定�
     "switchport dot1q-tunnel vlan mapping table vm1",
     "mpls-vpls v1 flex-vlan-range-group 3",
   ]);
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    [
-      "switchport dot1q-tunnel vlan mapping table vm1",
-      "mpls-vpls v1 flex-vlan-range-group 3",
-    ],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "switchport dot1q-tunnel vlan mapping table vm1",
+    "mpls-vpls v1 flex-vlan-range-group 3",
+  ]);
 
   testHelper.ExecConfigDutA(["end"]);
-  testHelper.ExecConfigDutA([
-    "configure terminal",
-    "vlan mapping table vm1",
-  ]);
+  testHelper.ExecConfigDutA(["configure terminal", "vlan mapping table vm1"]);
   testHelper.ExecRetMatchDutA(
     "raw-vlan 200 evc 1",
     "VLAN conflict with mpls ac vlan.",

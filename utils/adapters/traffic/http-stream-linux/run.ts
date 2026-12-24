@@ -187,17 +187,20 @@ export class RunManager {
   private async cleanupStaleTemplates(): Promise<void> {
     try {
       const templates =
-        await this.client.listAll<HttpStreamLinuxFlowTemplate>("/flow-templates");
+        await this.client.listAll<HttpStreamLinuxFlowTemplate>(
+          "/flow-templates",
+        );
       for (const template of templates) {
-        if (
-          String(template.name ?? "").startsWith(AUTO_TEST_TEMPLATE_PREFIX)
-        ) {
+        if (String(template.name ?? "").startsWith(AUTO_TEST_TEMPLATE_PREFIX)) {
           await this.deleteTemplate(template.id);
         }
       }
     } catch (error) {
       if (this.settings.debug) {
-        console.warn("[http-stream-linux] cleanup stale templates failed:", error);
+        console.warn(
+          "[http-stream-linux] cleanup stale templates failed:",
+          error,
+        );
       }
     }
   }
@@ -212,7 +215,10 @@ export class RunManager {
         }
       } catch (error) {
         if (this.settings.debug) {
-          console.warn(`[http-stream-linux] reap run ${record.runId} failed:`, error);
+          console.warn(
+            `[http-stream-linux] reap run ${record.runId} failed:`,
+            error,
+          );
         }
       }
     }
@@ -226,7 +232,9 @@ export class RunManager {
     const state = await this.waitRunState(runId, limit);
     await this.finalize(record);
     if (state === "failed") {
-      throw new Error(`[http-stream-linux] run ${runId} finished with state failed`);
+      throw new Error(
+        `[http-stream-linux] run ${runId} finished with state failed`,
+      );
     }
   }
 
@@ -241,7 +249,9 @@ export class RunManager {
       if (RUN_DONE_STATES.has(current.state)) return current.state;
       await sleep(100);
     }
-    throw new Error(`[http-stream-linux] run ${runId} timeout (${timeoutMs}ms)`);
+    throw new Error(
+      `[http-stream-linux] run ${runId} timeout (${timeoutMs}ms)`,
+    );
   }
 
   private async finalize(record: RunRecord): Promise<void> {
@@ -334,7 +344,7 @@ export class RunManager {
     this.warnedStoppedRunGone.add(runId);
     const detail =
       error instanceof HttpStreamLinuxError
-        ? error.detail ?? error.message
+        ? (error.detail ?? error.message)
         : String(error);
     console.log(
       `[http-stream-linux][WARN] ${phase} run ${runId}: ` +

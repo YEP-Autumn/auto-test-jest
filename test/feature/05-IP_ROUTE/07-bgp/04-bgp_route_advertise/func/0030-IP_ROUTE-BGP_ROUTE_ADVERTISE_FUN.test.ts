@@ -54,7 +54,10 @@ test("配置 redistribute connected 后设备应引入直连路由并携带正�
   );
 
   testHelper.ReadyCheckDutA("show ip bgp", "10.0.12.0/24", 60_000);
-  testHelper.ExecRetMatchDutA("show ip bgp 10.0.12.0/24", ["10.0.12.0/24","incomplete"]);
+  testHelper.ExecRetMatchDutA("show ip bgp 10.0.12.0/24", [
+    "10.0.12.0/24",
+    "incomplete",
+  ]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

@@ -52,10 +52,7 @@ test("trunk 接口 allowed vlan add 200 与 mpls-vpls vlan 200 bundling 双向�
     "switchport trunk allowed vlan add 200",
     "Can't add port to vlan: the vlan is bound on ac port",
   );
-  testHelper.ExecConfigDutA([
-    "switchport trunk allowed vlan add 201",
-    "end",
-  ]);
+  testHelper.ExecConfigDutA(["switchport trunk allowed vlan add 201", "end"]);
   testHelper.ExecRetMatchDutA("show running-config | include allowed vlan", [
     "allowed vlan add 201",
   ]);
@@ -120,10 +117,7 @@ test("trunk 接口 allowed vlan add 200 与 mpls-vpls vlan 200 stacking-vlan 300
     "switchport trunk allowed vlan add 200",
     "Can't add port to vlan: the vlan is bound on ac port",
   );
-  testHelper.ExecConfigDutA([
-    "switchport trunk allowed vlan add 201",
-    "end",
-  ]);
+  testHelper.ExecConfigDutA(["switchport trunk allowed vlan add 201", "end"]);
   testHelper.ExecRetMatchDutA("show running-config | include allowed vlan", [
     "allowed vlan add 201",
   ]);
@@ -189,10 +183,7 @@ test("trunk 接口 allowed vlan add 200 与 mpls-vpls flex-vlan-range-group 1 bu
     "switchport trunk allowed vlan add 200",
     "Can't add port to vlan: the vlan is bound on ac port",
   );
-  testHelper.ExecConfigDutA([
-    "switchport trunk allowed vlan add 211",
-    "end",
-  ]);
+  testHelper.ExecConfigDutA(["switchport trunk allowed vlan add 211", "end"]);
   testHelper.ExecRetMatchDutA("show running-config | include allowed vlan", [
     "allowed vlan add 211",
   ]);
@@ -259,10 +250,7 @@ test("trunk 接口 allowed vlan add 200 与 mpls-vpls flex-vlan-range-group 1 st
     "switchport trunk allowed vlan add 200",
     "Can't add port to vlan: the vlan is bound on ac port",
   );
-  testHelper.ExecConfigDutA([
-    "switchport trunk allowed vlan add 211",
-    "end",
-  ]);
+  testHelper.ExecConfigDutA(["switchport trunk allowed vlan add 211", "end"]);
   testHelper.ExecRetMatchDutA("show running-config | include allowed vlan", [
     "allowed vlan add 211",
   ]);
@@ -404,13 +392,10 @@ test("dot1q-tunnel type flex 接口 allowed vlan add 200 与 mpls-vpls vlan 200 
     "switchport dot1q-tunnel allowed vlan add 211",
     "end",
   ]);
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    [
-      "switchport dot1q-tunnel allowed vlan add 211",
-      "mpls-vpls v1 vlan 200",
-    ],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "switchport dot1q-tunnel allowed vlan add 211",
+    "mpls-vpls v1 vlan 200",
+  ]);
   testHelper.ExecRetMatchDutA(
     `show running-config interface ${Port.A}`,
     "switchport dot1q-tunnel allowed vlan add 200",
@@ -478,13 +463,10 @@ test("dot1q-tunnel type flex 接口 allowed vlan add 200 与 mpls-vpls vlan 200 
     "switchport dot1q-tunnel allowed vlan add 211",
     "end",
   ]);
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    [
-      "switchport dot1q-tunnel allowed vlan add 211",
-      "mpls-vpls v1 vlan 200 bundling",
-    ],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "switchport dot1q-tunnel allowed vlan add 211",
+    "mpls-vpls v1 vlan 200 bundling",
+  ]);
   testHelper.ExecRetMatchDutA(
     `show running-config interface ${Port.A}`,
     "switchport dot1q-tunnel allowed vlan add 200",
@@ -552,13 +534,10 @@ test("dot1q-tunnel type flex 接口 allowed vlan add 200 与 mpls-vpls vlan 200 
     "switchport dot1q-tunnel allowed vlan add 211",
     "end",
   ]);
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    [
-      "switchport dot1q-tunnel allowed vlan add 211",
-      "mpls-vpls v1 vlan 200 stacking-vlan 300",
-    ],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "switchport dot1q-tunnel allowed vlan add 211",
+    "mpls-vpls v1 vlan 200 stacking-vlan 300",
+  ]);
   testHelper.ExecRetMatchDutA(
     `show running-config interface ${Port.A}`,
     "switchport dot1q-tunnel allowed vlan add 200",
@@ -627,13 +606,10 @@ test("dot1q-tunnel type flex 接口 allowed vlan add 200 与 mpls-vpls flex-vlan
     "switchport dot1q-tunnel allowed vlan add 211",
     "end",
   ]);
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    [
-      "switchport dot1q-tunnel allowed vlan add 211",
-      "mpls-vpls v1 flex-vlan-range-group 1",
-    ],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "switchport dot1q-tunnel allowed vlan add 211",
+    "mpls-vpls v1 flex-vlan-range-group 1",
+  ]);
   testHelper.ExecRetMatchDutA(
     `show running-config interface ${Port.A}`,
     "switchport dot1q-tunnel allowed vlan add 200",
@@ -703,13 +679,10 @@ test("dot1q-tunnel type flex 接口 allowed vlan add 200 与 mpls-vpls flex-vlan
     "switchport dot1q-tunnel allowed vlan add 211",
     "end",
   ]);
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    [
-      "switchport dot1q-tunnel allowed vlan add 211",
-      "mpls-vpls v1 flex-vlan-range-group 1 bundling",
-    ],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "switchport dot1q-tunnel allowed vlan add 211",
+    "mpls-vpls v1 flex-vlan-range-group 1 bundling",
+  ]);
   testHelper.ExecRetMatchDutA(
     `show running-config interface ${Port.A}`,
     "switchport dot1q-tunnel allowed vlan add 200",
@@ -779,13 +752,10 @@ test("dot1q-tunnel type flex 接口 allowed vlan add 200 与 mpls-vpls flex-vlan
     "switchport dot1q-tunnel allowed vlan add 211",
     "end",
   ]);
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    [
-      "switchport dot1q-tunnel allowed vlan add 211",
-      "mpls-vpls v1 flex-vlan-range-group 1 stacking-vlan 300",
-    ],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "switchport dot1q-tunnel allowed vlan add 211",
+    "mpls-vpls v1 flex-vlan-range-group 1 stacking-vlan 300",
+  ]);
   testHelper.ExecRetMatchDutA(
     `show running-config interface ${Port.A}`,
     "switchport dot1q-tunnel allowed vlan add 200",
@@ -860,13 +830,10 @@ test("dot1q-tunnel type flex 接口 allowed vlan 范围 200-210 与 mpls-vpls fl
     "switchport dot1q-tunnel allowed vlan add 211-220",
     "end",
   ]);
-  testHelper.ExecRetMatchDutA(
-    `show running-config interface ${Port.A}`,
-    [
-      "switchport dot1q-tunnel allowed vlan add 211-220",
-      "mpls-vpls v1 flex-vlan-range-group 1",
-    ],
-  );
+  testHelper.ExecRetMatchDutA(`show running-config interface ${Port.A}`, [
+    "switchport dot1q-tunnel allowed vlan add 211-220",
+    "mpls-vpls v1 flex-vlan-range-group 1",
+  ]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

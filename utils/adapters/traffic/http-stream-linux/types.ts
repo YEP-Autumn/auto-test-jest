@@ -111,7 +111,8 @@ export interface HttpStreamLinuxRawValue {
   raw: string;
 }
 
-export type HttpStreamLinuxFieldScalar = HttpStreamLinuxScalar | HttpStreamLinuxRawValue;
+export type HttpStreamLinuxFieldScalar =
+  HttpStreamLinuxScalar | HttpStreamLinuxRawValue;
 
 export interface HttpStreamLinuxModifier {
   mode: "fixed" | "increment" | "decrement" | "random" | "list";
@@ -125,7 +126,8 @@ export interface HttpStreamLinuxModifier {
 
 /** 字段既可以是标量，也可以是带 modifier 的对象 */
 export type HttpStreamLinuxFieldValue =
-  HttpStreamLinuxFieldScalar | { value?: HttpStreamLinuxFieldScalar; modifier?: HttpStreamLinuxModifier };
+  | HttpStreamLinuxFieldScalar
+  | { value?: HttpStreamLinuxFieldScalar; modifier?: HttpStreamLinuxModifier };
 
 export interface HttpStreamLinuxHeaderOption {
   type: number;

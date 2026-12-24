@@ -21,18 +21,18 @@ test("配置 timers 后设备应写入运行配置，删除后应无残留", asy
     "timers bgp 30 90",
     "end",
   ]);
-  testHelper.ExecRetMatchDutA("show running-config", [
-    "timers bgp 30 90",
-  ]);
+  testHelper.ExecRetMatchDutA("show running-config", ["timers bgp 30 90"]);
   testHelper.CleanConfigDutA([
     "configure terminal",
     "no router bgp 65001",
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA("show running-config", [
-    "timers bgp 30 90",
-  ], true);
+  testHelper.ExecRetMatchDutA(
+    "show running-config",
+    ["timers bgp 30 90"],
+    true,
+  );
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();
 });

@@ -31,9 +31,11 @@ test("配置 bgp confederation identifier 后设备应写入运行配置，删�
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA("show running-config", [
-    "bgp confederation identifier 100",
-  ], true);
+  testHelper.ExecRetMatchDutA(
+    "show running-config",
+    ["bgp confederation identifier 100"],
+    true,
+  );
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();
 });

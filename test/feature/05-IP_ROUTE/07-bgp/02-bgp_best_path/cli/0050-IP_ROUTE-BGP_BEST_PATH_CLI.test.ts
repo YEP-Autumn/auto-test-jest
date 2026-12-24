@@ -30,9 +30,11 @@ test("配置 bgp bestpath med 后设备应写入运行配置，删除后应无�
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA("show running-config", [
-    "bgp bestpath med missing-as-worst",
-  ], true);
+  testHelper.ExecRetMatchDutA(
+    "show running-config",
+    ["bgp bestpath med missing-as-worst"],
+    true,
+  );
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();
 });

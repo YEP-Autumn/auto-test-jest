@@ -62,7 +62,11 @@ test("配置 aggregate-address summary-only 后设备应生成聚合路由并抑
   testHelper.ExecRetMatchDutA("show ip bgp", "203.0.112.0/21");
   testHelper.ExecRetMatchDutA("show ip bgp", "203.0.113.1/32", true);
   testHelper.ExecRetMatchDutA("show ip bgp", "203.0.114.1/32", true);
-  testHelper.ExecRetMatchDutB("show ip bgp", ["203.0.112.0/21","s> 203.0.113.1/32","s> 203.0.114.1/32"]);
+  testHelper.ExecRetMatchDutB("show ip bgp", [
+    "203.0.112.0/21",
+    "s> 203.0.113.1/32",
+    "s> 203.0.114.1/32",
+  ]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",

@@ -21,18 +21,18 @@ test("配置 bgp deterministic-med 后设备应写入运行配置，删除后应
     "bgp deterministic-med",
     "end",
   ]);
-  testHelper.ExecRetMatchDutA("show running-config", [
-    "bgp deterministic-med",
-  ]);
+  testHelper.ExecRetMatchDutA("show running-config", ["bgp deterministic-med"]);
   testHelper.CleanConfigDutA([
     "configure terminal",
     "no router bgp 65001",
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA("show running-config", [
-    "bgp deterministic-med",
-  ], true);
+  testHelper.ExecRetMatchDutA(
+    "show running-config",
+    ["bgp deterministic-med"],
+    true,
+  );
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();
 });

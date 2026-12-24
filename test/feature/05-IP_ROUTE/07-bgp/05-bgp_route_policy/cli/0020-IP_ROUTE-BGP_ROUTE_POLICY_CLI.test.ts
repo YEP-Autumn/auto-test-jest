@@ -22,9 +22,7 @@ test("配置 bgp enforce-first-as 后设备应写入运行配置，删除后应�
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA("show running-config", [
-    "bgp enforce-first-as",
-  ]);
+  testHelper.ExecRetMatchDutA("show running-config", ["bgp enforce-first-as"]);
 
   testHelper.CleanConfigDutA([
     "configure terminal",
@@ -32,9 +30,11 @@ test("配置 bgp enforce-first-as 后设备应写入运行配置，删除后应�
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA("show running-config", [
-    "bgp enforce-first-as",
-  ], true);
+  testHelper.ExecRetMatchDutA(
+    "show running-config",
+    ["bgp enforce-first-as"],
+    true,
+  );
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

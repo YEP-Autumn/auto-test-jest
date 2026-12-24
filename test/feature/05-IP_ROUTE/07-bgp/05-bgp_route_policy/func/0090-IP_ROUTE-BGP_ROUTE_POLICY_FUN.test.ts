@@ -75,10 +75,19 @@ test("配置 neighbor allowas-in 后设备应接收 AS_PATH 含本地 AS 的路�
     60_000,
   );
 
-  testHelper.ReadyCheckDutB("show ip bgp neighbors 10.0.23.2", "BGP state = Established", 60_000);
+  testHelper.ReadyCheckDutB(
+    "show ip bgp neighbors 10.0.23.2",
+    "BGP state = Established",
+    60_000,
+  );
   testHelper.sleep(4000);
   testHelper.ExecRetMatchDutA("show ip bgp", "203.0.113.1/32", true);
-  testHelper.ExecConfigDutA(["configure terminal","router bgp 65001","neighbor 10.0.12.2 allowas-in 1","end"]);
+  testHelper.ExecConfigDutA([
+    "configure terminal",
+    "router bgp 65001",
+    "neighbor 10.0.12.2 allowas-in 1",
+    "end",
+  ]);
   testHelper.ExecConfigDutA(["clear ip bgp 10.0.12.2"]);
   testHelper.ReadyCheckDutA("show ip bgp", "203.0.113.1/32", 60_000);
 

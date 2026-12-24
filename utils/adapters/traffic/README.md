@@ -103,7 +103,7 @@ Bearer <token>` 发送。
 
 ## HTTP API 映射
 
-| 框架语义                | http-stream-linux 接口                                                                           |
+| 框架语义                | http-stream-linux 接口                                                                  |
 | ----------------------- | --------------------------------------------------------------------------------------- |
 | `init()`                | `GET /system`、`GET /health/ready`、`GET /capabilities`                                 |
 | `reservePort()`         | `GET /ports/{portId}` + `POST /ports/{portId}/open` + `POST /ports/{portId}/online`     |

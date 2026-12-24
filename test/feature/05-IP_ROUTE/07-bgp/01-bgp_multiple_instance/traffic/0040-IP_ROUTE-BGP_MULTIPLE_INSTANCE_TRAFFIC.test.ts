@@ -128,13 +128,21 @@ test("配置多实例或 VRF 后不同实例测试仪流量应隔离转发不串
     new RegExp("B[\\s\\S]*?198\\.52\\.100\\.1/32"),
     60000,
   );
-  testHelper.ExecRetMatchDutA("show ip route vrf blue", "198.52.100.1/32", true);
+  testHelper.ExecRetMatchDutA(
+    "show ip route vrf blue",
+    "198.52.100.1/32",
+    true,
+  );
   testHelper.ExecRetMatchDutA("show ip route vrf red", "198.51.100.0/24", true);
   testHelper.ExecRetMatchDutA("show ip route", "198.51.100.0/24", true);
   testHelper.ReadyCheckDutB("show ip arp vrf blue", "198.51.100.10", 30000);
 
   const packet = new PacketBuilder()
-    .setEthernet({ dst: DeviceARouteMac, src: "00:00:00:11:22:33", type: 0x0800 })
+    .setEthernet({
+      dst: DeviceARouteMac,
+      src: "00:00:00:11:22:33",
+      type: 0x0800,
+    })
     .setIPv4({ src: "192.0.2.10", dst: "198.51.100.10" })
     .setUDP({ sport: 1000, dport: 2000 });
   const expected = new PacketBuilder()

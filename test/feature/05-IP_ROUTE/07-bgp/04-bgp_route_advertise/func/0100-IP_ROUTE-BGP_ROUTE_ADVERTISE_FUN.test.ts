@@ -58,7 +58,10 @@ test("配置 default-originate 绑定 route-map 后设备应按条件发布默�
   );
 
   testHelper.ReadyCheckDutA("show ip bgp", "0.0.0.0/0", 60_000);
-  testHelper.ExecRetMatchDutA("show ip bgp 0.0.0.0/0", ["0.0.0.0/0","10.0.12.2"]);
+  testHelper.ExecRetMatchDutA("show ip bgp 0.0.0.0/0", [
+    "0.0.0.0/0",
+    "10.0.12.2",
+  ]);
 
   // route-map 条件不匹配时，不应再向对端发布默认路由。
   testHelper.ExecConfigDutB([

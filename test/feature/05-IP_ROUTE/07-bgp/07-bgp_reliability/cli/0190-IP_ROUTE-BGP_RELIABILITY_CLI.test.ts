@@ -28,7 +28,11 @@ test("执行 clear ip bgp view 后设备应返回成功并重置指定视图邻�
     "no router bgp 65001 view test1",
     "end",
   ]);
-  testHelper.ExecRetMatchDutA("show running-config", ["router bgp 65001"], true);
+  testHelper.ExecRetMatchDutA(
+    "show running-config",
+    ["router bgp 65001"],
+    true,
+  );
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();
 });

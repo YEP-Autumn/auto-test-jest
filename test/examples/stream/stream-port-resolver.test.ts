@@ -126,7 +126,9 @@ test("resolvedPortKey 对 HTTP 端口带上服务端，避免同名端口被误�
   }).resolve(StreamPort.B);
   const c = new StreamPortResolver(slots, DEFAULT_HTTP).resolve(StreamPort.C);
 
-  expect(resolvedPortKey(a)).toBe("renix:http://172.16.9.1:8001://172.16.254.11/5/1");
+  expect(resolvedPortKey(a)).toBe(
+    "renix:http://172.16.9.1:8001://172.16.254.11/5/1",
+  );
   expect(resolvedPortKey(b)).toBe(
     "scapy:http://192.168.2.98:8000:\\Device\\NPF_{TEST}",
   );

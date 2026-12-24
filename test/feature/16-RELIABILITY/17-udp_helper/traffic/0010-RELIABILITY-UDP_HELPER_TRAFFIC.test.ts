@@ -55,7 +55,10 @@ test("UDP Helper 将入接口 UDP 广播转发为到 Server 的单播", async ()
       type: 0x0800,
     })
     .setIPv4({ src: "10.0.1.10", dst: "255.255.255.255", proto: 17, ttl: 64 })
-    .setUDP({ sport: 1000, dport: 53 });
+    .setUDP({ sport: 1000, dport: 53 })
+    // 补足 UDP 负载，保证以太网帧长不小于 60 字节（不含 FCS），
+    // 否则设备会将该广播报文计为 RBP（Received Bad Packets）而不转发。
+    .setRaw({ payload: Buffer.alloc(32, 0x41) });
 
   testHelper.startCapture(StreamPort.B);
   testHelper.addPktSender({

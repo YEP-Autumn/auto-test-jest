@@ -54,7 +54,7 @@ test("支持配置 1 to 1 vlan translate", async () => {
 
   testHelper.ReadyCheckDutA(
     "show vlan mapping table",
-    "raw-vlan-translate 10",
+    new RegExp("vm\\s+1\\s+200\\s+10"),
     30_000,
   );
 

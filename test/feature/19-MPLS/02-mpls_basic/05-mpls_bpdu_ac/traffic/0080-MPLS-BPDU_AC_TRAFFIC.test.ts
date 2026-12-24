@@ -1,8 +1,5 @@
 import {
-  GreaterThan,
   LinkConstraint,
-  ModifierField,
-  ModifierMode,
   PacketBuilder,
   Port,
   StreamPort,
@@ -75,30 +72,6 @@ test("支持在agg接口配置BPDU AC", async () => {
     "end",
   ]);
 
-  // 配置 DutA 基于macsa的负载均衡
-  testHelper.ExecConfigDutA([
-    "configure terminal",
-    "no mpls parser control-word exist",
-    "hash-field mpls",
-    "vpls inner-layer2 macsa",
-    "exit",
-    "hash-value global",
-    "port-channel select mpls",
-    "end",
-  ]);
-
-  // 配置 DutB 基于macsa的负载均衡
-  testHelper.ExecConfigDutB([
-    "configure terminal",
-    "no mpls parser control-word exist",
-    "hash-field mpls",
-    "vpls inner-layer2 macsa",
-    "exit",
-    "hash-value global",
-    "port-channel select mpls",
-    "end",
-  ]);
-
   testHelper.ExecConfigDutB([
     "configure terminal",
     `interface ${Port.A}`,
@@ -141,6 +114,26 @@ test("支持在agg接口配置BPDU AC", async () => {
     "show ldp session",
     new RegExp("11.11.4.4.*?OPERATIONAL"),
   );
+  testHelper.ReadyCheckDutA(
+    "show interface agg1",
+    "Interface current state: UP",
+    30_000,
+  );
+  testHelper.ReadyCheckDutB(
+    "show interface agg1",
+    "Interface current state: UP",
+    30_000,
+  );
+  testHelper.ReadyCheckDutA(
+    "show ldp vpls",
+    new RegExp("100\\s+11\\.11\\.4\\.4\\s+Up"),
+    60_000,
+  );
+  testHelper.ReadyCheckDutB(
+    "show ldp vpls",
+    new RegExp("100\\s+11\\.11\\.1\\.1\\s+Up"),
+    60_000,
+  );
 
   testHelper.startCapture(StreamPort.B);
   testHelper.addPktSender({
@@ -159,18 +152,10 @@ test("支持在agg接口配置BPDU AC", async () => {
         step_count: 10,
       },
     },
-    modifier_param: [
-      {
-        modifier_field: ModifierField.Dot3_MAC_SRC,
-        count: 10,
-        mode: ModifierMode.Increment,
-        start_value: "00:02:00:02:00:02",
-      },
-    ],
   });
 
   testHelper.addPktChecker({
-    expected_count: GreaterThan(0),
+    expected_count: 10,
     packet: new PacketBuilder()
       .setDot3({
         dst: "01:80:c2:00:00:00",
@@ -199,25 +184,7 @@ test("支持在agg接口配置BPDU AC", async () => {
     "end",
   ]);
 
-  testHelper.CleanConfigDutA([
-    "configure terminal",
-    "mpls parser control-word exist",
-    "hash-value global",
-    "no port-channel select",
-    "exit",
-    "no hash-field mpls",
-    "end",
-  ]);
 
-  testHelper.CleanConfigDutB([
-    "configure terminal",
-    "mpls parser control-word exist",
-    "hash-value global",
-    "no port-channel select",
-    "exit",
-    "no hash-field mpls",
-    "end",
-  ]);
 
   testHelper.CleanConfigDutB([
     "configure terminal",

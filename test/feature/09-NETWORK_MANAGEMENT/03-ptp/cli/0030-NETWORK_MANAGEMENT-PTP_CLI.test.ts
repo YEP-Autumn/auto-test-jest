@@ -34,7 +34,7 @@ test("PTP 支持时钟类型、domain 与 priority1 配置", async () => {
     "configure terminal",
     "no ptp priority1",
     "no ptp domain",
-    "ptp device-type oc",
+    "ptp device-type e2e-tc",
     "end",
   ]);
 

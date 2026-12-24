@@ -451,7 +451,7 @@ test("OSPF LFA tie-break 的 interface-disjoint 与 broadcast-interface-disjoint
     "no fast-reroute per-prefix tie-break",
     "fast-reroute per-prefix tie-break node-protecting index 255",
     "fast-reroute per-prefix tie-break interface-disjoint index 255",
-    "fast-reroute per-prefix tie-break downstream-path index 50",
+    "fast-reroute per-prefix tie-break downstream index 50",
     "exit",
     "end",
   ]);

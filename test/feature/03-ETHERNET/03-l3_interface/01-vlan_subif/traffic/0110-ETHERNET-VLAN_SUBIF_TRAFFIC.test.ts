@@ -102,7 +102,8 @@ test("支持通过VLAN子接口建立OSPFv3邻居连接", async () => {
         type: 0x8100,
       })
       .setVLAN({ vlan: 200, type: 0x86dd })
-      .setIPv6({ dst: "4000::123", src: "1001::100" }),
+      .setIPv6({ dst: "4000::123", src: "1001::100", nh: 17 })
+      .setUDP({ sport: 1000, dport: 2000 }),
     transmit_param: {
       mode: TransmitMode.STEP,
       param: {
@@ -120,7 +121,8 @@ test("支持通过VLAN子接口建立OSPFv3邻居连接", async () => {
         type: 0x8100,
       })
       .setVLAN({ vlan: 300, type: 0x86dd })
-      .setIPv6({ dst: "4000::123", src: "1001::100" }),
+      .setIPv6({ dst: "4000::123", src: "1001::100", nh: 17 })
+      .setUDP({ sport: 1000, dport: 2000 }),
     expected_count: 10,
   });
 

@@ -39,7 +39,7 @@
 | 阶段 | 动作 | 命令 / 触发方式 | 预期 |
 | --- | --- | --- | --- |
 | 基线 | 确认初始状态 | 检查设备接口与业务配置处于 3.1 初始状态 | 初始状态与 3.1 一致，可进入 4.1 配置 |
-| 观测 | 校验命令回显 | DUTA：`configure terminal；interface PortA；no switchport；ip address 10.91.1.1/24；ip pim sparse-mode；end` | 回显包含 `can't take effect until IP multicast-routing is enabled` |
+| 观测 | 校验命令回显 | DUTA：`configure terminal；no ip multicast-routing；interface PortA；no switchport；ip address 10.91.1.1/24；ip pim sparse-mode；end` | 回显包含 `can't take effect until IP multicast-routing is enabled` |
 | 基线 | 查询并校验 | DUTA：`show running-config interface PortA` | 回显包含 `ip pim sparse-mode` |
 | 清理 | 清理并检查残留 | 按第 5 章执行清理命令与清理后检查 | 清理命令均执行成功，无本用例残留配置 |
 
@@ -47,7 +47,7 @@
 
 | 观测面 | 命令 / 方法 | 判据 |
 | --- | --- | --- |
-| 协议状态面 | DUTA：`configure terminal；interface PortA；no switchport；ip address 10.91.1.1/24；ip pim sparse-mode；end` | 回显包含 `can't take effect until IP multicast-routing is enabled` |
+| 协议状态面 | DUTA：`configure terminal；no ip multicast-routing；interface PortA；no switchport；ip address 10.91.1.1/24；ip pim sparse-mode；end` | 回显包含 `can't take effect until IP multicast-routing is enabled` |
 | 表项面 | DUTA：`show running-config interface PortA` | 回显包含 `ip pim sparse-mode` |
 | 计数 / 告警面 | DUTA：告警与日志检查 | 设备无新增异常告警或错误日志 |
 | 恢复 / 资源面 | 第 5 章清理后检查 | 清理命令均执行成功，`show running-config` 回显中不含本用例新增配置对象（残留对象数 = 0） |
@@ -68,6 +68,8 @@ interface PortA
 no ip pim sparse-mode
 no ip address
 switchport
+exit
+ip multicast-routing
 end
 ```
 
@@ -88,7 +90,7 @@ end
 | 步骤：观测 / 校验命令回显 | 回显包含 `can't take effect until IP multicast-routing is enabled` |  |  |  |
 | 步骤：基线 / 查询并校验 | 回显包含 `ip pim sparse-mode` |  |  |  |
 | 步骤：清理 / 清理并检查残留 | 清理命令均执行成功，无本用例残留配置 |  |  |  |
-| 观测：协议状态面 / DUTA：`configure terminal；interface PortA；no switchport；ip address 10.91.1.1/24；ip pim sparse-mode；end` | 回显包含 `can't take effect until IP multicast-routing is enabled` |  |  |  |
+| 观测：协议状态面 / DUTA：`configure terminal；no ip multicast-routing；interface PortA；no switchport；ip address 10.91.1.1/24；ip pim sparse-mode；end` | 回显包含 `can't take effect until IP multicast-routing is enabled` |  |  |  |
 | 观测：表项面 / DUTA：`show running-config interface PortA` | 回显包含 `ip pim sparse-mode` |  |  |  |
 | 观测：计数 / 告警面 / DUTA：告警与日志检查 | 设备无新增异常告警或错误日志 |  |  |  |
 | 观测：恢复 / 资源面 / 第 5 章清理后检查 | 清理命令均执行成功，`show running-config` 回显中不含本用例新增配置对象（残留对象数 = 0） |  |  |  |

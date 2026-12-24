@@ -53,6 +53,7 @@ test("风暴控制触发接口进入 Error Disabled 状态", async () => {
     packet: new PacketBuilder()
       .setEthernet({ src: "0.0.1", dst: "0.0.2" })
       .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
+    wait_for_completion: false,
     transmit_param: {
       mode: TransmitMode.BURST,
       param: {
@@ -86,6 +87,9 @@ test("风暴控制触发接口进入 Error Disabled 状态", async () => {
     `interface ${Port.A}`,
     "no storm-control unicast",
     "no storm-control action",
+    // 清除 errdisable 状态：仅删除 storm-control 不会自动恢复接口
+    "shutdown",
+    "no shutdown",
     "exit",
     "no errdisable recovery reason storm-control",
     "no errdisable recovery interval",

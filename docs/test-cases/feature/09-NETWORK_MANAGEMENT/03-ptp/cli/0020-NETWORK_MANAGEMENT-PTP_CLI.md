@@ -49,7 +49,7 @@ end
 | 基线 | 查询并校验 | DUTA：`show ptp` | 回显同时包含 `Domain : 10`；`Clock Type : bc` |
 | 基线 | 查询并校验 | DUTA：`show running-config \| include ptp` | 回显同时包含 `ptp device-type bc`；`ptp domain 10` |
 | 清理 | 清理并检查残留 | 按第 5 章执行清理命令与清理后检查 | 清理命令均执行成功，无本用例残留配置 |
-| 清理 | 查询并校验 | DUTA：`show ptp` | 回显包含 `Clock Type : oc` |
+| 清理 | 查询并校验 | DUTA：`show ptp` | 回显包含 `Clock Type : e2e-tc` |
 
 ### 4.4 观测与判定
 
@@ -57,7 +57,7 @@ end
 | --- | --- | --- |
 | 表项面 | DUTA：`show ptp` | 回显同时包含 `Domain : 10`；`Clock Type : bc` |
 | 表项面 | DUTA：`show running-config \| include ptp` | 回显同时包含 `ptp device-type bc`；`ptp domain 10` |
-| 表项面 | DUTA：`show ptp` | 回显包含 `Clock Type : oc` |
+| 表项面 | DUTA：`show ptp` | 回显包含 `Clock Type : e2e-tc` |
 | 协议状态面 | DUTA：按 4.1 下发配置命令 | 所有配置命令均被接受，未出现 `% Invalid input`、`% Incomplete command` 等错误回显 |
 | 计数 / 告警面 | DUTA：告警与日志检查 | 设备无新增异常告警或错误日志 |
 | 恢复 / 资源面 | 第 5 章清理后检查 | 清理命令均执行成功，`show running-config` 回显中不含本用例新增配置对象（残留对象数 = 0） |
@@ -74,7 +74,7 @@ DUTA：
 
 ```text
 configure terminal
-ptp device-type oc
+ptp device-type e2e-tc
 ptp domain 0
 end
 ```
@@ -95,11 +95,11 @@ end
 | 步骤：基线 / 下发初始配置 | 所有配置命令均被接受，无错误回显 |  |  |  |
 | 步骤：基线 / 查询并校验 | 回显同时包含 `Domain : 10`；`Clock Type : bc` |  |  |  |
 | 步骤：基线 / 查询并校验 | 回显同时包含 `ptp device-type bc`；`ptp domain 10` |  |  |  |
-| 步骤：基线 / 查询并校验 | 回显包含 `Clock Type : oc` |  |  |  |
+| 步骤：基线 / 查询并校验 | 回显包含 `Clock Type : e2e-tc` |  |  |  |
 | 步骤：清理 / 清理并检查残留 | 清理命令均执行成功，无本用例残留配置 |  |  |  |
 | 观测：表项面 / DUTA：`show ptp` | 回显同时包含 `Domain : 10`；`Clock Type : bc` |  |  |  |
 | 观测：表项面 / DUTA：`show running-config \| include ptp` | 回显同时包含 `ptp device-type bc`；`ptp domain 10` |  |  |  |
-| 观测：表项面 / DUTA：`show ptp` | 回显包含 `Clock Type : oc` |  |  |  |
+| 观测：表项面 / DUTA：`show ptp` | 回显包含 `Clock Type : e2e-tc` |  |  |  |
 | 观测：协议状态面 / DUTA：按 4.1 下发配置命令 | 所有配置命令均被接受，未出现 `% Invalid input`、`% Incomplete command` 等错误回显 |  |  |  |
 | 观测：计数 / 告警面 / DUTA：告警与日志检查 | 设备无新增异常告警或错误日志 |  |  |  |
 | 观测：恢复 / 资源面 / 第 5 章清理后检查 | 清理命令均执行成功，`show running-config` 回显中不含本用例新增配置对象（残留对象数 = 0） |  |  |  |

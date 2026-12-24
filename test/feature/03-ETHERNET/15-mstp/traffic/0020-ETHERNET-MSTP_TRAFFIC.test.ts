@@ -27,6 +27,7 @@ test("MSTP 链路故障后流量切换到备用链路继续转发", async () => 
   testHelper.ExecConfigDutA([
     "configure terminal",
     "spanning-tree mode mstp",
+    "spanning-tree enable",
     `interface ${Port.A}`,
     "shutdown",
     "end",
@@ -34,10 +35,29 @@ test("MSTP 链路故障后流量切换到备用链路继续转发", async () => 
   testHelper.ExecConfigDutB([
     "configure terminal",
     "spanning-tree mode mstp",
+    "spanning-tree enable",
     "end",
   ]);
-  testHelper.ReadyCheckDutA("show spanning-tree", "Forwarding", 60_000);
-  testHelper.ReadyCheckDutB("show spanning-tree", "Forwarding", 60_000);
+  testHelper.ReadyCheckDutA(
+    `show spanning-tree interface ${Port.B}`,
+    "State Forwarding",
+    60_000,
+  );
+  testHelper.ReadyCheckDutB(
+    `show spanning-tree interface ${Port.B}`,
+    "State Forwarding",
+    60_000,
+  );
+  testHelper.ReadyCheckDutA(
+    `show spanning-tree interface ${Port.D}`,
+    "State Forwarding",
+    60_000,
+  );
+  testHelper.ReadyCheckDutB(
+    `show spanning-tree interface ${Port.D}`,
+    "State Forwarding",
+    60_000,
+  );
 
   const packet = new PacketBuilder()
     .setEthernet({
@@ -64,11 +84,13 @@ test("MSTP 链路故障后流量切换到备用链路继续转发", async () => 
     `interface ${Port.A}`,
     "no shutdown",
     "exit",
+    "no spanning-tree enable",
     "spanning-tree mode rstp",
     "end",
   ]);
   testHelper.CleanConfigDutB([
     "configure terminal",
+    "no spanning-tree enable",
     "spanning-tree mode rstp",
     "end",
   ]);

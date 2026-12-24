@@ -79,6 +79,11 @@ test("支持在VLAN子接口上配置PIMv6-SM", async () => {
     `Interface current state: UP`,
     1000 * 10,
   );
+  testHelper.ReadyCheckDutB(
+    `show interface ${Port.A}.1`,
+    `Interface current state: UP`,
+    1000 * 10,
+  );
 
   testHelper.ReadyCheckDutA(
     "show ipv6 pim sparse-mode rp mapping",
@@ -90,13 +95,15 @@ test("支持在VLAN子接口上配置PIMv6-SM", async () => {
     "RP: 2001:1::1",
     30_000,
   );
-  testHelper.ExecRetMatchDutA(
+  testHelper.ReadyCheckDutA(
     "show ipv6 pim sparse-mode interface",
     `${Port.A}.1`,
+    30_000,
   );
-  testHelper.ExecRetMatchDutB(
+  testHelper.ReadyCheckDutB(
     "show ipv6 pim sparse-mode interface",
     `${Port.A}.1`,
+    30_000,
   );
 
   testHelper.CleanConfigDutA([

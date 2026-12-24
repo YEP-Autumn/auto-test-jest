@@ -113,7 +113,7 @@ test("BGP 邻居故障后路由重建并经备用链路转发到 C", async () =>
   ]);
   testHelper.ReadyCheckDutA(
     "show ip route 192.168.20.0/24",
-    "192.168.20.0/24",
+    new RegExp("10\\.0\\.2\\.2,\\s+via"),
     1000 * 90,
   );
   testHelper.ExecRetMatchDutA("show ip route 192.168.20.0/24", [

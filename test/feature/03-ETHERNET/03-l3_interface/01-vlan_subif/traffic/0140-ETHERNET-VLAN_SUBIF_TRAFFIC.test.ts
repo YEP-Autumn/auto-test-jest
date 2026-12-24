@@ -145,6 +145,18 @@ test("设备支持通过VLAN子接口配置MPLS VPLS", async () => {
     1000 * 90,
   );
 
+  testHelper.ReadyCheckDutB(
+    "show ldp session",
+    new RegExp("11.11.1.1.*?OPERATIONAL"),
+    1000 * 90,
+  );
+
+  testHelper.ReadyCheckDutB(
+    "show ldp session",
+    new RegExp("11.11.4.4.*?OPERATIONAL"),
+    1000 * 90,
+  );
+
   testHelper.startCapture(StreamPort.B);
 
   testHelper.addPktSender({

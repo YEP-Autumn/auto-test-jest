@@ -154,10 +154,10 @@ test.each(cases)("$title", async ({ type, mode, direction, dst }) => {
     "snmp-server notify notif1 tag trap1 trap",
     "snmp-server target-address targ1 param parm1 1.1.1.2 taglist trap1",
     "snmp-server target-params parm1 user admin security-model v3 message-processing v3 auth",
-    // 当前版本社区 Trap 目标默认使用 v2c，不显式配置 version v1 时不会发送 v1。
-    "snmp-server trap target-address 1.1.1.2 community public",
+    // 社区 Trap 目标显式配置 version v2c，验证 v2c 与 v3 Trap。
+    "snmp-server trap target-address 1.1.1.2 community public version v2c",
     ...(direction === "Falling"
-      ? ["storm-control event timer interval 2000"]
+      ? ["storm-control event timer interval 500"]
       : []),
     `interface ${Port.A}`,
     `storm-control ${type} ${mode} ${rate}`,
@@ -186,6 +186,7 @@ test.each(cases)("$title", async ({ type, mode, direction, dst }) => {
     packet: new PacketBuilder()
       .setEthernet({ src: "0.0.1", dst })
       .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
+    wait_for_completion: false,
     transmit_param: {
       mode: TransmitMode.BURST,
       param: {
@@ -199,6 +200,8 @@ test.each(cases)("$title", async ({ type, mode, direction, dst }) => {
       },
     },
   });
+
+  testHelper.stopStream(StreamPort.A);
 
   if (direction === "Falling") {
     testHelper.sleep(1000 * 5);

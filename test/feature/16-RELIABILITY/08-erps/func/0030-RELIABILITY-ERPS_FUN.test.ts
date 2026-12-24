@@ -28,6 +28,7 @@ afterAll(async () => {
 test("两台设备分别配置 ERPS master/transit 环端口并可查询", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
+    "no ip igmp snooping",
     "vlan database",
     "vlan 100",
     "exit",
@@ -108,6 +109,7 @@ test("两台设备分别配置 ERPS master/transit 环端口并可查询", async
     "vlan database",
     "no vlan 100",
     "exit",
+    "ip igmp snooping",
     "end",
   ]);
 

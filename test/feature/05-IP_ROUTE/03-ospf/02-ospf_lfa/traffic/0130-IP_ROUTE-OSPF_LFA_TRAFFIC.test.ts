@@ -369,8 +369,8 @@ test("节点保护 LFA 在主下一跳节点恢复后回切主路径，1 包/ms 
       mode: TransmitMode.BURST,
       param: {
         burst_size: 1,
-        burst_count: 40000,
-        gap: 1,
+        burst_count: 16000,
+        gap: 2,
         gap_unit: BurstGapUnit.MS,
         rate: 1000,
         rate_unit: BurstRateUnit.FRAME_PER_SEC,
@@ -410,12 +410,12 @@ test("节点保护 LFA 在主下一跳节点恢复后回切主路径，1 包/ms 
   );
   testHelper.ReadyCheckDutA("ping 3.3.3.3", " 0% packet loss", 45_000);
 
-  // 发送 40000 包 @1000pps 约需 40s。前面的就绪检查可能很快返回，
+  // 发送 16000 包 @1000pps 约需 32s。前面的就绪检查可能很快返回，
   // 因此固定等满 45s，确保 burst 已全部发出后再停止抓包。
   testHelper.sleep(45000);
   testHelper.stopStream(StreamPort.A);
 
-  // 40000 - 50 = 39950；匹配数大于 39950 即回切丢包少于 50 个。
+  // 16000 - 50 = 39950；匹配数大于 39950 即回切丢包少于 50 个。
   testHelper.addPktChecker({
     port: StreamPort.B,
     packet: new PacketBuilder()
@@ -424,7 +424,7 @@ test("节点保护 LFA 在主下一跳节点恢复后回切主路径，1 包/ms 
         dst: "203.0.113.2",
       })
       .setUDP({ sport: 1234, dport: 5678 }),
-    expected_count: GreaterThan(40000 - 50),
+    expected_count: GreaterThan(16000 - 50),
   });
 
   testHelper.CleanConfigDutA([

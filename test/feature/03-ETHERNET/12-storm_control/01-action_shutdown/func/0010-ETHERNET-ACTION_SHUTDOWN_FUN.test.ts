@@ -84,6 +84,7 @@ function burstSender(dst: string) {
     packet: new PacketBuilder()
       .setEthernet({ src: "0.0.1", dst })
       .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
+    wait_for_completion: false,
     transmit_param: {
       mode: TransmitMode.BURST,
       param: {

@@ -17,6 +17,7 @@ afterAll(async () => {
 test("未使能组播路由时 PIM-SM 配置给出告警但仍可保存", async () => {
   testHelper.ExecCustomDutA(async (dut: DutHandle) => {
     await dut.safeExec("configure terminal");
+    await dut.safeExec("no ip multicast-routing");
     await dut.safeExec(`interface ${Port.A}`);
     await dut.safeExec("no switchport");
     await dut.safeExec("ip address 10.91.1.1/24");
@@ -38,6 +39,8 @@ test("未使能组播路由时 PIM-SM 配置给出告警但仍可保存", async 
     "no ip pim sparse-mode",
     "no ip address",
     "switchport",
+    "exit",
+    "ip multicast-routing",
     "end",
   ]);
 

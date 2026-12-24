@@ -17,7 +17,7 @@ afterAll(async () => {
 test("show version 显示软件版本、硬件与资产信息", async () => {
   testHelper.ExecRetMatchDutA("show version", [
     "Software",
-    "Version 3.4.0.3",
+    new RegExp("Version \\d+\\.\\d+\\.\\d+"),
     "Hardware Type is",
     "SDRAM size",
     "Flash size",

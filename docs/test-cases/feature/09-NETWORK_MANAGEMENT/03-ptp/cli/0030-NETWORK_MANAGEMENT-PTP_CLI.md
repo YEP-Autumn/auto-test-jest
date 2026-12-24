@@ -73,7 +73,7 @@ DUTA：
 configure terminal
 no ptp priority1
 no ptp domain
-ptp device-type oc
+ptp device-type e2e-tc
 end
 ```
 

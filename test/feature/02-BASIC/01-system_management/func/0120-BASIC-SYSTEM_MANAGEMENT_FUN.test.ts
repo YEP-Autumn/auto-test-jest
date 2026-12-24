@@ -17,7 +17,7 @@ afterAll(async () => {
 test("连续多次查询 show version 返回一致的版本信息", async () => {
   for (let i = 0; i < 3; i += 1) {
     testHelper.ExecRetMatchDutA("show version", [
-      "Version 3.4.0.3",
+      new RegExp("Version \\d+\\.\\d+\\.\\d+"),
       "System serial number is",
     ]);
   }

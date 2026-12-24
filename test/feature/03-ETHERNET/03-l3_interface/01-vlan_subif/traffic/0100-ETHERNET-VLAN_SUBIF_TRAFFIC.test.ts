@@ -89,7 +89,9 @@ test("支持配置IPv6静态路由指定下一跳为VLAN子接口邻居", async 
       .setIPv6({
         src: "2001::100",
         dst: "4000::1234",
-      }),
+        nh: 17,
+      })
+      .setUDP({ sport: 1000, dport: 2000 }),
     port: StreamPort.A,
     transmit_param: {
       mode: TransmitMode.STEP,
@@ -109,7 +111,9 @@ test("支持配置IPv6静态路由指定下一跳为VLAN子接口邻居", async 
       .setIPv6({
         src: "2001::100",
         dst: "4000::1234",
-      }),
+        nh: 17,
+      })
+      .setUDP({ sport: 1000, dport: 2000 }),
     expected_count: 10,
   });
 

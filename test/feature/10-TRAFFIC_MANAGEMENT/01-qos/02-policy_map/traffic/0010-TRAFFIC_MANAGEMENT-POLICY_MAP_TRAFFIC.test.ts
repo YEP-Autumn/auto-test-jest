@@ -40,7 +40,7 @@ test("QoS policer 对超过 CIR 的流量执行丢弃", async () => {
     "exit",
     "policy-map type qos pm_police_traffic",
     "class type qos cm_police_traffic",
-    "policer color-blind cir 1000 cbs 2000 conform transmit exceed drop violate drop statistics",
+    "policer color-blind cir 100 cbs 2000 conform transmit exceed drop statistics",
     "exit",
     "exit",
     `interface ${Port.A}`,

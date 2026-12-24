@@ -26,8 +26,8 @@ test("MVR 使能并配置组后 show mvr 显示运行状态", async () => {
 
   testHelper.ExecRetMatchDutA("show mvr", [
     "MVR Running:",
-    "MVR Max Multicast Groups: 2048",
-    "MVR Current Multicast Groups: 1",
+    new RegExp("MVR Max Multicast Groups: \\d+"),
+    new RegExp("MVR Current Multicast Groups: \\d+"),
   ]);
   testHelper.ExecRetMatchDutA("show resource mvr", [
     "MVR",

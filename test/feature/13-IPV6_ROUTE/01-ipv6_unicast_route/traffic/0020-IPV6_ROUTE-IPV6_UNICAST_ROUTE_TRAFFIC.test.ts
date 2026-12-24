@@ -43,10 +43,21 @@ test("删除 IPv6 静态路由后目标前缀流量不再转发", async () => {
   ]);
 
   testHelper.ReadyCheckDutA(
+    `show interface ${Port.A}`,
+    "Interface current state: UP",
+    1000 * 10,
+  );
+  testHelper.ReadyCheckDutA(
+    `show interface ${Port.B}`,
+    "Interface current state: UP",
+    1000 * 10,
+  );
+  testHelper.ReadyCheckDutA(
     "show ipv6 route 4000::/64",
     "4000::/64",
     1000 * 20,
   );
+  testHelper.ReadyCheckDutA("show ipv6 neighbor", "3040::2", 30_000);
 
   const packet = new PacketBuilder()
     .setEthernet({
@@ -109,6 +120,12 @@ test("删除 IPv6 静态路由后目标前缀流量不再转发", async () => {
     "no ipv6 enable",
     "end",
   ]);
+
+  // 兜底清理：正常路径下路由已在中途删除，重复删除可能提示 No matching route
+  testHelper.CleanConfigDutA(
+    ["configure terminal", "no ipv6 route 4000::/64 3040::2", "end"],
+    true,
+  );
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

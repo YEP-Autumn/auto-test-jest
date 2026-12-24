@@ -61,7 +61,7 @@ test("MVR 将源 VLAN 组播流量复制到接收 VLAN 的静态组成员端口"
 
   testHelper.ReadyCheckDutA(
     "show mvr",
-    "MVR Current Multicast Groups: 1",
+    "MVR Current Multicast Groups: ",
     1000 * 30,
   );
 

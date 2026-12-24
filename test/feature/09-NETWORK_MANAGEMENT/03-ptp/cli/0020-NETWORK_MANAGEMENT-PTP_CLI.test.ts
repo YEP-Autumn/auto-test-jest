@@ -33,12 +33,17 @@ test("PTP 支持配置时钟域与边界时钟类型", async () => {
 
   testHelper.CleanConfigDutA([
     "configure terminal",
-    "ptp device-type oc",
-    "ptp domain 0",
+    "ptp device-type e2e-tc",
+    "no ptp domain",
     "end",
   ]);
 
-  testHelper.ExecRetMatchDutA("show ptp", "Clock Type                  : oc");
+  testHelper.ExecRetMatchDutA("show ptp", "Clock Type                  : e2e-tc");
+  testHelper.ExecRetMatchDutA(
+    "show running-config | include ptp",
+    "ptp device-type",
+    true,
+  );
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

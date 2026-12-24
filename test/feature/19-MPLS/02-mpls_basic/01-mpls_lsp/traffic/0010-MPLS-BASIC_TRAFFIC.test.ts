@@ -100,6 +100,21 @@ test("配置静态MPLS LSP", async () => {
     new RegExp("200/3"),
     30_000,
   );
+  for (const [dut, ports] of [
+    ["DutA", [Port.A, Port.D]],
+    ["DutB", [Port.A, Port.B]],
+    ["DutC", [Port.B, Port.D]],
+  ] as const) {
+    for (const port of ports) {
+      const method = {
+        DutA: testHelper.ReadyCheckDutA.bind(testHelper),
+        DutB: testHelper.ReadyCheckDutB.bind(testHelper),
+        DutC: testHelper.ReadyCheckDutC.bind(testHelper),
+      }[dut];
+      method(`show interface ${port}`, "Interface current state: UP", 1000 * 10);
+    }
+  }
+  testHelper.ReadyCheckDutC("show ip arp", "20.20.20.2", 30_000);
 
   /**
    * TODO:

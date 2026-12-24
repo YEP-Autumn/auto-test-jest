@@ -50,6 +50,7 @@ test("开启storm control action shutdown时，如果接口已经处于风暴控
     packet: new PacketBuilder()
       .setEthernet({ src: "0.0.1", dst: "0.0.2" })
       .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
+    wait_for_completion: false,
     transmit_param: {
       mode: TransmitMode.BURST,
       param: {

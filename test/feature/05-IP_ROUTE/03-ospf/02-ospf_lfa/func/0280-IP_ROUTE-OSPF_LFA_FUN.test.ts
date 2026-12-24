@@ -226,7 +226,7 @@ test("OSPF LFA tie-break 按类型与 index 选择备份下一跳，required 过
     "configure terminal",
     "router ospf",
     "no fast-reroute per-prefix tie-break",
-    "fast-reroute per-prefix tie-break downstream-path index 10",
+    "fast-reroute per-prefix tie-break downstream index 10",
     "exit",
     "end",
   ]);
@@ -279,7 +279,7 @@ test("OSPF LFA tie-break 按类型与 index 选择备份下一跳，required 过
     "configure terminal",
     "router ospf",
     "no fast-reroute per-prefix tie-break",
-    "fast-reroute per-prefix tie-break downstream-path required index 10",
+    "fast-reroute per-prefix tie-break downstream required index 10",
     "exit",
     "end",
   ]);
@@ -292,7 +292,7 @@ test("OSPF LFA tie-break 按类型与 index 选择备份下一跳，required 过
     new RegExp("5\\.5\\.5\\.5/32\\s+link\\s+2\\.2\\.2\\.2\\s+10\\.0\\.13\\.2"),
   ]);
 
-  // downstream/downstream-path 默认 index 为 90。
+  // downstream/downstream 默认 index 为 90。
   testHelper.ExecConfigDutA([
     "configure terminal",
     "router ospf",

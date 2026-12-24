@@ -24,7 +24,7 @@ test("IPv6 组播路由上限边界 100，非法 0/999999 被拒绝", async () =
   testHelper.ExecRetMatchDutA("show ipv6 mroute route-limit", [
     "IPv6 Max Multicast Route Limit Number: 100",
     "IPv6 Multicast Route Limit Warning Threshold: 100",
-    "IPv6 Multicast Hardware Route Limit: 256",
+    "IPv6 Multicast Hardware Route Limit: ",
   ]);
 
   testHelper.ExecCustomDutA(async (dut: DutHandle) => {

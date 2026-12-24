@@ -51,6 +51,7 @@ test("关闭storm control action shutdown时，恢复接口因为storm control �
     packet: new PacketBuilder()
       .setEthernet({ src: "0.0.1", dst: "0.0.2" })
       .setIPv4({ src: "1.1.1.1", dst: "2.2.2.2" }),
+    wait_for_completion: false,
     transmit_param: {
       mode: TransmitMode.BURST,
       param: {

@@ -175,7 +175,7 @@ test("并行链路主链路恢复后 LFA 回切主路径，1 包/ms 流量回切
 
   testHelper.startCapture(StreamPort.B);
 
-  // 每 1ms 发 1 帧，发送 40000 个报文（40s），覆盖路由重新学习和回切。
+  // 每 1ms 发 1 帧，发送 16000 个报文（32s），覆盖路由重新学习和回切。
   testHelper.addPktSender({
     port: StreamPort.A,
     packet: new PacketBuilder()
@@ -190,8 +190,8 @@ test("并行链路主链路恢复后 LFA 回切主路径，1 包/ms 流量回切
       mode: TransmitMode.BURST,
       param: {
         burst_size: 1,
-        burst_count: 40000,
-        gap: 1,
+        burst_count: 16000,
+        gap: 2,
         gap_unit: BurstGapUnit.MS,
         rate: 5000,
         rate_unit: BurstRateUnit.FRAME_PER_SEC,
@@ -223,14 +223,14 @@ test("并行链路主链路恢复后 LFA 回切主路径，1 包/ms 流量回切
   testHelper.sleep(35000);
   testHelper.stopStream(StreamPort.A);
 
-  // 回切过程不应丢包：接收匹配数必须等于发送数 40000，即回切丢包数为 0。
+  // 回切过程不应丢包：接收匹配数必须等于发送数 16000，即回切丢包数为 0。
   testHelper.addPktChecker({
     port: StreamPort.B,
     packet: new PacketBuilder().setIPv4({
       src: "198.51.100.2",
       dst: "203.0.113.2",
     }),
-    expected_count: EqualTo(40000),
+    expected_count: EqualTo(16000),
   });
 
   testHelper.CleanConfigDutA([

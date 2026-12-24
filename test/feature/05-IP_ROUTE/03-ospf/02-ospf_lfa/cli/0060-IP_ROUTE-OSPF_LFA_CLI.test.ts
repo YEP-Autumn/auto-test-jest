@@ -122,13 +122,13 @@ test("OSPF LFA tie-break downstream 默认 index 90 与修改后 index 写入校
   expect(testHelper.result()).toBeTruthy();
 });
 
-test("OSPF LFA tie-break downstream-path 使用 downstream 配置项且默认 index 90 与修改后 index 写入校验", async () => {
+test("OSPF LFA tie-break downstream 使用 downstream 配置项且默认 index 90 与修改后 index 写入校验", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
     "router ospf",
     "fast-reroute per-prefix enable",
     "no fast-reroute per-prefix tie-break",
-    "fast-reroute per-prefix tie-break downstream-path index 89",
+    "fast-reroute per-prefix tie-break downstream index 89",
     "exit",
     "end",
   ]);
@@ -138,8 +138,8 @@ test("OSPF LFA tie-break downstream-path 使用 downstream 配置项且默认 in
   testHelper.ExecConfigDutA([
     "configure terminal",
     "router ospf",
-    "no fast-reroute per-prefix tie-break downstream-path",
-    "fast-reroute per-prefix tie-break downstream-path index 90",
+    "no fast-reroute per-prefix tie-break downstream",
+    "fast-reroute per-prefix tie-break downstream index 90",
     "exit",
     "end",
   ]);
@@ -151,8 +151,8 @@ test("OSPF LFA tie-break downstream-path 使用 downstream 配置项且默认 in
   testHelper.ExecConfigDutA([
     "configure terminal",
     "router ospf",
-    "no fast-reroute per-prefix tie-break downstream-path",
-    "fast-reroute per-prefix tie-break downstream-path index 91",
+    "no fast-reroute per-prefix tie-break downstream",
+    "fast-reroute per-prefix tie-break downstream index 91",
     "exit",
     "end",
   ]);
@@ -162,7 +162,7 @@ test("OSPF LFA tie-break downstream-path 使用 downstream 配置项且默认 in
   testHelper.ExecConfigDutA([
     "configure terminal",
     "router ospf",
-    "no fast-reroute per-prefix tie-break downstream-path",
+    "no fast-reroute per-prefix tie-break downstream",
     "exit",
     "end",
   ]);
@@ -385,13 +385,13 @@ test("OSPF LFA tie-break secondary-path 默认 index 255 与修改后 index 写�
   expect(testHelper.result()).toBeTruthy();
 });
 
-test("OSPF LFA tie-break downstream 与 downstream-path 共用同一配置项，后配置 index 覆盖前者", async () => {
+test("OSPF LFA tie-break downstream 与 downstream 共用同一配置项，后配置 index 覆盖前者", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
     "router ospf",
     "fast-reroute per-prefix enable",
     "fast-reroute per-prefix tie-break downstream index 10",
-    "fast-reroute per-prefix tie-break downstream-path index 20",
+    "fast-reroute per-prefix tie-break downstream index 20",
     "exit",
     "end",
   ]);
@@ -476,12 +476,12 @@ test("OSPF LFA tie-break node-protecting 与 downstream 的 required index 80 �
   expect(testHelper.result()).toBeTruthy();
 });
 
-test("OSPF LFA tie-break downstream-path 与 primary-path 的 required index 80 可配置并删除", async () => {
+test("OSPF LFA tie-break downstream 与 primary-path 的 required index 80 可配置并删除", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
     "router ospf",
     "fast-reroute per-prefix enable",
-    "fast-reroute per-prefix tie-break downstream-path required index 80",
+    "fast-reroute per-prefix tie-break downstream required index 80",
     "exit",
     "end",
   ]);
@@ -493,7 +493,7 @@ test("OSPF LFA tie-break downstream-path 与 primary-path 的 required index 80 
   testHelper.ExecConfigDutA([
     "configure terminal",
     "router ospf",
-    "no fast-reroute per-prefix tie-break downstream-path",
+    "no fast-reroute per-prefix tie-break downstream",
     "exit",
     "end",
   ]);

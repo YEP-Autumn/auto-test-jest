@@ -38,14 +38,14 @@
 
 | 阶段 | 动作 | 命令 / 触发方式 | 预期 |
 | --- | --- | --- | --- |
-| 基线 | 查询并校验 | DUTA：`show version` | 回显同时包含 `Version 3.4.0.3`；`System serial number is` |
+| 基线 | 查询并校验 | DUTA：`show version` | 回显同时包含 `Version 数字版本号`；`System serial number is` |
 | 清理 | 清理并检查残留 | 按第 5 章执行清理命令与清理后检查 | 清理命令均执行成功，无本用例残留配置 |
 
 ### 4.4 观测与判定
 
 | 观测面 | 命令 / 方法 | 判据 |
 | --- | --- | --- |
-| 协议状态面 | DUTA：`show version` | 回显同时包含 `Version 3.4.0.3`；`System serial number is` |
+| 协议状态面 | DUTA：`show version` | 回显同时包含 `Version 数字版本号`；`System serial number is` |
 | 表项面 | 设备配置与表项检查 | 设备当前配置与表项保持 3.1 初始状态，无本用例残留对象 |
 | 计数 / 告警面 | DUTA：告警与日志检查 | 设备无新增异常告警或错误日志 |
 | 恢复 / 资源面 | 第 5 章清理后检查 | 清理命令均执行成功，`show running-config` 回显中不含本用例新增配置对象（残留对象数 = 0） |
@@ -72,9 +72,9 @@
 
 | 步骤 / 观测项 | 预期 | 实际 | 结论 | 证据 |
 | --- | --- | --- | --- | --- |
-| 步骤：基线 / 查询并校验 | 回显同时包含 `Version 3.4.0.3`；`System serial number is` |  |  |  |
+| 步骤：基线 / 查询并校验 | 回显同时包含 `Version 数字版本号`；`System serial number is` |  |  |  |
 | 步骤：清理 / 清理并检查残留 | 清理命令均执行成功，无本用例残留配置 |  |  |  |
-| 观测：协议状态面 / DUTA：`show version` | 回显同时包含 `Version 3.4.0.3`；`System serial number is` |  |  |  |
+| 观测：协议状态面 / DUTA：`show version` | 回显同时包含 `Version 数字版本号`；`System serial number is` |  |  |  |
 | 观测：表项面 / 设备配置与表项检查 | 设备当前配置与表项保持 3.1 初始状态，无本用例残留对象 |  |  |  |
 | 观测：计数 / 告警面 / DUTA：告警与日志检查 | 设备无新增异常告警或错误日志 |  |  |  |
 | 观测：恢复 / 资源面 / 第 5 章清理后检查 | 清理命令均执行成功，`show running-config` 回显中不含本用例新增配置对象（残留对象数 = 0） |  |  |  |

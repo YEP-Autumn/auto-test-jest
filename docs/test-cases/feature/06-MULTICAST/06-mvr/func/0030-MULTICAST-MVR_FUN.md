@@ -48,7 +48,7 @@ end
 | 阶段 | 动作 | 命令 / 触发方式 | 预期 |
 | --- | --- | --- | --- |
 | 基线 | 下发初始配置 | 按 4.1 在 DUTA 下发配置 | 所有配置命令均被接受，无错误回显 |
-| 基线 | 查询并校验 | DUTA：`show mvr` | 回显同时包含 `MVR Running:`；`MVR Max Multicast Groups: 2048`；`MVR Current Multicast Groups: 1` |
+| 基线 | 查询并校验 | DUTA：`show mvr` | 回显同时包含 `MVR Running:`；`MVR Max Multicast Groups: 数字`；`MVR Current Multicast Groups: 数字` |
 | 基线 | 查询并校验 | DUTA：`show resource mvr` | 回显同时包含 `MVR`；`MVR Entry`；`MVR Member` |
 | 清理 | 清理并检查残留 | 按第 5 章执行清理命令与清理后检查 | 清理命令均执行成功，无本用例残留配置 |
 
@@ -56,7 +56,7 @@ end
 
 | 观测面 | 命令 / 方法 | 判据 |
 | --- | --- | --- |
-| 协议状态面 | DUTA：`show mvr` | 回显同时包含 `MVR Running:`；`MVR Max Multicast Groups: 2048`；`MVR Current Multicast Groups: 1` |
+| 协议状态面 | DUTA：`show mvr` | 回显同时包含 `MVR Running:`；`MVR Max Multicast Groups: 数字`；`MVR Current Multicast Groups: 数字` |
 | 协议状态面 | DUTA：`show resource mvr` | 回显同时包含 `MVR`；`MVR Entry`；`MVR Member` |
 | 表项面 | DUTA：配置表项检查 | 4.1 中新增的配置对象已建立并写入设备运行配置/表项，无错误回显 |
 | 计数 / 告警面 | DUTA：告警与日志检查 | 设备无新增异常告警或错误日志 |
@@ -95,10 +95,10 @@ end
 | 步骤 / 观测项 | 预期 | 实际 | 结论 | 证据 |
 | --- | --- | --- | --- | --- |
 | 步骤：基线 / 下发初始配置 | 所有配置命令均被接受，无错误回显 |  |  |  |
-| 步骤：基线 / 查询并校验 | 回显同时包含 `MVR Running:`；`MVR Max Multicast Groups: 2048`；`MVR Current Multicast Groups: 1` |  |  |  |
+| 步骤：基线 / 查询并校验 | 回显同时包含 `MVR Running:`；`MVR Max Multicast Groups: 数字`；`MVR Current Multicast Groups: 数字` |  |  |  |
 | 步骤：基线 / 查询并校验 | 回显同时包含 `MVR`；`MVR Entry`；`MVR Member` |  |  |  |
 | 步骤：清理 / 清理并检查残留 | 清理命令均执行成功，无本用例残留配置 |  |  |  |
-| 观测：协议状态面 / DUTA：`show mvr` | 回显同时包含 `MVR Running:`；`MVR Max Multicast Groups: 2048`；`MVR Current Multicast Groups: 1` |  |  |  |
+| 观测：协议状态面 / DUTA：`show mvr` | 回显同时包含 `MVR Running:`；`MVR Max Multicast Groups: 数字`；`MVR Current Multicast Groups: 数字` |  |  |  |
 | 观测：协议状态面 / DUTA：`show resource mvr` | 回显同时包含 `MVR`；`MVR Entry`；`MVR Member` |  |  |  |
 | 观测：表项面 / DUTA：配置表项检查 | 4.1 中新增的配置对象已建立并写入设备运行配置/表项，无错误回显 |  |  |  |
 | 观测：计数 / 告警面 / DUTA：告警与日志检查 | 设备无新增异常告警或错误日志 |  |  |  |

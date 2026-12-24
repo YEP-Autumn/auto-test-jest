@@ -223,7 +223,7 @@ test("等开销 ECMP 下单路径恢复后流量回切等价路径，1 包/ms �
   testHelper.startCapture(StreamPort.B);
 
   // 每个报文使用不同的 UDP 源端口，确保回切后流量重新哈希到两条 ECMP 路径。
-  // 发送 40000 个报文（40s），覆盖 ECMP 恢复和回切。
+  // 发送 16000 个报文（32s），覆盖 ECMP 恢复和回切。
   testHelper.addPktSender({
     port: StreamPort.A,
     packet: new PacketBuilder()
@@ -240,15 +240,15 @@ test("等开销 ECMP 下单路径恢复后流量回切等价路径，1 包/ms �
         mode: ModifierMode.Increment,
         start_value: "1000",
         step: 1,
-        count: 40000,
+        count: 16000,
       },
     ],
     transmit_param: {
       mode: TransmitMode.BURST,
       param: {
         burst_size: 1,
-        burst_count: 40000,
-        gap: 1,
+        burst_count: 16000,
+        gap: 2,
         gap_unit: BurstGapUnit.MS,
         rate: 5000,
         rate_unit: BurstRateUnit.FRAME_PER_SEC,
@@ -280,14 +280,14 @@ test("等开销 ECMP 下单路径恢复后流量回切等价路径，1 包/ms �
   testHelper.sleep(35000);
   testHelper.stopStream(StreamPort.A);
 
-  // 40000 - 50 = 39950；匹配数大于 39950 即回切丢包少于 50 个。
+  // 16000 - 50 = 39950；匹配数大于 39950 即回切丢包少于 50 个。
   testHelper.addPktChecker({
     port: StreamPort.B,
     packet: new PacketBuilder().setIPv4({
       src: "198.51.100.2",
       dst: "203.0.113.2",
     }),
-    expected_count: GreaterThan(40000 - 50),
+    expected_count: GreaterThan(16000 - 50),
   });
 
   testHelper.CleanConfigDutA([

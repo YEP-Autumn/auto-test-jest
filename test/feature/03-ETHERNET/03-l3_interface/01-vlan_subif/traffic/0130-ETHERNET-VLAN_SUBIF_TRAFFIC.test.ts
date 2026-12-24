@@ -29,7 +29,9 @@ afterAll(async () => {
  *                          +--------+
  *
  */
-test("支持在VLAN子接口上配置IPv6 PBR", async () => {
+// Blocked：当前设备/profile 不支持 `ipv6 access-list`，命令返回 `% Invalid input detected at '^' marker.`。
+// 待切换到支持 IPv6 ACL/PBR 的 profile/镜像后恢复。
+test.skip("支持在VLAN子接口上配置IPv6 PBR", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
     "ipv6 enable",

@@ -17,6 +17,7 @@ afterAll(async () => {
 test("ERPS 支持域创建、控制 VLAN 与定时器配置", async () => {
   testHelper.ExecConfigDutA([
     "configure terminal",
+    "no ip igmp snooping",
     "vlan database",
     "vlan 300",
     "exit",
@@ -40,6 +41,7 @@ test("ERPS 支持域创建、控制 VLAN 与定时器配置", async () => {
     "vlan database",
     "no vlan 300",
     "exit",
+    "ip igmp snooping",
     "end",
   ]);
 

@@ -98,6 +98,7 @@ test("配置 neighbor fall-over bfd 后设备应建立 BFD 会话并在链路故
     "configure terminal",
     "no router bgp 65001 view test1",
     `interface ${Port.A}`,
+    "no shutdown",
     "no ip address",
     "switchport",
     "exit",

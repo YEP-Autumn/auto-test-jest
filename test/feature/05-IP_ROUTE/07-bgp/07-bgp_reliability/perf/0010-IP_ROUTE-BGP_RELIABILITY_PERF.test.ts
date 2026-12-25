@@ -99,6 +99,7 @@ test("主链路故障后设备应在 1s 内使 BFD 会话 Down 并触发 BGP 邻
     "configure terminal",
     "no router bgp 65001 view test1",
     `interface ${Port.A}`,
+    "no shutdown",
     "no ip address",
     "switchport",
     "exit",

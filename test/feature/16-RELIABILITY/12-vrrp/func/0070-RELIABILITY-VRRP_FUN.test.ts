@@ -110,6 +110,10 @@ test("VRRP Track 上行链路故障后 Master 降优先级并切换", async () =
     `interface ${Port.A}`,
     "no ip address",
     "switchport",
+    "exit",
+    `interface ${Port.B}`,
+    "no shutdown",
+    "exit",
     "end",
   ]);
 

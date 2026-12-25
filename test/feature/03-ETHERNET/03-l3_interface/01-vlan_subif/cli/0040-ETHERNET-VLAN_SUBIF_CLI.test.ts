@@ -53,6 +53,9 @@ test("VLAN 子接口描述与 shutdown 状态可配置和恢复", async () => {
 
   testHelper.CleanConfigDutA([
     "configure terminal",
+    `interface ${Port.A}.100`,
+    "no shutdown",
+    "exit",
     `no interface ${Port.A}.100`,
     `interface ${Port.A}`,
     "switchport",

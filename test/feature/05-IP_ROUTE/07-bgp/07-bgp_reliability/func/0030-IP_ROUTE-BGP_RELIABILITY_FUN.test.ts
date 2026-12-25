@@ -81,6 +81,7 @@ test("配置 neighbor timers 后设备应按协商结果运行并在 Hold 超时
     "configure terminal",
     "no router bgp 65002",
     `interface ${Port.A}`,
+    "no shutdown",
     "no ip address",
     "switchport",
     "exit",

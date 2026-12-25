@@ -72,6 +72,9 @@ test("VLAN 三层接口支持描述、MTU、ARP 定时器与 shutdown 恢复", a
 
   testHelper.CleanConfigDutA([
     "configure terminal",
+    "interface vlan300",
+    "no shutdown",
+    "exit",
     "no interface vlan300",
     `interface ${Port.A}`,
     "no switchport access vlan",

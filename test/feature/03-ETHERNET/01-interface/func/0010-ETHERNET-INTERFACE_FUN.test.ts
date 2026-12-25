@@ -40,6 +40,13 @@ test("接口 shutdown 后状态为 Administratively DOWN，恢复后为 UP", asy
     1000 * 10,
   );
 
+  testHelper.CleanConfigDutA([
+    "configure terminal",
+    `interface ${Port.A}`,
+    "no shutdown",
+    "end",
+  ]);
+
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();
 });

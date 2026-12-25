@@ -82,6 +82,7 @@ test("配置 bgp fast-external-failover 后设备应在直连 EBGP 链路故障�
     "no router bgp 65002",
     "no interface loopback0",
     `interface ${Port.A}`,
+    "no shutdown",
     "no ip address",
     "switchport",
     "exit",

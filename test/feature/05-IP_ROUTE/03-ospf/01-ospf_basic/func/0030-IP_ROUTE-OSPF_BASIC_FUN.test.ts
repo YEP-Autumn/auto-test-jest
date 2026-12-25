@@ -96,6 +96,7 @@ test("OSPF 邻居在接口故障后撤销并在恢复后重新收敛", async () 
     "configure terminal",
     "no router ospf 1",
     `interface ${Port.A}`,
+    "no shutdown",
     "no ip address",
     "switchport",
     "end",

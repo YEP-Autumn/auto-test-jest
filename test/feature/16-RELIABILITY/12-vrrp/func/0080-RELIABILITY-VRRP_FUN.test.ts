@@ -144,6 +144,7 @@ test("VRRP 通过 BFD 联动检测上行链路并触发主备切换", async () =
     "switchport",
     "exit",
     `interface ${Port.B}`,
+    "no shutdown",
     "no ip address",
     "switchport",
     "end",

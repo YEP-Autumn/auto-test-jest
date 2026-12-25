@@ -74,24 +74,23 @@ test("匹配默认 OUI 的 Voice VLAN 报文被转发并打上 Voice VLAN 与 Co
     expected_count: 5,
   });
 
-  testHelper.ExecCustomDutA(async (dut) => {
-    await dut.safeExec("configure terminal");
-    await dut.safeExec(`interface ${Port.A}`);
-    await dut.safeExec("no voice vlan enable");
-    await dut.safeExec("switchport trunk allowed vlan remove 100");
-    await dut.safeExec("switchport mode access");
-    await dut.safeExec("exit");
-    await dut.safeExec(`interface ${Port.B}`);
-    await dut.safeExec("switchport trunk allowed vlan remove 100");
-    await dut.safeExec("switchport mode access");
-    await dut.safeExec("exit");
-    await dut.safeExec("no voice vlan");
-    await dut.safeExec("vlan database");
-    await dut.safeExec("no vlan 100");
-    await dut.safeExec("exit");
-    await dut.safeExec("end");
-    return true;
-  }, true);
+  testHelper.CleanConfigDutA([
+    "configure terminal",
+    `interface ${Port.A}`,
+    "no voice vlan enable",
+    "switchport trunk allowed vlan remove 100",
+    "switchport mode access",
+    "exit",
+    `interface ${Port.B}`,
+    "switchport trunk allowed vlan remove 100",
+    "switchport mode access",
+    "exit",
+    "no voice vlan",
+    "vlan database",
+    "no vlan 100",
+    "exit",
+    "end",
+  ]);
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

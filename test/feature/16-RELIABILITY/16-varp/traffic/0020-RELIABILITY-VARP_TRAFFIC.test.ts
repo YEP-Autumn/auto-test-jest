@@ -76,17 +76,16 @@ test("VARP 虚拟 IP 的 ARP 请求返回虚拟 MAC", async () => {
     expected_count: GreaterThan(0),
   });
 
-  testHelper.ExecCustomDutA(async (dut) => {
-    await dut.safeExec("configure terminal");
-    await dut.safeExec(`interface ${Port.A}`);
-    await dut.safeExec("no ip virtual-router address 10.10.20.254");
-    await dut.safeExec("no ip address");
-    await dut.safeExec("switchport");
-    await dut.safeExec("exit");
-    await dut.safeExec("no ip virtual-router mac");
-    await dut.safeExec("end");
-    return true;
-  }, true);
+  testHelper.CleanConfigDutA([
+    "configure terminal",
+    `interface ${Port.A}`,
+    "no ip virtual-router address 10.10.20.254",
+    "no ip address",
+    "switchport",
+    "exit",
+    "no ip virtual-router mac",
+    "end",
+  ]);
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

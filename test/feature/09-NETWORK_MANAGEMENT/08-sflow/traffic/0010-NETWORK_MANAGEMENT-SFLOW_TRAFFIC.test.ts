@@ -82,26 +82,25 @@ test("sFlow 计数器采样向 Collector 发送 UDP 6343 数据报", async () =>
     expected_count: GreaterThan(0),
   });
 
-  testHelper.ExecCustomDutA(async (dut) => {
-    await dut.safeExec("configure terminal");
-    await dut.safeExec("no arp 10.0.2.10");
-    await dut.safeExec(`interface ${Port.A}`);
-    await dut.safeExec("no sflow counter-sampling enable");
-    await dut.safeExec("no sflow flow-sampling enable input");
-    await dut.safeExec("no sflow flow-sampling rate");
-    await dut.safeExec("no ip address");
-    await dut.safeExec("switchport");
-    await dut.safeExec("exit");
-    await dut.safeExec(`interface ${Port.B}`);
-    await dut.safeExec("no ip address");
-    await dut.safeExec("switchport");
-    await dut.safeExec("exit");
-    await dut.safeExec("no sflow collector 10.0.2.10 6343");
-    await dut.safeExec("no sflow agent ip");
-    await dut.safeExec("no sflow enable");
-    await dut.safeExec("end");
-    return true;
-  }, true);
+  testHelper.CleanConfigDutA([
+    "configure terminal",
+    "no arp 10.0.2.10",
+    `interface ${Port.A}`,
+    "no sflow counter-sampling enable",
+    "no sflow flow-sampling enable input",
+    "no sflow flow-sampling rate",
+    "no ip address",
+    "switchport",
+    "exit",
+    `interface ${Port.B}`,
+    "no ip address",
+    "switchport",
+    "exit",
+    "no sflow collector 10.0.2.10 6343",
+    "no sflow agent ip",
+    "no sflow enable",
+    "end",
+  ]);
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

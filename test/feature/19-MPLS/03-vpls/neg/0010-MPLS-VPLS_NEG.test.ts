@@ -31,14 +31,6 @@ test("mpls l2-circuit 拒绝非法 VC-ID 且不产生残留", async () => {
     true,
   );
 
-  testHelper.ExecCustomDutA(async (dut: DutHandle) => {
-    await dut.safeExec("configure terminal");
-    await dut.safeExec("no mpls l2-circuit badzero");
-    await dut.safeExec("no mpls l2-circuit badmax");
-    await dut.safeExec("end");
-    return true;
-  }, true);
-
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();
 });

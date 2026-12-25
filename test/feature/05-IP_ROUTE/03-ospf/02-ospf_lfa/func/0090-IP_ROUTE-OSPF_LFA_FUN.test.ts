@@ -170,13 +170,12 @@ test("非对称开销导致 LFA 无环条件不满足时，受保护前缀数下
 
   // DUTD PortC 出方向开销改为 100，使 D 到 C 的最短路径绕回 A，
   // 从而破坏 A 经 D 到达 C 的无环条件。
-  testHelper.ExecCustomDutD(async (dut) => {
-    await dut.safeExec("configure terminal");
-    await dut.safeExec(`interface ${Port.C}`);
-    await dut.safeExec("ip ospf cost 100");
-    await dut.safeExec("end");
-    return true;
-  });
+  testHelper.ExecConfigDutD([
+    "configure terminal",
+    `interface ${Port.C}`,
+    "ip ospf cost 100",
+    "end",
+  ]);
 
   testHelper.ExecCustomDutA(async (dut) => {
     for (let i = 0; i < 20; i++) {
@@ -208,14 +207,12 @@ test("非对称开销导致 LFA 无环条件不满足时，受保护前缀数下
   );
 
   // 恢复开销，保护计数应回升。
-  testHelper.ExecCustomDutD(async (dut) => {
-    await dut.safeExec("configure terminal");
-    await dut.safeExec(`interface ${Port.C}`);
-    // 恢复为默认开销；清理阶段再删除该配置，避免重复 no 命令报错。
-    await dut.safeExec("ip ospf cost 1");
-    await dut.safeExec("end");
-    return true;
-  });
+  testHelper.ExecConfigDutD([
+    "configure terminal",
+    `interface ${Port.C}`,
+    "ip ospf cost 1",
+    "end",
+  ]);
 
   testHelper.ExecCustomDutA(async (dut) => {
     for (let i = 0; i < 20; i++) {

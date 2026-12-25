@@ -30,17 +30,16 @@ test("BFD 支持在三层接口配置发送/接收间隔与检测倍数", async 
     "bfd interval mintx 100 minrx 100 multiplier 3",
   ]);
 
-  testHelper.ExecCustomDutA(async (dut: DutHandle) => {
-    await dut.safeExec("configure terminal");
-    await dut.safeExec(`interface ${Port.A}`);
-    // 设备限制 BFD 参数更新间隔，需等待后再恢复默认值
-    await new Promise((resolve) => setTimeout(resolve, 3500));
-    await dut.safeExec("no bfd interval");
-    await dut.safeExec("no ip address");
-    await dut.safeExec("switchport");
-    await dut.safeExec("end");
-    return true;
-  }, true);
+  // 设备限制 BFD 参数更新间隔，需等待后再恢复默认值
+  testHelper.sleep(3500);
+  testHelper.CleanConfigDutA([
+    "configure terminal",
+    `interface ${Port.A}`,
+    "no bfd interval",
+    "no ip address",
+    "switchport",
+    "end",
+  ]);
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

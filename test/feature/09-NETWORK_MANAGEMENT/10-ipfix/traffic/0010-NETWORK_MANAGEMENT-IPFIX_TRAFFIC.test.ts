@@ -90,25 +90,24 @@ test("IPFIX 对入接口流量采样并向 Collector 发送流记录", async () 
     expected_count: GreaterThan(0),
   });
 
-  testHelper.ExecCustomDutA(async (dut) => {
-    await dut.safeExec("configure terminal");
-    await dut.safeExec("no arp 10.0.2.10");
-    await dut.safeExec(`interface ${Port.A}`);
-    await dut.safeExec("no ipfix monitor input");
-    await dut.safeExec("no ip address");
-    await dut.safeExec("switchport");
-    await dut.safeExec("exit");
-    await dut.safeExec(`interface ${Port.B}`);
-    await dut.safeExec("no ip address");
-    await dut.safeExec("switchport");
-    await dut.safeExec("exit");
-    await dut.safeExec("no ipfix monitor mon1");
-    await dut.safeExec("no ipfix exporter exp1");
-    await dut.safeExec("no ipfix sampler smp1");
-    await dut.safeExec("no ipfix recorder rec1");
-    await dut.safeExec("end");
-    return true;
-  }, true);
+  testHelper.CleanConfigDutA([
+    "configure terminal",
+    "no arp 10.0.2.10",
+    `interface ${Port.A}`,
+    "no ipfix monitor input",
+    "no ip address",
+    "switchport",
+    "exit",
+    `interface ${Port.B}`,
+    "no ip address",
+    "switchport",
+    "exit",
+    "no ipfix monitor mon1",
+    "no ipfix exporter exp1",
+    "no ipfix sampler smp1",
+    "no ipfix recorder rec1",
+    "end",
+  ]);
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

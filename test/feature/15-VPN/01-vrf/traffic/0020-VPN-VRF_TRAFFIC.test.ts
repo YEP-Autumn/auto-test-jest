@@ -119,24 +119,23 @@ test("不同 VRF 之间流量隔离，不跨 VRF 转发", async () => {
     expected_count: 0,
   });
 
-  testHelper.ExecCustomDutA(async (dut: DutHandle) => {
-    await dut.safeExec("configure terminal");
-    await dut.safeExec("no arp vrf vpnA 10.0.2.10");
-    await dut.safeExec(`interface ${Port.B}`);
-    await dut.safeExec("no ip vrf forwarding");
-    await dut.safeExec("no ip address");
-    await dut.safeExec("switchport");
-    await dut.safeExec("exit");
-    await dut.safeExec(`interface ${Port.A}`);
-    await dut.safeExec("no ip vrf forwarding");
-    await dut.safeExec("no ip address");
-    await dut.safeExec("switchport");
-    await dut.safeExec("exit");
-    await dut.safeExec("no ip vrf vpnA");
-    await dut.safeExec("no ip vrf vpnB");
-    await dut.safeExec("end");
-    return true;
-  }, true);
+  testHelper.CleanConfigDutA([
+    "configure terminal",
+    "no arp vrf vpnA 10.0.2.10",
+    `interface ${Port.B}`,
+    "no ip address",
+    "no ip vrf forwarding",
+    "switchport",
+    "exit",
+    `interface ${Port.A}`,
+    "no ip address",
+    "no ip vrf forwarding",
+    "switchport",
+    "exit",
+    "no ip vrf vpnA",
+    "no ip vrf vpnB",
+    "end",
+  ]);
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

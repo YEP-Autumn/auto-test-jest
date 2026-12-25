@@ -1,4 +1,4 @@
-import { DutHandle, TestHelper } from "@/utils";
+import { TestHelper } from "@/utils";
 
 jest.setTimeout(1000 * 60 * 10);
 
@@ -15,10 +15,11 @@ afterAll(async () => {
 });
 
 test("clear ip mroute * 可清空组播路由统计", async () => {
-  testHelper.ExecCustomDutA(async (dut: DutHandle) => {
-    const output = await dut.safeExec("clear ip mroute *");
-    return !/Invalid|error/i.test(output);
-  }, true);
+  testHelper.ExecRetMatchDutA(
+    "clear ip mroute *",
+    new RegExp("Invalid|error", "i"),
+    true,
+  );
 
   testHelper.ExecRetMatchDutA("show ip mroute count", ["Total 0 routes"]);
 

@@ -178,11 +178,10 @@ test("DHCPv6 中继通过 Prefix Delegation 学习客户端路由", async () => 
     1000 * 10,
   );
 
-  testHelper.ExecCustomDutA(async (handle) => {
-    await handle.exec("clear dhcpv6 relay statistics");
-    await handle.exec("clear dhcpv6 relay pd route");
-    return true;
-  });
+  testHelper.ExecConfigDutA([
+    "clear dhcpv6 relay statistics",
+    "clear dhcpv6 relay pd route",
+  ]);
 
   // 客户端 -> DUTA -> 服务器：携带 IA_PD 的 Solicit
   testHelper.startCapture(StreamPort.B);

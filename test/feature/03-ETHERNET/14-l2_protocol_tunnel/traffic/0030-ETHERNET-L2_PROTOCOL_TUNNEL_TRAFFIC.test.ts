@@ -77,28 +77,27 @@ test("l2protocol stp tunnel 将带 VLAN 的 STP 报文封装为 tunnel-dmac 并�
     expected_count: 100,
   });
 
-  testHelper.ExecCustomDutA(async (dut) => {
-    await dut.safeExec("configure terminal");
-    await dut.safeExec(`interface ${Port.A}`);
-    await dut.safeExec("no l2protocol stp");
-    await dut.safeExec("switchport trunk allowed vlan remove 100");
-    await dut.safeExec("switchport mode access");
-    await dut.safeExec("exit");
-    await dut.safeExec(`interface ${Port.B}`);
-    await dut.safeExec("no l2protocol uplink enable");
-    await dut.safeExec("switchport trunk allowed vlan remove 100");
-    await dut.safeExec("switchport mode access");
-    await dut.safeExec("exit");
-    await dut.safeExec("no l2protocol tunnel-dmac");
-    await dut.safeExec("no l2protocol enable");
-    await dut.safeExec("no ethernet evc evc1");
-    await dut.safeExec("vlan database");
-    await dut.safeExec("no vlan 100");
-    await dut.safeExec("exit");
-    await dut.safeExec("no spanning-tree enable");
-    await dut.safeExec("end");
-    return true;
-  }, true);
+  testHelper.CleanConfigDutA([
+    "configure terminal",
+    `interface ${Port.A}`,
+    "no l2protocol stp",
+    "switchport trunk allowed vlan remove 100",
+    "switchport mode access",
+    "exit",
+    `interface ${Port.B}`,
+    "no l2protocol uplink enable",
+    "switchport trunk allowed vlan remove 100",
+    "switchport mode access",
+    "exit",
+    "no l2protocol tunnel-dmac",
+    "no l2protocol enable",
+    "no ethernet evc evc1",
+    "vlan database",
+    "no vlan 100",
+    "exit",
+    "no spanning-tree enable",
+    "end",
+  ]);
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

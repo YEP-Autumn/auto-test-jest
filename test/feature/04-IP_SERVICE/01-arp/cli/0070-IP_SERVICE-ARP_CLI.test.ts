@@ -21,10 +21,11 @@ test("清除 ARP 统计不影响静态表项", async () => {
     "end",
   ]);
 
-  testHelper.ExecCustomDutA(async (dut: DutHandle) => {
-    await dut.safeExec("clear ip arp statistics");
-    return true;
-  }, true);
+  testHelper.ExecRetMatchDutA(
+    "clear ip arp statistics",
+    new RegExp("Invalid|error", "i"),
+    true,
+  );
 
   testHelper.ExecRetMatchDutA("show ip arp summary", [
     new RegExp("Static:1"),

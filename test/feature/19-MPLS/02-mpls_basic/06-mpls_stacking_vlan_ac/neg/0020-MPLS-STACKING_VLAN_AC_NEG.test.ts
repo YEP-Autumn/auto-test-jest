@@ -64,20 +64,16 @@ test("VPWS stacking VLAN AC 拒绝非法 stacking VLAN，合法 vlan 与 flex-vl
   });
 
   /** 兜底清理：即使某个命令意外成功，也恢复接口和实例 */
-  testHelper.ExecCustomDutA(async (dut: DutHandle) => {
-    await dut.safeExec("configure terminal");
-    await dut.safeExec(`interface ${Port.A}`);
-    await dut.safeExec("no mpls-l2-circuit v1 vlan 100 stacking-vlan 200");
-    await dut.safeExec(
-      "no mpls-l2-circuit v1 flex-vlan-range-group 1 stacking-vlan 200",
-    );
-    await dut.safeExec("switchport mode access");
-    await dut.safeExec("exit");
-    await dut.safeExec("no raw vlan group 1");
-    await dut.safeExec("no mpls l2-circuit v1");
-    await dut.safeExec("end");
-    return true;
-  }, true);
+  testHelper.CleanConfigDutA([
+    "configure terminal",
+    `interface ${Port.A}`,
+    "no mpls-l2-circuit v1 flex-vlan-range-group 1 stacking-vlan 200",
+    "switchport mode access",
+    "exit",
+    "no raw vlan group 1",
+    "no mpls l2-circuit v1",
+    "end",
+  ]);
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

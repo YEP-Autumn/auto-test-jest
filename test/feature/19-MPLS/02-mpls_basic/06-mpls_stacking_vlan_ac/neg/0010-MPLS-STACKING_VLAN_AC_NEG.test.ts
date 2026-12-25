@@ -44,22 +44,17 @@ test("stacking VLAN AC 与其他类型 AC 在同一接口互斥", async () => {
   });
 
   /** 兜底清理：即使某个互斥命令意外成功，也恢复接口和实例 */
-  testHelper.ExecCustomDutA(async (dut: DutHandle) => {
-    await dut.safeExec("configure terminal");
-    await dut.safeExec(`interface ${Port.A}`);
-    await dut.safeExec("no mpls-vpls v1 vlan 100 stacking-vlan 300");
-    await dut.safeExec("no mpls-vpls v1");
-    await dut.safeExec("no mpls-vpls v2");
-    await dut.safeExec("no mpls-l2-circuit t1 vlan 100");
-    await dut.safeExec("no mpls-l2-circuit t1 bpdu-forward");
-    await dut.safeExec("switchport mode access");
-    await dut.safeExec("exit");
-    await dut.safeExec("no mpls vpls v1");
-    await dut.safeExec("no mpls vpls v2");
-    await dut.safeExec("no mpls l2-circuit t1");
-    await dut.safeExec("end");
-    return true;
-  }, true);
+  testHelper.CleanConfigDutA([
+    "configure terminal",
+    `interface ${Port.A}`,
+    "no mpls-vpls v1 vlan 100 stacking-vlan 300",
+    "switchport mode access",
+    "exit",
+    "no mpls vpls v1",
+    "no mpls vpls v2",
+    "no mpls l2-circuit t1",
+    "end",
+  ]);
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

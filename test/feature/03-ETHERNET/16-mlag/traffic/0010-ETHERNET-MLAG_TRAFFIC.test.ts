@@ -32,8 +32,9 @@ test("MLAG 成员链路将流量从 A 侧转发到下游 C", async () => {
     "exit",
     `interface ${Port.A}`,
     "switchport mode trunk",
-    "switchport trunk allowed vlan add 10",
-    "switchport trunk allowed vlan add 100",
+    "switchport trunk allowed vlan all",
+    "spanning-tree port disable",
+    "no shutdown",
     "exit",
     "interface vlan100",
     "ip address 10.0.0.1/24",
@@ -43,8 +44,8 @@ test("MLAG 成员链路将流量从 A 侧转发到下游 C", async () => {
     "channel-group 1 mode active",
     "exit",
     "interface agg1",
-    "switchport mode access",
-    "switchport access vlan 10",
+    "switchport mode trunk",
+    "switchport trunk allowed vlan add 10",
     "mlag 1",
     "exit",
     `interface ${Port.C}`,
@@ -68,8 +69,9 @@ test("MLAG 成员链路将流量从 A 侧转发到下游 C", async () => {
     "exit",
     `interface ${Port.A}`,
     "switchport mode trunk",
-    "switchport trunk allowed vlan add 10",
-    "switchport trunk allowed vlan add 100",
+    "switchport trunk allowed vlan all",
+    "spanning-tree port disable",
+    "no shutdown",
     "exit",
     "interface vlan100",
     "ip address 10.0.0.2/24",
@@ -79,8 +81,8 @@ test("MLAG 成员链路将流量从 A 侧转发到下游 C", async () => {
     "channel-group 1 mode active",
     "exit",
     "interface agg1",
-    "switchport mode access",
-    "switchport access vlan 10",
+    "switchport mode trunk",
+    "switchport trunk allowed vlan add 10",
     "mlag 1",
     "exit",
     `interface ${Port.C}`,
@@ -110,8 +112,8 @@ test("MLAG 成员链路将流量从 A 侧转发到下游 C", async () => {
     "channel-group 1 mode active",
     "exit",
     "interface agg1",
-    "switchport mode access",
-    "switchport access vlan 10",
+    "switchport mode trunk",
+    "switchport trunk allowed vlan add 10",
     "exit",
     `interface ${Port.C}`,
     "shutdown",
@@ -152,75 +154,72 @@ test("MLAG 成员链路将流量从 A 侧转发到下游 C", async () => {
     expected_count: 20,
   });
 
-  testHelper.ExecCustomDutA(async (dut) => {
-    await dut.safeExec("configure terminal");
-    await dut.safeExec("no mlag configuration");
-    await dut.safeExec(`interface agg1`);
-    await dut.safeExec("no mlag");
-    await dut.safeExec("exit");
-    await dut.safeExec(`interface ${Port.B}`);
-    await dut.safeExec("no channel-group");
-    await dut.safeExec("exit");
-    await dut.safeExec(`interface ${Port.C}`);
-    await dut.safeExec("no shutdown");
-    await dut.safeExec("exit");
-    await dut.safeExec("interface vlan100");
-    await dut.safeExec("exit");
-    await dut.safeExec("no interface vlan100");
-    await dut.safeExec(`interface ${Port.A}`);
-    await dut.safeExec("switchport mode access");
-    await dut.safeExec("exit");
-    await dut.safeExec("vlan database");
-    await dut.safeExec("no vlan 10");
-    await dut.safeExec("no vlan 100");
-    await dut.safeExec("exit");
-    await dut.safeExec("end");
-    return true;
-  }, true);
+  testHelper.CleanConfigDutA([
+    "configure terminal",
+    "no mlag configuration",
+    `interface agg1`,
+    "no mlag",
+    "exit",
+    `interface ${Port.B}`,
+    "no channel-group",
+    "exit",
+    `interface ${Port.C}`,
+    "no shutdown",
+    "exit",
+    "interface vlan100",
+    "exit",
+    "no interface vlan100",
+    `interface ${Port.A}`,
+    "switchport mode access",
+    "exit",
+    "vlan database",
+    "no vlan 10",
+    "no vlan 100",
+    "exit",
+    "end",
+  ]);
 
-  testHelper.ExecCustomDutB(async (dut) => {
-    await dut.safeExec("configure terminal");
-    await dut.safeExec("no mlag configuration");
-    await dut.safeExec("interface agg1");
-    await dut.safeExec("no mlag");
-    await dut.safeExec("exit");
-    await dut.safeExec(`interface ${Port.B}`);
-    await dut.safeExec("no channel-group");
-    await dut.safeExec("no shutdown");
-    await dut.safeExec("exit");
-    await dut.safeExec(`interface ${Port.C}`);
-    await dut.safeExec("no shutdown");
-    await dut.safeExec("exit");
-    await dut.safeExec("no interface vlan100");
-    await dut.safeExec(`interface ${Port.A}`);
-    await dut.safeExec("switchport mode access");
-    await dut.safeExec("exit");
-    await dut.safeExec("vlan database");
-    await dut.safeExec("no vlan 10");
-    await dut.safeExec("no vlan 100");
-    await dut.safeExec("exit");
-    await dut.safeExec("end");
-    return true;
-  }, true);
+  testHelper.CleanConfigDutB([
+    "configure terminal",
+    "no mlag configuration",
+    "interface agg1",
+    "no mlag",
+    "exit",
+    `interface ${Port.B}`,
+    "no channel-group",
+    "no shutdown",
+    "exit",
+    `interface ${Port.C}`,
+    "no shutdown",
+    "exit",
+    "no interface vlan100",
+    `interface ${Port.A}`,
+    "switchport mode access",
+    "exit",
+    "vlan database",
+    "no vlan 10",
+    "no vlan 100",
+    "exit",
+    "end",
+  ]);
 
-  testHelper.ExecCustomDutC(async (dut) => {
-    await dut.safeExec("configure terminal");
-    await dut.safeExec(`interface ${Port.B}`);
-    await dut.safeExec("no channel-group");
-    await dut.safeExec("exit");
-    await dut.safeExec(`interface ${Port.A}`);
-    await dut.safeExec("no channel-group");
-    await dut.safeExec("no shutdown");
-    await dut.safeExec("exit");
-    await dut.safeExec(`interface ${Port.C}`);
-    await dut.safeExec("no shutdown");
-    await dut.safeExec("exit");
-    await dut.safeExec("vlan database");
-    await dut.safeExec("no vlan 10");
-    await dut.safeExec("exit");
-    await dut.safeExec("end");
-    return true;
-  }, true);
+  testHelper.CleanConfigDutC([
+    "configure terminal",
+    `interface ${Port.B}`,
+    "no channel-group",
+    "exit",
+    `interface ${Port.A}`,
+    "no channel-group",
+    "no shutdown",
+    "exit",
+    `interface ${Port.C}`,
+    "no shutdown",
+    "exit",
+    "vlan database",
+    "no vlan 10",
+    "exit",
+    "end",
+  ]);
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

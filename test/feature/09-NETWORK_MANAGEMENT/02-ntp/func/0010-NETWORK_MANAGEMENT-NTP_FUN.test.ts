@@ -1,4 +1,4 @@
-import { DutHandle, TestHelper } from "@/utils";
+import { TestHelper } from "@/utils";
 
 jest.setTimeout(1000 * 60 * 10);
 
@@ -15,10 +15,11 @@ afterAll(async () => {
 });
 
 test("clear ntp statistics 后计数与重置时间归零", async () => {
-  testHelper.ExecCustomDutA(async (dut: DutHandle) => {
-    const output = await dut.safeExec("clear ntp statistics");
-    return !/Invalid|error/i.test(output);
-  }, true);
+  testHelper.ExecRetMatchDutA(
+    "clear ntp statistics",
+    new RegExp("Invalid|error", "i"),
+    true,
+  );
 
   testHelper.ExecRetMatchDutA("show ntp statistics", [
     /time since reset\s+:\d+/,

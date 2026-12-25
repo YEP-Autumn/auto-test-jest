@@ -71,22 +71,21 @@ test("VARP 虚拟 MAC 可被设备接收并将报文路由到其他三层接口"
     expected_count: 10,
   });
 
-  testHelper.ExecCustomDutA(async (dut) => {
-    await dut.safeExec("configure terminal");
-    await dut.safeExec("no arp 10.10.21.10");
-    await dut.safeExec(`interface ${Port.B}`);
-    await dut.safeExec("no ip address");
-    await dut.safeExec("switchport");
-    await dut.safeExec("exit");
-    await dut.safeExec(`interface ${Port.A}`);
-    await dut.safeExec("no ip virtual-router address 10.10.20.254");
-    await dut.safeExec("no ip address");
-    await dut.safeExec("switchport");
-    await dut.safeExec("exit");
-    await dut.safeExec("no ip virtual-router mac");
-    await dut.safeExec("end");
-    return true;
-  }, true);
+  testHelper.CleanConfigDutA([
+    "configure terminal",
+    "no arp 10.10.21.10",
+    `interface ${Port.B}`,
+    "no ip address",
+    "switchport",
+    "exit",
+    `interface ${Port.A}`,
+    "no ip virtual-router address 10.10.20.254",
+    "no ip address",
+    "switchport",
+    "exit",
+    "no ip virtual-router mac",
+    "end",
+  ]);
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

@@ -1,4 +1,4 @@
-import { DutHandle, TestHelper } from "@/utils";
+import { TestHelper } from "@/utils";
 
 jest.setTimeout(1000 * 60 * 10);
 
@@ -24,10 +24,11 @@ test("DHCPv6 Snooping 统计计数可查询并可清零", async () => {
     "Packets dropped",
   ]);
 
-  testHelper.ExecCustomDutA(async (dut: DutHandle) => {
-    const output = await dut.safeExec("clear dhcpv6 snooping statistics");
-    return !/Invalid|error/i.test(output);
-  }, true);
+  testHelper.ExecRetMatchDutA(
+    "clear dhcpv6 snooping statistics",
+    new RegExp("Invalid|error", "i"),
+    true,
+  );
 
   testHelper.ExecRetMatchDutA("show dhcpv6 snooping statistics", [
     "DHCPv6 packets                            0",

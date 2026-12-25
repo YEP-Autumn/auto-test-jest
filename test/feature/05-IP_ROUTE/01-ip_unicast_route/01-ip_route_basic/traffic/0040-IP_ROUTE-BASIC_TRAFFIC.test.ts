@@ -172,18 +172,16 @@ test("删除静态路由后，路由表中对应条目消失且目的网络恢�
     expected_count: 0,
   });
 
-  /** 删除步骤已恢复路由，此处兜底清理，避免前序失败时残留配置 */
-  testHelper.ExecCustomDutA(async (dut) => {
-    await dut.safeExec("configure terminal");
-    await dut.safeExec("no ip route 2.2.2.0/24 1.1.1.2");
-    await dut.safeExec(`interface ${Port.A}`);
-    await dut.safeExec("switchport");
-    await dut.safeExec("exit");
-    await dut.safeExec(`interface ${Port.D}`);
-    await dut.safeExec("switchport");
-    await dut.safeExec("end");
-    return true;
-  }, true);
+  /** 删除步骤已清理路由，清理段仅恢复接口模式 */
+  testHelper.CleanConfigDutA([
+    "configure terminal",
+    `interface ${Port.A}`,
+    "switchport",
+    "exit",
+    `interface ${Port.D}`,
+    "switchport",
+    "end",
+  ]);
 
   testHelper.CleanConfigDutB([
     "configure terminal",

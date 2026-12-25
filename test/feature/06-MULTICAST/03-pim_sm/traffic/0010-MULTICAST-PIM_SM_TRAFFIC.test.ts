@@ -131,50 +131,48 @@ test("PIM-SM 静态 RP 下组播流量跨设备经共享树转发到接收侧", 
     expected_count: 10,
   });
 
-  testHelper.ExecCustomDutA(async (dut) => {
-    await dut.safeExec("configure terminal");
-    await dut.safeExec("no ip route 192.168.20.0/24 10.0.12.2");
-    await dut.safeExec(`interface ${Port.D}`);
-    await dut.safeExec("no ip pim sparse-mode");
-    await dut.safeExec("no ip address");
-    await dut.safeExec("switchport");
-    await dut.safeExec("exit");
-    await dut.safeExec(`interface ${Port.B}`);
-    await dut.safeExec("no shutdown");
-    await dut.safeExec("exit");
-    await dut.safeExec(`interface ${Port.A}`);
-    await dut.safeExec("no ip pim sparse-mode");
-    await dut.safeExec("no ip address");
-    await dut.safeExec("switchport");
-    await dut.safeExec("exit");
-    await dut.safeExec("no ip pim rp-address 10.0.12.1");
-    await dut.safeExec("ip multicast-routing");
-    await dut.safeExec("end");
-    return true;
-  }, true);
+  testHelper.CleanConfigDutA([
+    "configure terminal",
+    "no ip route 192.168.20.0/24 10.0.12.2",
+    `interface ${Port.D}`,
+    "no ip pim sparse-mode",
+    "no ip address",
+    "switchport",
+    "exit",
+    `interface ${Port.B}`,
+    "no shutdown",
+    "exit",
+    `interface ${Port.A}`,
+    "no ip pim sparse-mode",
+    "no ip address",
+    "switchport",
+    "exit",
+    "no ip pim rp-address 10.0.12.1",
+    "ip multicast-routing",
+    "end",
+  ]);
 
-  testHelper.ExecCustomDutB(async (dut) => {
-    await dut.safeExec("configure terminal");
-    await dut.safeExec("no ip route 192.168.10.0/24 10.0.12.1");
-    await dut.safeExec(`interface ${Port.D}`);
-    await dut.safeExec("no ip igmp static-group 239.1.1.1");
-    await dut.safeExec("no ip pim sparse-mode");
-    await dut.safeExec("no ip address");
-    await dut.safeExec("switchport");
-    await dut.safeExec("exit");
-    await dut.safeExec(`interface ${Port.B}`);
-    await dut.safeExec("no shutdown");
-    await dut.safeExec("exit");
-    await dut.safeExec(`interface ${Port.A}`);
-    await dut.safeExec("no ip pim sparse-mode");
-    await dut.safeExec("no ip address");
-    await dut.safeExec("switchport");
-    await dut.safeExec("exit");
-    await dut.safeExec("no ip pim rp-address 10.0.12.1");
-    await dut.safeExec("ip multicast-routing");
-    await dut.safeExec("end");
-    return true;
-  }, true);
+  testHelper.CleanConfigDutB([
+    "configure terminal",
+    "no ip route 192.168.10.0/24 10.0.12.1",
+    `interface ${Port.D}`,
+    "no ip igmp static-group 239.1.1.1",
+    "no ip pim sparse-mode",
+    "no ip address",
+    "switchport",
+    "exit",
+    `interface ${Port.B}`,
+    "no shutdown",
+    "exit",
+    `interface ${Port.A}`,
+    "no ip pim sparse-mode",
+    "no ip address",
+    "switchport",
+    "exit",
+    "no ip pim rp-address 10.0.12.1",
+    "ip multicast-routing",
+    "end",
+  ]);
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

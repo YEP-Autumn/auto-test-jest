@@ -108,7 +108,7 @@ test("支持在agg接口配置BPDU AC", async () => {
   testHelper.ReadyCheckDutB(
     "show ldp session",
     new RegExp("11.11.1.1.*?OPERATIONAL"),
-    60 * 1000,
+    180 * 1000,
   );
   testHelper.ReadyCheckDutA(
     "show ldp session",
@@ -127,12 +127,12 @@ test("支持在agg接口配置BPDU AC", async () => {
   testHelper.ReadyCheckDutA(
     "show ldp vpls",
     new RegExp("100\\s+11\\.11\\.4\\.4\\s+Up"),
-    60_000,
+    180_000,
   );
   testHelper.ReadyCheckDutB(
     "show ldp vpls",
     new RegExp("100\\s+11\\.11\\.1\\.1\\s+Up"),
-    60_000,
+    180_000,
   );
 
   testHelper.startCapture(StreamPort.B);

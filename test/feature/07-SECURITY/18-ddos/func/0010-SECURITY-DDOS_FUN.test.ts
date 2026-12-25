@@ -1,4 +1,4 @@
-import { DutHandle, TestHelper } from "@/utils";
+import { TestHelper } from "@/utils";
 
 jest.setTimeout(1000 * 60 * 10);
 
@@ -15,10 +15,11 @@ afterAll(async () => {
 });
 
 test("clear ip-intercept statistics 后统计归零", async () => {
-  testHelper.ExecCustomDutA(async (dut: DutHandle) => {
-    const output = await dut.safeExec("clear ip-intercept statistics");
-    return !/Invalid|error/i.test(output);
-  }, true);
+  testHelper.ExecRetMatchDutA(
+    "clear ip-intercept statistics",
+    new RegExp("Invalid|error", "i"),
+    true,
+  );
 
   testHelper.ExecRetMatchDutA("show ip-intercept statistics", [
     "Current DDoS Prevent statistics:",

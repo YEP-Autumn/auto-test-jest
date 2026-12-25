@@ -1,4 +1,4 @@
-import { DutHandle, TestHelper } from "@/utils";
+import { TestHelper } from "@/utils";
 
 jest.setTimeout(1000 * 60 * 10);
 
@@ -15,10 +15,11 @@ afterAll(async () => {
 });
 
 test("clear logging buffer 可清空日志缓冲区", async () => {
-  testHelper.ExecCustomDutA(async (dut: DutHandle) => {
-    const output = await dut.safeExec("clear logging buffer");
-    return !/Invalid|error/i.test(output);
-  }, true);
+  testHelper.ExecRetMatchDutA(
+    "clear logging buffer",
+    new RegExp("Invalid|error", "i"),
+    true,
+  );
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

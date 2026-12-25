@@ -1,4 +1,4 @@
-import { DutHandle, TestHelper } from "@/utils";
+import { TestHelper } from "@/utils";
 
 jest.setTimeout(1000 * 60 * 10);
 
@@ -15,10 +15,7 @@ afterAll(async () => {
 });
 
 test("重启记录查询非法参数被拒绝", async () => {
-  testHelper.ExecCustomDutA(async (dut: DutHandle) => {
-    const out = await dut.safeExec("show reboot-info bogus");
-    return /Invalid input/.test(out);
-  });
+  testHelper.ExecRetMatchDutA("show reboot-info bogus", /Invalid input/);
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

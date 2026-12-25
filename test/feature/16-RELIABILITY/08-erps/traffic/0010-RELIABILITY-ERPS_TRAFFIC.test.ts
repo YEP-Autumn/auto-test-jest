@@ -70,12 +70,11 @@ test("ERPS 主链路故障后保护端口放开并继续转发流量", async () 
     "end",
   ]);
 
-  testHelper.ExecCustomDutB(async (dut: DutHandle) => {
-    await dut.safeExec("configure terminal");
-    await dut.safeExec("no ip igmp snooping");
-    await dut.safeExec("end");
-    return true;
-  });
+  testHelper.CleanConfigDutB([
+    "configure terminal",
+    "no ip igmp snooping",
+    "end",
+  ]);
 
   testHelper.ExecConfigDutB([
     "configure terminal",
@@ -205,15 +204,9 @@ test("ERPS 主链路故障后保护端口放开并继续转发流量", async () 
     "vlan database",
     "no vlan 100",
     "exit",
+    "ip igmp snooping",
     "end",
   ]);
-
-  testHelper.ExecCustomDutB(async (dut: DutHandle) => {
-    await dut.safeExec("configure terminal");
-    await dut.safeExec("ip igmp snooping");
-    await dut.safeExec("end");
-    return true;
-  }, true);
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

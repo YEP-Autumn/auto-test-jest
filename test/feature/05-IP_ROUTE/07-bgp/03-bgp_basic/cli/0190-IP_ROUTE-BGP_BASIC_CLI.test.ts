@@ -1,4 +1,4 @@
-import { DutHandle, TestHelper } from "@/utils";
+import { TestHelper } from "@/utils";
 
 jest.setTimeout(1000 * 60 * 10);
 
@@ -17,10 +17,11 @@ afterAll(async () => {
 test("执行 show ip bgp attribute-info 后设备应返回对应查询回显", async () => {
   testHelper.ExecConfigDutA(["configure terminal", "router bgp 65001", "end"]);
 
-  testHelper.ExecCustomDutA(async (dut: DutHandle) => {
-    const out = await dut.safeExec("show ip bgp attribute-info");
-    return !/% /.test(out);
-  });
+  testHelper.ExecRetMatchDutA(
+    "show ip bgp attribute-info",
+    new RegExp("% "),
+    true,
+  );
 
   testHelper.CleanConfigDutA([
     "configure terminal",

@@ -74,22 +74,21 @@ test("UDP Helper 将入接口 UDP 广播转发为到 Server 的单播", async ()
     expected_count: 5,
   });
 
-  testHelper.ExecCustomDutA(async (dut) => {
-    await dut.safeExec("configure terminal");
-    await dut.safeExec("no arp 10.0.2.10");
-    await dut.safeExec(`interface ${Port.B}`);
-    await dut.safeExec("no ip address");
-    await dut.safeExec("switchport");
-    await dut.safeExec("exit");
-    await dut.safeExec(`interface ${Port.A}`);
-    await dut.safeExec("no ip udp-helper server 10.0.2.10");
-    await dut.safeExec("no ip address");
-    await dut.safeExec("switchport");
-    await dut.safeExec("exit");
-    await dut.safeExec("ip udp-helper disable");
-    await dut.safeExec("end");
-    return true;
-  }, true);
+  testHelper.CleanConfigDutA([
+    "configure terminal",
+    "no arp 10.0.2.10",
+    `interface ${Port.B}`,
+    "no ip address",
+    "switchport",
+    "exit",
+    `interface ${Port.A}`,
+    "no ip udp-helper server 10.0.2.10",
+    "no ip address",
+    "switchport",
+    "exit",
+    "ip udp-helper disable",
+    "end",
+  ]);
 
   await testHelper.startTest();
   expect(testHelper.result()).toBeTruthy();

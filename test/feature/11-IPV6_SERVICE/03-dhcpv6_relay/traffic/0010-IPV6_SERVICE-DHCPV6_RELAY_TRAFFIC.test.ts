@@ -176,10 +176,7 @@ test("DHCPv6 中继支持客户端与服务器之间的双向报文转发", asyn
   );
 
   // 清除历史计数，保证统计校验只覆盖本用例的报文
-  testHelper.ExecCustomDutA(async (handle) => {
-    await handle.exec("clear dhcpv6 relay statistics");
-    return true;
-  });
+  testHelper.ExecConfigDutA(["clear dhcpv6 relay statistics"]);
 
   // 客户端 -> DUTA -> 服务器：校验 DUTA 生成的 Relay-Forward
   testHelper.startCapture(StreamPort.B);

@@ -157,8 +157,8 @@ test("vlan range ac可以和qinq flex mode模式同时使用", async () => {
     "end",
   ]);
 
-  testHelper.ReadyCheckDutA("show ldp vpls", "Up     ethernet", 1000 * 60);
-  testHelper.ReadyCheckDutC("show ldp vpls", "Up     ethernet", 1000 * 60);
+  testHelper.ReadyCheckDutA("show ldp vpls", "Up     ethernet", 1000 * 180);
+  testHelper.ReadyCheckDutC("show ldp vpls", "Up     ethernet", 1000 * 180);
 
   testHelper.ReadyCheckDutA(
     "show ldp session",

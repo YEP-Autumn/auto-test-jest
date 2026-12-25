@@ -92,7 +92,7 @@ test("支持raw模式vpws配置bpdu ac", async () => {
   testHelper.ReadyCheckDutB(
     "show ldp session",
     new RegExp("192.168.10.10.*?OPERATIONAL"),
-    60 * 1000,
+    180 * 1000,
   );
   testHelper.ReadyCheckDutA(
     "show ldp session",

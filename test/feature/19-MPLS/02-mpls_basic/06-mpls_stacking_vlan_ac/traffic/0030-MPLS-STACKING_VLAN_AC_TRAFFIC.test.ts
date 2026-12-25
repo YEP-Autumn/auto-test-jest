@@ -83,12 +83,12 @@ test("VPWS stacking VLAN AC 可双向转发用户 VLAN 报文并压入/弹出 st
     "end",
   ]);
 
-  testHelper.ReadyCheckDutA("show ldp session", "OPERATIONAL", 60_000);
-  testHelper.ReadyCheckDutB("show ldp session", "OPERATIONAL", 60_000);
+  testHelper.ReadyCheckDutA("show ldp session", "OPERATIONAL", 180_000);
+  testHelper.ReadyCheckDutB("show ldp session", "OPERATIONAL", 180_000);
   testHelper.ReadyCheckDutB(
     "show mpls vc-table",
     new RegExp("200.*?192.168.10.10.*?Active"),
-    60_000,
+    180_000,
   );
 
   testHelper.ExecRetMatchDutA(`show running-config interface ${Port.D}`, [

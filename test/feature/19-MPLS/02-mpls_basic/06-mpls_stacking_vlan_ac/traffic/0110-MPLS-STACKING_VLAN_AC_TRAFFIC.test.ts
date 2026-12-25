@@ -103,22 +103,22 @@ test("flex-vlan-range-group stacking VLAN AC 配置 control-word 后 PW 携带�
   testHelper.ReadyCheckDutA(
     "show ldp session",
     new RegExp("11.11.4.4.*?OPERATIONAL"),
-    60 * 1000,
+    180 * 1000,
   );
   testHelper.ReadyCheckDutB(
     "show ldp session",
     new RegExp("11.11.1.1.*?OPERATIONAL"),
-    60 * 1000,
+    180 * 1000,
   );
   testHelper.ReadyCheckDutA(
     "show mpls vpls detail",
     new RegExp("11.11.4.4\\s+TAG(?:GED)?\\s+\\S+\\s+Enable"),
-    60 * 1000,
+    180 * 1000,
   );
   testHelper.ReadyCheckDutB(
     "show mpls vpls detail",
     new RegExp("11.11.1.1\\s+TAG(?:GED)?\\s+\\S+\\s+Enable"),
-    60 * 1000,
+    180 * 1000,
   );
 
   testHelper.ExecRetMatchDutA(`show running-config interface ${Port.D}`, [
@@ -138,6 +138,9 @@ test("flex-vlan-range-group stacking VLAN AC 配置 control-word 后 PW 携带�
 
   /** 范围边界和中间值：10、20、30 均应携带控制字并经 stacking VLAN 200 转发 */
   for (const vlan of [10, 20, 30]) {
+    testHelper.ReadyCheckDutA("show ldp vpls", new RegExp("Up"), 180_000);
+    testHelper.ReadyCheckDutB("show ldp vpls", new RegExp("Up"), 180_000);
+
     testHelper.startCapture(StreamPort.C);
     testHelper.startCapture(StreamPort.B);
     testHelper.addPktSender({

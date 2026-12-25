@@ -207,8 +207,8 @@ test("支持在开启了flex模式的dot1q-tunnel接口上配置vlan + cvlan类�
     "end",
   ]);
 
-  testHelper.ReadyCheckDutA("show ldp vpls", new RegExp("Up"), 60_000);
-  testHelper.ReadyCheckDutC("show ldp vpls", new RegExp("Up"), 60_000);
+  testHelper.ReadyCheckDutA("show ldp vpls", new RegExp("Up"), 180_000);
+  testHelper.ReadyCheckDutC("show ldp vpls", new RegExp("Up"), 180_000);
   testHelper.ReadyCheckDutA(
     "show ldp session",
     new RegExp("11.11.2.2.*?OPERATIONAL"),

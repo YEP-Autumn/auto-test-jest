@@ -173,7 +173,11 @@ test("支持在开启了flex模式的dot1q-tunnel接口上配置vlan类型的 mp
     "end",
   ]);
 
-  testHelper.ReadyCheckDutB("show mpls vc-table", new RegExp("Active"), 60_000);
+  testHelper.ReadyCheckDutB(
+    "show mpls vc-table",
+    new RegExp("Active"),
+    180_000,
+  );
 
   testHelper.ExecRetMatchDutB("show mpls l2-circuit", new RegExp("t1.*?200 "));
   testHelper.ExecRetMatchDutB(

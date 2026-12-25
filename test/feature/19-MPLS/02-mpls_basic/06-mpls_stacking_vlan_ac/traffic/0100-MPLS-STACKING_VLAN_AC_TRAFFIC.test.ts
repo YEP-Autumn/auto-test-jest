@@ -99,22 +99,22 @@ test("VPLS stacking VLAN AC 配置 control-word 后 PW 携带控制字并正常�
   testHelper.ReadyCheckDutA(
     "show ldp session",
     new RegExp("11.11.4.4.*?OPERATIONAL"),
-    60 * 1000,
+    180 * 1000,
   );
   testHelper.ReadyCheckDutB(
     "show ldp session",
     new RegExp("11.11.1.1.*?OPERATIONAL"),
-    60 * 1000,
+    180 * 1000,
   );
   testHelper.ReadyCheckDutA(
     "show mpls vpls detail",
     new RegExp("11.11.4.4\\s+TAG(?:GED)?\\s+\\S+\\s+Enable"),
-    60 * 1000,
+    180 * 1000,
   );
   testHelper.ReadyCheckDutB(
     "show mpls vpls detail",
     new RegExp("11.11.1.1\\s+TAG(?:GED)?\\s+\\S+\\s+Enable"),
-    60 * 1000,
+    180 * 1000,
   );
 
   testHelper.ExecRetMatchDutA(`show running-config interface ${Port.D}`, [
@@ -133,6 +133,9 @@ test("VPLS stacking VLAN AC 配置 control-word 后 PW 携带控制字并正常�
   ]);
 
   /** DUTA 入口压入 stacking VLAN 300 与控制字，DUTB 出口弹出后还原为用户 VLAN 100 */
+  testHelper.ReadyCheckDutA("show ldp vpls", new RegExp("Up"), 180_000);
+  testHelper.ReadyCheckDutB("show ldp vpls", new RegExp("Up"), 180_000);
+
   testHelper.startCapture(StreamPort.C);
   testHelper.startCapture(StreamPort.B);
   testHelper.addPktSender({

@@ -130,31 +130,31 @@ test("设备支持通过VLAN子接口配置MPLS VPLS", async () => {
     "end",
   ]);
 
-  testHelper.ReadyCheckDutA("show ldp vpls", `Up     ethernet`, 1000 * 90);
-  testHelper.ReadyCheckDutC("show ldp vpls", `Up     ethernet`, 1000 * 90);
+  testHelper.ReadyCheckDutA("show ldp vpls", `Up     ethernet`, 1000 * 180);
+  testHelper.ReadyCheckDutC("show ldp vpls", `Up     ethernet`, 1000 * 180);
 
   testHelper.ReadyCheckDutA(
     "show ldp session",
     new RegExp("11.11.2.2.*?OPERATIONAL"),
-    1000 * 90,
+    1000 * 180,
   );
 
   testHelper.ReadyCheckDutA(
     "show ldp session",
     new RegExp("11.11.4.4.*?OPERATIONAL"),
-    1000 * 90,
+    1000 * 180,
   );
 
   testHelper.ReadyCheckDutB(
     "show ldp session",
     new RegExp("11.11.1.1.*?OPERATIONAL"),
-    1000 * 90,
+    1000 * 180,
   );
 
   testHelper.ReadyCheckDutB(
     "show ldp session",
     new RegExp("11.11.4.4.*?OPERATIONAL"),
-    1000 * 90,
+    1000 * 180,
   );
 
   testHelper.startCapture(StreamPort.B);

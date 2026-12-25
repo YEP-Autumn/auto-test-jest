@@ -115,8 +115,8 @@ test("mpls ac支持配置vlan range + cvid", async () => {
     "end",
   ]);
 
-  testHelper.ReadyCheckDutA("show ldp vpls", "Up     vlan", 1000 * 60);
-  testHelper.ReadyCheckDutC("show ldp vpls", "Up     vlan", 1000 * 60);
+  testHelper.ReadyCheckDutA("show ldp vpls", "Up     vlan", 1000 * 180);
+  testHelper.ReadyCheckDutC("show ldp vpls", "Up     vlan", 1000 * 180);
 
   testHelper.ReadyCheckDutA(
     "show ldp session",

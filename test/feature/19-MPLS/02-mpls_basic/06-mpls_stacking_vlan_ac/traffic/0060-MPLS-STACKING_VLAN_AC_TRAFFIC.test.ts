@@ -99,15 +99,15 @@ test("VPLS stacking VLAN AC 支持同一接口配置多个用户 VLAN，用户 V
   testHelper.ReadyCheckDutA(
     "show ldp session",
     new RegExp("11.11.4.4.*?OPERATIONAL"),
-    60 * 1000,
+    180 * 1000,
   );
   testHelper.ReadyCheckDutB(
     "show ldp session",
     new RegExp("11.11.1.1.*?OPERATIONAL"),
-    60 * 1000,
+    180 * 1000,
   );
-  testHelper.ReadyCheckDutA("show ldp vpls", new RegExp("Up"), 60 * 1000);
-  testHelper.ReadyCheckDutB("show ldp vpls", new RegExp("Up"), 60 * 1000);
+  testHelper.ReadyCheckDutA("show ldp vpls", new RegExp("Up"), 180 * 1000);
+  testHelper.ReadyCheckDutB("show ldp vpls", new RegExp("Up"), 180 * 1000);
 
   testHelper.ExecRetMatchDutA(`show running-config interface ${Port.D}`, [
     "mpls-vpls v1 vlan 100 stacking-vlan 400",

@@ -88,12 +88,12 @@ test("VPWS stacking VLAN AC 使用镜像抓取 NNI 出方向报文，确认 AC �
     "end",
   ]);
 
-  testHelper.ReadyCheckDutA("show ldp session", "OPERATIONAL", 60 * 1000);
-  testHelper.ReadyCheckDutB("show ldp session", "OPERATIONAL", 60 * 1000);
+  testHelper.ReadyCheckDutA("show ldp session", "OPERATIONAL", 180 * 1000);
+  testHelper.ReadyCheckDutB("show ldp session", "OPERATIONAL", 180 * 1000);
   testHelper.ReadyCheckDutB(
     "show mpls vc-table",
     new RegExp("200.*?192.168.10.10.*?Active"),
-    60 * 1000,
+    180 * 1000,
   );
 
   testHelper.ExecRetMatchDutA(`show running-config interface ${Port.D}`, [

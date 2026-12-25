@@ -33,6 +33,7 @@ test("测试BGP多实例配置 VXLAN L3 EVPN", async () => {
     "exit",
     "interface vlan 10",
     "ip address 192.168.10.100/24",
+    "exit",
     `interface ${Port.A}`,
     "switchport mode trunk",
     "switchport trunk allowed vlan add 10",

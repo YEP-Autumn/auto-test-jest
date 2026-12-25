@@ -33,6 +33,7 @@ test("通过BGP EVPN 发布 分布式vxlan三层网关的ARP表项到VRF中", as
     "exit",
     "interface vlan 10",
     "ip address 192.168.10.100/24",
+    "exit",
     `interface ${Port.A}`,
     "switchport mode trunk",
     "switchport trunk allowed vlan add 10",

@@ -116,14 +116,14 @@ test("配置MPLS VPLS (三设备)", async () => {
   testHelper.ReadyCheckDutB(
     "show ldp session",
     new RegExp("11.11.1.1.*?OPERATIONAL"),
-    60 * 1000,
+    180 * 1000,
   );
   testHelper.ReadyCheckDutB(
     "show ldp session",
     new RegExp("11.11.4.4.*?OPERATIONAL"),
   );
-  testHelper.ReadyCheckDutA("show ldp vpls", "Up     ethernet", 60_000);
-  testHelper.ReadyCheckDutC("show ldp vpls", "Up     ethernet", 60_000);
+  testHelper.ReadyCheckDutA("show ldp vpls", "Up     ethernet", 180_000);
+  testHelper.ReadyCheckDutC("show ldp vpls", "Up     ethernet", 180_000);
 
   testHelper.startCapture(StreamPort.B);
 

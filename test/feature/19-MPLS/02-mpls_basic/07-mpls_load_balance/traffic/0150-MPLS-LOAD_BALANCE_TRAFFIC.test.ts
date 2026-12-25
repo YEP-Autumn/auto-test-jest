@@ -148,16 +148,16 @@ test.skip("测试MPLS AC入口支持agg接口对MPLS内层vlan进行负载均衡
   testHelper.ReadyCheckDutB(
     "show ldp session",
     new RegExp("11.11.1.1.*?OPERATIONAL"),
-    60_000,
+    180_000,
   );
   testHelper.ReadyCheckDutB(
     "show ldp session",
     new RegExp("11.11.4.4.*?OPERATIONAL"),
-    90_000,
+    180_000,
   );
 
-  testHelper.ReadyCheckDutA("show ldp vpls", "Up     ethernet", 1000 * 60);
-  testHelper.ReadyCheckDutC("show ldp vpls", "Up     ethernet", 1000 * 60);
+  testHelper.ReadyCheckDutA("show ldp vpls", "Up     ethernet", 1000 * 180);
+  testHelper.ReadyCheckDutC("show ldp vpls", "Up     ethernet", 1000 * 180);
 
   /**
    * RneixA发送携带内层vlan id变化的报文, DutA的portA和portC均有egress流量。

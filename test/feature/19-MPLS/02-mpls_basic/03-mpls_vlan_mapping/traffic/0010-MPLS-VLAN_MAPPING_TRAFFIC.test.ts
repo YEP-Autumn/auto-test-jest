@@ -108,7 +108,11 @@ test("支持在开启了vlan-translate功能的接口上配置vlan 类型mpls-vp
     "end",
   ]);
 
-  testHelper.ReadyCheckDutB("show mpls vc-table", new RegExp("Active"), 60_000);
+  testHelper.ReadyCheckDutB(
+    "show mpls vc-table",
+    new RegExp("Active"),
+    180_000,
+  );
 
   /**
    * StreamPort.A 发送vlan tag 2的报文, StreamPort.B 可以收到

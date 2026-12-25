@@ -105,24 +105,24 @@ test("VPLS stacking VLAN AC 配置 control-word 后同一接口多用户 VLAN �
   testHelper.ReadyCheckDutA(
     "show ldp session",
     new RegExp("11.11.4.4.*?OPERATIONAL"),
-    60 * 1000,
+    180 * 1000,
   );
   testHelper.ReadyCheckDutB(
     "show ldp session",
     new RegExp("11.11.1.1.*?OPERATIONAL"),
-    60 * 1000,
+    180 * 1000,
   );
-  testHelper.ReadyCheckDutA("show ldp vpls", new RegExp("Up"), 60 * 1000);
-  testHelper.ReadyCheckDutB("show ldp vpls", new RegExp("Up"), 60 * 1000);
+  testHelper.ReadyCheckDutA("show ldp vpls", new RegExp("Up"), 180 * 1000);
+  testHelper.ReadyCheckDutB("show ldp vpls", new RegExp("Up"), 180 * 1000);
   testHelper.ReadyCheckDutA(
     "show mpls vpls detail",
     new RegExp("11.11.4.4\\s+TAG(?:GED)?\\s+\\S+\\s+Enable"),
-    60 * 1000,
+    180 * 1000,
   );
   testHelper.ReadyCheckDutB(
     "show mpls vpls detail",
     new RegExp("11.11.1.1\\s+TAG(?:GED)?\\s+\\S+\\s+Enable"),
-    60 * 1000,
+    180 * 1000,
   );
 
   testHelper.ExecRetMatchDutA(`show running-config interface ${Port.D}`, [

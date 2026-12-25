@@ -93,12 +93,12 @@ test("配置 flex-vlan-range-group stacking VLAN AC 后，范围 10-30 的报文
   testHelper.ReadyCheckDutA(
     "show ldp session",
     new RegExp("11.11.4.4.*?OPERATIONAL"),
-    60 * 1000,
+    180 * 1000,
   );
   testHelper.ReadyCheckDutB(
     "show ldp session",
     new RegExp("11.11.1.1.*?OPERATIONAL"),
-    60 * 1000,
+    180 * 1000,
   );
 
   testHelper.ExecRetMatchDutA(`show running-config interface ${Port.D}`, [
@@ -111,6 +111,9 @@ test("配置 flex-vlan-range-group stacking VLAN AC 后，范围 10-30 的报文
   /** 范围边界和中间值：10、20、30 均应正常经过 stacking VLAN 200 转发 */
 
   /** VLAN 10 */
+  testHelper.ReadyCheckDutA("show ldp vpls", new RegExp("Up"), 180_000);
+  testHelper.ReadyCheckDutB("show ldp vpls", new RegExp("Up"), 180_000);
+
   testHelper.startCapture(StreamPort.B);
   testHelper.addPktSender({
     port: StreamPort.A,

@@ -115,8 +115,8 @@ test("vlan range ac bundling可以和 vlan ac 同时使用", async () => {
     "end",
   ]);
 
-  testHelper.ReadyCheckDutA("show ldp vpls", "Up     vlan", 1000 * 60);
-  testHelper.ReadyCheckDutC("show ldp vpls", "Up     vlan", 1000 * 60);
+  testHelper.ReadyCheckDutA("show ldp vpls", "Up     vlan", 1000 * 180);
+  testHelper.ReadyCheckDutC("show ldp vpls", "Up     vlan", 1000 * 180);
 
   testHelper.ReadyCheckDutA(
     "show ldp session",

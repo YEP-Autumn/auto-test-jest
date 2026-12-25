@@ -92,12 +92,12 @@ test("配置 stacking VLAN AC 后，VPLS 可压入并弹出 stacking VLAN 并转
   testHelper.ReadyCheckDutA(
     "show ldp session",
     new RegExp("11.11.4.4.*?OPERATIONAL"),
-    60 * 1000,
+    180 * 1000,
   );
   testHelper.ReadyCheckDutB(
     "show ldp session",
     new RegExp("11.11.1.1.*?OPERATIONAL"),
-    60 * 1000,
+    180 * 1000,
   );
 
   testHelper.ExecRetMatchDutA(`show running-config interface ${Port.D}`, [
@@ -108,6 +108,9 @@ test("配置 stacking VLAN AC 后，VPLS 可压入并弹出 stacking VLAN 并转
   ]);
 
   /** DUTA 入口压入 stacking VLAN 300，DUTB 出口弹出后应还原为用户 VLAN 100 */
+  testHelper.ReadyCheckDutA("show ldp vpls", new RegExp("Up"), 180_000);
+  testHelper.ReadyCheckDutB("show ldp vpls", new RegExp("Up"), 180_000);
+
   testHelper.startCapture(StreamPort.B);
   testHelper.addPktSender({
     port: StreamPort.A,

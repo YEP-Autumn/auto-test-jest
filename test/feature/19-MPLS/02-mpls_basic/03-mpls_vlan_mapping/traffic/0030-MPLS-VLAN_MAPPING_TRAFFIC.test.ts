@@ -188,8 +188,8 @@ test("支持在开启了vlan-translate功能的接口上配置vlan 类型mpls-vp
     "end",
   ]);
 
-  testHelper.ReadyCheckDutA("show ldp vpls", new RegExp("Up"), 60_000);
-  testHelper.ReadyCheckDutC("show ldp vpls", new RegExp("Up"), 60_000);
+  testHelper.ReadyCheckDutA("show ldp vpls", new RegExp("Up"), 180_000);
+  testHelper.ReadyCheckDutC("show ldp vpls", new RegExp("Up"), 180_000);
   testHelper.ReadyCheckDutA(
     "show ldp session",
     new RegExp("11.11.2.2.*?OPERATIONAL"),

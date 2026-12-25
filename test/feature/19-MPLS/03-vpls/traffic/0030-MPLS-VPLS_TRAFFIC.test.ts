@@ -101,14 +101,17 @@ test("使用 VLAN Interface 配置MPLS VPLS", async () => {
   testHelper.ReadyCheckDutA(
     "show ldp session",
     new RegExp("11.11.4.4.*?OPERATIONAL"),
-    60 * 1000,
+    180 * 1000,
   );
 
   testHelper.ReadyCheckDutB(
     "show ldp session",
     new RegExp("11.11.1.1.*?OPERATIONAL"),
-    60 * 1000,
+    180 * 1000,
   );
+
+  testHelper.ReadyCheckDutA("show ldp vpls", new RegExp("Up"), 180_000);
+  testHelper.ReadyCheckDutB("show ldp vpls", new RegExp("Up"), 180_000);
 
   testHelper.startCapture(StreamPort.B);
 

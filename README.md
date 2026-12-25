@@ -74,7 +74,7 @@ Renix 测试仪或 Scapy 网卡收发/抓取报文，通过**拓扑后端（topo
 │   ├── install-git-hooks.js    # 安装 commit-msg / pre-commit hook
 │   ├── git-hooks/commit-msg
 │   ├── git-hooks/pre-commit
-│   └── setup/jest.setup.ts     # Jest 统一 console 设置
+│   └── setup/                  # jest.setup.ts（console/日志落盘）、jest.after-env.ts（用例路径标记）
 ├── test/
 │   ├── demo.test.ts            # 最小可运行示例
 │   ├── feature/                # 特性用例：<NN-模块>/<NN-UG小节>[/<NN-子功能>]/<type>/NNNN-<模块>[-<子功能>]_<TYPE>.test.ts
@@ -88,7 +88,7 @@ Renix 测试仪或 Scapy 网卡收发/抓取报文，通过**拓扑后端（topo
 │   ├── adapters/               # DUT、Renix、http-stream-linux、TopoApi
 │   ├── runtime/                # 配置、动作、会话、拓扑目录、TestHelper
 │   └── rpc/                    # Thrift IDL 与生成物（gen-* 被忽略）
-├── test-report/                # jest-html-reporter 产物
+├── test-report/                # HTML 测试报告与同名运行日志产物
 ├── jest.config.cjs             # 根配置（默认仅匹配 test/demo.test.ts）
 ├── babel.config.js             # babel-jest 的 TS 转译配置
 └── tsconfig.json               # 路径别名 @/* -> 仓库根
@@ -413,7 +413,18 @@ t = await new TestHelper(topo).init({ duts: [DutIdx.A, DutIdx.B] });
 
 `config/jest.*.config.cjs` 使用 `jest-html-reporter`，每次运行在 `test-report/` 下生成
 `test-report-<profile>-<suite>-<时间戳>.html`（标题形如 `Test Report - mpls / regression`）。
-根 `jest.config.cjs` 未启用报告器。
+
+同一次运行还会生成同名日志 `test-report-<profile>-<suite>-<时间戳>.log`：
+`script/setup/jest.setup.ts` 会将 `console.log/info/warn/error/debug` 的输出在保留终端
+打印的同时追加写入该文件（去除终端颜色控制符），并在每个用例文件开始执行时写入相对路径
+分隔标记（如 `===== test/feature/.../xxx.test.ts =====`），无需再手工重定向：
+
+```bash
+npm run mpls   # 终端照常输出，过程日志自动保存到 test-report/*.log
+```
+
+根 `jest.config.cjs` 未启用 HTML 报告器，但同样会把 `npm test` 的日志写入
+`test-report/test-<时间戳>.log`。
 
 重新执行失败用例：
 

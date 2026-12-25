@@ -14,6 +14,7 @@
  *   module.exports = createJestConfig({ profile: "mpls", suite: "regression" });
  *
  * 运行时会把 profile / suite 注入到 `globals`，用例、日志与 HTML 报告都可据此区分场景。
+ * 同时注入 `LOG_FILE`，由 setupFiles 将 console 输出同时写入 test-report/ 下的 .log 文件。
  */
 const fs = require("fs");
 const path = require("path");
@@ -129,10 +130,15 @@ function createJestConfig({
   if (reportSuffix) labelParts.push(reportSuffix);
   const label = labelParts.join(" / ");
   const reportPrefix = ["test-report", ...labelParts].join("-");
+  // 同一次运行的过程日志与 HTML 报告使用同一个时间戳/前缀，便于成对查找。
+  const runTimestamp = timestamp();
+  const reportBase = `${reportPrefix}-${runTimestamp}`;
+  globals.LOG_FILE = path.resolve(REPO_ROOT, "test-report", `${reportBase}.log`);
 
   const config = {
     clearMocks: true,
     setupFiles: ["<rootDir>/script/setup/jest.setup.ts"],
+    setupFilesAfterEnv: ["<rootDir>/script/setup/jest.after-env.ts"],
     globals,
     testSequencer: "<rootDir>/script/jest.sequencer.js",
     maxWorkers: "1",
@@ -154,7 +160,7 @@ function createJestConfig({
         "jest-html-reporter",
         {
           pageTitle: `Test Report - ${label}`,
-          outputPath: `test-report/${reportPrefix}-${timestamp()}.html`,
+          outputPath: `test-report/${reportBase}.html`,
           includeFailureMsg: true,
         },
       ],

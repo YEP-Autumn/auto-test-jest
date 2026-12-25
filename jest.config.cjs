@@ -140,7 +140,15 @@ module.exports = {
 
   // The paths to modules that run some code to configure or set up the testing environment before each test
   setupFiles: ["<rootDir>/script/setup/jest.setup.ts"],
-  globals: { ENV_FILE: path.resolve(__dirname, ".env") },
+  setupFilesAfterEnv: ["<rootDir>/script/setup/jest.after-env.ts"],
+  globals: {
+    ENV_FILE: path.resolve(__dirname, ".env"),
+    LOG_FILE: path.resolve(
+      __dirname,
+      "test-report",
+      `test-${new Date().toISOString().replace(/[:]/g, "-").slice(0, 19).replace("T", "_")}.log`,
+    ),
+  },
 
   // A list of paths to modules that run some code to configure or set up the testing framework before each test
   // setupFilesAfterEnv: [],

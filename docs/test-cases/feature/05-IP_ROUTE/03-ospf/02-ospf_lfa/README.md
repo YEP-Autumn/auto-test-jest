@@ -2,8 +2,8 @@
 
 - 脚本目录：`test/feature/05-IP_ROUTE/03-ospf/02-ospf_lfa/`
 - 用例文档目录：`docs/test-cases/feature/05-IP_ROUTE/03-ospf/02-ospf_lfa/`
-- 脚本数量：54
-- 用例文档数量：54
+- 脚本数量：56
+- 用例文档数量：56
 - 上级索引：[README.md](../README.md)
 
 ## 分类与编号规则
@@ -23,7 +23,7 @@
 | `0240~0270` | RFC 8518：MHP 简化/原图、双 ASBR、Figure 1 |
 | `0280~0310` | tie-break 多候选选路：类型/index/required、接口与广播接口分离、ECMP 与非 ECMP 备份优先级、各类型默认 index 边界与排序验证 |
 
-### 流量用例（`traffic/`，16 个）
+### 流量用例（`traffic/`，18 个）
 
 | 编号段 | 覆盖内容 |
 | --- | --- |
@@ -31,6 +31,7 @@
 | `0080~0100` | ECMP：单路径故障、成员独立 LFA、双 ECMP 独立第三方 LFA |
 | `0110~0140` | 回切：链路回切、ECMP 回切、节点恢复回切、VRF + BFD |
 | `0150~0160` | 稳定性与异常：仅 link 保护节点下线、BGP 递归 |
+| `0170~0180` | BFD 事件源隔离：未开启 OSPF BFD 时，删除对端单跳 BFD 或 BGP BFD 不应触发 OSPF LFA 转发面切换 |
 
 ### CLI 用例（`cli/`，6 个）
 
@@ -53,7 +54,7 @@ npx jest --testPathPattern='_TRAFFIC'
 | `cli/` | [`cli/README.md`](cli/README.md) | 6 | 6 |
 | `func/` | [`func/README.md`](func/README.md) | 31 | 31 |
 | `neg/` | — | 1 | 1 |
-| `traffic/` | — | 16 | 16 |
+| `traffic/` | — | 18 | 18 |
 
 ## 文档
 
